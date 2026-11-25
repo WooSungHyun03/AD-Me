@@ -539,3 +539,7 @@ Append entries: date/time, task ID, source changes, command outputs, screenshots
 ## 2026-11-23 latest main integration / existing PR2
 
 Preserved codex/dev-a-p0-continue and ticket commits; merged YouTube main5d3bc6c, DEV-B main14980c8 and follow-up8b5be1d. Initial44 shared-path conflicts and later5 conflicts resolved. Unit416/77files, lint/typecheck/build, Python16, actual local security7+8+5, fresh104SQL and affected desktop/mobile regressions passed. Full DEV-B E2E fixture setup remains blocked by source-policy validation; no guard disabled and no full-suite/provider/hosted claim. Core auth/consent/public DTO/admin boundaries retain DEV-A behavior; DEV-B shared-screen acceptance requires review. Evidence: harness/evidence/MAIN-INTEGRATION-20261123/verification.json. All D/U statuses preserved; latest request is PR update, no main push or deployment.
+
+## 2026-12-04 — DEV-A 모집 마감·선정 인원 입력 복구 반영
+
+- Restored optional KST recruitment deadline and selection limit on campaign create/edit, confirmed display and server-mapped errors. Existing SQL remains authoritative. Updated the browser setup to fill required structured terms, then verified save, dashboard-independent public listing, edit round-trip, past deadline rejection and close on desktop/mobile.
