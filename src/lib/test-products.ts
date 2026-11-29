@@ -1,7 +1,8 @@
 import "server-only";
 import { z } from "zod";
-import { testProductSchema, testSkus } from "./billing";
+import { testProductSchema, testSkus, testSkuSchema } from "./billing";
 import { getConfig } from "./config";
+import { serverAdmin } from "./server-admin";
 import { supabase } from "./supabase";
 
 export async function getProductCatalog() {
@@ -26,4 +27,21 @@ export async function getTestProducts() {
     key,
     products: await getProductCatalog(),
   };
+}
+
+// The product table stays closed to anonymous users while checkout is disabled.
+// The pricing page needs only the display amount, never an authenticated order.
+export async function getPublicPrices() {
+  const db = serverAdmin();
+  if (!db) return [];
+  const skus = testSkus.filter((sku) => sku !== "job_application");
+  const { data, error } = await db
+    .from("products")
+    .select("sku,amount")
+    .in("sku", skus);
+  const prices = z.array(z.object({
+    sku: testSkuSchema,
+    amount: z.number().int().positive(),
+  })).safeParse(data);
+  return error || !prices.success ? [] : prices.data;
 }

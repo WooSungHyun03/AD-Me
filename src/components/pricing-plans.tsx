@@ -20,7 +20,10 @@ const plannedOffers = [
   { sku: "ai_credits", name: "AI 분석 크레딧", detail: "상품과 캠페인의 협업 조건을 분석할 때 사용합니다.", included: "20크레딧 · 30일" },
 ] as const;
 
-export function PricingPlans({ test, catalog = [] }: { test: TestCatalog; catalog?: TestProduct[] }) {
+export function PricingPlans({ test, catalog = [] }: {
+  test: TestCatalog;
+  catalog?: Pick<TestProduct, "sku" | "amount">[];
+}) {
   const prices = new Map(catalog.map(({ sku, amount }) => [sku, amount]));
   return (
     <>
