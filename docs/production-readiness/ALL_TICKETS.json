@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "baseline_main": "9651901",
+  "baseline_main": "965190132a3f5f8457f8abd981fba9ef40784662",
   "status_notes": "기존 TESTED는 이전 격리 증빙 범위다. VERIFIED는 verified_scope의 확인에 한정한다. GATED는 조건부, ARCHIVED는 과거 보존. 2026-11-29 independent audit: origin/main baseline 68a5460; this audit did not promote ticket states, TESTED remains scoped to its prior isolated evidence. See docs/production-readiness/FINAL_AUDIT.md for current production blockers and local rerun results. Audit evidence captured against 68a5460; current origin/main includes the doc-only D071 evidence commit 9651901. Local rerun scope and deployment blockers remain in FINAL_AUDIT.md.",
   "tickets": [
     {
