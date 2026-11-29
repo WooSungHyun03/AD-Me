@@ -60,6 +60,7 @@
 | 3 | U004 | 마이그레이션 38개를 버전 순서대로. 그룹은 11-23 / 11-24 / 11-25 / 11-26~29 | checksums.txt 일치 | 각 파일 오류 없음. 마지막에 [verify.sql](verify.sql) 4개 쿼리 **모두 0행** | 실패한 파일에서 멈춘다. 이미 적용된 expand/switch는 기존 앱과 호환되므로 되돌리지 않고 DEV forward fix를 기다린다. 데이터 손상이 의심되면 1단계 백업으로 복원 |
 | 4 | U004 | Edge Function `payment-confirm` 재배포(main의 `supabase/functions/payment-confirm`) | 운영은 `14980c8` 버전 | 운영 secret `ADME_SERVICE_MODE=free_beta`, `ADME_FEATURE_TEST_BILLING`은 미설정 또는 `off` → 결제 요청이 404 "TEST 결제를 제공하지 않습니다" | 이전 버전으로 재배포. 결제는 원래 꺼져 있어 사용자 영향 없음 |
 | 5 | U006 | Vercel Production 서버 환경값(§6-B). 값은 문서에 적지 않는다. | — | 이름과 범위만 대조 | 잘못 넣으면 앱이 해당 기능을 끈다(fail closed) |
+| 5b | U006/U007 | Supabase Auth → Email Templates(§6-E). **Change email address** 템플릿 본문을 `supabase/templates/email_change.html`로 바꾼다. Confirm signup·Reset password는 저장소 파일과 대조만 한다. | Site URL = `https://be-celeb.org`. 가입 인증·복구 템플릿은 11-19 적용분([AUTH_PROVIDER_EXECUTION](../../AUTH_PROVIDER_EXECUTION.md)) | 세 템플릿 링크가 모두 `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=…` 형식. 가입 인증·복구는 차이 0 | 이전 본문으로 되돌린다. 현재 운영 앱 `14980c8`도 같은 링크 형식을 처리하므로 DB·앱 순서와 무관하다 |
 | 6 | U005 | `ADME_PRODUCTION_SCHEMA_SHA256` 등록 → 같은 커밋 재배포 | 지문이 없거나 달라 운영 빌드가 막힌 상태 | 배포 READY, 커밋 = 패킷 커밋. 지문은 3단계 검증을 통과한 체크아웃에서 `node scripts/production-schema.mjs --fingerprint`로 직접 산출(참고값 §6-C) | 이전 READY 배포로 즉시 롤백(DB는 expand/switch라 이전 앱과 호환) |
 | 7 | U019/D088 | 익명 스모크 `node scripts/release-smoke.mjs https://be-celeb.org --commit <sha>` + 역할별 실계정 확인 | 11-28 운영 13/14 | 스모크 **14/14**(`/terms` 200). 브랜드·크리에이터 핵심 흐름, 관리자 OTP, 반대 역할 거부 | 실패 시 NO-GO. 6단계 롤백 |
 | 8 | U020 | 공개 판단·관측 | — | GO/NO-GO 기록, 알림 드릴 `node scripts/alert-drill.mjs`(U018 후) | 지원·사고 대응 절차대로 처리 |
@@ -75,6 +76,10 @@
 3. 로컬에서 산출한 지문은 승인이 아니다. 3단계 검증 결과를 확인한 뒤에만 등록한다.
 4. `payment-confirm`을 재배포하기 전에 3단계가 끝나 있어야 한다. 새 함수는 `test_billing_available` RPC를 확인한다. 이 RPC가 없어도 404로 닫히므로 위험하지는 않다.
 5. 운영 DB에 새 계정·테스트 데이터·팀을 만들지 않는다. 7단계의 역할 확인은 U019 실계정으로만 한다.
+6. 메일 템플릿(5b단계)은 로컬 `supabase/config.toml` 설정이 운영에 반영되지 않는다는 점 때문에 따로 둔 단계다.
+   - `config.toml`의 제목("AD Me local …")은 로컬 전용이므로 운영에 옮기지 않는다. 운영 제목은 §6-E를 쓴다.
+   - 이메일 변경 링크를 기본 템플릿(PKCE `{{ .ConfirmationURL }}`)으로 두면, 요청한 브라우저가 아닌 곳에서 열었을 때 동작하지 않는다.
+   - D010 이메일 변경 흐름(두 주소 모두 확인)은 token_hash 템플릿으로만 E2E 검증됐다(`tests/e2e/account-email.spec.ts`).
 
 ## 6. 부록
 
@@ -115,3 +120,13 @@ D071은 새 환경값을 요구하지 않는다.
   - 롤백 후 4개 쿼리 모두 다시 0행이었다.
 - 11-27 패킷의 음성 검사(기존 함수 삭제, `reports` RLS 해제)도 같은 생성기로 통과했다.
 - `tests/release-verify-sql.test.ts`: 모든 대기 버전 포함, SELECT만 포함, 잘못된 인자 거부.
+
+### E. Auth 메일 템플릿 (5b단계)
+| Supabase 템플릿 | 본문 파일 | 운영 제목(권장) | 링크 `type` | 운영 상태 |
+|---|---|---|---|---|
+| Confirm signup | `supabase/templates/confirmation.html` | 현재 운영값 유지 | `email` | 11-19 적용, 이후 파일 변경 없음 → 대조만 |
+| Reset password | `supabase/templates/recovery.html` | 현재 운영값 유지 | `recovery` | 11-19 적용, 이후 파일 변경 없음 → 대조만 |
+| Change email address | `supabase/templates/email_change.html` | `AD Me 이메일 변경 확인` | `email_change` | **미적용**(파일은 11-24 D010 `6aff842`에서 추가) |
+
+- 본문은 파일 내용을 그대로 붙여 넣는다. 템플릿 변수(`{{ .SiteURL }}`, `{{ .TokenHash }}`)는 바꾸지 않는다.
+- 적용 후에는 7단계에서 U019 실계정으로 이메일 변경 메일을 받아 링크 형식을 확인할 수 있다. 실제 계정의 이메일이 바뀌는 작업이므로, 할지는 사용자가 정한다. DEV-B는 대신 확인하지 않는다.
