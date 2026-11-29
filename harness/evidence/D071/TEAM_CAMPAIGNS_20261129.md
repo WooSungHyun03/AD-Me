@@ -40,3 +40,9 @@ session); they run in the CI fresh-DB job.
 - Replica: team E2E desktop/mobile 2 passed (teammate dashboard shows the shared campaign with the edit link);
   campaign-terms, conversation, deadline-reminders, campaign-brief-files 10 passed. Unit/lint/tsc PASS.
 - Still open: a team selector that scopes the whole dashboard (proposals/chat belong to stage 2).
+
+## Remote CI for f88e537 (run 46257302471, fresh DB)
+Every migration from scratch (144) + E2E: only the known retention ×2 failed (DEV-B/U001). All DB permission suites
+passed, including the ones not run locally: security (RLS isolation, privilege escalation), claims, recruiting,
+proposals, agreements, notifications, reports, privacy, uploads, safety, retention, and the new `teams` group
+"linked campaigns". Restore drill passed.
