@@ -241,7 +241,12 @@ for (const object of objects) {
 }
 const r2 = t();
 const ledger = JSON.parse(readFileSync(ledgerFile, "utf8"));
-const re = await svc.rpc("reapply_tombstones", { p_ledger: ledger });
+// The schema was just recreated; PostgREST reloads its cache asynchronously. Retry only "function not in cache".
+let re = await svc.rpc("reapply_tombstones", { p_ledger: ledger });
+for (let i = 0; i < 30 && re.error?.code === "PGRST202"; i++) {
+  await new Promise((resolve) => setTimeout(resolve, 500));
+  re = await svc.rpc("reapply_tombstones", { p_ledger: ledger });
+}
 assert.equal(re.error, null);
 const { error: probe } = await createClient(
   env.NEXT_PUBLIC_SUPABASE_URL,
