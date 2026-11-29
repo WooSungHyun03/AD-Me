@@ -49,6 +49,17 @@ const command = z.discriminatedUnion("action", [
     teamId: z.uuid(),
     memberId: z.uuid(),
   }),
+  z.strictObject({
+    action: z.literal("role"),
+    teamId: z.uuid(),
+    memberId: z.uuid(),
+    role,
+  }),
+  z.strictObject({
+    action: z.literal("revoke"),
+    teamId: z.uuid(),
+    inviteId: z.uuid(),
+  }),
 ]);
 const INVITE_UNAVAILABLE =
   "초대가 만료되었거나 이미 사용되었거나, 지금 로그인한 계정의 이메일로 받은 초대가 아닙니다.";
@@ -121,6 +132,41 @@ export const POST = apiRoute("teams.command", async (req) => {
         "초대를 수락하지 못했습니다.",
       );
     return response({ id: z.uuid().parse(data) });
+  }
+  if (p.action === "role") {
+    const { error } = await c.db.rpc("team_set_role", {
+      p_team: p.teamId,
+      p_member: p.memberId,
+      p_role: p.role,
+    });
+    if (error)
+      refuse(
+        error,
+        {
+          "42501": "팀 관리자만 역할을 바꿀 수 있습니다.",
+          PT404: "팀 또는 구성원을 찾을 수 없습니다.",
+          "23514":
+            "팀에는 관리자가 한 명 이상 있어야 합니다. 다른 구성원을 먼저 관리자로 지정해주세요.",
+        },
+        "역할을 바꾸지 못했습니다.",
+      );
+    return response({ ok: true });
+  }
+  if (p.action === "revoke") {
+    const { error } = await c.db.rpc("team_revoke_invite", {
+      p_team: p.teamId,
+      p_invite: p.inviteId,
+    });
+    if (error)
+      refuse(
+        error,
+        {
+          "42501": "팀 관리자만 초대를 철회할 수 있습니다.",
+          PT404: "팀을 찾을 수 없습니다.",
+        },
+        "초대를 철회하지 못했습니다.",
+      );
+    return response({ ok: true });
   }
   const { error } = await c.db.rpc("team_remove", {
     p_team: p.teamId,

@@ -5084,7 +5084,7 @@
       "acceptance": "팀 관리자/구성원·초대 만료·탈퇴·브랜드 전환·팀 자료 범위를 구현하고 유료 청구는 제외한다.",
       "points": 8,
       "owner": "DEV-A",
-      "blockers": "운영 확인과 격리 재실행이 필요하다. 2026-11-29: 무료 팀 DB·API·설정 화면 구현 — adme_teams(RLS·직접 접근 차단), 브랜드 전용 RPC(생성 멱등, 관리자 전용·이메일 바인딩·24시간·1회 초대·토큰 해시만 저장·유실 재시도 시 회전, 마지막 관리자 탈퇴 거부·동시 제거 직렬화, 탈퇴 멱등, 계정 삭제 시 승계), /api/teams, /team/join. teams.mjs 10그룹(ci-e2e·복제 DB), E2E desktop/mobile, 새 DB 220 passed(retention만 실패). 남음: 브랜드 전환·팀 자료 범위(캠페인 RLS), 역할 변경·초대 철회, 운영 마이그레이션(U004).",
+      "blockers": "운영 확인과 격리 재실행이 필요하다. 2026-11-29: 무료 팀 DB·API·설정 화면 구현 — adme_teams(RLS·직접 접근 차단), 브랜드 전용 RPC(생성 멱등, 관리자 전용·이메일 바인딩·24시간·1회 초대·토큰 해시만 저장·유실 재시도 시 회전, 마지막 관리자 탈퇴 거부·동시 제거 직렬화, 탈퇴 멱등, 계정 삭제 시 승계), /api/teams, /team/join. teams.mjs 10그룹(ci-e2e·복제 DB), E2E desktop/mobile, 새 DB 220 passed(retention만 실패). 남음: 브랜드 전환·팀 자료 범위(캠페인 RLS), 역할 변경·초대 철회, 운영 마이그레이션(U004). 2026-11-29(2): 역할 변경(마지막 관리자 강등 거부·멱등)·초대 철회(미사용만 삭제·멱등) RPC/API/설정 UI 추가 — teams.mjs 11그룹·E2E desktop/mobile 복제 DB PASS. 남음: 브랜드 전환·팀 자료 범위(캠페인 RLS), 운영 마이그레이션(U004).",
       "evidence": [
         "docs/handoff/DEV-A_VIBECODING_TICKETS.md (동일 티켓 ID 절)",
         "docs/production-readiness/MASTER_AUDIT.md",
@@ -5092,7 +5092,8 @@
         "harness/evidence/DEV-A-INDEPENDENT-20261122/README.md",
         "harness/evidence/DEV-A-INDEPENDENT-20261122/verification.json",
         "harness/evidence/D071/ (이번 검증 기록 위치)",
-        "harness/evidence/D071/TEAMS_20261129.md"
+        "harness/evidence/D071/TEAMS_20261129.md",
+        "harness/evidence/D071/ROLES_REVOKE_20261129.md"
       ],
       "status": "IN_PROGRESS",
       "scope": "GATED",

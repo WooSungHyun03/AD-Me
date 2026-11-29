@@ -80,6 +80,27 @@ test("D071 free team: create, email-bound invite through sign-in, last-admin rul
     await expect(panel.getByRole("alert")).toContainText(
       "마지막 관리자는 나갈 수 없습니다",
     );
+    // Role change keeps one admin; a pending invite can be revoked before it is used.
+    await team.getByRole("button", { name: "관리자로 지정" }).click();
+    await expect(
+      team.getByRole("list", { name: "D071 에이전시 구성원" }),
+    ).toContainText("D071 담당자 · 관리자");
+    await team.getByRole("button", { name: "구성원으로 변경" }).click();
+    await expect(
+      team.getByRole("list", { name: "D071 에이전시 구성원" }),
+    ).toContainText("D071 담당자 · 구성원");
+    const spare = `d071-spare-${randomUUID()}@example.test`;
+    await team.getByLabel("초대할 이메일").fill(spare);
+    await team.getByRole("button", { name: "초대 링크 만들기" }).click();
+    const pendingInvites = team.getByRole("list", {
+      name: "D071 에이전시 대기 중인 초대",
+    });
+    await expect(pendingInvites).toContainText(spare);
+    await team.getByRole("button", { name: `${spare} 초대 철회` }).click();
+    await expect(panel.getByRole("status")).toContainText(
+      "초대를 철회했습니다",
+    );
+    await expect(pendingInvites).toHaveCount(0);
     await expect(
       page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
     ).resolves.toBe(true);

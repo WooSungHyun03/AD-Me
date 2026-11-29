@@ -161,6 +161,47 @@ try {
     },
   );
 
+  await check(
+    "role change and invite revocation are admin-only, keep one admin and are idempotent",
+    async () => {
+      const setRole = (u, member, role) =>
+        u.db.rpc("team_set_role", {
+          p_team: team,
+          p_member: member,
+          p_role: role,
+        });
+      const revoke = (u, id) =>
+        u.db.rpc("team_revoke_invite", { p_team: team, p_invite: id });
+      assert.equal(code(await setRole(b, a.id, "member")), "42501");
+      assert.equal(code(await setRole(d, a.id, "member")), "PT404");
+      assert.equal(code(await setRole(a, a.id, "member")), "23514");
+      assert.equal(code(await setRole(a, b.id, "owner")), "22023");
+      assert.equal(code(await setRole(a, d.id, "admin")), "PT404");
+      assert.equal((await setRole(a, b.id, "admin")).error, null);
+      assert.equal((await setRole(a, b.id, "admin")).error, null);
+      assert.equal((await page(b))[0].role, "admin");
+      assert.equal((await setRole(a, b.id, "member")).error, null);
+      assert.equal((await page(b))[0].role, "member");
+
+      const r = await invite(a, team, d.email);
+      assert.equal(code(await revoke(b, r.data.id)), "42501");
+      assert.equal(code(await revoke(d, r.data.id)), "PT404");
+      assert.equal((await revoke(a, r.data.id)).error, null);
+      assert.equal((await revoke(a, r.data.id)).error, null);
+      assert.equal(code(await accept(d, r.data.token)), "PT404");
+      assert.ok(!(await page(a))[0].invites.some((i) => i.id === r.data.id));
+      // The accepted invite is the record of who joined; revoking it changes nothing.
+      const used = sql(
+        `select id from adme_teams.invites where team_id='${team}' and used_by='${b.id}'`,
+      );
+      assert.equal((await revoke(a, used)).error, null);
+      assert.equal(
+        sql(`select count(*) from adme_teams.invites where id='${used}'`),
+        "1",
+      );
+    },
+  );
+
   await check("the last admin cannot leave while members remain", async () => {
     assert.equal(code(await remove(a, team, a.id)), "23514");
   });

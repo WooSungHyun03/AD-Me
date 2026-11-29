@@ -166,6 +166,29 @@ export function TeamPanel() {
                     {m.self ? "팀 나가기" : "내보내기"}
                   </Button>
                 ) : null}
+                {team.role === "admin" && !m.self ? (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={pending}
+                    onClick={() =>
+                      run(async () => {
+                        const role = m.role === "admin" ? "member" : "admin";
+                        await post({
+                          action: "role",
+                          teamId: team.id,
+                          memberId: m.id,
+                          role,
+                        });
+                        setNotice(
+                          `${m.name} 님의 역할을 ${TEAM_ROLE_LABEL[role]}(으)로 바꿨습니다.`,
+                        );
+                      })
+                    }
+                  >
+                    {m.role === "admin" ? "구성원으로 변경" : "관리자로 지정"}
+                  </Button>
+                ) : null}
               </li>
             ))}
           </ul>
@@ -240,9 +263,38 @@ export function TeamPanel() {
               {team.invites.length ? (
                 <ul aria-label={`${team.name} 대기 중인 초대`}>
                   {team.invites.map((i) => (
-                    <li key={i.id}>
-                      {i.email} · {TEAM_ROLE_LABEL[i.role]} · {kst(i.expiresAt)}
-                      까지
+                    <li
+                      key={i.id}
+                      style={{
+                        display: "flex",
+                        gap: 12,
+                        alignItems: "center",
+                        flexWrap: "wrap",
+                      }}
+                    >
+                      <span>
+                        {i.email} · {TEAM_ROLE_LABEL[i.role]} ·{" "}
+                        {kst(i.expiresAt)}까지
+                      </span>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        disabled={pending}
+                        aria-label={`${i.email} 초대 철회`}
+                        onClick={() =>
+                          run(async () => {
+                            await post({
+                              action: "revoke",
+                              teamId: team.id,
+                              inviteId: i.id,
+                            });
+                            if (link?.email === i.email) setLink(null);
+                            setNotice(`${i.email} 초대를 철회했습니다.`);
+                          })
+                        }
+                      >
+                        철회
+                      </Button>
                     </li>
                   ))}
                 </ul>
