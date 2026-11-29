@@ -77,4 +77,11 @@
 4. 운영 YouTube API의 적법한 quota·정책과 채널 소유자 동의를 검증한 뒤 수집을 점진적으로 활성화한다. 구독자 등 비인가 데이터는 API 정책상 최신 데이터로 30일 이내 갱신하거나 삭제한다. 자세한 정책: [YouTube API Developer Policies](https://developers.google.com/youtube/terms/developer-policies), [Derived Metrics Policy](https://developers.google.com/youtube/terms/derived-metrics-policy).
 5. 실제 라이브 결제 계약/운영 상점 및 사업/환불 고지가 준비되기 전에는 유료 판매와 고객용 구매 버튼을 활성화하지 않는다.
 
-**최종 결론:** 이 수정은 코드·격리 테스트 검증이며 운영 배포가 아니다. 운영 배포 SHA는 확인되지 않았다. push 직전 최신 main `9651901` 위의 커밋 SHA를 후속 릴리스 로그에 기록한다. 백업/DB 승인, 운영 Figma 대조, CI 및 실제 운영 smoke 확인 전 출시 불가.
+**최종 결론:** 이 수정은 코드·격리 테스트 검증이며 운영 배포가 아니다. 운영 배포 SHA는 확인되지 않았다. 코드 검수 커밋은 `4059a80d2477cf49008a3e5d551b34e2cb03bfde`다. 백업/DB 승인, 운영 Figma 대조, CI 및 실제 운영 smoke 확인 전 출시 불가.
+
+## Push 이후 확인 — 2026-11-29
+
+- 구현/검수 커밋 `4059a80d2477cf49008a3e5d551b34e2cb03bfde`를 `origin/main`에 직접 push하고 `git ls-remote`로 원격 SHA가 일치함을 확인했다.
+- GitHub Actions run `46263355162`는 확인 시점에 검증 진행 중이었다. 성공 여부를 이 보고서는 주장하지 않는다.
+- Vercel GitHub status는 `Canceled by Ignored Build Step`으로 성공 응답을 냈다. `vercel.json`의 ignore command가 운영 migration fingerprint 승인값이 없거나 일치하지 않을 때 배포를 skip하도록 설계되어 있다.
+- push 이후 운영 URL은 여전히 favicon 세 경로 404, 크리에이터 API total 0 및 요금제의 이전 공개 HTML을 반환했다. 따라서 운영 배포 SHA는 새 코드 SHA가 아니며, 운영 서비스 반영은 미완료다.
