@@ -13,6 +13,7 @@ export const PRIVATE_PREFIXES = [
   "/brand",
   "/campaigns",
   "/compare",
+  "/team",
   "/dashboard",
   "/explore",
   "/forgot-password",

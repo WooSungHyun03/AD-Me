@@ -14,6 +14,7 @@ const allowedNext = [
   "/campaigns/new",
   "/admin",
   "/reports",
+  "/team/join",
 ];
 // Only fixed same-origin paths: rejects //evil.com, /\evil.com, absolute URLs and unknown paths.
 // Plus the per-profile request form, with a strictly shaped query (D032: keeps the profile across sign-in).

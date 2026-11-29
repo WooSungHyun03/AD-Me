@@ -11,6 +11,7 @@ import { PrivacyExport } from "@/components/privacy-panel";
 import { getConfig } from "@/lib/config";
 import { PortfolioFiles } from "@/components/portfolio-files";
 import { UnblockButton } from "@/components/safety";
+import { TeamPanel } from "@/components/team-panel";
 // D074: privacy access log labels (restored after merge a5f3326).
 const actionText: Record<string, string> = {
   created: "내보내기 요청",
@@ -119,6 +120,7 @@ export default async function Settings() {
           />
         )
       ) : null}
+      {profile?.role === "brand" ? <TeamPanel /> : null}
       <PreferencesForm
         serviceEmail={profile?.service_email ?? true}
         marketingEmail={profile?.marketing_email ?? false}
