@@ -35,11 +35,18 @@ export default async function CampaignBoard({
       ? input.category
       : "";
   const open = input.open === "1" ? "1" : "";
+  const exampleBrands = [...new Set(rows.flatMap((row) =>
+    row.is_example && row.example_brand ? [row.example_brand] : [],
+  ))].sort((a, b) => a.localeCompare(b, "ko"));
+  const brand = typeof input.brand === "string" && exampleBrands.includes(input.brand)
+    ? input.brand
+    : "";
   const sort = input.sort === "deadline" ? "deadline" : "";
-  const filters = { category, open, sort };
+  const filters = { category, open, sort, brand };
   const active = rows.filter(
     (row) =>
       (!category || row.brief.category === category) &&
+      (!brand || row.example_brand === brand) &&
       (!open || jobAccepting(row)),
   );
   if (sort)
@@ -119,11 +126,25 @@ export default async function CampaignBoard({
               {sort ? "마감 임박순 ✓" : "마감 임박순"}
             </Link>
           </nav>
+          {exampleBrands.length > 0 && (
+            <details className="ops-row">
+              <summary>{brand || "가상 광고사로 보기"} · {exampleBrands.length}곳</summary>
+              <p>광고사와 캠페인은 서비스 이용 방법을 보여주는 가상 예시입니다.</p>
+              <nav className="figma-campaign-filters" aria-label="가상 광고사 필터">
+                <Link href={campaignURL({ ...filters, brand: "" })}>모든 광고사</Link>
+                {exampleBrands.map((name) => (
+                  <Link key={name} href={campaignURL({ ...filters, open: "", brand: name })}>
+                    {name}
+                  </Link>
+                ))}
+              </nav>
+            </details>
+          )}
           {!active.length ? (
             <div className="marketplace-empty">
               <ClipboardList aria-hidden="true" size={28} />
               <h2>표시할 캠페인이 없습니다.</h2>
-              {category || open ? (
+              {category || open || brand ? (
                 <Link href="/jobs" className="button outline">
                   필터 초기화
                 </Link>
@@ -141,7 +162,7 @@ export default async function CampaignBoard({
                   <li key={row.id} className="figma-campaign-row">
                     <div>
                       <p className="figma-eyebrow">
-                        {row.brief.product} · {row.brief.category}
+                        {row.is_example ? `가상 예시 · ${row.example_brand ?? "광고사"}` : row.brief.product} · {row.brief.category}
                       </p>
                       <h2>{row.brief.title}</h2>
                       <p>

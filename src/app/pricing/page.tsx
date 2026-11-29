@@ -1,5 +1,5 @@
 import { getConfig } from "@/lib/config";
-import { getTestProducts } from "@/lib/test-products";
+import { getProductCatalog, getTestProducts } from "@/lib/test-products";
 import { PricingPlans } from "@/components/pricing-plans";
 
 // D002: prices must match the DB snapshot used by server orders, not a build-time render.
@@ -11,7 +11,8 @@ export const metadata = {
 };
 
 export default async function Pricing() {
-  const test =
-    getConfig().serviceMode === "test_demo" ? await getTestProducts() : null;
-  return <PricingPlans test={test} />;
+  const demo = getConfig().serviceMode === "test_demo";
+  const test = demo ? await getTestProducts() : null;
+  const catalog = demo ? [] : await getProductCatalog().catch(() => []);
+  return <PricingPlans test={test} catalog={catalog} />;
 }

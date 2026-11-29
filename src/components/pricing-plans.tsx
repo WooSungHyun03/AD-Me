@@ -11,7 +11,17 @@ import {
 
 type TestCatalog = { key: string; products: TestProduct[] } | null;
 
-export function PricingPlans({ test }: { test: TestCatalog }) {
+const plannedOffers = [
+  { sku: "brand_pro", name: "브랜드 Pro", detail: "브랜드 1곳의 고급 후보 탐색과 캠페인 운영", included: "30일 이용권" },
+  { sku: "agency", name: "에이전시", detail: "여러 캠페인을 운영하는 팀을 위한 공동 워크스페이스", included: "30일 이용권" },
+  { sku: "creator_hot", name: "크리에이터 HOT", detail: "별도 스폰서 영역에 표시되며 일반 검색 순위에 영향이 없습니다.", included: "30일 노출 이용권" },
+  { sku: "search_run", name: "고급 검색권", detail: "구독 없이 광고 조건에 맞는 후보를 탐색하는 데 사용합니다.", included: "검색 1회 · 30일" },
+  { sku: "job_post", name: "캠페인 게시권", detail: "구독 없이 캠페인 1건을 공개 모집할 때 사용합니다.", included: "게시 1회 · 30일" },
+  { sku: "ai_credits", name: "AI 분석 크레딧", detail: "상품과 캠페인의 협업 조건을 분석할 때 사용합니다.", included: "20크레딧 · 30일" },
+] as const;
+
+export function PricingPlans({ test, catalog = [] }: { test: TestCatalog; catalog?: TestProduct[] }) {
+  const prices = new Map(catalog.map(({ sku, amount }) => [sku, amount]));
   return (
     <>
       <section className="pricing-hero">
@@ -90,6 +100,31 @@ export function PricingPlans({ test }: { test: TestCatalog }) {
               캠페인 초안 작성
             </Link>
           </div>
+          {prices.size > 0 && (
+            <>
+              <h2>유료 이용권 출시 예정가</h2>
+              <p className="pricing-mode">
+                현재 판매를 준비 중입니다. 공개 탐색과 기본 기능은 무료이며 크리에이터의 캠페인 지원에는 수수료를 받지 않습니다.
+              </p>
+              <div className="pricing-grid">
+                {plannedOffers.map((offer) => {
+                  const amount = prices.get(offer.sku);
+                  if (!amount) return null;
+                  return (
+                    <article className="pricing-product" key={offer.sku}>
+                      <div>
+                        <h3>{offer.name}</h3>
+                        <p className="pricing-amount">{amount.toLocaleString("ko-KR")}<small>원</small></p>
+                        <p className="pricing-term">{offer.included}</p>
+                      </div>
+                      <p>{offer.detail}</p>
+                    </article>
+                  );
+                })}
+              </div>
+              <p>이용권은 구매 시점부터 30일 동안 유효하며 자동 갱신되지 않습니다. 취소·환불 조건은 판매를 열기 전에 안내합니다.</p>
+            </>
+          )}
         </section>
       )}
     </>

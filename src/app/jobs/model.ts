@@ -22,6 +22,8 @@ export const jobsSchema = z.array(
     accepting: z.boolean().optional(),
     capacity: z.number().int().nullable().optional(),
     selected_count: z.number().int().optional(),
+    is_example: z.boolean().optional(),
+    example_brand: z.string().nullable().optional(),
   }),
 );
 
