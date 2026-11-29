@@ -207,10 +207,39 @@ try {
   });
 
   await check(
-    "two admins removing each other at once leave exactly one admin",
+    "two admins demoting or removing each other at once leave exactly one admin",
     async () => {
       const r = await invite(a, team, c.email, "admin");
       assert.equal((await accept(c, r.data.token)).data, team);
+      const demote = (u, member) =>
+        u.db.rpc("team_set_role", {
+          p_team: team,
+          p_member: member,
+          p_role: "member",
+        });
+      const demoted = await Promise.all([demote(a, c.id), demote(c, a.id)]);
+      assert.equal(demoted.filter((x) => x.error === null).length, 1);
+      assert.deepEqual(
+        demoted.map(code).filter((x) => x !== "ok"),
+        ["42501"],
+      );
+      assert.equal(
+        sql(
+          `select count(*) from adme_teams.members where team_id='${team}' and role='admin'`,
+        ),
+        "1",
+      );
+      const [winner, loser] = demoted[0].error === null ? [a, c] : [c, a];
+      assert.equal(
+        (
+          await winner.db.rpc("team_set_role", {
+            p_team: team,
+            p_member: loser.id,
+            p_role: "admin",
+          })
+        ).error,
+        null,
+      );
       const results = await Promise.all([
         remove(a, team, c.id),
         remove(c, team, a.id),

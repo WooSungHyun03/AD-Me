@@ -24,5 +24,5 @@ old scratchpad template mounts as directories; the repo templates were copied ba
 
 ## Remaining (D071 stays IN_PROGRESS)
 - Brand switching and team-scoped campaigns/briefs (campaign RLS).
-- Concurrent mutual demotion is serialized by the same lock as removal but has no dedicated test.
+- Concurrent mutual demotion: covered in `tests/teams.mjs` (exactly one succeeds, the other gets 42501; 3 replica runs PASS).
 - Production migration (U004). Not production-verified.
