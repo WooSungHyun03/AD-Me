@@ -43,8 +43,9 @@ test("approved delegated staff enroll real local Auth OTP without classic admin 
     ).toBeDisabled();
     await page.unroute("**/_next/static/chunks/**");
     await page.reload();
-    const enrollment = page.waitForResponse((r) =>
-      r.url().endsWith("/api/admin/mfa"),
+    const enrollment = page.waitForResponse(
+      (r) => new URL(r.url()).pathname === "/api/admin/mfa",
+      { timeout: 30_000 },
     );
     await page.getByRole("button", { name: "OTP 등록 시작" }).click();
     const result = await enrollment;

@@ -1,24 +1,19 @@
+import { createConfirmedLocalUser, localAccounts, localTestEnv } from "../support/local-qa.mjs";
 import { verifyAdminOtp } from "./support/admin";
 // D025 UI flow on an ISOLATED local Supabase only (needs local service key to create a collected-profile fixture).
 import { qaSignupConsent } from "../support/consent-fixture.mjs";
 import { test, expect, type Page } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 import { randomUUID } from "node:crypto";
-import { readFileSync } from "node:fs";
 import { ownerSql } from "../support/local-db-fixture";
 
-const env = Object.fromEntries(
-  readFileSync(".env.local", "utf8")
-    .trim()
-    .split("\n")
-    .map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1)]),
-);
+const env = localTestEnv();
 const local =
   /^http:\/\/(127\.0\.0\.1|localhost):/.test(
     env.NEXT_PUBLIC_SUPABASE_URL ?? "",
   ) && Boolean(env.SUPABASE_SERVICE_ROLE_KEY);
 test.skip(!local, "local Supabase with service key only");
-const accounts = JSON.parse(readFileSync(".accounts.local.json", "utf8"));
+const accounts = localAccounts();
 const opts = { auth: { persistSession: false } };
 
 async function login(page: Page, email: string, password: string) {
@@ -62,14 +57,10 @@ test("collected profile: unverified label, claim code once, admin approves only 
   );
   const email = `adme-qa-claimui-${randomUUID().slice(0, 8)}@example.com`;
   const password = randomUUID() + "Aa!";
-  await createClient(
-    env.NEXT_PUBLIC_SUPABASE_URL,
-    env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
-    opts,
-  ).auth.signUp({
-    email,
-    password,
-    options: { data: { ...qaSignupConsent, role: "creator", name: "청구 UI" } },
+  await createConfirmedLocalUser(email, password, {
+    ...qaSignupConsent,
+    role: "creator",
+    name: "청구 UI",
   });
   try {
     await page.goto(`/creators/${id}`);

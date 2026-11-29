@@ -1,20 +1,15 @@
+import { localAccounts, localTestEnv } from "../support/local-qa.mjs";
 import { verifyAdminOtp } from "./support/admin";
 // D079: retention-period notice is public; the retention/re-apply controls are admin-only and record a run.
 import { test, expect, type Page } from "@playwright/test";
-import { readFileSync } from "node:fs";
-const env = Object.fromEntries(
-  readFileSync(".env.local", "utf8")
-    .trim()
-    .split("\n")
-    .map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1)]),
-);
+const env = localTestEnv();
 test.skip(
   !/^http:\/\/(127\.0\.0\.1|localhost):/.test(
     env.NEXT_PUBLIC_SUPABASE_URL ?? "",
   ),
   "local Supabase only",
 );
-const accounts = JSON.parse(readFileSync(".accounts.local.json", "utf8"));
+const accounts = localAccounts();
 async function login(page: Page, acc: { email: string; password: string }) {
   await page.goto("/login");
   await page.getByLabel("이메일", { exact: true }).fill(acc.email);
@@ -23,13 +18,15 @@ async function login(page: Page, acc: { email: string; password: string }) {
   await expect(page).toHaveURL(/dashboard/);
 }
 
-test("privacy notice lists retention periods without horizontal scroll", async ({
+test("privacy notice does not invent unapproved retention periods or overflow", async ({
   page,
 }) => {
   await page.goto("/privacy");
-  const table = page.getByTestId("retention-table");
-  await expect(table).toContainText("종료(거절·취소·완료) 후 3년");
-  await expect(table).toContainText("복구 시 삭제 표시를 다시 적용");
+  // The current policy explicitly says exact periods and backup exceptions are
+  // still under review. Do not make the public notice claim an unapproved term.
+  await expect(page.getByText(/항목별 보유 기간.*확정 전입니다/)).toBeVisible();
+  await expect(page.getByText(/정식 정책 승인 또는 준법 완료로 표시하지 않습니다/)).toBeVisible();
+  await expect(page.getByTestId("retention-table")).toHaveCount(0);
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,

@@ -84,12 +84,37 @@ test("versioned delivery survives lost acknowledgement, requires a new revised v
     await secondTab
       .getByLabel("검토 의견·승인 근거")
       .fill("가상 결과물의 설명을 보완해 새 버전으로 제출해주세요.");
+    await expect(secondTab.getByLabel("검토 의견·승인 근거")).toHaveValue(
+      "가상 결과물의 설명을 보완해 새 버전으로 제출해주세요.",
+    );
     await secondTab
       .getByLabel("현재 제출본의 광고 표시를 확인했습니다.", { exact: true })
       .check();
+    await expect(secondTab.getByLabel("검토 의견·승인 근거")).toHaveValue(
+      "가상 결과물의 설명을 보완해 새 버전으로 제출해주세요.",
+    );
+    const pageErrors: string[] = [];
+    secondTab.on("pageerror", (error) => pageErrors.push(error.message));
+    const reviewValidity = await secondTab
+      .getByTestId("delivery-review-form")
+      .evaluate((form) => ({
+        valid: (form as HTMLFormElement).checkValidity(),
+        note: (form.querySelector("textarea") as HTMLTextAreaElement)?.value,
+        buttonType: (form.querySelector('button[aria-label="수정 요청"]') as HTMLButtonElement | null)?.type,
+      }));
+    expect(reviewValidity.valid, JSON.stringify(reviewValidity)).toBe(true);
+    const revisionResponse = secondTab.waitForResponse(
+      (response) =>
+        response.url().endsWith("/api/proposals") &&
+        response.request().method() === "PATCH",
+    );
     await secondTab
       .getByRole("button", { name: "수정 요청", exact: true })
       .click();
+    const revision = await revisionResponse;
+    expect(pageErrors).toEqual([]);
+    const revisionBody = await revision.json();
+    expect(revision.status(), JSON.stringify(revisionBody)).toBe(200);
     await expect(
       secondTab.locator(".badge").filter({ hasText: /^수정 요청$/ }),
     ).toBeVisible();

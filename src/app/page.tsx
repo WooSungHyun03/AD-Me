@@ -70,7 +70,7 @@ export default async function Home() {
                 {new Date(summary.asOf).toLocaleString("ko-KR", {
                   timeZone: "Asia/Seoul",
                 })}{" "}
-                (KST) · 무료 베타 · 공개 범위에 따라 변경됩니다.
+                (KST) · 공개 범위에 따라 변경됩니다.
               </>
             )}
           </p>

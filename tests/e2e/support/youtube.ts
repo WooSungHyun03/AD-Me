@@ -46,7 +46,7 @@ export function finishLocalWorkerJob(
     [
       "exec",
       "-i",
-      "supabase_db_AD-Me",
+      (process.env.ADME_DB_CONTAINER ?? "supabase_db_AD-Me"),
       "psql",
       "-U",
       "postgres",

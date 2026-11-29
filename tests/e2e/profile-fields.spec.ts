@@ -1,15 +1,9 @@
+import { createConfirmedLocalUser, localTestEnv } from "../support/local-qa.mjs";
 // D026: multi-select taxonomy, unknown quote/availability persist as "미확인" (not 0원/가능). Local Supabase only.
 import { qaSignupConsent } from "../support/consent-fixture.mjs";
 import { test, expect } from "@playwright/test";
-import { createClient } from "@supabase/supabase-js";
 import { randomUUID } from "node:crypto";
-import { readFileSync } from "node:fs";
-const env = Object.fromEntries(
-  readFileSync(".env.local", "utf8")
-    .trim()
-    .split("\n")
-    .map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1)]),
-);
+const env = localTestEnv();
 test.skip(
   !/^http:\/\/(127\.0\.0\.1|localhost):/.test(
     env.NEXT_PUBLIC_SUPABASE_URL ?? "",
@@ -22,15 +16,10 @@ test("creator saves multi-tag profile with unknown quote and availability", asyn
 }) => {
   const email = `adme-qa-d026ui-${randomUUID().slice(0, 8)}@example.com`;
   const password = randomUUID() + "Aa!";
-  const anon = createClient(
-    env.NEXT_PUBLIC_SUPABASE_URL,
-    env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
-    { auth: { persistSession: false } },
-  );
-  const { data } = await anon.auth.signUp({
-    email,
-    password,
-    options: { data: { ...qaSignupConsent, role: "creator", name: "D026 UI" } },
+  const user = await createConfirmedLocalUser(email, password, {
+    ...qaSignupConsent,
+    role: "creator",
+    name: "D026 UI",
   });
   await page.goto("/login");
   await page.getByLabel("이메일", { exact: true }).fill(email);
@@ -62,7 +51,7 @@ test("creator saves multi-tag profile with unknown quote and availability", asyn
   await expect(page.getByLabel("견적 미확인 (협의 후 결정)")).toBeChecked();
   await expect(page.getByLabel("협업 의사")).toHaveValue("unknown");
 
-  await page.goto(`/creators/user-${data.user!.id}`);
+  await page.goto(`/creators/user-${user.id}`);
   await expect(page.getByText("견적 미확인").first()).toBeVisible();
   await expect(page.getByText("협업 의사 미확인").first()).toBeVisible();
   await expect(page.getByText("0원~")).toHaveCount(0);

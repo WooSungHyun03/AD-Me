@@ -1,17 +1,17 @@
+import { localAccounts } from "../support/local-qa.mjs";
 import { verifyAdminOtp } from "./support/admin";
 // D063: help page with usage/data limits; contact intake (anonymous with reply email, member answered in-app);
 // admin sees defined metrics for a chosen period and answers inquiries.
 import { test, expect, type Page } from "@playwright/test";
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
-const accounts = JSON.parse(readFileSync(".accounts.local.json", "utf8"));
+const accounts = localAccounts();
 const sql = (q: string) =>
   execFileSync(
     "docker",
     [
       "exec",
       "-i",
-      "supabase_db_AD-Me",
+      (process.env.ADME_DB_CONTAINER ?? "supabase_db_AD-Me"),
       "psql",
       "-U",
       "postgres",

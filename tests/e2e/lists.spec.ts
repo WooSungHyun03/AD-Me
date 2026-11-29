@@ -1,20 +1,15 @@
+import { localAccounts, localTestEnv, localRuntime, sql } from "../support/local-qa.mjs";
 // D036 UI: named groups, add from creator page, duplicate guard, persistence across re-login, campaign shortlist.
 import { test, expect, type Page } from "@playwright/test";
 import { randomUUID } from "node:crypto";
-import { readFileSync } from "node:fs";
-const env = Object.fromEntries(
-  readFileSync(".env.local", "utf8")
-    .trim()
-    .split("\n")
-    .map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1)]),
-);
+const env = localTestEnv();
 test.skip(
   !/^http:\/\/(127\.0\.0\.1|localhost):/.test(
     env.NEXT_PUBLIC_SUPABASE_URL ?? "",
   ),
   "local Supabase only",
 );
-const { brand } = JSON.parse(readFileSync(".accounts.local.json", "utf8"));
+const { brand } = localAccounts();
 async function login(page: Page) {
   await page.context().clearCookies();
   await page.goto("/login");
@@ -121,7 +116,7 @@ test("public reference add, retry, denial and shortlist display", async ({
       [
         "exec",
         "-i",
-        "supabase_db_AD-Me",
+        (process.env.ADME_DB_CONTAINER ?? "supabase_db_AD-Me"),
         "psql",
         "-U",
         "postgres",
@@ -194,24 +189,45 @@ test("public reference add, retry, denial and shortlist display", async ({
 test("dashboard shows default-list favourites by public reference", async ({
   page,
 }, info) => {
+  localRuntime();
   await login(page);
-  const save = () =>
-    page.request.post("/api/saved", { data: { creatorId: "creator-001" } });
-  let saved = (await (await save()).json()).saved;
-  if (!saved) saved = (await (await save()).json()).saved; // toggle back on
-  expect(saved).toBe(true);
+  // Use an actual published local catalog fixture. An ownerless non-demo row is
+  // intentionally hidden by the collected-profile provenance gate.
+  const ref = "creator-001",
+    name = "서하린";
+  const wasSaved =
+    sql(
+      `select count(*) from public.saved_list_items i join public.saved_lists l on l.id=i.list_id where i.owner_id='${brand.id}' and i.creator_id='${ref}' and l.is_default;`,
+    ) === "1";
+  if (wasSaved)
+    await page.request.post("/api/saved", { data: { creatorId: ref } });
+  const added = await page.request.post("/api/saved", {
+    data: { creatorId: ref },
+  });
+  expect(added.ok()).toBe(true);
+  expect((await added.json()).saved).toBe(true);
+  expect(
+    sql(
+      `select count(*) from public.saved_list_items i join public.saved_lists l on l.id=i.list_id where i.owner_id='${brand.id}' and i.creator_id='${ref}' and l.is_default;`,
+    ),
+  ).toBe("1");
   try {
     await page.goto("/dashboard#workspace-saved");
     const section = page.getByTestId("saved-creators");
-    await expect(section.getByRole("link", { name: /서하린/ })).toHaveAttribute(
+    await expect(section.getByRole("link", { name })).toHaveAttribute(
       "href",
-      "/creators/creator-001",
+      `/creators/${encodeURIComponent(ref)}`,
     );
     if (process.env.ADME_EVIDENCE_DIR)
       await section.screenshot({
         path: `${process.env.ADME_EVIDENCE_DIR}/dashboard-saved-${info.project.name}.png`,
       });
   } finally {
-    await save(); // toggle off: leave the shared QA account as found
+    const current =
+      sql(
+        `select count(*) from public.saved_list_items i join public.saved_lists l on l.id=i.list_id where i.owner_id='${brand.id}' and i.creator_id='${ref}' and l.is_default;`,
+      ) === "1";
+    if (current !== wasSaved)
+      await page.request.post("/api/saved", { data: { creatorId: ref } });
   }
 });

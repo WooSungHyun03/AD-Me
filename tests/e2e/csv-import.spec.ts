@@ -1,9 +1,9 @@
+import { localAccounts } from "../support/local-qa.mjs";
 // D038: export carries ID + source; import is preview (no write) → confirm (valid rows only); another
 // account's list is unreachable through both import and export.
 import { test, expect, type Page } from "@playwright/test";
-import { readFileSync } from "node:fs";
 import { parseCsv } from "../../src/lib/csv";
-const accounts = JSON.parse(readFileSync(".accounts.local.json", "utf8"));
+const accounts = localAccounts();
 async function login(page: Page, acc: { email: string; password: string }) {
   await page.goto("/login");
   await page.getByLabel("이메일", { exact: true }).fill(acc.email);

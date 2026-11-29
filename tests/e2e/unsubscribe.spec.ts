@@ -1,16 +1,11 @@
+import { localAccounts, localTestEnv } from "../support/local-qa.mjs";
 import { verifyAdminOtp } from "./support/admin";
 // D053: unsubscribe link — opening it (GET / prefetch) changes nothing; the button or a mail client's
 // RFC 8058 one-click POST turns that purpose off; a bad token is refused; admin sees sender not configured.
 import { test, expect, type Page } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
-import { readFileSync } from "node:fs";
-const env = Object.fromEntries(
-  readFileSync(".env.local", "utf8")
-    .trim()
-    .split("\n")
-    .map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1)]),
-);
-const accounts = JSON.parse(readFileSync(".accounts.local.json", "utf8"));
+const env = localTestEnv();
+const accounts = localAccounts();
 const svc = createClient(
   env.NEXT_PUBLIC_SUPABASE_URL,
   env.SUPABASE_SERVICE_ROLE_KEY,

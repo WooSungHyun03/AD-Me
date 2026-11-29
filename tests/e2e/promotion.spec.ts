@@ -1,16 +1,16 @@
+import { localAccounts } from "../support/local-qa.mjs";
 // D070: TEST HOT appears only in a labelled ad slot; organic results are unchanged; the owner sees period + history.
 import { test, expect, type Page } from "@playwright/test";
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
-const accounts = JSON.parse(readFileSync(".accounts.local.json", "utf8"));
+const accounts = localAccounts();
 const sql = (q: string) =>
   execFileSync(
     "docker",
     [
       "exec",
       "-i",
-      "supabase_db_AD-Me",
+      (process.env.ADME_DB_CONTAINER ?? "supabase_db_AD-Me"),
       "psql",
       "-U",
       "postgres",
@@ -45,7 +45,7 @@ test("HOT slot is a labelled ad, organic results unchanged, owner sees exposure 
   sql(
     `update creators set claim_status = 'verified' where id = '${cid}';
      insert into adme_ops.channels(channel_id,title,review,source_policy,fetched_at,expires_at)
-       values('${channel}','D070 QA 채널','accepted','ci-source-fixture',now(),now()+interval '1 day');
+       values('${channel}','D070 QA 채널','accepted',(select version from adme_ops.source_runtime_policies where provider='youtube' and enabled),now(),now()+interval '1 day');
      insert into adme_ops.channel_claims(channel_id,owner_id,verified_at,consent_at)
        values('${channel}','${accounts.creator.id}',now(),now());`,
   );
@@ -81,7 +81,7 @@ test("HOT slot is a labelled ad, organic results unchanged, owner sees exposure 
 
     await page.goto("/creators");
     const slot = page.getByTestId("promotion-slot");
-    await expect(slot.getByText("광고 · TEST HOT")).toBeVisible();
+    await expect(slot.getByText("광고 · 스폰서", { exact: true })).toBeVisible();
     await expect(slot.locator(`a[href="/creators/${ref}"]`)).toContainText(
       "광고 ~",
     );

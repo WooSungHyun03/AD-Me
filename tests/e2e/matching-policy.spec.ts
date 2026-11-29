@@ -1,21 +1,16 @@
+import { localAccounts, localTestEnv } from "../support/local-qa.mjs";
 // D044 UI: brand sets hard/soft matching policy; it persists and drives the shown recommendation policy.
 import { test, expect } from "@playwright/test";
 import { randomUUID } from "node:crypto";
-import { readFileSync } from "node:fs";
 import { fillCampaignTerms } from "../support/campaign-terms-form";
-const env = Object.fromEntries(
-  readFileSync(".env.local", "utf8")
-    .trim()
-    .split("\n")
-    .map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1)]),
-);
+const env = localTestEnv();
 test.skip(
   !/^http:\/\/(127\.0\.0\.1|localhost):/.test(
     env.NEXT_PUBLIC_SUPABASE_URL ?? "",
   ),
   "local Supabase only",
 );
-const { brand } = JSON.parse(readFileSync(".accounts.local.json", "utf8"));
+const { brand } = localAccounts();
 
 test("hard category/budget policy is saved and applied", async ({ page }) => {
   await page.goto("/login");

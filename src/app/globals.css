@@ -1,10 +1,10 @@
 @import "tailwindcss";
 :root {
-  --canvas: #f5f5f0;
-  --ink: #111312;
-  --muted: #667064;
-  --line: #daddd3;
-  --lime: #d7ff45;
+  --canvas: #faf9fd;
+  --ink: #252333;
+  --muted: #68647a;
+  --line: #e6e1ef;
+  --lime: #e4f3e8;
   --surface: #fff;
 }
 .consent-fields { border: 1px solid var(--line); padding: 16px; margin: 16px 0; min-width: 0; }
@@ -54,7 +54,7 @@ button:focus-visible,
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
-  outline: 3px solid #659000;
+  outline: 3px solid #6531c0;
   outline-offset: 4px;
 }
 header {
@@ -78,7 +78,7 @@ nav {
   font-weight: 600;
 }
 nav a:hover {
-  color: #547000;
+  color: var(--action-text, #6531c0);
 }
 .button {
   display: inline-flex;
@@ -99,8 +99,8 @@ nav a:hover {
   transform: translateY(-1px);
 }
 .primary {
-  background: var(--lime);
-  color: var(--ink);
+  background: #7846db;
+  color: #fff;
 }
 .outline {
   background: transparent;
@@ -110,7 +110,7 @@ nav a:hover {
   background: transparent;
 }
 .dark {
-  background: var(--surface-elevated, #edf4e7);
+  background: var(--surface-elevated, #f1eaff);
   color: var(--ink);
 }
 .small {
@@ -181,7 +181,7 @@ p {
 .poster {
   min-height: 360px;
   border-radius: 100px 100px 8px 8px;
-  background: #d9dfcf;
+  background: #eee8f7;
   overflow: hidden;
   position: relative;
   padding: 32px;
@@ -190,7 +190,7 @@ p {
   justify-content: flex-end;
 }
 .poster:nth-child(2) {
-  background: #c9c8bc;
+  background: #f3e8f0;
   transform: translateY(45px);
   border-radius: 8px 8px 100px 8px;
 }
@@ -209,7 +209,7 @@ p {
   width: 200px;
   height: 280px;
   border-radius: 50% 50% 20% 20%;
-  background: #848e70;
+  background: #9a88b5;
   top: 35px;
   left: calc(50% - 100px);
   transform: rotate(-10deg);
@@ -220,7 +220,7 @@ p {
   width: 94px;
   height: 125px;
   border-radius: 45%;
-  background: #ede2c9;
+  background: #f2dfe8;
   top: 30px;
   left: 50px;
   box-shadow: 0 -19px 0 3px #363a2e;
@@ -231,22 +231,22 @@ p {
   width: 180px;
   height: 160px;
   border-radius: 70px 70px 0 0;
-  background: #f1f0e4;
+  background: #e6ddf2;
   top: 150px;
   left: 10px;
 }
 .poster:nth-child(2) .portrait {
-  background: #aaa78c;
+  background: #b9a8d3;
   transform: rotate(10deg);
 }
 .poster:nth-child(2) .portrait:after {
-  background: #414936;
+  background: #51445f;
 }
 .art-note {
   position: absolute;
   left: -30px;
   top: 10px;
-  background: var(--surface-elevated, #edf4e7);
+  background: var(--surface-elevated, #f1eaff);
   color: var(--ink);
   padding: 22px;
   border-radius: 8px;
@@ -273,7 +273,7 @@ p {
   margin-bottom: 0;
 }
 .band {
-  background: var(--surface-elevated, #edf4e7);
+  background: var(--surface-elevated, #f1eaff);
   color: var(--ink);
 }
 .band p {
@@ -295,11 +295,11 @@ p {
 .badge {
   display: inline-flex;
   padding: 5px 9px;
-  background: #e8ebdf;
+  background: #f1eaff;
   border-radius: 4px;
   font-size: 11px;
   letter-spacing: 0;
-  color: #4b5548;
+  color: #6531c0;
 }
 .lime {
   background: var(--lime);
@@ -309,12 +309,12 @@ p {
   color: var(--muted);
 }
 .notice {
-  border-left: 3px solid #8a9b65;
-  background: #e9eddf;
+  border-left: 3px solid #7846db;
+  background: #f1eaff;
   padding: 13px 18px;
   font-size: 13px;
   line-height: 1.6;
-  color: #45513c;
+  color: #40345c;
   margin: 22px 0;
 }
 .toolbar {
@@ -333,7 +333,7 @@ p {
 input,
 select,
 textarea {
-  border: 1px solid #cdd2c4;
+  border: 1px solid #c9c3d5;
   border-radius: 5px;
   padding: 12px;
   background: #fff;
@@ -348,7 +348,7 @@ textarea {
 input[type="checkbox"] {
   min-height: 16px;
   width: 17px;
-  accent-color: #4c6200;
+  accent-color: #7846db;
 }
 .search {
   flex: 1;
@@ -395,7 +395,7 @@ input[type="checkbox"] {
 }
 .creator-visual {
   height: 225px;
-  background: var(--tone, #dee3d0);
+  background: var(--tone, #eee8f7);
   position: relative;
   overflow: hidden;
   display: flex;
@@ -403,7 +403,7 @@ input[type="checkbox"] {
   justify-content: center;
   font-size: 76px;
   font-weight: 600;
-  color: #343f2d;
+  color: #40345c;
   border-radius: 5px;
 }
 .creator-visual:after {
@@ -532,7 +532,7 @@ input[type="checkbox"] {
   font-size: 13px;
 }
 .success {
-  color: #46621c;
+  color: #32664b;
 }
 .empty {
   padding: 60px 20px;
@@ -542,7 +542,7 @@ input[type="checkbox"] {
 .compare-bar {
   position: sticky;
   bottom: 18px;
-  background: var(--surface-elevated, #edf4e7);
+  background: var(--surface-elevated, #f1eaff);
   color: var(--ink);
   display: flex;
   justify-content: space-between;
@@ -562,7 +562,7 @@ input[type="checkbox"] {
   border: 1px solid var(--line);
 }
 .plan.featured {
-  background: var(--surface-elevated, #edf4e7);
+  background: var(--surface-elevated, #f1eaff);
   color: var(--ink);
 }
 .plan ul {
@@ -839,9 +839,9 @@ footer span {
 
 .ops-nav { display: flex; flex-wrap: wrap; gap: .65rem 1.4rem; margin: 1.5rem 0; }
 .ops-nav a { text-decoration: underline; text-underline-offset: .22em; padding-block: .45rem; }
-.ops-section { padding-block: 1.5rem; border-top: 1px solid #d8d9d0; overflow-wrap: anywhere; }
+.ops-section { padding-block: 1.5rem; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
 .ops-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 1rem; }
-.ops-row { padding: 1rem 0; border-block-end: 1px solid #d8d9d0; }
+.ops-row { padding: 1rem 0; border-block-end: 1px solid var(--line); }
 .ops-row summary { cursor: pointer; min-height: 44px; align-content: center; }
 .ops-section form { max-width: 32rem; }
 .ops-form {
@@ -887,7 +887,7 @@ footer span {
 .youtube-profile { max-width: 1200px; }
 .youtube-back { display: inline-flex; gap: .5rem; align-items: center; color: var(--muted); font-weight: 700; }
 .youtube-hero { margin-top: 1.25rem; overflow: hidden; border: 1px solid var(--line); border-radius: 1.25rem; background: var(--surface); }
-.youtube-image { display: grid; position: relative; overflow: hidden; place-items: center; background: #e9ebe3; color: #576255; }
+.youtube-image { display: grid; position: relative; overflow: hidden; place-items: center; background: #eee8f7; color: #40345c; }
 .youtube-image img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .youtube-image--banner { height: clamp(85px, 17vw, 192px); background: #222923; }
 .youtube-image--avatar { width: 6rem; aspect-ratio: 1; border-radius: 50%; }

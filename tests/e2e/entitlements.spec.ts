@@ -1,24 +1,19 @@
+import { localAccounts, localTestEnv } from "../support/local-qa.mjs";
 import { verifyAdminOtp } from "./support/admin";
 // D069: admin grants a TEST entitlement with a mandatory reason; the member sees it; revoke recovers it.
 import { qaSignupConsent } from "../support/consent-fixture.mjs";
 import { test, expect, type Page } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
-const accounts = JSON.parse(readFileSync(".accounts.local.json", "utf8"));
-const env = Object.fromEntries(
-  readFileSync(".env.local", "utf8")
-    .trim()
-    .split("\n")
-    .map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1)]),
-);
+const accounts = localAccounts();
+const env = localTestEnv();
 const sql = (q: string) =>
   execFileSync(
     "docker",
     [
       "exec",
       "-i",
-      "supabase_db_AD-Me",
+      (process.env.ADME_DB_CONTAINER ?? "supabase_db_AD-Me"),
       "psql",
       "-U",
       "postgres",
@@ -40,7 +35,7 @@ test("admin manual grant needs a reason; member sees it; revoke removes it", asy
   browser,
 }, info) => {
   expect(env.NEXT_PUBLIC_SUPABASE_URL).toMatch(
-    /^http:\/\/(127\.0\.0\.1|localhost):/,
+    /^https?:\/\/(127\.0\.0\.1|localhost):/,
   );
   const svc = createClient(
     env.NEXT_PUBLIC_SUPABASE_URL,
@@ -49,13 +44,13 @@ test("admin manual grant needs a reason; member sees it; revoke removes it", asy
   );
   const tag = `${info.project.name}${Date.now()}`;
   const acc = { email: `ent-${tag}@example.test`, password: "Ent-Brand-2026!" };
-  const uid = (
-    await svc.auth.admin.createUser({
-      ...acc,
-      email_confirm: true,
-      user_metadata: { ...qaSignupConsent, role: "brand", name: `이용권 ${tag}` },
-    })
-  ).data.user!.id;
+  const created = await svc.auth.admin.createUser({
+    ...acc,
+    email_confirm: true,
+    user_metadata: { ...qaSignupConsent, role: "brand", name: `이용권 ${tag}` },
+  });
+  expect(created.error, "isolated local QA user provisioning").toBeNull();
+  const uid = created.data.user!.id;
   sql(
     `update profiles set role = 'brand', name = '이용권 ${tag}' where id = '${uid}'`,
   );

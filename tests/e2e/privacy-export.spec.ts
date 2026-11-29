@@ -1,3 +1,4 @@
+import { createConfirmedLocalUser, localAccounts, localTestEnv } from "../support/local-qa.mjs";
 // D074 UI: a creator in a collaboration downloads their own data from settings; the brand's message, the brand's
 // account id and secret fields are absent; the access log shows the export; anonymous calls are refused.
 import { qaSignupConsent } from "../support/consent-fixture.mjs";
@@ -6,19 +7,14 @@ import { createClient } from "@supabase/supabase-js";
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { publishCreatorFixture } from "../support/local-db-fixture";
-const env = Object.fromEntries(
-  readFileSync(".env.local", "utf8")
-    .trim()
-    .split("\n")
-    .map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1)]),
-);
+const env = localTestEnv();
 test.skip(
   !/^http:\/\/(127\.0\.0\.1|localhost):/.test(
     env.NEXT_PUBLIC_SUPABASE_URL ?? "",
   ),
   "local Supabase only",
 );
-const accounts = JSON.parse(readFileSync(".accounts.local.json", "utf8"));
+const accounts = localAccounts();
 const client = () =>
   createClient(
     env.NEXT_PUBLIC_SUPABASE_URL,
@@ -34,16 +30,14 @@ test("own-data export excludes the counterparty and is logged", async ({
   const tag = randomUUID().slice(0, 8);
   const email = `adme-qa-d074ui-${tag}@example.com`,
     password = randomUUID() + "Aa!";
+  const user = await createConfirmedLocalUser(email, password, {
+    ...qaSignupConsent,
+    role: "creator",
+    name: "D074 크리에이터",
+  });
   const cdb = client();
-  const cuid = (
-    await cdb.auth.signUp({
-      email,
-      password,
-      options: {
-        data: { ...qaSignupConsent, role: "creator", name: "D074 크리에이터" },
-      },
-    })
-  ).data.user!.id;
+  expect((await cdb.auth.signInWithPassword({ email, password })).error).toBeNull();
+  const cuid = user.id;
   const cid = `user-${cuid}`;
   publishCreatorFixture(cid, cuid, {
     name: "D074 크리에이터",

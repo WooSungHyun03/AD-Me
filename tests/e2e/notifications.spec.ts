@@ -1,20 +1,15 @@
+import { localAccounts, localTestEnv } from "../support/local-qa.mjs";
 // D052 UI: live unread badge across two tabs, inbox, read cursor survives re-login.
 import { test, expect, type Page } from "@playwright/test";
 import { randomUUID } from "node:crypto";
-import { readFileSync } from "node:fs";
-const env = Object.fromEntries(
-  readFileSync(".env.local", "utf8")
-    .trim()
-    .split("\n")
-    .map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1)]),
-);
+const env = localTestEnv();
 test.skip(
   !/^http:\/\/(127\.0\.0\.1|localhost):/.test(
     env.NEXT_PUBLIC_SUPABASE_URL ?? "",
   ),
   "local Supabase only",
 );
-const accounts = JSON.parse(readFileSync(".accounts.local.json", "utf8"));
+const accounts = localAccounts();
 async function login(page: Page, who: "brand" | "creator") {
   await page.goto("/login");
   await page.getByLabel("이메일", { exact: true }).fill(accounts[who].email);
@@ -64,6 +59,10 @@ test("unread badge updates live in two tabs; read cursor persists after re-login
   const badgeB = inbox.getByTestId("unread-count");
   await expect(badgeA).toHaveText("새 알림 없음");
   await expect(badgeB).toHaveText("새 알림 없음");
+  // Start the event only after both rooms are subscribed; this proves realtime
+  // delivery instead of racing the initial websocket handshake.
+  await expect(badgeA).toHaveAttribute("data-realtime-state", "subscribed");
+  await expect(badgeB).toHaveAttribute("data-realtime-state", "subscribed");
 
   const cc = await browser.newContext();
   const cp = await cc.newPage();
@@ -114,7 +113,7 @@ test("unread badge updates live in two tabs; read cursor persists after re-login
   );
   await expect(badgeA).toHaveText("새 알림 없음", LIVE); // other tab follows the cursor
 
-  await page.getByRole("button", { name: "로그아웃" }).click();
+  await page.locator("#main").getByRole("button", { name: "로그아웃" }).click();
   await login(page, "brand");
   await expect(page.getByTestId("unread-count")).toHaveText("새 알림 없음");
   // A stale tab/retry sending an older cursor never resurrects read notifications.

@@ -6,7 +6,10 @@ import { readFileSync } from "node:fs";
 
 export default function globalSetup() {
   const url = process.env.BASE_URL || "http://localhost:3000";
-  if (!/^http:\/\/(localhost|127\.0\.0\.1):/.test(url)) return;
+  // playwright.local.config.ts uses HTTPS on loopback because Supabase Realtime
+  // needs a trusted browser origin. Restrict cleanup to loopback over either
+  // scheme so this can never mutate hosted Supabase rate windows.
+  if (!/^https?:\/\/(localhost|127\.0\.0\.1):/.test(url)) return;
   const project = /^project_id\s*=\s*"([^"]+)"/m.exec(
     readFileSync("supabase/config.toml", "utf8"),
   )?.[1];

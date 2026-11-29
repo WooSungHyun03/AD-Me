@@ -1,24 +1,19 @@
+import { localAccounts, localTestEnv } from "../support/local-qa.mjs";
 import { verifyAdminOtp } from "./support/admin";
 // D058 UI: requester files a private correction, admin answers from the queue, requester sees only their own
 // status/answer/log and appeals; another account cannot see the request.
 import { qaSignupConsent } from "../support/consent-fixture.mjs";
 import { test, expect, type Page } from "@playwright/test";
-import { createClient } from "@supabase/supabase-js";
 import { randomUUID } from "node:crypto";
-import { readFileSync } from "node:fs";
-const env = Object.fromEntries(
-  readFileSync(".env.local", "utf8")
-    .trim()
-    .split("\n")
-    .map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1)]),
-);
+import { localClient, localRuntime } from "../support/local-qa.mjs";
+const env = localTestEnv();
 test.skip(
   !/^http:\/\/(127\.0\.0\.1|localhost):/.test(
     env.NEXT_PUBLIC_SUPABASE_URL ?? "",
   ),
   "local Supabase only",
 );
-const accounts = JSON.parse(readFileSync(".accounts.local.json", "utf8"));
+const accounts = localAccounts();
 async function login(page: Page, email: string, password: string) {
   await page.goto("/login");
   await page.getByLabel("이메일", { exact: true }).fill(email);
@@ -34,15 +29,13 @@ test("private request → admin answer → requester status and appeal", async (
   // Fresh requester: the 5-requests-per-day limit applies per account.
   const email = `adme-qa-reportui-${randomUUID().slice(0, 8)}@example.com`,
     password = randomUUID() + "Aa!";
-  await createClient(
-    env.NEXT_PUBLIC_SUPABASE_URL,
-    env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
-    { auth: { persistSession: false } },
-  ).auth.signUp({
+  const created = await localClient(localRuntime().SERVICE_ROLE_KEY).auth.admin.createUser({
     email,
     password,
-    options: { data: { ...qaSignupConsent, role: "brand", name: "요청자" } },
+    email_confirm: true,
+    user_metadata: { ...qaSignupConsent, role: "brand", name: "요청자" },
   });
+  expect(created.error).toBeNull();
   await page.goto("/reports/new?creator=creator-010");
   await expect(page).toHaveURL(/login\?next=%2Freports|login\?next=\/reports/);
   await login(page, email, password);

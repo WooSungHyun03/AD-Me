@@ -1,24 +1,19 @@
+import { localAccounts, localTestEnv } from "../support/local-qa.mjs";
 // D061: brand-private checklist + memo + manual approval gate before selecting an applicant.
 // A fresh brand per run so its checklist never gates other specs.
 import { qaSignupConsent } from "../support/consent-fixture.mjs";
 import { test, expect, type Page } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
-const accounts = JSON.parse(readFileSync(".accounts.local.json", "utf8"));
-const env = Object.fromEntries(
-  readFileSync(".env.local", "utf8")
-    .trim()
-    .split("\n")
-    .map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1)]),
-);
+const accounts = localAccounts();
+const env = localTestEnv();
 const sql = (q: string) =>
   execFileSync(
     "docker",
     [
       "exec",
       "-i",
-      "supabase_db_AD-Me",
+      (process.env.ADME_DB_CONTAINER ?? "supabase_db_AD-Me"),
       "psql",
       "-U",
       "postgres",
@@ -76,10 +71,13 @@ test("selection review: checklist + approval required before accepting; memo sta
       `insert into creators(id, owner_id, published, claim_status, profile) select '${cid}', '${accounts.creator.id}', false, 'verified', jsonb_set(profile, '{is_demo}', 'false') from creators where id = 'creator-001'`,
     );
   }
-  const wasPublished = sql(
-    `select published from creators where id = '${cid}'`,
+  const prior = sql(
+    `select jsonb_build_object('published',published,'claim_status',claim_status) from creators where id = '${cid}'`,
   );
-  sql(`update creators set published = true where id = '${cid}'`);
+  const priorState = JSON.parse(prior);
+  sql(
+    `update creators set published = true, claim_status = 'verified' where id = '${cid}'`,
+  );
   const MEMO = `내부메모-${Date.now()}`;
   try {
     await login(page, acc);
@@ -166,7 +164,7 @@ test("selection review: checklist + approval required before accepting; memo sta
     sql(
       createdCreator
         ? `delete from proposals where creator_id = '${cid}'; delete from creators where id = '${cid}'`
-        : `update creators set published = ${wasPublished === "t"} where id = '${cid}'`,
+        : `update creators set published = ${priorState.published}, claim_status = '${priorState.claim_status}' where id = '${cid}'`,
     );
     await svc.auth.admin.deleteUser(uid);
   }

@@ -1,9 +1,9 @@
+import { localAccounts } from "../support/local-qa.mjs";
 import { verifyAdminOtp } from "./support/admin";
 // D046: the campaign owner rates shown recommendations with a reason; the server decides rank/version;
 // others cannot rate; the admin view refuses to claim performance on sparse data.
 import { test, expect, type Page } from "@playwright/test";
-import { readFileSync } from "node:fs";
-const accounts = JSON.parse(readFileSync(".accounts.local.json", "utf8"));
+const accounts = localAccounts();
 async function login(page: Page, acc: { email: string; password: string }) {
   await page.goto("/login");
   await page.getByLabel("이메일", { exact: true }).fill(acc.email);

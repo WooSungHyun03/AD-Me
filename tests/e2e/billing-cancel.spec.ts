@@ -1,3 +1,4 @@
+import { localTestEnv } from "../support/local-qa.mjs";
 // D068: the dashboard offers TEST cancel only on paid orders, the API refuses bad input / anonymous callers and
 // never accepts a paymentKey. Locally there is no Toss TEST secret / edge runtime, so the cancel attempt must fail
 // visibly and leave the order paid (provider cancel itself is BLOCKED and covered by tests/test-cancel.mjs on the DB side).
@@ -5,21 +6,15 @@ import { qaSignupConsent } from "../support/consent-fixture.mjs";
 import { test, expect } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
-const env = Object.fromEntries(
-  readFileSync(".env.local", "utf8")
-    .trim()
-    .split("\n")
-    .map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1)]),
-);
+const env = localTestEnv();
 const sql = (q: string) =>
   execFileSync(
     "docker",
     [
       "exec",
       "-i",
-      "supabase_db_AD-Me",
+      (process.env.ADME_DB_CONTAINER ?? "supabase_db_AD-Me"),
       "psql",
       "-U",
       "postgres",

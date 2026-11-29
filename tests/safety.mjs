@@ -266,7 +266,7 @@ const owners = [await user("brand"), await user("brand"), await user("brand")];
 const camps = [];
 for (let i = 0; i < 21; i++)
   camps.push([owners[i % 3], await campaign(owners[i % 3])]);
-const apply = ([o, camp]) =>
+const apply = ([, camp]) =>
   createRequest(C5.db, camp, C5.cid, "application", "D062 지원 속도 제한 검증입니다.");
 for (let i = 0; i < 20; i++)
   assert.equal((await apply(camps[i])).error, null, `application ${i}`);

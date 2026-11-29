@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { localAccounts } from "../support/local-qa.mjs";
 import { expect, test } from "@playwright/test";
 
 import {
@@ -90,7 +90,7 @@ for (const channel of channels) {
 test("a signed-in user can save and remove a YouTube channel", async ({
   page,
 }) => {
-  const { brand } = JSON.parse(readFileSync(".accounts.local.json", "utf8"));
+  const { brand } = localAccounts();
   await page.goto("/login");
   await page.getByLabel("이메일", { exact: true }).fill(brand.email);
   await page.getByLabel("비밀번호", { exact: true }).fill(brand.password);

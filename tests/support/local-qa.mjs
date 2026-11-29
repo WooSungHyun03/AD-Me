@@ -42,16 +42,24 @@ export function localRuntime() {
     process.env.ADME_LOCAL_QA !== "1" && !existsSync(file)
       ? ciRuntime()
       : JSON.parse(readFileSync(file, "utf8").replace(/^\uFEFF/, ""));
+  // `supabase status --output json` omits the container identifier. Resolve it
+  // from the marked local project's config so tests never fall back to a
+  // different checkout's legacy `supabase_db_AD-Me` container.
+  const projectConfig = existsSync("output/dev-a-db/supabase/config.toml")
+    ? readFileSync("output/dev-a-db/supabase/config.toml", "utf8")
+    : readFileSync("supabase/config.toml", "utf8");
+  const project = /^project_id\s*=\s*"([^\"]+)"/m.exec(projectConfig)?.[1];
+  const dbContainer = runtime.DB_CONTAINER ?? `supabase_db_${project}`;
   // Any loopback port, so an isolated replica can run beside another local stack.
   if (
     !/^http:\/\/127\.0\.0\.1:\d+$/.test(runtime.API_URL ?? "") ||
     !/@127\.0\.0\.1:\d+\//.test(runtime.DB_URL ?? "") ||
     !/^supabase_db_[A-Za-z0-9_-]+$/.test(
-      runtime.DB_CONTAINER ?? "supabase_db_dev-a-db",
+      dbContainer,
     )
   )
     throw new Error("Local QA refuses non-loopback infrastructure");
-  return runtime;
+  return { ...runtime, DB_CONTAINER: dbContainer };
 }
 // Same switch as localRuntime: the replica's accounts, or the CI stack's provisioned .accounts.local.json.
 export const isCi = () =>
@@ -68,6 +76,15 @@ export function localAccounts() {
     ),
   );
 }
+export function localTestEnv() {
+  const runtime = localRuntime();
+  return {
+    NEXT_PUBLIC_SUPABASE_URL: runtime.API_URL,
+    NEXT_PUBLIC_SUPABASE_ANON_KEY: runtime.ANON_KEY,
+    SUPABASE_SERVICE_ROLE_KEY: runtime.SERVICE_ROLE_KEY,
+    NEXT_PUBLIC_APP_URL: "https://127.0.0.1:3143",
+  };
+}
 export function localClient(key, token) {
   const runtime = localRuntime();
   return createClient(runtime.API_URL, key ?? runtime.ANON_KEY, {
@@ -76,6 +93,17 @@ export function localClient(key, token) {
       ? { headers: { Authorization: `Bearer ${token}` } }
       : undefined,
   });
+}
+export async function createConfirmedLocalUser(email, password, userMetadata) {
+  const result = await localClient(localRuntime().SERVICE_ROLE_KEY).auth.admin.createUser({
+    email,
+    password,
+    email_confirm: true,
+    user_metadata: userMetadata,
+  });
+  if (result.error || !result.data.user)
+    throw new Error("Could not create the isolated local QA account");
+  return result.data.user;
 }
 export function sql(statement) {
   return execFileSync(
@@ -145,10 +173,10 @@ export function ensureCreatorProfile(ownerId) {
     throw new Error("ensureCreatorProfile needs a local account UUID");
   const id = `user-${ownerId}`;
   const prior = sql(
-    `select jsonb_build_object('published',published,'moderation_status',moderation_status,'profile',profile) from public.creators where id='${id}';`,
+    `select jsonb_build_object('published',published,'moderation_status',moderation_status,'claim_status',claim_status,'profile',profile) from public.creators where id='${id}';`,
   );
   sql(
-    `insert into public.creators(id,owner_id,published,profile) select '${id}','${ownerId}',true,profile||'{"is_demo":false,"name":"가상 QA 크리에이터"}'::jsonb from public.creators where profile->>'is_demo'='true' order by id limit 1 on conflict(id) do update set published=true,moderation_status='allowed',profile=excluded.profile;`,
+    `insert into public.creators(id,owner_id,published,claim_status,profile) select '${id}','${ownerId}',true,'verified',profile||'{"is_demo":false,"name":"가상 QA 크리에이터"}'::jsonb from public.creators where profile->>'is_demo'='true' order by id limit 1 on conflict(id) do update set published=true,moderation_status='allowed',claim_status='verified',profile=excluded.profile;`,
   );
   // Proposals the spec creates against this profile are removed on drop, whichever path restores it.
   return { id, prior: prior || null, since: sql("select now();") };
@@ -160,7 +188,7 @@ export function dropCreatorProfile(own) {
   );
   if (own.prior)
     sql(
-      `update public.creators c set published=(p->>'published')::boolean,moderation_status=p->>'moderation_status',profile=p->'profile' from (select '${own.prior.replaceAll("'", "''")}'::jsonb p) x where c.id='${own.id}';`,
+      `update public.creators c set published=(p->>'published')::boolean,moderation_status=p->>'moderation_status',claim_status=p->>'claim_status',profile=p->'profile' from (select '${own.prior.replaceAll("'", "''")}'::jsonb p) x where c.id='${own.id}';`,
     );
   else sql(`delete from public.creators where id='${own.id}';`);
 }

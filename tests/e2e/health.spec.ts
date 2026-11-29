@@ -1,8 +1,8 @@
+import { localAccounts } from "../support/local-qa.mjs";
 import { verifyAdminOtp } from "./support/admin";
 // D086: public health reveals only {status}; connection details and usage are admin-only.
 import { test, expect, type Page } from "@playwright/test";
-import { readFileSync } from "node:fs";
-const accounts = JSON.parse(readFileSync(".accounts.local.json", "utf8"));
+const accounts = localAccounts();
 async function login(page: Page, acc: { email: string; password: string }) {
   await page.goto("/login");
   await page.getByLabel("이메일", { exact: true }).fill(acc.email);

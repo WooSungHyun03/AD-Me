@@ -1,21 +1,16 @@
+import { localAccounts, localTestEnv } from "../support/local-qa.mjs";
 // D043 UI: brand sets deadline/capacity, values persist, past deadline is refused by the server. Local Supabase only.
 import { test, expect } from "@playwright/test";
 import { randomUUID } from "node:crypto";
-import { readFileSync } from "node:fs";
 import { utcToKstInput } from "../../src/domains/campaigns/brief";
-const env = Object.fromEntries(
-  readFileSync(".env.local", "utf8")
-    .trim()
-    .split("\n")
-    .map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1)]),
-);
+const env = localTestEnv();
 test.skip(
   !/^http:\/\/(127\.0\.0\.1|localhost):/.test(
     env.NEXT_PUBLIC_SUPABASE_URL ?? "",
   ),
   "local Supabase only",
 );
-const accounts = JSON.parse(readFileSync(".accounts.local.json", "utf8"));
+const accounts = localAccounts();
 const moment = (days: number) =>
   utcToKstInput(new Date(Date.now() + days * 86_400_000).toISOString());
 

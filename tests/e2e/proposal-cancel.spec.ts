@@ -1,20 +1,15 @@
+import { localAccounts, localTestEnv } from "../support/local-qa.mjs";
 // D049 UI: the initiator withdraws a pending application; both sides see the final state and the event history.
 import { test, expect, type Page } from "@playwright/test";
 import { randomUUID } from "node:crypto";
-import { readFileSync } from "node:fs";
-const env = Object.fromEntries(
-  readFileSync(".env.local", "utf8")
-    .trim()
-    .split("\n")
-    .map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1)]),
-);
+const env = localTestEnv();
 test.skip(
   !/^http:\/\/(127\.0\.0\.1|localhost):/.test(
     env.NEXT_PUBLIC_SUPABASE_URL ?? "",
   ),
   "local Supabase only",
 );
-const accounts = JSON.parse(readFileSync(".accounts.local.json", "utf8"));
+const accounts = localAccounts();
 async function login(page: Page, who: "brand" | "creator") {
   await page.goto("/login");
   await page.getByLabel("이메일", { exact: true }).fill(accounts[who].email);

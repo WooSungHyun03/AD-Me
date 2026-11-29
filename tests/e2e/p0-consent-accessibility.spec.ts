@@ -14,9 +14,6 @@ const roleAccounts = localAccounts() as Record<
 >;
 async function audit(page: Page) {
   await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
-  await page.addScriptTag({
-    path: resolve("node_modules/axe-core/axe.min.js"),
-  });
   return page.evaluate(async () => {
     const result = await (
       window as unknown as {
@@ -46,6 +43,7 @@ test("P0 public flow axe, keyboard skip, reduced motion and 320/390/768/1440 lay
   page,
 }, info) => {
   localRuntime();
+  await page.addInitScript({ path: resolve("node_modules/axe-core/axe.min.js") });
   const paths = [
     "/",
     "/login",
@@ -72,11 +70,27 @@ test("P0 public flow axe, keyboard skip, reduced motion and 320/390/768/1440 lay
     await page.setViewportSize({ width, height: 900 });
     for (const path of ["/signup", "/privacy", "/creators", "/terms"]) {
       await page.goto(path);
+      const overflow = await page.evaluate(() => ({
+        scrollWidth: document.documentElement.scrollWidth,
+        offenders: [...document.querySelectorAll<HTMLElement>("body *")]
+          .map((element) => ({
+            tag: element.tagName,
+            className: typeof element.className === "string" ? element.className : "",
+            text: element.innerText?.slice(0, 50),
+            left: Math.round(element.getBoundingClientRect().left),
+            right: Math.round(element.getBoundingClientRect().right),
+            parent: element.parentElement ? {
+              className: element.parentElement.className,
+              width: Math.round(element.parentElement.getBoundingClientRect().width),
+              scrollWidth: element.parentElement.scrollWidth,
+            } : null,
+          }))
+          .filter((element) => element.right > innerWidth || element.left < 0)
+          .slice(0, 8),
+      }));
       expect(
-        await page.evaluate(
-          () => document.documentElement.scrollWidth <= innerWidth,
-        ),
-        `${path}@${width}`,
+        overflow.scrollWidth <= width,
+        `${path}@${width}: ${JSON.stringify(overflow)}`,
       ).toBe(true);
     }
   }
@@ -115,6 +129,7 @@ test("P0 public flow axe, keyboard skip, reduced motion and 320/390/768/1440 lay
 test("P0 own consent history, lost acknowledgement retry, optional withdrawal and form error focus", async ({
   page,
 }, info) => {
+  await page.addInitScript({ path: resolve("node_modules/axe-core/axe.min.js") });
   const actor = await createReviewBrowserCreator();
   try {
     await login(page, actor);
@@ -210,6 +225,7 @@ test("P0 authenticated brand creator and MFA admin main flows pass axe", async (
   page,
 }, info) => {
   localRuntime();
+  await page.addInitScript({ path: resolve("node_modules/axe-core/axe.min.js") });
   const results = [];
   for (const [role, paths] of Object.entries({
     brand: [
@@ -228,6 +244,18 @@ test("P0 authenticated brand creator and MFA admin main flows pass axe", async (
     admin: ["/admin", "/admin/intelligence", "/admin/reviews"],
   })) {
     await login(page, roleAccounts[role]);
+    if (info.project.name === "mobile") {
+      const menu = page.locator(".figma-mobile-menu");
+      await menu.locator("summary").click();
+      await expect(menu.getByRole("link", { name: /워크스페이스/ }).last()).toBeVisible();
+      await expect(menu.getByRole("link", { name: "로그인" })).toHaveCount(0);
+      await expect(menu.getByRole("button", { name: "로그아웃" })).toBeVisible();
+      await menu.locator("summary").click();
+    } else {
+      const accountNav = page.locator(".figma-nav-account");
+      await expect(accountNav.getByRole("link", { name: "로그인" })).toHaveCount(0);
+      await expect(accountNav.getByRole("button", { name: "로그아웃" })).toBeVisible();
+    }
     if (role === "admin") {
       await page.goto("/admin/security");
       await page

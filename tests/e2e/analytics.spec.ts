@@ -1,7 +1,7 @@
+import { localAccounts } from "../support/local-qa.mjs";
 // D006: settings opt-out round-trips; tests/analytics.mjs checks access to funnel data.
 import { test, expect, type Page } from "@playwright/test";
-import { readFileSync } from "node:fs";
-const accounts = JSON.parse(readFileSync(".accounts.local.json", "utf8"));
+const accounts = localAccounts();
 async function login(page: Page, acc: { email: string; password: string }) {
   await page.goto("/login");
   await page.getByLabel("이메일", { exact: true }).fill(acc.email);

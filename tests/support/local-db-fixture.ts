@@ -3,6 +3,7 @@
 // E2E specs that only need "a published creator" use these helpers instead of direct
 // inserts that the current publication guard (42501) correctly refuses.
 import { execFileSync } from "node:child_process";
+import { localRuntime } from "./local-qa.mjs";
 
 export function ownerSql(query: string) {
   return execFileSync(
@@ -10,7 +11,7 @@ export function ownerSql(query: string) {
     [
       "exec",
       "-i",
-      "supabase_db_AD-Me",
+      localRuntime().DB_CONTAINER,
       "psql",
       "-U",
       "postgres",

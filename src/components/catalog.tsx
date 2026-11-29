@@ -345,7 +345,7 @@ export function Catalog({
                   <div
                     className="creator-visual"
                     style={{
-                      background: ["#dce1cd", "#e7dfcf", "#d5dddb", "#e2d7cf"][
+                      background: ["#eee8f7", "#f3e8f0", "#e7e4f2", "#eadff1"][
                         i % 4
                       ],
                     }}

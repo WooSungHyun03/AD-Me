@@ -67,6 +67,9 @@ config = config
     'additional_redirect_urls = ["https://127.0.0.1:3143/auth/confirm"]',
   )
   .replace(/^email_sent = \d+$/m, "email_sent = 1000")
+  // One disposable test account is reused across 230 desktop/mobile cases.
+  // Keep production defaults untouched while avoiding local test exhaustion.
+  .replace(/^sign_in_sign_ups = \d+$/m, "sign_in_sign_ups = 1000")
   .replace(
     /(\[auth\.email\][\s\S]*?)enable_confirmations = false/,
     "$1enable_confirmations = true",
@@ -95,11 +98,13 @@ for (const directory of ["migrations", "templates"]) {
 }
 copyFileSync("supabase/seed.sql", `${workdir}/supabase/seed.sql`);
 cli(
-  `start --workdir ${workdir} -x realtime,imgproxy,postgres-meta,studio,edge-runtime,logflare,vector,supavisor`,
+  `start --workdir ${workdir} -x imgproxy,postgres-meta,studio,edge-runtime,logflare,vector,supavisor`,
 );
 cli(`db reset --local --workdir ${workdir} --yes`);
 const status = cli(`status --workdir ${workdir} --output json`);
 writeFileSync(`${workdir}/runtime.local.json`, status);
+const project = /^project_id\s*=\s*"([^"]+)"/m.exec(config)?.[1];
+const dbContainer = `supabase_db_${project}`;
 const openssl =
   process.platform === "win32" &&
   existsSync("C:/Program Files/Git/usr/bin/openssl.exe")
@@ -139,6 +144,14 @@ if (fixtures.status !== 0)
   throw new Error(
     "Local QA fixture preparation failed. No hosted account was accessed.",
   );
+// This fixture runs only after its active local source policy exists.
+const youtubeFixture = spawnSync(
+  "docker",
+  ["exec", "-i", dbContainer, "psql", "-U", "postgres", "-d", "postgres", "-v", "ON_ERROR_STOP=1"],
+  { input: readFileSync("tests/setup-local-youtube-fixture.sql"), stdio: ["pipe", "inherit", "inherit"] },
+);
+if (youtubeFixture.status !== 0)
+  throw new Error("Local YouTube E2E fixture setup failed; hosted databases were not touched.");
 console.log(
   `Prepared isolated local Supabase, ${readdirSync("supabase/migrations").filter((name) => name.endsWith(".sql")).length} local migrations, Mailpit and TLS. Private runtime files remain under ${resolve(workdir)}.`,
 );

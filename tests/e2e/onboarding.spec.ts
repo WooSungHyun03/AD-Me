@@ -1,16 +1,12 @@
+import { localTestEnv } from "../support/local-qa.mjs";
 // D011: role-specific onboarding steps derived from DB rows only — progress survives an interrupted
 // signup and re-login, finishing a step updates the checklist, and a user can never grant itself a role.
 import { qaSignupConsent } from "../support/consent-fixture.mjs";
+import { createConfirmedLocalUser } from "../support/local-qa.mjs";
 import { test, expect, type Page } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 import { randomUUID } from "node:crypto";
-import { readFileSync } from "node:fs";
-const env = Object.fromEntries(
-  readFileSync(".env.local", "utf8")
-    .trim()
-    .split("\n")
-    .map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1)]),
-);
+const env = localTestEnv();
 test.skip(
   !/^http:\/\/(127\.0\.0\.1|localhost):/.test(
     env.NEXT_PUBLIC_SUPABASE_URL ?? "",
@@ -29,13 +25,13 @@ async function signup(role: string, name = "온보딩 검증") {
   const email = `adme-qa-onboard-${randomUUID().slice(0, 8)}@example.com`,
     password = randomUUID() + "Aa!";
   const db = anon();
-  const r = await db.auth.signUp({
-    email,
-    password,
-    options: { data: { ...qaSignupConsent, role, name } },
+  const user = await createConfirmedLocalUser(email, password, {
+    ...qaSignupConsent,
+    role,
+    name,
   });
-  expect(r.error).toBeNull();
-  return { db, email, password, id: r.data.user!.id };
+  expect((await db.auth.signInWithPassword({ email, password })).error).toBeNull();
+  return { db, email, password, id: user.id };
 }
 async function login(page: Page, email: string, password: string) {
   await page.goto("/login");

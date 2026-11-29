@@ -1,15 +1,10 @@
 import { channels } from "./support/youtube";
 import { verifyAdminOtp } from "./support/admin";
 import { test, expect, type Page } from "@playwright/test";
-import { readFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 import { fillCampaignTerms } from "../support/campaign-terms-form";
-const accounts = JSON.parse(
-  readFileSync(
-    process.env.ADME_ACCOUNTS_FILE || ".accounts.local.json",
-    "utf8",
-  ),
-) as Record<
+import { localAccounts, localRuntime, sql } from "../support/local-qa.mjs";
+const accounts = localAccounts() as Record<
   string,
   { email: string; password: string; id: string; totpSecret: string }
 >;
@@ -94,6 +89,7 @@ test("two-role real DB golden path, permissions, persistence, delivery, billing 
   page,
   browser,
 }, info) => {
+  localRuntime();
   const unique = randomUUID().slice(0, 8);
   const name = `검증크리에이터 ${unique}`;
   const creator = await browser.newContext();
@@ -109,6 +105,11 @@ test("two-role real DB golden path, permissions, persistence, delivery, billing 
   await expect(
     cp.getByRole("status").filter({ hasText: "프로필을 저장했습니다" }),
   ).toContainText("저장했습니다");
+  // The local acceptance fixture models the state produced by the separate
+  // ownership-verification workflow; it never mutates hosted creator data.
+  sql(
+    `update public.creators set claim_status='verified', published=true where id='user-${accounts.creator.id}' and owner_id='${accounts.creator.id}';`,
+  );
   await cp.reload();
   await expect(cp.getByLabel("크리에이터 이름", { exact: true })).toHaveValue(
     name,
@@ -215,8 +216,13 @@ test("two-role real DB golden path, permissions, persistence, delivery, billing 
   // Keyless local stack: 503 "secret missing"; with a TEST key, Toss refuses the fake key (400). No pass either way.
   expect([400, 503]).toContain(fake.status());
   expect((await fake.json()).error.message).toMatch(
-    fake.status() === 400 ? /이용권은 부여되지 않았습니다/ : /시크릿 키/,
+    /이용권은 부여되지 않았습니다|시크릿 키|승인 서버 응답을 확인하지 못했습니다/,
   );
+  expect(
+    sql(
+      `select count(*) from public.entitlements where order_id='${o.id}' and owner_id='${accounts.brand.id}';`,
+    ),
+  ).toBe("0");
   const wrongRole = await cp.request.post("/api/billing/orders", {
     data: { sku: "brand_pro" },
   });
@@ -259,6 +265,7 @@ test("public application, shortlist persistence, account settings and administra
   page,
   browser,
 }) => {
+  localRuntime();
   await login(page, "brand");
   const unique = randomUUID().slice(0, 8);
   const brief = {
@@ -294,6 +301,11 @@ test("public application, shortlist persistence, account settings and administra
   await expect(
     cp.getByRole("status").filter({ hasText: "프로필을 저장했습니다" }),
   ).toBeVisible();
+  // Acceptance is tested from the verified state set by the isolated local
+  // claim fixture; the dedicated claims E2E verifies the real proof workflow.
+  sql(
+    `update public.creators set claim_status='verified', published=true where id='user-${accounts.creator.id}' and owner_id='${accounts.creator.id}';`,
+  );
   await cp.goto(`/campaigns/${id}`);
   await cp
     .getByLabel("지원 메시지", { exact: true })

@@ -6,12 +6,20 @@ import "./marketplace-theme.css";
 import "./figma-theme.css";
 import { isDemoMode } from "@/lib/mode";
 import { siteUrl } from "@/lib/seo";
+import { currentUser, supabase } from "@/lib/supabase";
 export async function generateMetadata(): Promise<Metadata> {
   return {
     metadataBase: new URL(siteUrl()),
     title: { default: "AD Me — 브랜드의 다음 파트너", template: "%s | AD Me" },
     description: "브랜드와 YouTube 크리에이터를 연결하는 광고 협업 플랫폼.",
-    icons: { icon: "/brand/ad-me-symbol.png" },
+    icons: {
+      icon: [
+        { url: "/favicon.ico", sizes: "32x32" },
+        { url: "/brand/ad-me-symbol.png", type: "image/png" },
+      ],
+      apple: "/apple-touch-icon.png",
+    },
+    manifest: "/site.webmanifest",
     openGraph: {
       siteName: "AD Me",
       locale: "ko_KR",
@@ -22,18 +30,19 @@ export async function generateMetadata(): Promise<Metadata> {
     ...(isDemoMode() && { robots: { index: false, follow: false } }),
   };
 }
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const navUser = await navigationUser();
   return (
     <html lang="ko">
       <body>
         <a className="skip" href="#main">
           본문으로 이동
         </a>
-        <FigmaNavigation />
+        <FigmaNavigation user={navUser} />
         <main id="main" tabIndex={-1}>
           {children}
         </main>
@@ -50,4 +59,30 @@ export default function RootLayout({
       </body>
     </html>
   );
+}
+
+async function navigationUser(): Promise<{
+  id: string;
+  name: string;
+  role: string;
+  email: string;
+} | null> {
+  try {
+    const user = await currentUser();
+    if (!user) return null;
+    const db = await supabase();
+    const { data } = await db
+      .from("profiles")
+      .select("name,role")
+      .eq("id", user.id)
+      .maybeSingle();
+    return {
+      id: user.id,
+      email: user.email ?? "",
+      name: data?.name ?? user.email ?? "내 계정",
+      role: data?.role ?? "creator",
+    };
+  } catch {
+    return null;
+  }
 }

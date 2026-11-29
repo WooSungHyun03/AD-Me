@@ -1,24 +1,18 @@
+import { createConfirmedLocalUser, localAccounts, localTestEnv } from "../support/local-qa.mjs";
 // D050 UI: a brand proposes collaboration terms, the creator sees them as unconfirmed and agrees; a later
 // one-sided change keeps the agreed terms until the other party accepts; outsiders get 404.
 import { qaSignupConsent } from "../support/consent-fixture.mjs";
 import { ownerSql } from "../support/local-db-fixture";
 import { test, expect, type Page } from "@playwright/test";
-import { createClient } from "@supabase/supabase-js";
 import { randomUUID } from "node:crypto";
-import { readFileSync } from "node:fs";
-const env = Object.fromEntries(
-  readFileSync(".env.local", "utf8")
-    .trim()
-    .split("\n")
-    .map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1)]),
-);
+const env = localTestEnv();
 test.skip(
   !/^http:\/\/(127\.0\.0\.1|localhost):/.test(
     env.NEXT_PUBLIC_SUPABASE_URL ?? "",
   ),
   "local Supabase only",
 );
-const accounts = JSON.parse(readFileSync(".accounts.local.json", "utf8"));
+const accounts = localAccounts();
 async function login(page: Page, email: string, password: string) {
   await page.goto("/login");
   await page.getByLabel("이메일", { exact: true }).fill(email);
@@ -34,16 +28,12 @@ test("terms: proposal needs the other party; agreed terms survive a new one-side
   // Fixture: a fresh creator account and an accepted collaboration with the QA brand (owner SQL).
   const email = `adme-qa-d050ui-${randomUUID().slice(0, 8)}@example.com`,
     password = randomUUID() + "Aa!";
-  const su = await createClient(
-    env.NEXT_PUBLIC_SUPABASE_URL,
-    env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
-    { auth: { persistSession: false } },
-  ).auth.signUp({
-    email,
-    password,
-    options: { data: { ...qaSignupConsent, role: "creator", name: "조건 UI" } },
+  const creator = await createConfirmedLocalUser(email, password, {
+    ...qaSignupConsent,
+    role: "creator",
+    name: "조건 UI",
   });
-  const creatorUser = su.data.user!.id,
+  const creatorUser = creator.id,
     creatorId = `user-${creatorUser}`,
     campaign = randomUUID(),
     proposal = randomUUID();

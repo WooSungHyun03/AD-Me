@@ -22,7 +22,7 @@ export function PricingPlans({ test }: { test: TestCatalog }) {
           </div>
           <div className="pricing-free">
             <div>
-              <h2>무료 베타</h2>
+              <h2>기본 이용</h2>
               <strong>0원</strong>
             </div>
             <ul>

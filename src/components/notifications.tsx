@@ -14,6 +14,7 @@ export function NotificationBadge({
   initial: number;
 }) {
   const [unread, setUnread] = useState(initial);
+  const [realtimeState, setRealtimeState] = useState("connecting");
   const refresh = useCallback(async () => {
     try {
       const res = await fetch("/api/notifications", { cache: "no-store" });
@@ -28,34 +29,68 @@ export function NotificationBadge({
     const db = url && key ? createBrowserClient(url, key) : null;
     let channel: ReturnType<NonNullable<typeof db>["channel"]> | null = null;
     let stopped = false;
+    let subscriptionTimeout: number | undefined;
     // Attach the user's token before subscribing; otherwise RLS treats the socket as anon and drops events.
-    db?.auth.getSession().then(async ({ data }) => {
-      if (stopped || !data.session) return;
-      await db.realtime.setAuth(data.session.access_token);
-      channel = db
-        .channel(`notifications-${userId}`)
-        .on(
-          "postgres_changes",
-          {
-            event: "INSERT",
-            schema: "public",
-            table: "notifications",
-            filter: `user_id=eq.${userId}`,
-          },
-          refresh,
-        )
-        .on(
-          "postgres_changes",
-          {
-            event: "*",
-            schema: "public",
-            table: "notification_cursors",
-            filter: `user_id=eq.${userId}`,
-          },
-          refresh,
-        )
-        .subscribe();
-    });
+    // If storage/session restore fails, keep the server-checked poll as a visible fallback.
+    if (!db)
+      queueMicrotask(() => {
+        if (!stopped) setRealtimeState("polling");
+      });
+    else {
+      subscriptionTimeout = window.setTimeout(() => {
+        if (!stopped) setRealtimeState("polling");
+      }, 5_000);
+      void (async () => {
+        try {
+          const { data, error } = await db.auth.getSession();
+          if (stopped) return;
+          if (error || !data.session) {
+            setRealtimeState("polling");
+            return;
+          }
+          await db.realtime.setAuth(data.session.access_token);
+          if (stopped) return;
+          channel = db
+            .channel(`notifications-${userId}`)
+            .on(
+              "postgres_changes",
+              {
+                event: "INSERT",
+                schema: "public",
+                table: "notifications",
+                filter: `user_id=eq.${userId}`,
+              },
+              refresh,
+            )
+            .on(
+              "postgres_changes",
+              {
+                event: "*",
+                schema: "public",
+                table: "notification_cursors",
+                filter: `user_id=eq.${userId}`,
+              },
+              refresh,
+            )
+            .subscribe((status) => {
+              if (stopped) return;
+              setRealtimeState(
+                status === "SUBSCRIBED"
+                  ? "subscribed"
+                  : status === "CHANNEL_ERROR" ||
+                      status === "TIMED_OUT" ||
+                      status === "CLOSED"
+                    ? "polling"
+                    : "connecting",
+              );
+            });
+        } catch {
+          if (!stopped) setRealtimeState("polling");
+        } finally {
+          if (subscriptionTimeout) window.clearTimeout(subscriptionTimeout);
+        }
+      })();
+    }
     const timer = setInterval(refresh, POLL_MS); // fallback when realtime is unavailable
     const onVisible = () => document.visibilityState === "visible" && refresh();
     document.addEventListener("visibilitychange", onVisible);
@@ -65,13 +100,14 @@ export function NotificationBadge({
       document.removeEventListener("visibilitychange", onVisible);
       window.removeEventListener(REFRESH, refresh);
       stopped = true;
+      if (subscriptionTimeout) window.clearTimeout(subscriptionTimeout);
       if (channel) db?.removeChannel(channel);
     };
   }, [userId, refresh]);
   return (
     <Link href="/notifications" className="button outline small">
       알림함{" "}
-      <span data-testid="unread-count" aria-live="polite">
+      <span data-testid="unread-count" data-realtime-state={realtimeState} aria-live="polite">
         {unread > 0
           ? `${unread > 99 ? "99+" : unread}개 안 읽음`
           : "새 알림 없음"}

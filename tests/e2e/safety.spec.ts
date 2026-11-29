@@ -1,3 +1,4 @@
+import { createConfirmedLocalUser, localAccounts, localTestEnv } from "../support/local-qa.mjs";
 import { verifyAdminOtp } from "./support/admin";
 // D062 UI: creator blocks a brand from the collaboration card (two-step, no dialog); the brand can no longer
 // message; unblock from settings. Admin applies a temporary restriction from the report queue; the restricted
@@ -6,21 +7,15 @@ import { qaSignupConsent } from "../support/consent-fixture.mjs";
 import { test, expect, type Page } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 import { randomUUID } from "node:crypto";
-import { readFileSync } from "node:fs";
 import { publishCreatorFixture } from "../support/local-db-fixture";
-const env = Object.fromEntries(
-  readFileSync(".env.local", "utf8")
-    .trim()
-    .split("\n")
-    .map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1)]),
-);
+const env = localTestEnv();
 test.skip(
   !/^http:\/\/(127\.0\.0\.1|localhost):/.test(
     env.NEXT_PUBLIC_SUPABASE_URL ?? "",
   ),
   "local Supabase only",
 );
-const accounts = JSON.parse(readFileSync(".accounts.local.json", "utf8"));
+const accounts = localAccounts();
 const client = () =>
   createClient(
     env.NEXT_PUBLIC_SUPABASE_URL,
@@ -38,19 +33,13 @@ async function fresh(role: "brand" | "creator") {
   const email = `adme-qa-d062ui-${randomUUID().slice(0, 8)}@example.com`,
     password = randomUUID() + "Aa!";
   const db = client();
-  const id = (
-    await db.auth.signUp({
-      email,
-      password,
-      options: {
-        data: {
-          ...qaSignupConsent,
-          role,
-          name: role === "brand" ? "D062 브랜드" : "D062 크리에이터",
-        },
-      },
-    })
-  ).data.user!.id;
+  const user = await createConfirmedLocalUser(email, password, {
+    ...qaSignupConsent,
+    role,
+    name: role === "brand" ? "D062 브랜드" : "D062 크리에이터",
+  });
+  expect((await db.auth.signInWithPassword({ email, password })).error).toBeNull();
+  const id = user.id;
   if (role === "creator")
     publishCreatorFixture(`user-${id}`, id, {
       name: "D062 크리에이터",

@@ -1,20 +1,20 @@
 "use client";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { DeliveryPage } from "@/lib/deliverables";
 class DeliveryFailure extends Error {}
-function DeclarationFields() {
+function DeclarationFields({ disabled }: { disabled: boolean }) {
   return (
     <>
       <label className="field">
         광고 표시 상태
-        <select name="declaration" aria-label="광고 표시 상태">
+        <select name="declaration" aria-label="광고 표시 상태" disabled={disabled}>
           <option value="marked">경제적 이해관계 표시를 확인했습니다</option>
           <option value="not_applicable">광고 표시 대상이 아닙니다</option>
         </select>
       </label>
       <label>
-        <input type="checkbox" name="confirmed" required /> 현재 제출본의 표시
+        <input type="checkbox" name="confirmed" required disabled={disabled} /> 현재 제출본의 표시
         상태를 직접 확인했습니다.
       </label>
     </>
@@ -26,7 +26,12 @@ export function DeliveryWorkflow({ data }: { data: DeliveryPage }) {
     retry = useRef<{ signature: string; key: string } | null>(null);
   const [pending, setPending] = useState(false),
     [message, setMessage] = useState(""),
-    [checked, setChecked] = useState(false);
+    [checked, setChecked] = useState(false),
+    [hydrated, setHydrated] = useState(false);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setHydrated(true), 0);
+    return () => window.clearTimeout(timer);
+  }, []);
   async function send(
     path: string,
     method: string,
@@ -68,6 +73,24 @@ export function DeliveryWorkflow({ data }: { data: DeliveryPage }) {
       setPending(false);
     }
   }
+  function review(
+    action: "revision_requested" | "completed",
+    form: HTMLFormElement | null,
+  ) {
+    if (!form || !form.reportValidity()) return;
+    const f = new FormData(form);
+    void send(
+      "/api/proposals",
+      "PATCH",
+      {
+        ...shared,
+        action,
+        reviewNote: f.get("reviewNote"),
+        advertisingChecked: checked,
+      },
+      true,
+    );
+  }
   const active = data.active,
     shared = {
       id: data.proposalId,
@@ -75,7 +98,7 @@ export function DeliveryWorkflow({ data }: { data: DeliveryPage }) {
       expectedVersion: data.roomRevision,
     };
   return (
-    <div className="form-stack">
+    <div className="form-stack" aria-busy={!hydrated || pending}>
       {data.legacyCompleted && (
         <p className="notice">
           이전 협업에서 완료된 기록입니다. 제출본별 광고 표시 확인과 검토 근거는
@@ -139,7 +162,7 @@ export function DeliveryWorkflow({ data }: { data: DeliveryPage }) {
               name="body"
               required
               maxLength={3000}
-              disabled={pending}
+              disabled={!hydrated || pending}
             />
           </label>
           <label className="field">
@@ -149,12 +172,12 @@ export function DeliveryWorkflow({ data }: { data: DeliveryPage }) {
               type="url"
               required
               maxLength={1000}
-              disabled={pending}
+              disabled={!hydrated || pending}
               placeholder="https://"
             />
           </label>
-          <DeclarationFields />
-          <button className="button primary" disabled={pending}>
+          <DeclarationFields disabled={!hydrated || pending} />
+          <button className="button primary" disabled={!hydrated || pending}>
             새 제출본 저장
           </button>
         </form>
@@ -180,8 +203,8 @@ export function DeliveryWorkflow({ data }: { data: DeliveryPage }) {
           }}
         >
           <h2>이전 제출본 표시 확인</h2>
-          <DeclarationFields />
-          <button className="button outline" disabled={pending}>
+          <DeclarationFields disabled={!hydrated || pending} />
+          <button className="button outline" disabled={!hydrated || pending}>
             현재 제출본 표시 확인 저장
           </button>
         </form>
@@ -189,7 +212,7 @@ export function DeliveryWorkflow({ data }: { data: DeliveryPage }) {
       {data.canSubmit && active?.url && (
         <button
           className="button primary"
-          disabled={pending}
+          disabled={!hydrated || pending}
           onClick={() =>
             void send(
               "/api/proposals",
@@ -211,27 +234,6 @@ export function DeliveryWorkflow({ data }: { data: DeliveryPage }) {
         <form
           className="panel form-stack"
           data-testid="delivery-review-form"
-          onSubmit={(e) => {
-            e.preventDefault();
-            const action =
-              (e.nativeEvent as SubmitEvent).submitter instanceof
-              HTMLButtonElement
-                ? ((e.nativeEvent as SubmitEvent)
-                    .submitter as HTMLButtonElement)
-                : null;
-            const f = new FormData(e.currentTarget);
-            void send(
-              "/api/proposals",
-              "PATCH",
-              {
-                ...shared,
-                action: action?.value,
-                reviewNote: f.get("reviewNote"),
-                advertisingChecked: checked,
-              },
-              true,
-            );
-          }}
         >
           <h2>버전 {active.version} 검토</h2>
           <label className="field">
@@ -241,7 +243,7 @@ export function DeliveryWorkflow({ data }: { data: DeliveryPage }) {
               required
               minLength={10}
               maxLength={2000}
-              disabled={pending}
+              disabled={!hydrated || pending}
             />
           </label>
           <label>
@@ -255,22 +257,27 @@ export function DeliveryWorkflow({ data }: { data: DeliveryPage }) {
           </label>
           <div className="inline">
             <button
+              type="button"
               className="button outline"
-              value="revision_requested"
               disabled={pending}
+              onClick={(event) =>
+                review("revision_requested", event.currentTarget.form)
+              }
             >
               수정 요청
             </button>
             <button
+              type="button"
               className="button primary"
-              value="completed"
               disabled={
+                !hydrated ||
                 pending ||
                 !checked ||
                 !active.attestation ||
                 !active.url ||
                 data.needsNewVersion
               }
+              onClick={(event) => review("completed", event.currentTarget.form)}
             >
               현재 버전 검토 승인
             </button>
@@ -280,7 +287,7 @@ export function DeliveryWorkflow({ data }: { data: DeliveryPage }) {
       <p role="status">{message}</p>
       <button
         className="button ghost small"
-        disabled={pending}
+        disabled={!hydrated || pending}
         onClick={() => router.refresh()}
       >
         최신 상태 새로고침

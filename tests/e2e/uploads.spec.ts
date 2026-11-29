@@ -1,3 +1,4 @@
+import { createConfirmedLocalUser, localAccounts, localTestEnv } from "../support/local-qa.mjs";
 // D027 UI: a creator uploads a portfolio file from settings; a disguised file is refused; the owner downloads
 // through a short signed URL; other accounts and anonymous calls get nothing; delete removes access.
 import { qaSignupConsent } from "../support/consent-fixture.mjs";
@@ -5,19 +6,14 @@ import { test, expect, type Page } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
-const env = Object.fromEntries(
-  readFileSync(".env.local", "utf8")
-    .trim()
-    .split("\n")
-    .map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1)]),
-);
+const env = localTestEnv();
 test.skip(
   !/^http:\/\/(127\.0\.0\.1|localhost):/.test(
     env.NEXT_PUBLIC_SUPABASE_URL ?? "",
   ),
   "local Supabase only",
 );
-const accounts = JSON.parse(readFileSync(".accounts.local.json", "utf8"));
+const accounts = localAccounts();
 async function login(page: Page, email: string, password: string) {
   await page.goto("/login");
   await page.getByLabel("이메일", { exact: true }).fill(email);
@@ -37,16 +33,10 @@ test("private portfolio upload, download, isolation and delete", async ({
   expect((await request.post("/api/uploads")).status()).toBe(401);
   const email = `adme-qa-d027ui-${randomUUID().slice(0, 8)}@example.com`,
     password = randomUUID() + "Aa!";
-  await createClient(
-    env.NEXT_PUBLIC_SUPABASE_URL,
-    env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
-    { auth: { persistSession: false } },
-  ).auth.signUp({
-    email,
-    password,
-    options: {
-      data: { ...qaSignupConsent, role: "creator", name: "D027 크리에이터" },
-    },
+  await createConfirmedLocalUser(email, password, {
+    ...qaSignupConsent,
+    role: "creator",
+    name: "D027 크리에이터",
   });
   await login(page, email, password);
   await page.goto("/settings");
