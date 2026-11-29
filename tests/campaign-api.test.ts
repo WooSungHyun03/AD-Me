@@ -56,12 +56,11 @@ beforeEach(() => {
   db.insert.mockReturnValue({
     select: () => ({ single: async () => ({ data: { id }, error: null }) }),
   });
+  // PATCH filters by id only; RLS limits the update to the owner or a linked team member.
   db.update.mockReturnValue({
     eq: () => ({
-      eq: () => ({
-        select: () => ({
-          maybeSingle: async () => ({ data: { id }, error: null }),
-        }),
+      select: () => ({
+        maybeSingle: async () => ({ data: { id }, error: null }),
       }),
     }),
   });

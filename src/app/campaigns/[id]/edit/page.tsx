@@ -1,6 +1,15 @@
 import { notFound, redirect } from "next/navigation";
 import { currentUser, supabase } from "@/lib/supabase";
 import { CampaignForm } from "@/components/campaign-form";
+import { teamPageSchema } from "@/lib/teams";
+
+async function isTeamMember(teamId: string | null) {
+  if (!teamId) return false;
+  const { data, error } = await (await supabase()).rpc("team_page");
+  if (error) return false;
+  const teams = teamPageSchema.safeParse(data);
+  return teams.success && teams.data.some((t) => t.id === teamId);
+}
 export default async function Edit({
   params,
 }: {
@@ -12,11 +21,15 @@ export default async function Edit({
   const db = await supabase();
   const { data } = await db
     .from("campaigns")
-    .select("id,brief,status,recruit_until,capacity")
+    .select("id,brief,status,recruit_until,capacity,owner_id,team_id")
     .eq("id", id)
-    .eq("owner_id", user.id)
-    .single();
-  if (!data) notFound();
+    .maybeSingle();
+  // Published campaigns are readable by everyone; only the owner or a member of the linked team may edit.
+  if (
+    !data ||
+    (data.owner_id !== user.id && !(await isTeamMember(data.team_id)))
+  )
+    notFound();
   return (
     <section className="wrap">
       <span className="eyebrow">Refine your brief</span>

@@ -56,6 +56,11 @@ const command = z.discriminatedUnion("action", [
     role,
   }),
   z.strictObject({
+    action: z.literal("link"),
+    campaignId: z.uuid(),
+    teamId: z.uuid().nullable(),
+  }),
+  z.strictObject({
     action: z.literal("revoke"),
     teamId: z.uuid(),
     inviteId: z.uuid(),
@@ -70,7 +75,23 @@ export const GET = apiRoute("teams.get", async () => {
   if (error) refuse(error, {}, "팀 정보를 불러오지 못했습니다.");
   const parsed = teamPageSchema.safeParse(data);
   if (!parsed.success) fail("팀 정보를 확인하지 못했습니다.", 503);
-  return response({ teams: parsed.data });
+  // The owner's own campaigns, for the link picker (RLS also returns team and published rows, so filter by owner).
+  const own = await c.db
+    .from("campaigns")
+    .select("id,brief,team_id")
+    .eq("owner_id", c.user.id)
+    .eq("is_demo", false)
+    .order("created_at", { ascending: false })
+    .limit(100);
+  if (own.error) refuse(own.error, {}, "팀 정보를 불러오지 못했습니다.");
+  return response({
+    teams: parsed.data,
+    campaigns: own.data.map((row) => ({
+      id: row.id,
+      title: String(row.brief?.title ?? "").trim() || "제목 없음",
+      teamId: row.team_id,
+    })),
+  });
 });
 
 export const POST = apiRoute("teams.command", async (req) => {
@@ -149,6 +170,19 @@ export const POST = apiRoute("teams.command", async (req) => {
             "팀에는 관리자가 한 명 이상 있어야 합니다. 다른 구성원을 먼저 관리자로 지정해주세요.",
         },
         "역할을 바꾸지 못했습니다.",
+      );
+    return response({ ok: true });
+  }
+  if (p.action === "link") {
+    const { error } = await c.db.rpc("team_link_campaign", {
+      p_campaign: p.campaignId,
+      p_team: p.teamId,
+    });
+    if (error)
+      refuse(
+        error,
+        { PT404: "내 캠페인과 내가 속한 팀만 연결할 수 있습니다." },
+        "캠페인 공유를 변경하지 못했습니다.",
       );
     return response({ ok: true });
   }

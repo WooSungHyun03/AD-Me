@@ -22,7 +22,7 @@ async function login(page: Page, u: { email: string; password: string }) {
   await page.getByRole("button", { name: "로그인", exact: true }).click();
 }
 
-test("D071 free team: create, email-bound invite through sign-in, last-admin rule and leave", async ({
+test("D071 free team: create, email-bound invite through sign-in, shared campaign editing, last-admin rule and leave", async ({
   page,
   browser,
   baseURL,
@@ -33,6 +33,7 @@ test("D071 free team: create, email-bound invite through sign-in, last-admin rul
     baseURL,
     viewport: info.project.use.viewport,
   });
+  let campaignId = "";
   try {
     await page.goto("/login?next=/settings");
     await login(page, lead);
@@ -44,7 +45,9 @@ test("D071 free team: create, email-bound invite through sign-in, last-admin rul
       "D071 에이전시 팀을 만들었습니다",
     );
     const team = panel.getByTestId("team");
-    await expect(team.getByRole("heading")).toContainText("내 역할 관리자");
+    await expect(team.getByRole("heading", { level: 3 })).toContainText(
+      "내 역할 관리자",
+    );
 
     await team.getByLabel("초대할 이메일").fill(staff.email);
     await team.getByRole("button", { name: "초대 링크 만들기" }).click();
@@ -76,6 +79,45 @@ test("D071 free team: create, email-bound invite through sign-in, last-admin rul
     await expect(
       team.getByRole("list", { name: "D071 에이전시 구성원" }),
     ).toContainText("D071 담당자 · 구성원");
+    // The owner shares a campaign; the teammate edits it from the team list. Owner stays the lead.
+    const made = await page.request.post("/api/campaigns", {
+      data: {
+        title: "D071 공유 캠페인",
+        product: "QA",
+        category: "뷰티",
+        vibes: ["자연스러움"],
+        format: "숏폼",
+        platforms: ["youtube"],
+        budget_krw: 1000000,
+        target_audience: "20대",
+        goal: "팀 공동 편집 검증",
+        status: "draft",
+      },
+    });
+    expect(made.status()).toBe(201);
+    campaignId = (await made.json()).id;
+    await page.reload();
+    await team.getByLabel("공유할 내 캠페인").selectOption({
+      label: "D071 공유 캠페인",
+    });
+    await team.getByRole("button", { name: "팀에 공유" }).click();
+    await expect(panel.getByRole("status")).toContainText(
+      "D071 공유 캠페인 캠페인을 D071 에이전시 팀에 공유했습니다",
+    );
+    await joiner.goto("/settings");
+    await joiner
+      .getByRole("list", { name: "D071 에이전시 캠페인" })
+      .getByRole("link", { name: "D071 공유 캠페인" })
+      .click();
+    await expect(joiner).toHaveURL(`/campaigns/${campaignId}/edit`);
+    await joiner.getByLabel("캠페인 이름").fill("D071 팀원이 고친 캠페인");
+    await joiner.getByRole("button", { name: "캠페인 저장 →" }).click();
+    await expect(joiner).toHaveURL(`/campaigns/${campaignId}`);
+    await page.reload();
+    await expect(
+      team.getByRole("list", { name: "D071 에이전시 캠페인" }),
+    ).toContainText("D071 팀원이 고친 캠페인");
+
     await team.getByRole("button", { name: "팀 나가기" }).click();
     await expect(panel.getByRole("alert")).toContainText(
       "마지막 관리자는 나갈 수 없습니다",
@@ -110,7 +152,9 @@ test("D071 free team: create, email-bound invite through sign-in, last-admin rul
 
     await joiner.goto("/settings");
     const mine = joiner.getByTestId("team");
-    await expect(mine.getByRole("heading")).toContainText("내 역할 구성원");
+    await expect(mine.getByRole("heading", { level: 3 })).toContainText(
+      "내 역할 구성원",
+    );
     await expect(mine.getByLabel("초대할 이메일")).toHaveCount(0);
     await expect(mine.getByRole("button", { name: "내보내기" })).toHaveCount(0);
     await mine.getByRole("button", { name: "팀 나가기" }).click();
@@ -120,6 +164,10 @@ test("D071 free team: create, email-bound invite through sign-in, last-admin rul
     await expect(joiner.getByTestId("team")).toHaveCount(0);
   } finally {
     await other.close();
+    if (campaignId)
+      expect(
+        (await admin().from("campaigns").delete().eq("id", campaignId)).error,
+      ).toBeNull();
     for (const u of [lead, staff])
       expect((await admin().auth.admin.deleteUser(u.id)).error).toBeNull();
   }

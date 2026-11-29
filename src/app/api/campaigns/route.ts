@@ -64,7 +64,7 @@ export const PATCH = apiRoute("campaigns.patch", async (req) => {
         : {}),
     })
     .eq("id", body.id)
-    .eq("owner_id", c.user.id)
+    // RLS update policies allow only the owner or a current member of the linked team.
     .select("id")
     .maybeSingle();
   if (error) failCampaignWrite(error, "수정할 수 없습니다.");

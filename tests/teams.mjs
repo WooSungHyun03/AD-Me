@@ -6,7 +6,8 @@ import { qaSignupConsent } from "./support/consent-fixture.mjs";
 import { localClient, localRuntime, sql } from "./support/local-qa.mjs";
 
 const admin = localClient(localRuntime().SERVICE_ROLE_KEY);
-const made = [];
+const made = [],
+  campaigns = [];
 async function user(role = "brand") {
   const email = `d071-${randomUUID()}@example.test`,
     password = randomBytes(18).toString("base64url");
@@ -25,6 +26,19 @@ async function user(role = "brand") {
   );
   return { id: r.data.user.id, email, db };
 }
+// Same shape the campaign API stores (campaign_dto_valid).
+const brief = (title) => ({
+  title,
+  product: "QA",
+  category: "뷰티",
+  vibes: ["자연스러움"],
+  format: "숏폼",
+  platforms: ["youtube"],
+  budget_krw: 1000000,
+  target_audience: "20대",
+  goal: "D071 팀 캠페인 검증",
+  status: "draft",
+});
 const code = (r) => r.error?.code ?? "ok";
 const invite = (u, team, email, role = "member", key = randomUUID()) =>
   u.db.rpc("team_invite", {
@@ -283,7 +297,137 @@ try {
       );
     },
   );
+
+  await check(
+    "linked campaigns: owner-only linking, members read and edit, owner and delete fixed, leaving unlinks",
+    async () => {
+      const [o, m, x] = [await user(), await user(), await user()];
+      const T = (
+        await o.db.rpc("team_create", {
+          p_name: "D071 캠페인 팀",
+          p_key: randomUUID(),
+        })
+      ).data;
+      const r = await invite(o, T, m.email);
+      assert.equal((await accept(m, r.data.token)).data, T);
+      const draft = async (u, title) =>
+        (
+          await u.db
+            .from("campaigns")
+            .insert({ owner_id: u.id, brief: brief(title), status: "draft" })
+            .select("id")
+            .single()
+        ).data?.id ?? assert.fail("campaign insert failed");
+      const cid = await draft(o, "D071 팀 캠페인"),
+        xid = await draft(x, "D071 외부 캠페인");
+      campaigns.push(cid, xid);
+      const link = (u, campaign, team) =>
+        u.db.rpc("team_link_campaign", { p_campaign: campaign, p_team: team });
+      const visible = async (u) =>
+        (await u.db.from("campaigns").select("id").eq("id", cid)).data.length;
+
+      assert.equal(await visible(m), 0);
+      assert.notEqual(
+        code(await o.db.from("campaigns").update({ team_id: T }).eq("id", cid)),
+        "ok",
+      );
+      assert.equal(code(await link(m, cid, T)), "PT404");
+      assert.equal(code(await link(x, xid, T)), "PT404");
+      assert.equal((await link(o, cid, T)).error, null);
+      assert.equal((await link(o, cid, T)).error, null);
+
+      assert.equal(await visible(m), 1);
+      assert.equal(await visible(x), 0);
+      const edited = await m.db
+        .from("campaigns")
+        .update({ brief: brief("D071 팀원 수정") })
+        .eq("id", cid)
+        .select("id");
+      assert.equal(edited.data?.length, 1);
+      assert.equal(
+        sql(`select brief->>'title' from public.campaigns where id='${cid}'`),
+        "D071 팀원 수정",
+      );
+      assert.equal(
+        (
+          await x.db
+            .from("campaigns")
+            .update({ brief: brief("탈취") })
+            .eq("id", cid)
+            .select("id")
+        ).data.length,
+        0,
+      );
+      assert.equal(
+        code(
+          await m.db.from("campaigns").update({ owner_id: m.id }).eq("id", cid),
+        ),
+        "42501",
+      );
+      await m.db.from("campaigns").delete().eq("id", cid);
+      assert.equal(
+        sql(`select owner_id from public.campaigns where id='${cid}'`),
+        o.id,
+      );
+      const [mine] = await page(o),
+        [theirs] = await page(m);
+      assert.deepEqual(
+        [
+          mine.campaigns[0].id,
+          mine.campaigns[0].mine,
+          theirs.campaigns[0].mine,
+        ],
+        [cid, true, false],
+      );
+
+      // A member cannot read the owner's proposals, yet the draft guard still sees them.
+      const creator = sql("select id from public.creators order by id limit 1");
+      sql(
+        `set session_replication_role=replica; update public.campaigns set status='published' where id='${cid}'; insert into public.proposals(campaign_id,creator_id,brand_id,creator_user_id,kind,brief) values('${cid}','${creator}','${o.id}','${x.id}','proposal','D071 진행 중 제안 검증용');`,
+      );
+      const back = await m.db
+        .from("campaigns")
+        .update({ status: "draft" })
+        .eq("id", cid);
+      assert.equal(back.error?.message, "has_active_proposals");
+      sql(`delete from public.proposals where campaign_id='${cid}'`);
+
+      // The owner leaving (after handing over admin) unlinks their campaign.
+      assert.equal(
+        (
+          await o.db.rpc("team_set_role", {
+            p_team: T,
+            p_member: m.id,
+            p_role: "admin",
+          })
+        ).error,
+        null,
+      );
+      assert.equal((await remove(o, T, o.id)).error, null);
+      assert.equal(
+        sql(
+          `select coalesce(team_id::text,'none') from public.campaigns where id='${cid}'`,
+        ),
+        "none",
+      );
+      // Still readable because it is published now, but no longer editable by the former teammate.
+      assert.equal(
+        (
+          await m.db
+            .from("campaigns")
+            .update({ brief: brief("D071 해제 뒤 수정") })
+            .eq("id", cid)
+            .select("id")
+        ).data.length,
+        0,
+      );
+    },
+  );
 } finally {
+  if (campaigns.length)
+    sql(
+      `delete from public.proposals where campaign_id in ('${campaigns.join("','")}'); delete from public.campaigns where id in ('${campaigns.join("','")}')`,
+    );
   for (const id of made) await admin.auth.admin.deleteUser(id);
 }
 console.log("PASS teams");

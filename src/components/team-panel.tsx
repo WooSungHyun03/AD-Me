@@ -1,12 +1,21 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "./ui/button";
+import Link from "next/link";
 import {
   TEAM_ROLE_LABEL,
+  ownCampaignsSchema,
   teamInviteSchema,
   teamPageSchema,
+  type OwnCampaigns,
   type TeamPage,
 } from "@/lib/teams";
+
+const STATUS_LABEL = {
+  draft: "초안",
+  published: "공개",
+  closed: "마감",
+} as const;
 
 const LOST =
   "처리 결과를 확인하지 못했습니다. 같은 내용으로 다시 시도하면 중복 없이 처리됩니다.";
@@ -37,7 +46,10 @@ async function fetchTeams() {
   const data = await r.json().catch(() => null);
   if (!r.ok)
     throw Error(data?.error?.message ?? "팀 정보를 불러오지 못했습니다.");
-  return teamPageSchema.parse(data.teams);
+  return {
+    teams: teamPageSchema.parse(data.teams),
+    campaigns: ownCampaignsSchema.parse(data.campaigns),
+  };
 }
 // Same input → same key, so a retry after a lost response cannot create a second team or invite.
 function useRetryKey() {
@@ -56,6 +68,7 @@ function useRetryKey() {
 
 export function TeamPanel() {
   const [teams, setTeams] = useState<TeamPage | null>(null),
+    [own, setOwn] = useState<OwnCampaigns>([]),
     [error, setError] = useState(""),
     [notice, setNotice] = useState(""),
     [pending, setPending] = useState(false),
@@ -70,7 +83,9 @@ export function TeamPanel() {
     let cancelled = false;
     fetchTeams()
       .then((value) => {
-        if (!cancelled) setTeams(value);
+        if (cancelled) return;
+        setTeams(value.teams);
+        setOwn(value.campaigns);
       })
       .catch((e) => {
         if (!cancelled)
@@ -88,7 +103,9 @@ export function TeamPanel() {
     setNotice("");
     try {
       await work();
-      setTeams(await fetchTeams());
+      const value = await fetchTeams();
+      setTeams(value.teams);
+      setOwn(value.campaigns);
     } catch (e) {
       setError(e instanceof Error ? e.message : "요청을 처리하지 못했습니다.");
     } finally {
@@ -107,8 +124,8 @@ export function TeamPanel() {
       <p>
         에이전시·브랜드 담당자를 무료 팀으로 묶습니다. 초대 링크는 입력한
         이메일로 로그인한 계정만 24시간 안에 한 번 사용할 수 있고, 메일은
-        자동으로 보내지 않습니다. 팀 단위 캠페인 공유와 브랜드 전환은 아직
-        제공하지 않습니다.
+        자동으로 보내지 않습니다. 내 캠페인을 팀에 공유하면 팀원이 브리프를 함께
+        수정할 수 있고, 삭제와 제안·대화는 작성자 계정에 남습니다.
       </p>
       {error && (
         <p role="alert" className="error">
@@ -192,6 +209,96 @@ export function TeamPanel() {
               </li>
             ))}
           </ul>
+          <h4 style={{ marginTop: 16, fontWeight: 700 }}>팀 캠페인</h4>
+          {team.campaigns.length ? (
+            <ul
+              style={{ display: "grid", gap: 10 }}
+              aria-label={`${team.name} 캠페인`}
+            >
+              {team.campaigns.map((campaign) => (
+                <li
+                  key={campaign.id}
+                  style={{
+                    display: "flex",
+                    gap: 12,
+                    alignItems: "center",
+                    flexWrap: "wrap",
+                  }}
+                >
+                  <Link
+                    href={`/campaigns/${campaign.id}/edit`}
+                    style={{ textDecoration: "underline" }}
+                  >
+                    {campaign.title}
+                  </Link>
+                  <span className="muted">
+                    {STATUS_LABEL[campaign.status]} · {campaign.ownerName}
+                    {campaign.mine ? " (나)" : ""}
+                  </span>
+                  {campaign.mine ? (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      disabled={pending}
+                      aria-label={`${campaign.title} 공유 해제`}
+                      onClick={() =>
+                        run(async () => {
+                          await post({
+                            action: "link",
+                            campaignId: campaign.id,
+                            teamId: null,
+                          });
+                          setNotice(
+                            `${campaign.title} 캠페인 공유를 해제했습니다.`,
+                          );
+                        })
+                      }
+                    >
+                      공유 해제
+                    </Button>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="muted">아직 공유된 캠페인이 없습니다.</p>
+          )}
+          {own.some((campaign) => !campaign.teamId) ? (
+            <form
+              className="form-stack"
+              style={{ marginTop: 12 }}
+              aria-label={`${team.name} 캠페인 공유`}
+              onSubmit={(event) => {
+                event.preventDefault();
+                const campaignId = String(
+                  new FormData(event.currentTarget).get("campaign"),
+                );
+                const title =
+                  own.find((campaign) => campaign.id === campaignId)?.title ??
+                  "";
+                void run(async () => {
+                  await post({ action: "link", campaignId, teamId: team.id });
+                  setNotice(
+                    `${title} 캠페인을 ${team.name} 팀에 공유했습니다.`,
+                  );
+                });
+              }}
+            >
+              <label className="field">
+                공유할 내 캠페인
+                <select name="campaign" disabled={pending}>
+                  {own
+                    .filter((campaign) => !campaign.teamId)
+                    .map((campaign) => (
+                      <option key={campaign.id} value={campaign.id}>
+                        {campaign.title}
+                      </option>
+                    ))}
+                </select>
+              </label>
+              <Button disabled={pending}>팀에 공유</Button>
+            </form>
+          ) : null}
           {team.role === "admin" ? (
             <>
               <form

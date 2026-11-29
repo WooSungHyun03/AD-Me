@@ -23,6 +23,18 @@ export const teamPageSchema = z
           expiresAt: z.string(),
         }),
       ),
+      // Optional: the database before 20261129111825 returns no campaign list.
+      campaigns: z
+        .array(
+          z.strictObject({
+            id: z.uuid(),
+            title: z.string(),
+            status: z.enum(["draft", "published", "closed"]),
+            ownerName: z.string(),
+            mine: z.boolean(),
+          }),
+        )
+        .default([]),
     }),
   )
   .max(5);
@@ -33,3 +45,11 @@ export const teamInviteSchema = z.strictObject({
   expiresAt: z.string(),
 });
 export const TEAM_ROLE_LABEL = { admin: "관리자", member: "구성원" } as const;
+export const ownCampaignsSchema = z.array(
+  z.object({
+    id: z.uuid(),
+    title: z.string(),
+    teamId: z.uuid().nullable(),
+  }),
+);
+export type OwnCampaigns = z.infer<typeof ownCampaignsSchema>;
