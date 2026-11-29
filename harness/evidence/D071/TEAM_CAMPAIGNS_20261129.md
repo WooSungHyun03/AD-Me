@@ -33,3 +33,10 @@ session); they run in the CI fresh-DB job.
 ## Remaining (D071 IN_PROGRESS)
 - Stage 2: members sending proposals, joining chat, brief files/calendar/copy for team campaigns (DEV-B contract).
 - Brand switching UI (team context in dashboard lists). Production migration (U004). Not production-verified.
+
+## Follow-up: brand switching (dashboard team context)
+- `/dashboard` (brand) adds a "팀 캠페인" section: campaigns teammates linked, with team name and author, linking to
+  the edit page. Read through `team_page` (current teams only), so published campaigns of other teams never mix in.
+- Replica: team E2E desktop/mobile 2 passed (teammate dashboard shows the shared campaign with the edit link);
+  campaign-terms, conversation, deadline-reminders, campaign-brief-files 10 passed. Unit/lint/tsc PASS.
+- Still open: a team selector that scopes the whole dashboard (proposals/chat belong to stage 2).

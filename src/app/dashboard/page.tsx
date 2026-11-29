@@ -11,6 +11,7 @@ import { loadNotifications } from "@/lib/notifications";
 import { itemLabel, readSavedLists } from "@/lib/saved-lists";
 import { canTransition } from "@/lib/schemas";
 import { isDemoMode } from "@/lib/mode";
+import { teamPageSchema } from "@/lib/teams";
 import { CancelOrder } from "@/components/cancel-order";
 import { onboardingSteps } from "@/lib/onboarding";
 import { BlockButton, RestrictionAppeal } from "@/components/safety";
@@ -76,6 +77,20 @@ export default async function Dashboard({
       .select("channel_id")
       .eq("owner_id", user.id),
   ]);
+  // D071: campaigns teammates linked to a shared team (team_page filters to current teams; own rows are above).
+  const teamCampaigns =
+    profile?.role === "brand"
+      ? await db.rpc("team_page").then(({ data, error }) => {
+          const teams = error ? null : teamPageSchema.safeParse(data);
+          return teams?.success
+            ? teams.data.flatMap((team) =>
+                team.campaigns
+                  .filter((campaign) => !campaign.mine)
+                  .map((campaign) => ({ ...campaign, team: team.name })),
+              )
+            : [];
+        })
+      : [];
   // Restored after merge a5f3326 (D011 onboarding, D049 history, D062 blocks/restrictions, D070 HOT).
   const [
     { data: creatorProfile },
@@ -323,6 +338,29 @@ export default async function Dashboard({
             : "첫 캠페인의 브리프를 작성해보세요."}
         </p>
       )}
+      {teamCampaigns.length ? (
+        <>
+          <div className="section-heading" style={{ marginTop: 40 }}>
+            <h2>팀 캠페인</h2>
+          </div>
+          {teamCampaigns.map((c) => (
+            <Link
+              href={`/campaigns/${c.id}/edit`}
+              className="result"
+              key={c.id}
+            >
+              <span>↗</span>
+              <div>
+                <h3>{c.title}</h3>
+                <p>
+                  {c.team} · {c.ownerName} 작성 · {c.status}
+                </p>
+              </div>
+              <span>편집</span>
+            </Link>
+          ))}
+        </>
+      ) : null}
       <div
         className="section-heading"
         id="workspace-collaboration"

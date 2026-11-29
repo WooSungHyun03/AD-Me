@@ -117,6 +117,13 @@ test("D071 free team: create, email-bound invite through sign-in, shared campaig
     await expect(
       team.getByRole("list", { name: "D071 에이전시 캠페인" }),
     ).toContainText("D071 팀원이 고친 캠페인");
+    // The teammate's dashboard lists it under team campaigns, linking to the edit page.
+    await joiner.goto("/dashboard");
+    await expect(
+      joiner.getByRole("link", {
+        name: /D071 팀원이 고친 캠페인.*D071 에이전시/,
+      }),
+    ).toHaveAttribute("href", `/campaigns/${campaignId}/edit`);
 
     await team.getByRole("button", { name: "팀 나가기" }).click();
     await expect(panel.getByRole("alert")).toContainText(
