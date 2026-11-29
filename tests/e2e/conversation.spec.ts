@@ -3,11 +3,70 @@ import { randomUUID } from "node:crypto";
 import {
   dropCreatorProfile,
   localAccounts,
+  localAppOrigin,
   ensureCreatorProfile,
   localRuntime,
   sql,
 } from "../support/local-qa.mjs";
+import type { Page } from "@playwright/test";
 const accounts = localAccounts();
+
+async function login(page: Page, account: { email: string; password: string }) {
+  await page.goto("/login");
+  await page.getByLabel("이메일", { exact: true }).fill(account.email);
+  await page.getByLabel("비밀번호", { exact: true }).fill(account.password);
+  await page.getByRole("button", { name: "로그인", exact: true }).click();
+  await expect(page).toHaveURL(/dashboard/);
+}
+
+test("participants exchange ordered messages over Realtime and recover history after sign-in", async ({
+  page: brand,
+  browser,
+}) => {
+  const room = randomUUID();
+  const campaign = randomUUID();
+  const creatorProfile = ensureCreatorProfile(accounts.creator.id);
+  const creatorContext = await browser.newContext({
+    baseURL: localAppOrigin(),
+    ignoreHTTPSErrors: true,
+  });
+  const path = `/collaborations/${room}/messages`;
+  const text = ["시연 일정 확인 부탁드립니다.", "일정 확인했습니다. 진행하겠습니다."];
+  try {
+    sql(`insert into public.campaigns(id,owner_id,brief)
+      select '${campaign}','${accounts.brand.id}',brief from public.campaigns limit 1;
+      insert into public.proposals(id,campaign_id,creator_id,brand_id,creator_user_id,kind,brief,status)
+      values('${room}','${campaign}','${creatorProfile.id}','${accounts.brand.id}','${accounts.creator.id}','proposal','가상 협업 대화 요청입니다.','accepted');`);
+    const creator = await creatorContext.newPage();
+    await login(brand, accounts.brand);
+    await login(creator, accounts.creator);
+    await brand.goto(path);
+    await creator.goto(path);
+    for (const participant of [brand, creator])
+      await expect(participant.getByTestId("live-messages"))
+        .toHaveAttribute("data-subscribed", "true", { timeout: 15_000 });
+    for (const [sender, receiver, body] of [[brand, creator, text[0]], [creator, brand, text[1]]] as const) {
+      await sender.getByLabel("메시지", { exact: true }).fill(body);
+      await sender.getByRole("button", { name: "메시지 저장", exact: true }).click();
+      await expect(receiver.getByText(body, { exact: true })).toBeVisible({ timeout: 6_000 });
+    }
+    await creator.getByRole("link", { name: "대시보드로" }).click();
+    await creator.locator("#main").getByRole("button", { name: "로그아웃" }).click();
+    await login(creator, accounts.creator);
+    await creator.goto(path);
+    await creator.reload();
+    const messages = creator.getByTestId("conversation-message");
+    await expect(messages).toHaveCount(2);
+    await expect(messages.nth(0)).toContainText(text[0]);
+    await expect(messages.nth(1)).toContainText(text[1]);
+  } finally {
+    await creatorContext.close();
+    sql(`delete from public.messages where proposal_id='${room}';
+      delete from public.proposals where id='${room}';
+      delete from public.campaigns where id='${campaign}';`);
+    dropCreatorProfile(creatorProfile);
+  }
+});
 test("conversation loads one room lazily, pages history, retries lost acknowledgement once and offers private safety controls", async ({
   page,
 }, info) => {

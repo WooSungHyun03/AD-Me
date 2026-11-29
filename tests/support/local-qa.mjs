@@ -38,14 +38,15 @@ function ciRuntime() {
 let jwtSecret;
 export function localRuntime() {
   const file = "output/dev-a-db/runtime.local.json";
+  const ci = isCi();
   const runtime =
-    process.env.ADME_LOCAL_QA !== "1" && !existsSync(file)
+    ci
       ? ciRuntime()
       : JSON.parse(readFileSync(file, "utf8").replace(/^\uFEFF/, ""));
   // `supabase status --output json` omits the container identifier. Resolve it
   // from the marked local project's config so tests never fall back to a
   // different checkout's legacy `supabase_db_AD-Me` container.
-  const projectConfig = existsSync("output/dev-a-db/supabase/config.toml")
+  const projectConfig = !ci && existsSync("output/dev-a-db/supabase/config.toml")
     ? readFileSync("output/dev-a-db/supabase/config.toml", "utf8")
     : readFileSync("supabase/config.toml", "utf8");
   const project = /^project_id\s*=\s*"([^\"]+)"/m.exec(projectConfig)?.[1];
@@ -64,7 +65,7 @@ export function localRuntime() {
 // Same switch as localRuntime: the replica's accounts, or the CI stack's provisioned .accounts.local.json.
 export const isCi = () =>
   process.env.ADME_LOCAL_QA !== "1" &&
-  !existsSync("output/dev-a-db/runtime.local.json");
+  (process.env.CI === "true" || !existsSync("output/dev-a-db/runtime.local.json"));
 // Where Auth mail links must point: the CI stack's site_url, or the replica's TLS origin.
 export const localAppOrigin = () =>
   isCi() ? "http://localhost:3000" : "https://127.0.0.1:3143";
@@ -82,7 +83,7 @@ export function localTestEnv() {
     NEXT_PUBLIC_SUPABASE_URL: runtime.API_URL,
     NEXT_PUBLIC_SUPABASE_ANON_KEY: runtime.ANON_KEY,
     SUPABASE_SERVICE_ROLE_KEY: runtime.SERVICE_ROLE_KEY,
-    NEXT_PUBLIC_APP_URL: "https://127.0.0.1:3143",
+    NEXT_PUBLIC_APP_URL: localAppOrigin(),
   };
 }
 export function localClient(key, token) {

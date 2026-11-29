@@ -4,8 +4,9 @@ import { useEffect, useState, type FormEvent } from "react";
 import { createBrowserClient } from "@supabase/ssr";
 import { useRouter } from "next/navigation";
 
-export function LiveMessages() {
+export function LiveMessages({ proposalId }: { proposalId?: string }) {
   const router = useRouter();
+  const [subscribed, setSubscribed] = useState(false);
   useEffect(() => {
     const endpoint = process.env.NEXT_PUBLIC_SUPABASE_URL;
     const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -25,14 +26,21 @@ export function LiveMessages() {
       await client.realtime.setAuth(data.session.access_token);
       if (!mounted) return;
       channel = client
-        .channel("workspace-messages")
+        .channel(proposalId ? `workspace-messages:${proposalId}` : "workspace-messages")
         .on(
           "postgres_changes",
-          { event: "INSERT", schema: "public", table: "messages" },
+          {
+            event: "INSERT",
+            schema: "public",
+            table: "messages",
+            ...(proposalId && { filter: `proposal_id=eq.${proposalId}` }),
+          },
           refresh,
         )
         .subscribe((status) => {
+          if (!mounted) return;
           connected = status === "SUBSCRIBED";
+          setSubscribed(connected);
           if (connected) refresh();
         });
     }
@@ -42,6 +50,7 @@ export function LiveMessages() {
     // Recover on tab focus or while an open conversation waits for a disconnected socket.
     const fallback = setInterval(() => {
       if (
+        !connected &&
         document.visibilityState === "visible" &&
         document.querySelector('[data-live-chat][open], [data-live-chat="expanded"]')
       )
@@ -55,8 +64,8 @@ export function LiveMessages() {
       if (timer) clearTimeout(timer);
       if (channel) void client.removeChannel(channel);
     };
-  }, [router]);
-  return null;
+  }, [router, proposalId]);
+  return <span hidden data-testid="live-messages" data-subscribed={subscribed} />;
 }
 
 export function ChatSafety({ id }: { id: string }) {

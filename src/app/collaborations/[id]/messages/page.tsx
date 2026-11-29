@@ -54,7 +54,7 @@ export default async function Messages({
   const sendable = proposal.status !== "rejected";
   return (
     <section className="figma-width figma-room">
-      <LiveMessages />
+      <LiveMessages proposalId={proposal.id} />
       <div className="section-heading">
         <div>
           <p className="figma-eyebrow">워크스페이스 · 메시지</p>
