@@ -19,3 +19,13 @@ the same gap.
 - With the fix: ops desktop/mobile 2 passed; team 2 passed. Unit 609, lint 0 errors, tsc PASS.
 - `reports.spec`/`p0.spec` need a replica `.env.local`, not created this session; they are covered by the CI fresh-DB run.
 Not production-verified.
+
+## Follow-up (same day): shared hook and the recommendation save button
+- CI run 46254709987 (c3d0e92, before the fix) also failed `recommendation-policy` mobile: the "현재 추천 저장" click
+  right after navigation produced no saved record — the same pre-hydration gap in `RecommendationSave`; and
+  `retention.spec:40` mobile at the OTP step (fixed by 5705315).
+- CI run 46255435067 (5705315): only the known retention ×2 failed; ops, reports, all DB tests, teams and the restore
+  drill passed.
+- The check moved into `src/components/use-hydrated.ts` (`useHydrated`), used by `AdminMfaForm` and
+  `RecommendationSave`.
+- Replica: recommendation-policy, ops, team desktop/mobile 6 passed. Unit/lint/tsc PASS.

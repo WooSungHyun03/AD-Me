@@ -1,6 +1,7 @@
 "use client";
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useHydrated } from "./use-hydrated";
 export function RecommendationSave({
   campaignId,
   hasSnapshot,
@@ -11,6 +12,7 @@ export function RecommendationSave({
   const router = useRouter(),
     key = useRef<string | null>(null),
     busy = useRef(false);
+  const hydrated = useHydrated();
   const [pending, setPending] = useState(false),
     [message, setMessage] = useState("");
   async function save() {
@@ -49,7 +51,7 @@ export function RecommendationSave({
         type="button"
         className="button primary"
         onClick={save}
-        disabled={pending}
+        disabled={pending || !hydrated}
       >
         {pending
           ? "추천 저장 중…"

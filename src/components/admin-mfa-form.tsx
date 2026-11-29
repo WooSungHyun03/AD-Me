@@ -1,8 +1,7 @@
 "use client";
-import { useState, useSyncExternalStore } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
-
-const noop = () => () => {};
+import { useHydrated } from "./use-hydrated";
 
 export function AdminMfaForm({
   factorId: initial,
@@ -13,12 +12,7 @@ export function AdminMfaForm({
   const [secret, setSecret] = useState("");
   const [message, setMessage] = useState("");
   const [pending, setPending] = useState(false);
-  // Server HTML has no handlers: keep buttons disabled until hydration so an early click is not lost.
-  const hydrated = useSyncExternalStore(
-    noop,
-    () => true,
-    () => false,
-  );
+  const hydrated = useHydrated();
   const router = useRouter();
   async function send(input: object) {
     setPending(true);
