@@ -13,7 +13,7 @@ The D088 evidence records checks performed against the hosted database and produ
 
 ## 2026-11-25 pending hosted application packet (D085)
 
-Prepared from main for operator review (U004 DB, U005 app). The full packet for these rows (order, checksums, read-only verification SQL, recovery) is [release-20261129/RELEASE_PACKET.md](release-20261129/RELEASE_PACKET.md), covering rows #1–#38; it supersedes the 2026-11-27 packet (#1–#37), which is kept as a record. **Nothing here has been applied to the hosted database by DEV-B.** Local results and hosted state are recorded separately.
+Prepared from main for operator review (U004 DB, U005 app). The full packet for these rows (order, checksums, read-only verification SQL, recovery) is [release-20261129/RELEASE_PACKET.md](release-20261129/RELEASE_PACKET.md), covering rows #1–#39; it supersedes the 2026-11-27 packet (#1–#37), which is kept as a record. **Nothing here has been applied to the hosted database by DEV-B.** Local results and hosted state are recorded separately.
 
 - Repository: 132 migrations. The last version mapped to the hosted ledger is `20261123100029` ([D088 mapping](../../harness/evidence/D088/README.md)); the hosted ledger has 41 rows with different historical version names, and the 2026-11-24 read-only check found the product-condition RPC (`20261124020115`) absent. The 28 files below are therefore treated as pending until the operator confirms each body/grant/call contract against the restored backup.
 - Apply strictly in version order, in one reviewed batch per group, after a fresh backup and a restore-upgrade rehearsal (`RELEASE_BASELINE.md` 2026-11-25). No row below is phase `contract`; rollback is forward fix (old app keeps working against expand/switch objects).
