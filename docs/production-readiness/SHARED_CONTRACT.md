@@ -32,3 +32,9 @@ AD ME Figma 원본의 로고와 라벤더 기반 토큰을 따른다. 이미 있
 ## 2026-11-24 도메인 및 UI 계약
 
 [파일 이동 매핑](FILE_MOVE_MAP.json)의 기존 URL·경로와 기존 호출 계약을 지원한다. 공통 HTTP 오류와 로그는 `src/shared/server`에 둔다. 적용된 공개 화면은 밝은 표면과 Figma의 보라색 행동 토큰을 사용한다. 5초를 넘는 자동 모션에는 일시정지와 감소 모션 정책을 제공한다.
+
+## 2026-11-29 D071 팀 캠페인 계약 (A→B 제안, B 합의 전)
+
+1단계(구현, `20261129111825`): `campaigns.team_id`는 소유자만 `team_link_campaign`으로 바꾼다. 팀원은 캠페인 조회·브리프 수정만 한다. `owner_id`는 바뀌지 않고, 삭제와 `proposals.brand_id`, 채팅, 이용권은 소유자 기준 그대로다. 팀을 떠나면 그 사람의 캠페인 연결이 풀린다. 직접 REST로 `team_id`/`owner_id`를 바꾸는 것은 트리거가 막는다.
+
+2단계(B 합의 필요): 팀원이 연결된 캠페인의 제안을 보내고 받고 채팅에 참여한다. A 제안은 다음과 같다. `proposals.brand_id`는 소유자로 유지하고, 행동한 사람은 `actor_id`로 따로 남긴다. 읽기·쓰기 권한은 `brand_id = auth.uid() or adme_teams.member_of(campaign.team_id)`로 넓힌다. 이용권과 결제는 소유자 계정 기준을 유지한다. 크리에이터에게는 개인 계정이 아니라 브랜드 이름만 보인다. B 담당 RLS·RPC·이벤트 테스트(`proposals.mjs`, `agreements.mjs`, `notifications.mjs`)에 팀원 성공·외부인 거부·탈퇴 후 거부를 추가해야 한다.
