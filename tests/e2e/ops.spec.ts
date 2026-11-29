@@ -35,6 +35,14 @@ test("approved delegated staff enroll real local Auth OTP without classic admin 
     await expect(
       page.getByRole("heading", { name: "관리자 OTP 확인." }),
     ).toBeVisible();
+    // Server HTML (before hydration) keeps the button disabled, so an early click cannot be lost.
+    await page.route("**/_next/static/chunks/**", (route) => route.abort());
+    await page.reload();
+    await expect(
+      page.getByRole("button", { name: "OTP 등록 시작" }),
+    ).toBeDisabled();
+    await page.unroute("**/_next/static/chunks/**");
+    await page.reload();
     const enrollment = page.waitForResponse((r) =>
       r.url().endsWith("/api/admin/mfa"),
     );

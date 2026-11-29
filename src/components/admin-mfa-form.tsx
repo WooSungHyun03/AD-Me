@@ -1,6 +1,8 @@
 "use client";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
+
+const noop = () => () => {};
 
 export function AdminMfaForm({
   factorId: initial,
@@ -11,6 +13,12 @@ export function AdminMfaForm({
   const [secret, setSecret] = useState("");
   const [message, setMessage] = useState("");
   const [pending, setPending] = useState(false);
+  // Server HTML has no handlers: keep buttons disabled until hydration so an early click is not lost.
+  const hydrated = useSyncExternalStore(
+    noop,
+    () => true,
+    () => false,
+  );
   const router = useRouter();
   async function send(input: object) {
     setPending(true);
@@ -45,7 +53,7 @@ export function AdminMfaForm({
       {!factorId && (
         <button
           className="button outline"
-          disabled={pending}
+          disabled={pending || !hydrated}
           onClick={() => send({ action: "enroll" })}
         >
           OTP 등록 시작
@@ -82,7 +90,7 @@ export function AdminMfaForm({
               required
             />
           </label>
-          <button className="button primary" disabled={pending}>
+          <button className="button primary" disabled={pending || !hydrated}>
             {pending ? "인증 중…" : "OTP 확인"}
           </button>
         </form>
