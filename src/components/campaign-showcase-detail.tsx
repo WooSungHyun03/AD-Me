@@ -20,7 +20,7 @@ export function CampaignShowcaseDetail({
       <Link className="discovery-text-link" href="/jobs">
         캠페인 목록
       </Link>
-      <p className="notice">협업 조건을 살펴보는 기획 예시입니다. 현재 지원을 받지 않습니다.</p>
+      <p className="notice">기획 검토를 위한 예시 캠페인입니다. 실제 모집·계약·지급은 진행하지 않습니다.</p>
       <div className="figma-campaign-layout">
         <article className="campaign-story">
           {cover && (

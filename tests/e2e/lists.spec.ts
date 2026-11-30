@@ -229,6 +229,18 @@ test("dashboard shows default-list favourites by public reference", async ({
   ).toBe("1");
   const { localSession } = await import("../support/local-session");
   const viewer = await localSession(brand);
+  const lists = await viewer.db.rpc("my_saved_lists");
+  expect(lists.error).toBeNull();
+  expect(lists.data).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({
+        is_default: true,
+        items: expect.arrayContaining([
+          expect.objectContaining({ ref, name, visible: true }),
+        ]),
+      }),
+    ]),
+  );
   const catalog = await viewer.db.rpc("my_saved_creator_catalog");
   expect(catalog.error).toBeNull();
   expect(catalog.data).toEqual(
@@ -238,6 +250,7 @@ test("dashboard shows default-list favourites by public reference", async ({
   );
   try {
     await page.goto("/dashboard#workspace-saved");
+    await expect(page).toHaveURL(/dashboard/);
     const section = page.getByTestId("saved-creators");
     const card = section
       .getByTestId("saved-creator-card")

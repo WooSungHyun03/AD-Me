@@ -1,12 +1,12 @@
 import { expect, test, type Page } from "@playwright/test";
 import { randomUUID } from "node:crypto";
-import { localAccounts, sql, localRuntime } from "../support/local-qa.mjs";
+import { sql, localRuntime } from "../support/local-qa.mjs";
+import { localAccount } from "../support/local-session";
 import { fillCampaignTerms } from "../support/campaign-terms-form";
-const a = localAccounts();
-async function login(page: Page) {
+async function login(page: Page, account: { email: string; password: string }) {
   await page.goto("/login");
-  await page.getByLabel("이메일", { exact: true }).fill(a.brand.email);
-  await page.getByLabel("비밀번호", { exact: true }).fill(a.brand.password);
+  await page.getByLabel("이메일", { exact: true }).fill(account.email);
+  await page.getByLabel("비밀번호", { exact: true }).fill(account.password);
   await page.getByRole("button", { name: "로그인", exact: true }).click();
   await expect(page).toHaveURL(/dashboard/);
 }
@@ -15,9 +15,10 @@ test("structured campaign terms persist KST/UTC, product/mixed/unknown and edit 
   browser,
 }, info) => {
   localRuntime();
+  const account = await localAccount("brand", "campaign-terms");
   let id: string | undefined;
   try {
-    await login(page);
+    await login(page, account);
     if (process.env.ADME_QA_FREE === "1") {
       await page.goto("/pricing");
       await expect(
@@ -170,15 +171,17 @@ test("structured campaign terms persist KST/UTC, product/mixed/unknown and edit 
     expect(stored.brief.terms.deliverables).toHaveLength(2);
   } finally {
     if (id) sql(`delete from public.campaigns where id='${id}';`);
+    await account.admin.auth.admin.deleteUser(account.id);
   }
 });
 test("legacy campaigns show missing structured terms and can be upgraded without silent loss", async ({
   page,
 }) => {
   localRuntime();
+  const account = await localAccount("brand", "campaign-terms-legacy");
   let id: string | undefined;
   try {
-    await login(page);
+    await login(page, account);
     const brief = {
       title: "QA 가상 이전 버전 캠페인",
       product: "가상 제품",
@@ -232,5 +235,6 @@ test("legacy campaigns show missing structured terms and can be upgraded without
     ).toHaveProperty("terms.version", 2);
   } finally {
     if (id) sql(`delete from public.campaigns where id='${id}';`);
+    await account.admin.auth.admin.deleteUser(account.id);
   }
 });
