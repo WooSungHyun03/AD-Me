@@ -9,6 +9,7 @@ import {
   directoryURL,
 } from "@/lib/marketplace-directory";
 import { ExploreTabs } from "@/components/explore-tabs";
+import { campaignCover } from "@/lib/campaign-showcase";
 import { jobAccepting, jobDeadline, jobExpiry } from "./model";
 export const metadata = { title: "캠페인", alternates: { canonical: "/jobs" } };
 export default async function CampaignBoard({
@@ -143,25 +144,28 @@ export default async function CampaignBoard({
             </div>
           ) : (
             <ul className="campaign-gallery">
-              {data!.items.map((row, index) => (
+              {data!.items.map((row) => (
                 <li className="campaign-gallery-card" key={row.id}>
                   <Link
                     className="campaign-gallery-image"
                     href={"/jobs/" + row.id}
                     aria-label={row.brief.title + " 상세 보기"}
                   >
-                    <Image
-                      src={
-                        index % 2
-                          ? "/brand/figma/editorial.png"
-                          : "/brand/figma/creator-editorial.png"
-                      }
-                      alt=""
-                      width={640}
-                      height={400}
-                    />
+                    {campaignCover(row.image_key) ? (
+                      <Image
+                        src={campaignCover(row.image_key)!}
+                        alt=""
+                        width={640}
+                        height={400}
+                      />
+                    ) : (
+                      <div className="campaign-cover-empty">
+                        <ClipboardList size={48} aria-hidden="true" />
+                        <span>{row.brief.category}</span>
+                      </div>
+                    )}
                     <span className="campaign-status">
-                      {row.is_example
+                      {row.is_example || row.is_demo
                         ? "시연 캠페인"
                         : jobAccepting(row)
                           ? "모집 중"
@@ -186,7 +190,7 @@ export default async function CampaignBoard({
                         {row.brand_name}
                       </Link>
                     )}
-                    {row.is_example && (
+                    {(row.is_example || row.is_demo) && (
                       <p className="muted">
                         가상 브랜드의 시연 예시이며 실제 모집이 아닙니다
                       </p>

@@ -15,6 +15,7 @@ import {
   jobsSchema,
 } from "../model";
 import { CampaignTermsSummary } from "@/components/campaign-terms-summary";
+import { CampaignShowcaseDetail } from "@/components/campaign-showcase-detail";
 
 export default async function JobPage({
   params,
@@ -36,9 +37,15 @@ export default async function JobPage({
     );
   const row = result.data[0];
   if (!row) notFound();
-  if (row.is_marketplace === false) redirect("/campaigns/" + id.data);
   if (row.is_example && (await privateActivityAllowed()))
     redirect("/dashboard/activity/" + id.data);
+  if (row.is_example)
+    return (
+      <section className="figma-width figma-campaign-detail">
+        <CampaignShowcaseDetail campaign={row} />
+      </section>
+    );
+  if (row.is_marketplace === false) redirect("/campaigns/" + id.data);
   const b = row.brief;
   const open = jobAccepting(row);
   const deadline = jobDeadline(row);

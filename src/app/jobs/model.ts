@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { campaignBriefTermsStorageSchema } from "@/lib/campaign-brief";
+import { campaignImageKey, campaignStorySchema } from "@/lib/campaign-showcase";
 
 export const jobsSchema = z.array(
   z.object({
@@ -23,6 +24,9 @@ export const jobsSchema = z.array(
     capacity: z.number().int().nullable().optional(),
     selected_count: z.number().int().optional(),
     is_example: z.boolean().optional(),
+    is_demo: z.boolean().optional(),
+    image_key: campaignImageKey.nullable().optional(),
+    story: campaignStorySchema.nullable().optional(),
     example_brand: z.string().nullable().optional(),
     brand_id: z.uuid().nullable().optional(),
     brand_name: z.string().nullable().optional(),

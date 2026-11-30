@@ -293,3 +293,17 @@ button, input, select, textarea { font-family: inherit; }
 .pricing-role-group { margin-block: 40px; }
 .pricing-role-group > h2 { font-size: clamp(1.5rem,2.5vw,2rem); margin-bottom: 24px; }
 .discovery-channel-metrics small { display: block; margin-top: 5px; color: var(--muted); font-size: .7rem; }
+
+/* Campaign detail follows Figma 42:1241 / 42:1283. */
+.campaign-cover-empty { display:flex; min-height:220px; height:100%; align-items:center; justify-content:center; gap:16px; color:var(--figma-purple); background:var(--figma-lavender); }
+.campaign-story { min-width:0; }
+.campaign-story-cover { width:100%; height:auto; aspect-ratio:16/10; object-fit:cover; border-radius:24px; margin:0 0 32px; }
+.campaign-story .page-title { font-size:clamp(28px,3.5vw,46px); line-height:1.4; }
+.campaign-story-product { font-size:18px; color:var(--muted); }
+.campaign-story section { margin:32px 0; }
+.campaign-story section h2 { margin-bottom:12px; font-size:22px; }
+.campaign-story section p,.campaign-story section li { line-height:1.85; overflow-wrap:anywhere; }
+.campaign-story section ul { padding-left:22px; list-style:disc; }
+.campaign-story section li+li { margin-top:8px; }
+.figma-campaign-summary .private-application { margin-top:24px; }
+

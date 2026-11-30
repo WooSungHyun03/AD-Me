@@ -293,4 +293,6 @@ These rows complete the source inventory; they do not assert any hosted applicat
 
 | `20261130114000` | expand | `20261130114000_creator_collaboration_capabilities.sql` | R006: bounded, quota-limited public-reference capability projection. Verified requires actual consented channel claim and accepted fresh public source; contactAvailable rechecks viewer role, target intent, self and restrictions. No raw owner/contact values. Relevance-first tie ordering uses flags without HOT. |
 
+| `20261130115000` | expand/switch | `20261130115000_curated_campaign_showcases.sql` | R008: private editorial projections for eight marked operator examples. Original campaigns and accounts remain unchanged. Public lists prioritize curated examples; direct historical IDs remain readable. Every record stays explicitly fictional and closed. No client table access or real applications. Apply before campaign UI. |
+
 | `20261130117000` | switch | `20261130117000_capability_contact_reason_contract.sql` | R006 forward correction: contact_denied returns a nullable reason. Capabilities require IS NULL, preserving restriction privacy and fail-closed availability. No historical migration edit. |

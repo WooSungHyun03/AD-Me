@@ -18,6 +18,7 @@
 | `public/brand/ad-me-logo-trimmed.png`, `ad-me-symbol.png`, `ad-me-wordmark.png` | 제공 로고의 표시용 크롭 | 원본과 동일한 검토 범위. 별도 일반 사용 라이선스 부여 기록 없음 |
 | `public/favicon.ico`, `public/apple-touch-icon.png`, `public/brand/ad-me-symbol-purple.png` | Figma 원본 `public/brand/figma/logo.png`의 심볼에서 파생한 퍼플 브라우저 아이콘. `scripts/generate-brand-icons.mjs`로 재생성 | 프로젝트 브랜드 표시용. 원본과 동일한 권리 검토 범위 |
 | `public/site.webmanifest` | 앱 표시 이름·아이콘 경로를 기록한 프로젝트 메타데이터 | 프로젝트 코드 |
+| `public/campaigns/showcase/beauty-v1.webp`, `public/campaigns/showcase/fashion-v1.webp`, `public/campaigns/showcase/food-v1.webp`, `public/campaigns/showcase/tech-v1.webp`, `public/campaigns/showcase/fitness-v1.webp`, `public/campaigns/showcase/travel-v1.webp`, `public/campaigns/showcase/home-v1.webp`, `public/campaigns/showcase/education-v1.webp` | 2026-11-30 OpenAI imagegen으로 각 업종별 독립 생성. 가상 상품 사진. 인물·상표·텍스트 없음. 원본 유지 후 Sharp로 1280px WebP 변환 | 이 프로젝트의 시연 캠페인용 생성 자산. 실제 상품 사진이나 실적 증거가 아님. 콘셉트·내용은 `fixtures/campaign-showcases.demo.json`에 기록 |
 | `public/brand/figma/logo.png` | Figma 원본 로고(SHARED_CONTRACT 지정), 2026-11-24 `59306d6` 반입. 제공 원본과 별도 파일 | 프로젝트 브랜드 표시용. 일반 재사용 라이선스 부여 기록 없음 |
 | `public/brand/figma/hero.png`, `public/brand/figma/editorial.png`, `public/brand/figma/creator-editorial.png` | Figma 시안에서 2026-11-24 `59306d6` 반입한 인물 사진형 이미지. 촬영·스톡·생성 여부, 저작권자, 초상권 동의 기록 없음 | RIGHTS_UNVERIFIED · 출시 차단. 권리 근거(라이선스·모델 릴리스 또는 생성 도구 약관과 실존 인물 아님 확인)를 기록하거나 교체 |
 | `fixtures/*.demo.json`, `supabase/seed.sql`의 시연 자료 | 프로젝트가 만든 가상 자료 | DEMO 표시와 가상 인물·캠페인·이력 구분을 유지 |
