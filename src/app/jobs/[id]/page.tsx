@@ -86,8 +86,7 @@ export default async function JobPage({
           <h1 className="page-title">{b.title}</h1>
           {row.is_example && (
             <p className="notice">
-              가상 광고사 {row.example_brand}의 캠페인 예시입니다. 지원을 받지
-              않습니다.
+              {row.example_brand}의 협업 기획 예시입니다. 현재 지원을 받지 않습니다.
             </p>
           )}
           <p>YouTube · {b.format}</p>
@@ -99,7 +98,7 @@ export default async function JobPage({
         <aside className="figma-campaign-summary" aria-label="캠페인 조건">
           <p className="figma-eyebrow">
             {row.is_example
-              ? "가상 예시"
+              ? "기획 예시 · 모집 종료"
               : open
                 ? "모집 중"
                 : row.status === "draft"

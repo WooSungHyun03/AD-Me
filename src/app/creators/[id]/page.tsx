@@ -85,7 +85,7 @@ export default async function Detail({
   const collected = c.data_source === "collected_unverified";
   const viewer = collected && configured() ? await currentUser() : null;
   const sourceLabel = c.is_demo
-    ? "가상 프로필 · DEMO"
+    ? "협업 기획 프로필 · 실제 채널 연결 없음"
     : collected
       ? "미인증 · 협업 의사 미확인"
       : "본인 등록 · 외부 검증 전";
@@ -126,7 +126,7 @@ export default async function Detail({
                   : "협업 일정 확인 필요"}
             </span>
             <span className="badge">
-              {c.is_demo ? "가상 프로필" : collected ? "미인증" : "본인 등록"}
+              {c.is_demo ? "기획 프로필" : collected ? "미인증" : "본인 등록"}
             </span>
           </div>
           <h1 className="page-title">{c.name}</h1>
@@ -147,21 +147,19 @@ export default async function Detail({
           <div className="metric-row">
             <div>
               <strong>
-                {c.is_demo && c.followers !== null
-                  ? c.followers.toLocaleString()
-                  : "미확보"}
+                미확보
               </strong>
-              <span>{c.is_demo ? "가상 팔로워" : "팔로워"}</span>
+                <span>팔로워</span>
             </div>
             <div>
               <strong>
-                {c.price_min_krw === null
+                {c.is_demo || c.price_min_krw === null
                   ? "견적 미확인"
                   : `${c.price_min_krw.toLocaleString()}원~`}
               </strong>
               <span>
                 {c.is_demo
-                  ? "가상 최소 견적"
+                  ? "견적 미확인"
                   : collected
                     ? "최소 견적"
                     : "본인 등록 최소 견적"}
@@ -199,7 +197,7 @@ export default async function Detail({
                 <br />
                 {a.notice}
                 <br />
-                검증: 가상 예시 · 원본 출처 없음
+                검증: 연결된 원본 채널이 없습니다
               </div>
             ))}
           <h3 style={{ marginTop: 32 }}>브랜드 안전성 검토</h3>
@@ -220,7 +218,7 @@ export default async function Detail({
           <p style={{ fontSize: 12, color: "var(--muted)" }}>
             공개 프로필의 태그가 겹치는 정도로만 고르며, 분야(3) · 형식(2) ·
             분위기·플랫폼(1) 가중치 순으로 정렬합니다.{" "}
-            {c.is_demo ? "가상 프로필끼리만" : "가상 프로필은 제외하고"}{" "}
+            {c.is_demo ? "기획 프로필끼리만" : "기획 프로필은 제외하고"}{" "}
             보여주며, 팔로워·가격·인구통계는 기준에 쓰지 않습니다.
           </p>
           {!similar.length && <p>겹치는 태그가 있는 공개 프로필이 없습니다.</p>}

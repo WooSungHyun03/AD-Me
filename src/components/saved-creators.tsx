@@ -75,7 +75,7 @@ export function SavedProfileCard({
         </span>
         <div>
           <h3>{creator?.name ?? "비공개 처리된 프로필"}</h3>
-          <p>{creator?.is_demo ? "시연 프로필" : "AD Me 등록 크리에이터"}</p>
+          <p>{creator?.is_demo ? "협업 기획 프로필" : "AD Me 등록 크리에이터"}</p>
         </div>
       </div>
       {creator && (

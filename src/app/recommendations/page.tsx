@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import { Check } from "lucide-react";
 import { RecommendationBrief } from "@/components/recommendation-brief";
@@ -19,13 +18,6 @@ export default function Recommendations() {
       <div className="figma-matching-layout">
         <RecommendationBrief />
         <aside aria-label="추천 기준" className="figma-matching-aside">
-          <Image
-            src="/brand/generated/editorial-20261130.webp"
-            alt=""
-            width={1672}
-            height={941}
-            sizes="(max-width: 740px) 90vw, 500px"
-          />
           <div className="figma-workspace-panel">
             <h2>우리 브랜드와 맞는 채널</h2>
             <ul className="matching-criteria" role="list">

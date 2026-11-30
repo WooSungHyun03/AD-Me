@@ -51,13 +51,29 @@ button, input, select, textarea { font-family: inherit; }
 @media(max-width: 640px) { .saved-creator-grid { grid-template-columns: minmax(0,1fr); } }
 .figma-footer { justify-content: space-between; background: #fff; color: var(--muted); font-size: 12px; padding: 24px max(24px, calc((100vw - 1320px) / 2)); }
 .figma-footer nav { display: flex; gap: 12px; flex-wrap: wrap; }
-.figma-home-hero { min-height: 700px; display: grid; align-items: start; background: var(--figma-lavender); overflow: clip; }
-.figma-hero-image { position: absolute; inset: 0; background: var(--figma-lavender); }
-.figma-hero-image img { width: 100%; height: 100%; object-fit: cover; }
-.figma-hero-copy { position: relative; z-index: 1; padding-top: 85px; }
+.figma-home-hero { position: relative; min-height: 650px; display: grid; align-items: start; background: var(--figma-lavender); overflow: clip; }
+.figma-hero-image { position: absolute; top: 105px; right: max(24px, calc((100vw - 1320px) / 2)); width: min(48vw, 620px); height: 400px; padding: 22px; border: 1px solid #ded5ed; border-radius: 24px; background: #fff; box-shadow: 0 24px 80px #40306f1c; transform: rotate(1.2deg); }
+.figma-hero-copy { position: relative; z-index: 1; width: min(1320px, calc(100% - 48px)); margin-inline: auto; padding-top: 110px; }
+.figma-hero-copy > :not(.figma-eyebrow):not(.figma-actions) { max-width: 530px; }
 .figma-hero-copy h1 { font-size: clamp(2.5rem, 4.2vw, 3.5rem); line-height: 1.35; margin: 20px 0; }
 .figma-home-hero .figma-hero-copy h1 { color: #252333; text-wrap: balance; }
-.figma-home-hero .figma-hero-image img { object-position: center 20%; }
+.hero-product-preview { height: 100%; overflow: hidden; border: 1px solid #efedf4; border-radius: 14px; background: #fcfbfe; color: #252333; }
+.hero-preview-top { display: flex; align-items: center; gap: 7px; height: 44px; padding: 0 14px; border-bottom: 1px solid #efedf4; }
+.hero-preview-top span { width: 8px; height: 8px; border-radius: 50%; background: #ded7e9; }
+.hero-preview-top b { margin-left: auto; color: #777184; font-size: 10px; letter-spacing: .1em; }
+.hero-preview-content { display: grid; grid-template-columns: 44px 1fr; height: calc(100% - 44px); }
+.hero-preview-sidebar { display: grid; align-content: start; gap: 16px; padding: 20px 16px; border-right: 1px solid #efedf4; }
+.hero-preview-sidebar i { width: 12px; height: 12px; border-radius: 4px; background: #d8c8f4; }
+.hero-preview-sidebar i:first-child { background: #7846db; }
+.hero-preview-board { padding: 24px clamp(16px, 2vw, 30px); }
+.hero-preview-board > span, .editorial-product-panel span, .creator-editorial-panel > span { display: block; color: #7558a9; font-size: 10px; font-weight: 800; letter-spacing: .12em; }
+.hero-preview-board > strong { display: block; margin-top: 10px; font-size: clamp(15px, 1.6vw, 22px); }
+.hero-preview-filters { display: flex; gap: 8px; margin-top: 22px; }
+.hero-preview-filters i { width: 72px; height: 22px; border: 1px solid #e9e3f0; border-radius: 7px; background: #fff; }
+.hero-preview-results { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 18px; }
+.hero-preview-results i { height: 135px; border: 1px solid #ede9f2; border-radius: 11px; background: linear-gradient(145deg, #f1eaff 0 38%, #fff 38%); }
+.hero-preview-results i:nth-child(2) { background: linear-gradient(145deg, #fcecf6 0 38%, #fff 38%); }
+.hero-preview-results i:nth-child(3) { background: linear-gradient(145deg, #eee9f7 0 38%, #fff 38%); }
 .figma-hero-copy > p:not(.figma-eyebrow) { max-width: 30ch; color: var(--ink); }
 .figma-eyebrow { color: var(--action-text); font-size: 12px; font-weight: 750; margin: 0 0 12px; }
 .figma-actions, .figma-section-head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
@@ -72,6 +88,14 @@ button, input, select, textarea { font-family: inherit; }
 .figma-section-head { justify-content: space-between; margin-bottom: 20px; }
 .figma-two-columns { display: grid; align-items: center; grid-template-columns: repeat(2,minmax(0,1fr)); gap: clamp(24px, 5vw, 64px); }
 .figma-two-columns > img { display: block; border-radius: 24px; width: 100%; height: auto; aspect-ratio: 2 / 1; object-fit: cover; }
+.editorial-product-panel, .creator-editorial-panel { min-height: 300px; padding: clamp(24px, 4vw, 48px); border: 1px solid var(--line); border-radius: 24px; background: linear-gradient(145deg, #f6f1ff, #fff 70%); }
+.editorial-product-panel strong { display: block; margin: 8px 0 24px; font-size: clamp(18px, 2.1vw, 26px); }
+.editorial-product-panel strong:last-child { margin-bottom: 0; }
+.creator-editorial-panel { position: relative; overflow: hidden; background: var(--figma-lavender); }
+.creator-editorial-panel strong { display: block; margin-top: 22px; font-size: clamp(25px, 3vw, 38px); line-height: 1.5; }
+.creator-editorial-panel i { position: absolute; right: -40px; bottom: -50px; width: 190px; height: 190px; border: 1px solid #c7b5e8; border-radius: 44px; transform: rotate(35deg); }
+.creator-editorial-panel i:nth-of-type(2) { right: 28px; bottom: -98px; width: 160px; height: 160px; }
+.creator-editorial-panel i:nth-of-type(3) { right: 100px; bottom: -140px; width: 140px; height: 140px; }
 .figma-two-columns h2, .figma-stages h2, .figma-faq h2 { font-size: clamp(24px, 3vw, 36px); }
 .figma-stages > div { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 24px; }
 .figma-stages a { color: var(--action-text); text-decoration: underline; }
@@ -88,10 +112,10 @@ button, input, select, textarea { font-family: inherit; }
 @media (max-width: 740px) {
   .figma-width { width: calc(100% - 40px); }
   .figma-home-hero { min-height: 0; display: flex; flex-direction: column; }
-  .figma-hero-copy { padding-block: 32px 20px; }
+  .figma-hero-copy { width: calc(100% - 40px); padding-block: 40px 22px; }
   .figma-hero-copy h1 { font-size: clamp(30px, 8vw, 44px); }
-  .figma-hero-image { position: static; order: 1; padding: 0 20px 54px; }
-  .figma-hero-image img { border-radius: 16px; height: auto; object-fit: contain; object-position: center; }
+  .figma-hero-image { position: relative; inset: auto; order: 1; width: calc(100% - 40px); height: 270px; margin: 0 auto 36px; padding: 12px; transform: none; }
+  .hero-preview-results i { height: 78px; }
   .figma-discover, .figma-two-columns, .figma-stages > div { grid-template-columns: 1fr; }
   .figma-discover { gap: 12px; padding-block: 34px; }
   .figma-footer { align-items: start; flex-direction: column; }
@@ -113,26 +137,6 @@ button, input, select, textarea { font-family: inherit; }
   .figma-campaign-filters { gap: 8px; }
 }
 
-.figma-home-hero .hero-ambient-shape {
-  inset: auto max(24px, calc((100vw - 1320px) / 2)) 72px auto;
-  z-index: 1;
-  width: min(340px, calc(100% - 48px));
-  border: 1px solid var(--line);
-  border-radius: 24px;
-  padding: 18px 24px;
-  background: #fff;
-  color: var(--ink);
-  animation-name: figma-float;
-}
-.figma-home-hero .hero-ambient-shape > :last-child { margin: 4px 0 0; font-size: 13px; }
-@keyframes figma-float { from { transform: translateY(0); } to { transform: translateY(-12px); } }
-@media (max-width: 740px) {
-  .figma-home-hero .hero-ambient-shape { right: 20px; bottom: 48px; width: calc(100% - 40px); }
-  .figma-hero-image { padding-bottom: 120px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .figma-home-hero .hero-ambient-shape { animation: none; }
-}
 
 .figma-campaign-detail { padding-block: clamp(36px, 6vw, 76px); }
 .figma-campaign-detail > a { display: inline-block; color: var(--action-text); margin-bottom: 24px; }
@@ -148,7 +152,11 @@ button, input, select, textarea { font-family: inherit; }
 }
 
 .figma-auth-layout { display: grid; align-items: center; grid-template-columns: 1.1fr 1fr; gap: clamp(32px, 5vw, 72px); padding-block: clamp(28px, 5vw, 72px); }
-.figma-auth-editorial img { display: block; width: 100%; height: auto; aspect-ratio: 1.35; object-fit: cover; border-radius: 24px; }
+.auth-editorial-mark { position: relative; display: flex; align-items: center; min-height: 300px; overflow: hidden; padding: 36px; border: 1px solid var(--line); border-radius: 24px; background: var(--figma-lavender); }
+.auth-editorial-mark span { color: var(--figma-purple); font-size: clamp(48px, 8vw, 96px); font-weight: 850; letter-spacing: -.08em; }
+.auth-editorial-mark i { position: absolute; right: -50px; bottom: -100px; width: 220px; height: 220px; border: 1px solid #c7b5e8; border-radius: 50%; }
+.auth-editorial-mark i:nth-child(3) { right: 50px; bottom: -140px; width: 180px; height: 180px; }
+.auth-editorial-mark i:nth-child(4) { right: 140px; bottom: -180px; width: 150px; height: 150px; }
 .figma-auth-editorial h2 { margin-top: 24px; line-height: 1.45; }
 .auth.figma-auth-panel { width: auto; margin: 0; padding: clamp(22px, 4vw, 40px); min-width: 0; border: 1px solid var(--line); border-radius: 24px; background: #fff; }
 .figma-auth-panel form { min-width: 0; grid-template-columns: minmax(0, 1fr); }
@@ -217,7 +225,6 @@ button, input, select, textarea { font-family: inherit; }
 .figma-matching-layout { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(240px, .86fr); gap: clamp(18px, 3vw, 36px); align-items: start; margin-top: 24px; }
 .figma-matching-layout .brief-form, .figma-matching-layout .brief-results { background: var(--surface); padding: clamp(18px, 3vw, 32px); border: 1px solid var(--line); border-radius: 24px; }
 .figma-matching-layout .brief-registered li { border-radius: 16px; }
-.figma-matching-aside img { display: block; width: 100%; height: auto; border-radius: 22px; margin-bottom: 18px; }
 .figma-matching-aside .figma-workspace-panel { background: var(--figma-lavender); }
 .figma-matching-aside h2 { margin: 0; font-size: clamp(1.25rem, 2vw, 1.6rem); line-height: 1.35; }
 .matching-criteria { margin: 18px 0 22px; padding: 0; list-style: none; }
@@ -298,6 +305,9 @@ button, input, select, textarea { font-family: inherit; }
 .campaign-cover-empty { display:flex; min-height:220px; height:100%; align-items:center; justify-content:center; gap:16px; color:var(--figma-purple); background:var(--figma-lavender); }
 .campaign-story { min-width:0; }
 .campaign-story-cover { width:100%; height:auto; aspect-ratio:16/10; object-fit:cover; border-radius:24px; margin:0 0 32px; }
+.campaign-photo-credit { margin: -22px 0 24px; color: var(--muted); font-size: 12px; }
+.campaign-photo-credit a { color: var(--action-text); text-decoration: underline; }
+.campaign-gallery-image::after { content: "참고 이미지"; position: absolute; right: 12px; bottom: 12px; padding: 5px 9px; border-radius: 999px; color: #3e3156; background: #ffffffeb; font-size: 11px; font-weight: 700; }
 .campaign-story .page-title { font-size:clamp(28px,3.5vw,46px); line-height:1.4; }
 .campaign-story-product { font-size:18px; color:var(--muted); }
 .campaign-story section { margin:32px 0; }

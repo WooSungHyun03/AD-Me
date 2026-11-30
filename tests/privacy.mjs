@@ -2,16 +2,10 @@
 // re-auth gated and rate limited; hashes and logs cannot be read or forged by other accounts.
 import { qaSignupConsent } from "./support/consent-fixture.mjs";
 import { createClient } from "@supabase/supabase-js";
-import { readFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
-import { execFileSync } from "node:child_process";
+import { createConfirmedLocalUser, localTestEnv, sql as qaSql } from "./support/local-qa.mjs";
 import assert from "node:assert/strict";
-const env = Object.fromEntries(
-  readFileSync(".env.local", "utf8")
-    .trim()
-    .split("\n")
-    .map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1)]),
-);
+const env = localTestEnv();
 assert.match(
   env.NEXT_PUBLIC_SUPABASE_URL,
   /^http:\/\/(127\.0\.0\.1|localhost):/,
@@ -23,27 +17,19 @@ const client = () =>
     env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
     { auth: { persistSession: false } },
   );
-const sql = (q) =>
-  execFileSync("docker", [
-    "exec",
-    "supabase_db_AD-Me",
-    "psql",
-    "-U",
-    "postgres",
-    "-tAc",
-    q,
-  ])
-    .toString()
-    .trim();
 const fresh = async (tag) => {
-  const db = client();
-  const r = await db.auth.signUp({
-    email: `adme-qa-d074${tag}-${randomUUID().slice(0, 8)}@example.com`,
-    password: randomUUID() + "Aa!",
-    options: { data: { ...qaSignupConsent, role: "brand", name: "D074" } },
+  const email = `adme-qa-d074${tag}-${randomUUID().slice(0, 8)}@example.com`;
+  const password = randomUUID() + "Aa!";
+  const user = await createConfirmedLocalUser(email, password, {
+    ...qaSignupConsent,
+    role: "brand",
+    name: "D074",
   });
-  assert.equal(r.error, null);
-  return { db, id: r.data.user.id };
+  const db = client();
+  const signedIn = await db.auth.signInWithPassword({ email, password });
+  assert.equal(signedIn.error, null, signedIn.error?.message);
+  assert.ok(signedIn.data.session, "local user receives an authenticated session");
+  return { db, id: user.id };
 };
 const A = await fresh("a"),
   B = await fresh("b");
@@ -63,7 +49,9 @@ assert.ok(
   "anon cannot consume",
 );
 
-const t1 = (await create(A.db)).data[0];
+const created1 = await create(A.db);
+assert.equal(created1.error, null, created1.error?.message);
+const t1 = created1.data[0];
 assert.match(t1.token, /^[0-9a-f]{64}$/);
 assert.ok(
   Date.parse(t1.expires_at) - Date.now() <= 15 * 60e3 + 5e3,
@@ -74,9 +62,11 @@ assert.ok(
   (await A.db.from("privacy_exports").select("token_hash")).error,
   "token_hash column not readable",
 );
-assert.equal((await A.db.from("privacy_exports").select("id")).data.length, 1);
+const ownExports = await A.db.from("privacy_exports").select("id");
+assert.equal(ownExports.error, null, ownExports.error?.message);
+assert.equal(ownExports.data.length, 1);
 assert.equal(
-  sql(`select count(*) from privacy_exports where token_hash = '${t1.token}'`),
+  qaSql(`select count(*) from privacy_exports where token_hash = '${t1.token}'`),
   "0",
   "raw token not stored",
 );
@@ -122,7 +112,7 @@ assert.equal(await consume(A.db, t1.id, t1.token), "ok");
 assert.equal(await consume(A.db, t1.id, t1.token), "reused");
 // Expiry.
 const t2 = (await create(A.db)).data[0];
-sql(
+qaSql(
   `update privacy_exports set expires_at = now() - interval '1 second' where id='${t2.id}'`,
 );
 assert.equal(await consume(A.db, t2.id, t2.token), "expired");
@@ -152,7 +142,7 @@ assert.match((await create(A.db)).error.message, /rate_limited/);
 // Re-authentication enforced in the DB, not only in the route. Since D074 the proof is the live
 // session's JWT authentication event (amr age is covered by tests/local-privacy-session.mjs); an ended
 // session no longer counts even though its access token is still unexpired.
-sql(`delete from auth.sessions where user_id='${B.id}'`);
+qaSql(`delete from auth.sessions where user_id='${B.id}'`);
 assert.match((await create(B.db)).error.message, /reauth_required/);
 console.log(
   "PASS: D074 privacy export — anon/other-account denied, hash unreadable, one-time, expiry, re-auth, 5/day, own-only access log",

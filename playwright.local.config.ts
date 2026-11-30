@@ -24,7 +24,7 @@ export default defineConfig({
   fullyParallel: false,
   reporter: [["list"]],
   use: {
-    baseURL: "https://127.0.0.1:3143",
+    baseURL: process.env.BASE_URL ?? "https://127.0.0.1:3143",
     channel: "chrome",
     trace: "off",
     ignoreHTTPSErrors: true,
@@ -43,7 +43,7 @@ export default defineConfig({
       use: { ...devices["iPhone 13"], defaultBrowserType: "chromium" },
     },
   ],
-  webServer: {
+  webServer: process.env.BASE_URL ? undefined : {
     command: "node scripts/serve-local-qa.mjs",
     url: "https://127.0.0.1:3143",
     ignoreHTTPSErrors: true,

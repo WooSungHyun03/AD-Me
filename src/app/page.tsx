@@ -1,7 +1,5 @@
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
-import { HomeAmbientMotion } from "@/components/home-ambient-motion";
 import { RecommendationBrief } from "@/components/recommendation-brief";
 export const metadata = { alternates: { canonical: "/" } };
 
@@ -10,14 +8,17 @@ export default function Home() {
     <>
       <section className="product-hero premium-hero figma-home-hero">
         <div className="figma-hero-image">
-          <Image
-            src="/brand/generated/hero-20261130.webp"
-            alt=""
-            width={1672}
-            height={941}
-            priority
-            sizes="(max-width: 740px) 100vw, 1440px"
-          />
+          <div className="hero-product-preview" aria-hidden="true">
+            <div className="hero-preview-top"><span /><span /><span /><b>AD ME · MATCHING</b></div>
+            <div className="hero-preview-content">
+              <div className="hero-preview-sidebar"><i /><i /><i /><i /></div>
+              <div className="hero-preview-board">
+                <span>YOUTUBE CREATOR SEARCH</span><strong>브랜드와 채널을 더 잘 연결하는 방법</strong>
+                <div className="hero-preview-filters"><i /><i /><i /></div>
+                <div className="hero-preview-results"><i /><i /><i /></div>
+              </div>
+            </div>
+          </div>
         </div>
         <div className="figma-width figma-hero-copy">
           <p className="figma-eyebrow">YOUTUBE CREATORS, BETTER TOGETHER</p>
@@ -41,7 +42,6 @@ export default function Home() {
             </Link>
           </div>
         </div>
-        <HomeAmbientMotion />
       </section>
       <section className="figma-width figma-discover" aria-label="협업 과정">
         <h2>
@@ -71,13 +71,11 @@ export default function Home() {
             </Link>
           </div>
           <div className="figma-two-columns">
-            <Image
-              src="/brand/generated/editorial-20261130.webp"
-              alt=""
-              width={1672}
-              height={941}
-              sizes="(max-width: 740px) 90vw, 648px"
-            />
+            <div className="editorial-product-panel" aria-label="크리에이터 탐색 흐름">
+              <span>01 / DISCOVER</span><strong>콘텐츠를 살펴보고</strong>
+              <span>02 / COMPARE</span><strong>조건과 주제를 비교한 뒤</strong>
+              <span>03 / COLLABORATE</span><strong>브랜드에 맞는 협업을 시작하세요</strong>
+            </div>
             <div>
               <h3>채널의 콘텐츠를 먼저 살펴보세요</h3>
               <p>
@@ -134,13 +132,10 @@ export default function Home() {
       </section>
       <section className="figma-editorial">
         <div className="figma-width figma-two-columns">
-          <Image
-            src="/brand/generated/creator-editorial-20261130.webp"
-            alt=""
-            width={1672}
-            height={941}
-            sizes="(max-width: 740px) 90vw, 600px"
-          />
+          <div className="creator-editorial-panel" aria-hidden="true">
+            <span>CREATOR WORKSPACE</span><strong>내 채널의 다음 기회를<br />한곳에서 살펴보세요</strong>
+            <i /><i /><i />
+          </div>
           <div>
             <p className="figma-eyebrow">FOR CREATORS</p>
             <h2>

@@ -48,8 +48,7 @@ export default async function Brand({
         <h1 className="page-title">{b.brandName}</h1>
         {b.isExample && (
           <p className="notice">
-            서비스 시연을 위한 가상 브랜드입니다. 실제 기업 또는 모집이
-            아닙니다.
+            브랜드 소개와 협업 조건을 살펴보는 기획 예시입니다. 현재 모집을 진행하지 않습니다.
           </p>
         )}
         <p className="brand-introduction">

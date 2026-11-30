@@ -166,7 +166,7 @@ export default async function CampaignBoard({
                     )}
                     <span className="campaign-status">
                       {row.is_example || row.is_demo
-                        ? "시연 캠페인"
+                        ? "기획 예시 · 모집 종료"
                         : jobAccepting(row)
                           ? "모집 중"
                           : row.status === "draft"
@@ -192,7 +192,7 @@ export default async function CampaignBoard({
                     )}
                     {(row.is_example || row.is_demo) && (
                       <p className="muted">
-                        가상 브랜드의 시연 예시이며 실제 모집이 아닙니다
+                        협업 조건을 살펴보는 기획 예시입니다. 현재 지원을 받지 않습니다.
                       </p>
                     )}
                     {jobDeadline(row) && (

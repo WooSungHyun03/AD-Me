@@ -70,12 +70,10 @@ export const isCi = () =>
 export const localAppOrigin = () =>
   isCi() ? "http://localhost:3000" : "https://127.0.0.1:3143";
 export function localAccounts() {
-  return JSON.parse(
-    readFileSync(
-      isCi() ? ".accounts.local.json" : "output/dev-a-db/accounts.local.json",
-      "utf8",
-    ),
-  );
+  const path =
+    process.env.ADME_ACCOUNTS_FILE ??
+    (isCi() ? ".accounts.local.json" : "output/dev-a-db/accounts.local.json");
+  return JSON.parse(readFileSync(path, "utf8"));
 }
 export function localTestEnv() {
   const runtime = localRuntime();

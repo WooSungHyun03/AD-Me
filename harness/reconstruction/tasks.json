@@ -24,7 +24,7 @@
     {
       "round": 3,
       "status": "IN_PROGRESS",
-      "scope": "116 role-selected desktop/mobile captures reviewed; 12 affected rechecks clear; free two-role real DB/Realtime path passed; fresh CI and hosted production verification pending"
+      "scope": "Local unit/build/privacy checks passed; exact hosted migration rehearsal and atomic release passed. Fresh GitHub CI, commit deployment, and live browser verification pending."
     }
   ],
   "tickets": [
@@ -869,8 +869,56 @@
       "remainingGates": [
         "Fresh CI and actual production release verification"
       ]
+    },
+    {
+      "id": "R027",
+      "priority": "P1",
+      "title": "캠페인 이미지 라이선스 교체 및 기획 예시 공개 구분",
+      "pages": "홈·캠페인·브랜드·크리에이터 상세",
+      "reproduce": "생성형 인물 에셋과 예시 캠페인의 공개 문구/상태를 점검",
+      "files": [
+        "src/app/page.tsx",
+        "src/app/figma-theme.css",
+        "src/lib/campaign-showcase.ts",
+        "src/components/campaign-showcase-detail.tsx",
+        "docs/licenses/stock-images.json"
+      ],
+      "acceptance": [
+        "불필요한 생성형 인물 사진 제거",
+        "Unsplash 참고 이미지는 출처와 라이선스 고지",
+        "허구 캠페인은 기획 예시·모집 종료로 구분",
+        "홈/모바일 상품 중심 렌더링 확인"
+      ],
+      "status": "LOCAL_VERIFIED",
+      "figmaNodes": [
+        "45:1260"
+      ],
+      "sourceImages": [
+        "Unsplash (asset provenance recorded)"
+      ],
+      "implementation": [
+        "public/campaigns/stock/*.webp",
+        "src/app/page.tsx",
+        "src/app/figma-theme.css",
+        "src/components/campaign-showcase-detail.tsx",
+        "docs/licenses/stock-images.json"
+      ],
+      "testCommands": [
+        "npm run lint",
+        "npm run typecheck",
+        "npm test",
+        "npm run build",
+        "Production smoke after deployment"
+      ],
+      "evidence": [
+        "docs/licenses/stock-images.json",
+        "harness/reconstruction/VERIFICATION_20261130.md"
+      ],
+      "remainingGates": [
+        "Fresh GitHub CI and production deployment/browser verification"
+      ]
     }
   ],
   "lastUpdated": "2026-11-30",
-  "verificationReport": "harness/reconstruction/VERIFICATION_20261130.md"
+  "verificationReport": "docs/production-readiness/FINAL_AUDIT_20261130.md"
 }

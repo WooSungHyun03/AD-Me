@@ -104,7 +104,7 @@ export default async function Brands({
                   <Link href={"/brands/" + b.id}>{b.brandName}</Link>
                 </h2>
                 {b.isExample && (
-                  <span className="badge sponsor">가상 브랜드 · 시연</span>
+                  <span className="badge sponsor">브랜드 기획 예시</span>
                 )}
                 <p>{b.introduction.slice(0, 160)}</p>
                 <p className="muted">공개 캠페인 {b.campaignCount}개</p>
