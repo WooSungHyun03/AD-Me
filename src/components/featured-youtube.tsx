@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, CalendarDays, UsersRound } from "lucide-react";
+import { ArrowUpRight, CalendarDays, UsersRound, BadgeCheck } from "lucide-react";
 import {
   youtubeCount,
   youtubeMetric,
@@ -32,6 +32,7 @@ export function YoutubeChannelCards({
             <div>
               <h3>{channel.title}</h3>
               <span>
+                {channel.creator_id && <BadgeCheck size={14} aria-hidden="true"/>}
                 {channel.creator_id ? "AD Me 소유권 인증" : "YouTube 공개 채널"}
               </span>
             </div>

@@ -17,7 +17,7 @@ export async function PromotionSlot() {
       aria-label="광고"
       data-testid="promotion-slot"
     >
-      <span className="badge sponsor">광고 · 스폰서</span>
+      <span className="badge sponsor">HOT 광고 · 스폰서</span>
       <h3 style={{ marginTop: 15 }}>지금 주목할 크리에이터</h3>
       <p style={{ fontSize: 13 }}>
         별도로 표시하는 광고 영역입니다. 일반 검색·추천 순위와 점수에는 영향을

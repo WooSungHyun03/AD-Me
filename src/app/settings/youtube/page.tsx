@@ -36,7 +36,7 @@ export default async function YoutubeSettings() {
   return (
     <section className="wrap">
       <Link href="/settings">계정 설정으로 돌아가기</Link>
-      <h1 className="page-title">YouTube 채널 연결</h1>
+      <h1 className="page-title">크리에이터 등록하기</h1>
       <p>
         내 채널을 연결하면 채널 소유권을 확인할 수 있습니다. 공개는 본인 동의,
         공개 프로필, 운영 검토를 모두 마친 뒤 적용됩니다.

@@ -106,7 +106,7 @@ export function RecommendationBrief({
           />
         </label>
         <label className="field">
-          콘텐츠 분야
+          광고 분야
           <select
             name="category"
             value={brief.category}
@@ -217,6 +217,10 @@ export function RecommendationBrief({
                     <strong>{r.name}</strong>{" "}
                     <ArrowUpRight size={15} aria-hidden="true" />
                   </Link>
+                  <div className="tags">
+                    <span className="badge">{r.verified ? "채널 소유권 인증" : "AD Me 등록 프로필 · 채널 인증 미확인"}</span>
+                    <span className="badge">{r.contactAvailable ? "AD Me 협업 연락 가능" : "연락 가능 여부 확인 필요"}</span>
+                  </div>
                   <p>
                     {r.status === "hold"
                       ? "필수 조건 확인 필요 · "

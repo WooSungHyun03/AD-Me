@@ -290,3 +290,7 @@ These rows complete the source inventory; they do not assert any hosted applicat
 | `20261130113000` | expand/switch | `20261130113000_marketplace_directory_search.sql` | R005: removes board's hidden 180-row cap and includes ordinary legacy campaigns while preserving owner/private/demo/moderation/deletion gates. Adds full-database campaign/brand cursor search with filter-bound cursors, stable ties, totals and facets. Public projections omit account IDs and private contacts/products/drafts. Apply before search UI; rollback restores prior board and removes new search RPCs. |
 
 | `20261130113100` | switch | `20261130113100_campaign_route_kind.sql` | R005/R012: adds is_marketplace to the board projection so ordinary campaign records use their existing detail/application route. STOP-guarded projection addition; no stored data or permissions changed. |
+
+| `20261130114000` | expand | `20261130114000_creator_collaboration_capabilities.sql` | R006: bounded, quota-limited public-reference capability projection. Verified requires actual consented channel claim and accepted fresh public source; contactAvailable rechecks viewer role, target intent, self and restrictions. No raw owner/contact values. Relevance-first tie ordering uses flags without HOT. |
+
+| `20261130117000` | switch | `20261130117000_capability_contact_reason_contract.sql` | R006 forward correction: contact_denied returns a nullable reason. Capabilities require IS NULL, preserving restriction privacy and fail-closed availability. No historical migration edit. |

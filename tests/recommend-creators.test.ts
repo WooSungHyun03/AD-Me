@@ -7,6 +7,7 @@ const source = vi.hoisted(() => ({
   configured: true,
   condition: vi.fn(),
   role: "brand",
+  capabilities: vi.fn(),
 }));
 vi.mock("@/lib/product-condition-workflow", () => ({
   confirmedProductConditionContext: source.condition,
@@ -21,7 +22,7 @@ vi.mock("@/lib/youtube-directory", () => ({
 }));
 vi.mock("@/lib/supabase", () => ({
   configured: () => source.configured,
-  supabase: async () => ({}),
+  supabase: async () => ({rpc:source.capabilities}),
 }));
 const base = {
   ...creators[0],
@@ -52,6 +53,7 @@ beforeEach(() => {
   vi.resetAllMocks();
   source.configured = true;
   source.role = "brand";
+  source.capabilities.mockResolvedValue({data:[],error:null});
   source.profiles.mockResolvedValue([base]);
   source.directory.mockResolvedValue({
     items: [],

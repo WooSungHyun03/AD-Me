@@ -14,6 +14,11 @@ import type { FeaturedChannel } from "@/lib/featured-youtube";
 import { readYoutubeDirectory } from "@/lib/youtube-directory";
 import { configured, supabase } from "@/lib/supabase";
 import { publicTopicOptions } from "@/lib/public-youtube-topics";
+import {
+  capabilitySchema,
+  prioritizeConnectable,
+  type CollaborationCapability,
+} from "@/lib/collaboration-capabilities";
 
 const topic = z.custom<keyof typeof publicTopicOptions>(
   (value) =>
@@ -51,6 +56,8 @@ export type RecommendationState = {
     missing: string[];
     coverage: number;
     status: "eligible" | "hold";
+    verified?: boolean;
+    contactAvailable?: boolean;
   }>;
   channels?: FeaturedChannel[];
   incomplete?: boolean;
@@ -147,7 +154,7 @@ export async function recommendCreators(
     (c) =>
       !c.is_demo && c.is_available === true && c.platforms.includes("youtube"),
   );
-  const registered = rank(
+  const ranked = rank(
     {
       category: "",
       categories,
@@ -158,7 +165,28 @@ export async function recommendCreators(
       policy,
     },
     eligible,
-  )
+  );
+  const capabilities = new Map<string, CollaborationCapability>();
+  let capabilityUnavailable = false;
+  if (configured()) {
+    const db = await supabase();
+    for (let offset = 0; offset < ranked.length; offset += 200) {
+      const r = await Promise.resolve(
+        db.rpc("creator_collaboration_capabilities", {
+          p_refs: ranked
+            .slice(offset, offset + 200)
+            .map((row) => row.creatorId),
+        }),
+      ).catch(() => ({ data: null, error: true }));
+      const parsed = capabilitySchema.safeParse(r.data);
+      if (r.error || !parsed.success) {
+        capabilityUnavailable = true;
+        break;
+      }
+      for (const value of parsed.data) capabilities.set(value.id, value);
+    }
+  }
+  const registered = prioritizeConnectable(ranked, capabilities)
     .slice(0, 6)
     .map((result) => ({
       id: result.creatorId,
@@ -166,6 +194,9 @@ export async function recommendCreators(
       score: result.score,
       coverage: result.coverage,
       status: result.status as "eligible" | "hold",
+      verified: capabilities.get(result.creatorId)?.verified ?? false,
+      contactAvailable:
+        capabilities.get(result.creatorId)?.contactAvailable ?? false,
       reasons: [
         result.creator.categories
           .filter((name) => categories.includes(name))
@@ -199,6 +230,6 @@ export async function recommendCreators(
     },
     registered,
     channels,
-    incomplete: !profiles || !publicDirectory,
+    incomplete: !profiles || !publicDirectory || capabilityUnavailable,
   };
 }
