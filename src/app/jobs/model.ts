@@ -24,6 +24,10 @@ export const jobsSchema = z.array(
     selected_count: z.number().int().optional(),
     is_example: z.boolean().optional(),
     example_brand: z.string().nullable().optional(),
+    brand_id: z.uuid().nullable().optional(),
+    brand_name: z.string().nullable().optional(),
+    created_at: z.string().optional(),
+    is_marketplace: z.boolean().optional(),
   }),
 );
 
@@ -51,7 +55,7 @@ export function jobAccepting(row: RecruitmentRow, now = Date.now()) {
   const start = row.brief.terms?.recruitment.start;
   return (
     row.status === "published" &&
-    row.expires_at !== null &&
+    (row.expires_at !== null || row.accepting === true) &&
     row.accepting !== false &&
     dates.every((d) => Number.isFinite(Date.parse(d)) && Date.parse(d) > now) &&
     (start === undefined || Date.parse(start) <= now)

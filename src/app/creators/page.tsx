@@ -6,6 +6,7 @@ import {
 import { YoutubeChannelCards } from "@/components/featured-youtube";
 import Link from "next/link";
 import { Suspense } from "react";
+import { ExploreTabs } from "@/components/explore-tabs";
 import { getConfig } from "@/lib/config";
 import { Catalog } from "@/components/catalog";
 import { PromotionSlot } from "@/components/promotion-slot";
@@ -36,6 +37,7 @@ export default async function Creators({
     <>
       <section className="discovery-hero discovery-hero--compact figma-discovery-hero">
         <div className="wrap discovery-hero-inner">
+          <ExploreTabs active="creators"/>
           <p className="figma-eyebrow">DISCOVER YOUR NEXT PARTNER</p>
           <h1>우리 브랜드다운 유튜버, 여기서</h1>
           <p>공식 YouTube 데이터로 채널과 최근 공개 영상을 확인하세요.</p>

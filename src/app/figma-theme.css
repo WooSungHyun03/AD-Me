@@ -240,6 +240,24 @@ button, input, select, textarea { font-family: inherit; }
 .pass-usage { list-style: none; padding: 0; }
 .pass-usage li { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: baseline; border-bottom: 1px solid var(--line); padding-block: 16px; }
 .pass-usage time { color: var(--muted); font-size: 13px; }
+.explore-tabs { display: flex; gap: 24px; margin-bottom: 32px; border-bottom: 1px solid var(--line); }
+.explore-tabs a { padding-block: 12px; color: var(--muted); font-weight: 700; }
+.explore-tabs a[aria-current="page"] { color: var(--action-text); border-bottom: 3px solid var(--figma-purple); }
+.directory-search-form { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); align-items: end; gap: 20px; padding: 24px; margin-block: 28px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; }
+.directory-search-query { grid-column: 1/-1; }
+.directory-result-count { margin-block: 24px; color: var(--muted); }
+.brand-directory { padding-block: 48px 72px; }
+.brand-directory-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 24px; }
+.brand-directory-card { padding: 24px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; min-width: 0; }
+.brand-directory-card h2 { font-size: 24px; }
+.brand-directory-card h2 a { color: inherit; }
+.brand-directory-card > img { border-radius: 12px; object-fit: contain; }
+.brand-introduction { white-space: pre-wrap; }
+.brand-campaign-list { list-style: none; padding: 0; }
+.brand-campaign-list li { border-bottom: 1px solid var(--line); padding-block: 16px; }
+.brand-campaign-list strong, .brand-campaign-list span { display: block; }
+@media(max-width: 900px) { .brand-directory-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } .directory-search-form { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media(max-width: 600px) { .brand-directory-grid, .directory-search-form { grid-template-columns: minmax(0,1fr); } }
 @media(max-width: 600px) { .account-avatar { flex-direction: column; } .account-settings { padding-block: 32px; } }
 @media (max-width: 780px) {
   .figma-matching-layout { grid-template-columns: minmax(0, 1fr); }

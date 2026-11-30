@@ -1,264 +1,236 @@
 import Image from "next/image";
 import Link from "next/link";
-import { redirect } from "next/navigation";
-import { privateActivityAllowed } from "@/lib/private-activity";
 import { ArrowUpRight, ClipboardList } from "lucide-react";
 import { configured, supabase } from "@/lib/supabase";
-import { jobAccepting, jobDeadline, jobExpiry, jobsSchema } from "./model";
-
+import {
+  campaignDirectoryPage,
+  campaignSearchInput,
+  directoryParams,
+  directoryURL,
+} from "@/lib/marketplace-directory";
+import { ExploreTabs } from "@/components/explore-tabs";
+import { jobAccepting, jobDeadline, jobExpiry } from "./model";
 export const metadata = { title: "캠페인", alternates: { canonical: "/jobs" } };
-
-const pageSize = 6;
-const currency = new Intl.NumberFormat("ko-KR");
-
-function campaignURL(filters: Record<string, string>) {
-  const query = new URLSearchParams();
-  for (const [key, value] of Object.entries(filters))
-    if (value) query.set(key, value);
-  const suffix = query.toString();
-  return suffix ? "/jobs?" + suffix : "/jobs";
-}
-
 export default async function CampaignBoard({
   searchParams,
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  if (await privateActivityAllowed())
-    redirect("/dashboard/activity#active-campaigns");
-  const input = await searchParams;
-  const response = configured()
-    ? await (await supabase()).rpc("marketplace_board")
-    : null;
-  const parsed = jobsSchema.safeParse(response?.data ?? []);
-  const rows = parsed.success ? parsed.data : [];
-  const categories = [...new Set(rows.map(({ brief }) => brief.category))].sort(
-    (a, b) => a.localeCompare(b, "ko"),
-  );
-  const category =
-    typeof input.category === "string" && categories.includes(input.category)
-      ? input.category
-      : "";
-  const open = input.open === "1" ? "1" : "";
-  const exampleBrands = [
-    ...new Set(
-      rows.flatMap((row) =>
-        row.is_example && row.example_brand ? [row.example_brand] : [],
-      ),
-    ),
-  ].sort((a, b) => a.localeCompare(b, "ko"));
-  const brand =
-    typeof input.brand === "string" && exampleBrands.includes(input.brand)
-      ? input.brand
-      : "";
-  const sort = input.sort === "deadline" ? "deadline" : "";
-  const filters = { category, open, sort, brand };
-  const active = rows.filter(
-    (row) =>
-      (!category || row.brief.category === category) &&
-      (!brand || row.example_brand === brand) &&
-      (!open || jobAccepting(row)),
-  );
-  if (sort)
-    active.sort((a, b) =>
-      (jobDeadline(a) ?? "9999").localeCompare(jobDeadline(b) ?? "9999"),
-    );
-
-  const totalPages = Math.max(1, Math.ceil(active.length / pageSize));
-  const requestedPage =
-    typeof input.page === "string" && /^\d{1,6}$/.test(input.page)
-      ? Number(input.page)
-      : 1;
-  const page = Math.min(totalPages, Math.max(1, requestedPage));
-  const featured =
-    page === 1 ? active.find((row) => jobAccepting(row)) : undefined;
-
+  let params = new URLSearchParams(),
+    data: null | ReturnType<typeof campaignDirectoryPage.parse> = null,
+    error = "";
+  try {
+    params = directoryParams(await searchParams);
+    const filters = campaignSearchInput(params);
+    if (!configured()) throw Error();
+    const result = await (
+      await supabase()
+    ).rpc("campaign_directory_page", {
+      p_filters: filters,
+      p_cursor: params.get("cursor"),
+      p_limit: 12,
+    });
+    if (result.error) throw Error();
+    data = campaignDirectoryPage.parse(result.data);
+  } catch {
+    error =
+      "캠페인을 불러오지 못했습니다. 검색 조건을 확인하거나 다시 시도해주세요.";
+  }
+  const query = (key: string) => params.get(key) ?? "";
   return (
     <section className="figma-width figma-campaign-board">
+      <ExploreTabs active="campaigns" />
       <div className="figma-section-head">
         <div>
           <p className="figma-eyebrow">OPEN FOR COLLABORATION</p>
           <h1>나다운 콘텐츠가 빛날 기회</h1>
-          <p>당신의 채널과 잘 맞는 브랜드의 제안을 만나보세요.</p>
+          <p>상품과 광고 분야, 예산에 맞는 캠페인을 찾아보세요</p>
         </div>
-        <Link className="button primary" href="/jobs/new">
+        <Link className="button primary" href="/campaigns/new">
           캠페인 작성 <span aria-hidden="true">+</span>
         </Link>
       </div>
-      {response?.error || !parsed.success ? (
-        <p role="alert">
-          캠페인을 불러오지 못했습니다. 잠시 후 다시 시도해주세요.
+      <form method="get" action="/jobs" className="directory-search-form">
+        <label className="field directory-search-query">
+          캠페인 검색
+          <input
+            type="search"
+            name="q"
+            maxLength={120}
+            defaultValue={query("q")}
+            placeholder="캠페인, 광고주, 상품, 모집 조건"
+          />
+        </label>
+        <label className="field">
+          광고 분야
+          <select name="category" defaultValue={query("category")}>
+            <option value="">전체</option>
+            {data?.categories.map((v) => (
+              <option key={v}>{v}</option>
+            ))}
+          </select>
+        </label>
+        <label className="field">
+          광고주
+          <select name="brand" defaultValue={query("brand")}>
+            <option value="">전체</option>
+            {data?.brands.map((v) => (
+              <option value={v.id} key={v.id}>
+                {v.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="field">
+          최소 예산 (원)
+          <input
+            type="number"
+            name="minBudget"
+            min={0}
+            max={100000000}
+            defaultValue={query("minBudget")}
+          />
+        </label>
+        <label className="field">
+          최대 예산 (원)
+          <input
+            type="number"
+            name="maxBudget"
+            min={0}
+            max={100000000}
+            defaultValue={query("maxBudget")}
+          />
+        </label>
+        <label className="field">
+          정렬
+          <select name="sort" defaultValue={query("sort") || "latest"}>
+            <option value="latest">최신순</option>
+            <option value="deadline">마감 임박순</option>
+            <option value="budget_low">예산 낮은순</option>
+            <option value="budget_high">예산 높은순</option>
+          </select>
+        </label>
+        <label className="inline">
+          <input
+            type="checkbox"
+            name="open"
+            value="1"
+            defaultChecked={query("open") === "1"}
+          />
+          모집 중만 보기
+        </label>
+        <button className="button primary">검색</button>
+        <Link href="/jobs" className="button outline">
+          필터 초기화
+        </Link>
+      </form>
+      {error ? (
+        <p role="alert" className="notice">
+          {error}
         </p>
       ) : (
         <>
-          {featured && (
-            <div className="figma-featured-campaign">
-              <p className="figma-eyebrow">공개 캠페인</p>
-              <h2>{featured.brief.title}</h2>
-              <p>
-                {featured.brief.product} · {featured.brief.category}
-              </p>
-              <Link className="button primary" href={"/jobs/" + featured.id}>
-                캠페인 자세히 보기 <ArrowUpRight size={16} aria-hidden="true" />
-              </Link>
-            </div>
-          )}
-          <nav className="figma-campaign-filters" aria-label="캠페인 필터">
-            <Link
-              className="button outline"
-              aria-current={!category ? "true" : undefined}
-              href={campaignURL({ ...filters, category: "" })}
-            >
-              전체
-            </Link>
-            {categories.map((value) => (
-              <Link
-                key={value}
-                className="button outline"
-                aria-current={category === value ? "true" : undefined}
-                href={campaignURL({ ...filters, category: value })}
-              >
-                {value}
-              </Link>
-            ))}
-            <Link
-              className="button ghost"
-              aria-current={open ? "true" : undefined}
-              href={campaignURL({ ...filters, open: open ? "" : "1" })}
-            >
-              모집 중만 보기 {open && "✓"}
-            </Link>
-            <Link
-              className="button ghost"
-              aria-current={sort ? "true" : undefined}
-              href={campaignURL({ ...filters, sort: sort ? "" : "deadline" })}
-            >
-              {sort ? "마감 임박순 ✓" : "마감 임박순"}
-            </Link>
-          </nav>
-          {exampleBrands.length > 0 && (
-            <details className="ops-row">
-              <summary>
-                {brand || "가상 광고사로 보기"} · {exampleBrands.length}곳
-              </summary>
-              <p>
-                광고사와 캠페인은 서비스 이용 방법을 보여주는 가상 예시입니다.
-              </p>
-              <nav
-                className="figma-campaign-filters"
-                aria-label="가상 광고사 필터"
-              >
-                <Link href={campaignURL({ ...filters, brand: "" })}>
-                  모든 광고사
-                </Link>
-                {exampleBrands.map((name) => (
-                  <Link
-                    key={name}
-                    href={campaignURL({ ...filters, open: "", brand: name })}
-                  >
-                    {name}
-                  </Link>
-                ))}
-              </nav>
-            </details>
-          )}
-          {!active.length ? (
+          <p className="directory-result-count" role="status">
+            전체 데이터 기준 {data!.total.toLocaleString("ko-KR")}개 캠페인
+          </p>
+          {!data!.items.length ? (
             <div className="marketplace-empty">
-              <ClipboardList aria-hidden="true" size={28} />
-              <h2>표시할 캠페인이 없습니다</h2>
-              {category || open || brand ? (
-                <Link href="/jobs" className="button outline">
-                  필터 초기화
-                </Link>
-              ) : (
-                <Link href="/creators" className="button outline">
-                  YouTube 채널 탐색
-                </Link>
-              )}
+              <ClipboardList aria-hidden="true" />
+              <h2>조건에 맞는 캠페인이 없습니다</h2>
+              <Link href="/jobs" className="button outline">
+                전체 캠페인 보기
+              </Link>
             </div>
           ) : (
             <ul className="campaign-gallery">
-              {active
-                .slice((page - 1) * pageSize, page * pageSize)
-                .map((row, index) => (
-                  <li key={row.id} className="campaign-gallery-card">
-                    <Link
-                      className="campaign-gallery-image"
-                      href={"/jobs/" + row.id}
-                      aria-label={row.brief.title + " 상세 보기"}
-                    >
-                      <Image
-                        src={
-                          index % 2
-                            ? "/brand/figma/editorial.png"
-                            : "/brand/figma/creator-editorial.png"
-                        }
-                        alt=""
-                        width={640}
-                        height={400}
-                      />
-                      <span className="campaign-status">
-                        {row.is_example
-                          ? "운영자 제작 예시"
-                          : jobAccepting(row)
-                            ? "모집 중"
-                            : row.status === "draft"
-                              ? "작성 중"
-                              : "모집 종료"}
+              {data!.items.map((row, index) => (
+                <li className="campaign-gallery-card" key={row.id}>
+                  <Link
+                    className="campaign-gallery-image"
+                    href={"/jobs/" + row.id}
+                    aria-label={row.brief.title + " 상세 보기"}
+                  >
+                    <Image
+                      src={
+                        index % 2
+                          ? "/brand/figma/editorial.png"
+                          : "/brand/figma/creator-editorial.png"
+                      }
+                      alt=""
+                      width={640}
+                      height={400}
+                    />
+                    <span className="campaign-status">
+                      {row.is_example
+                        ? "시연 캠페인"
+                        : jobAccepting(row)
+                          ? "모집 중"
+                          : row.status === "draft"
+                            ? "작성 중"
+                            : "모집 종료"}
+                    </span>
+                  </Link>
+                  <div className="campaign-gallery-content">
+                    <p className="campaign-category">
+                      {row.brief.category} · {row.brief.format}
+                    </p>
+                    <h2>
+                      <Link href={"/jobs/" + row.id}>{row.brief.title}</Link>
+                    </h2>
+                    <p>{row.brief.product}</p>
+                    {row.brand_id && (
+                      <Link
+                        className="discovery-text-link"
+                        href={"/brands/" + row.brand_id}
+                      >
+                        {row.brand_name}
+                      </Link>
+                    )}
+                    {row.is_example && (
+                      <p className="muted">
+                        가상 브랜드의 시연 예시이며 실제 모집이 아닙니다
+                      </p>
+                    )}
+                    {jobDeadline(row) && (
+                      <p>{jobExpiry(jobDeadline(row)!)} 마감</p>
+                    )}
+                    <div className="campaign-gallery-footer">
+                      <span>
+                        광고 예산
+                        <strong>
+                          {row.brief.budget_krw.toLocaleString("ko-KR")}원
+                        </strong>
                       </span>
-                    </Link>
-                    <div className="campaign-gallery-content">
-                      <p className="campaign-category">
-                        {row.brief.category} · {row.brief.format}
-                      </p>
-                      <h2>
-                        <Link href={"/jobs/" + row.id}>{row.brief.title}</Link>
-                      </h2>
-                      <p>
-                        {row.is_example ? row.example_brand : row.brief.product}
-                      </p>
-                      {jobDeadline(row) && (
-                        <p>{jobExpiry(jobDeadline(row)!)} 마감</p>
-                      )}
-                      <div className="campaign-gallery-footer">
-                        <span>
-                          광고 예산
-                          <strong>
-                            {currency.format(row.brief.budget_krw)}원
-                          </strong>
-                        </span>
-                        <Link
-                          className="button outline"
-                          href={"/jobs/" + row.id}
-                        >
-                          상세 보기{" "}
-                          <ArrowUpRight size={16} aria-hidden="true" />
-                        </Link>
-                      </div>
+                      <Link className="button outline" href={"/jobs/" + row.id}>
+                        상세 보기 <ArrowUpRight size={16} aria-hidden="true" />
+                      </Link>
                     </div>
-                  </li>
-                ))}
+                  </div>
+                </li>
+              ))}
             </ul>
           )}
-          {totalPages > 1 && (
-            <nav aria-label="캠페인 페이지" className="figma-campaign-filters">
-              {page > 1 && (
+          {(params.has("cursor") || data!.nextCursor) && (
+            <nav
+              className="inline discovery-pagination"
+              aria-label="캠페인 페이지"
+            >
+              {params.has("cursor") && (
                 <Link
                   className="button outline"
-                  href={campaignURL({ ...filters, page: String(page - 1) })}
+                  href={directoryURL("/jobs", params, { cursor: null })}
                 >
-                  이전
+                  첫 페이지
                 </Link>
               )}
-              <span>
-                {page} / {totalPages}
-              </span>
-              {page < totalPages && (
+              {data!.nextCursor && (
                 <Link
                   className="button outline"
-                  href={campaignURL({ ...filters, page: String(page + 1) })}
+                  href={directoryURL("/jobs", params, {
+                    cursor: data!.nextCursor,
+                  })}
                 >
-                  다음
+                  다음 캠페인
                 </Link>
               )}
             </nav>

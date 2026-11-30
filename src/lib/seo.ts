@@ -31,6 +31,7 @@ export const PRIVATE_PREFIXES = [
 export const PUBLIC_PAGES = [
   "/",
   "/creators",
+  "/brands",
   "/about",
   "/help",
   "/pricing",

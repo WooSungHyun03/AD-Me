@@ -36,6 +36,7 @@ export default async function JobPage({
     );
   const row = result.data[0];
   if (!row) notFound();
+  if (row.is_marketplace === false) redirect("/campaigns/" + id.data);
   if (row.is_example && (await privateActivityAllowed()))
     redirect("/dashboard/activity/" + id.data);
   const b = row.brief;
