@@ -7,6 +7,30 @@ import {
   routeYoutubeImages,
 } from "./support/youtube";
 
+test("failed channel media has a stable fallback before and after hydration", async ({
+  page,
+}) => {
+  await page.route(
+    /^https:\/\/(yt3\.googleusercontent\.com|i\.ytimg\.com)\//,
+    (route) => route.fulfill({ status: 404, body: "missing" }),
+  );
+  for (let visit = 0; visit < 2; visit++) {
+    await page.goto("/creators/youtube/" + channels[0].id);
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(
+      channels[0].name,
+    );
+    await expect(page.locator(".youtube-image--banner img")).toHaveCount(0);
+    await expect(page.locator(".youtube-image--avatar img")).toHaveCount(0);
+    await expect(page.locator(".youtube-image--avatar svg")).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "YouTube 원본 채널 열기" }),
+    ).toHaveAttribute(
+      "href",
+      "https://www.youtube.com/channel/" + channels[0].id,
+    );
+  }
+});
+
 for (const channel of channels) {
   test(`official YouTube data and media render for ${channel.id}`, async ({
     page,
@@ -109,8 +133,12 @@ test("a signed-in user can save and remove a YouTube channel", async ({
   await page.reload();
   await expect(saved).toBeVisible();
   await page.goto("/dashboard");
-  const favorite = page.getByRole("link", {
-    name: new RegExp(channels[0].name),
+  const card = page.getByTestId("saved-creator-card").filter({
+    has: page.getByRole("heading", { name: channels[0].name, exact: true }),
+  });
+  const favorite = card.getByRole("link", {
+    name: "채널 상세 보기",
+    exact: true,
   });
   await expect(favorite).toHaveAttribute("href", detail);
   await favorite.click();
@@ -128,7 +156,7 @@ test("the homepage brief filters the public directory by official topic", async 
   await page.getByLabel("상품명·설명").fill("테스트 상품");
   await page.getByLabel("타깃 고객").fill("운동을 즐기는 성인");
   await page.getByLabel("광고 예산 (원)").fill("1000000");
-  const topic = page.getByLabel("콘텐츠 분야");
+  const topic = page.getByLabel("광고 분야");
   const submit = page.getByRole("button", {
     name: "조건에 맞는 유튜버 찾기",
   });
