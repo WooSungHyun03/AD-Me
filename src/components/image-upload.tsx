@@ -1,4 +1,5 @@
 "use client";
+import { useHydrated } from "./use-hydrated";
 import { useRef, useState } from "react";
 export function ImageUpload({
   purpose,
@@ -9,6 +10,7 @@ export function ImageUpload({
   proposalId?: string;
   onUploaded?: (id: string) => void;
 }) {
+  const hydrated = useHydrated();
   const [file, setFile] = useState<File | null>(null),
     [pending, setPending] = useState(false),
     [message, setMessage] = useState("");
@@ -70,7 +72,7 @@ export function ImageUpload({
         <input
           type="file"
           accept="image/png,image/jpeg,image/webp"
-          disabled={pending}
+          disabled={!hydrated || pending}
           onChange={(e) => {
             setFile(e.target.files?.[0] ?? null);
             key.current = null;
