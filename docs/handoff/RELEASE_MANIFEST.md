@@ -1,17 +1,21 @@
 # Release manifest: DB migrations, environment, user deployment checklist (D085)
 
-Current as of 2026-11-25 (pending packet below; earlier environment rows are historical). DEV-B migrations were renumbered `202611231000NN` (formerly `2026111900NN`, same suffix) so they apply after DEV-A's main. `harness/migration_check.py` checks that every migration file appears in the table below exactly once, and that any migration containing destructive SQL is marked contract.
+Current as of 2026-11-30: the hosted rollout of 2026-11-30 is recorded in the State table; the 2026-11-25 pending packet below is kept as the plan of record. Earlier environment rows are historical. DEV-B migrations were renumbered `202611231000NN` (formerly `2026111900NN`, same suffix) so they apply after DEV-A's main. `harness/migration_check.py` checks that every migration file appears in the table below exactly once, and that any migration containing destructive SQL is marked contract.
 
 ## State (kept separate per environment)
 | Environment | State | Basis |
 |---|---|---|
 | Local isolated Supabase (Docker) | 0001–0016 applied, full regression PASS | Agent ran it 2026-11-22 (`harness/evidence/D079`, `D085`) |
-| Hosted Supabase (`ivtdfioypmzknlhinstg`) | DEV-A and DEV-B release migrations through repository version `20261123100029` applied | [D088 production ledger mapping](../../harness/evidence/D088/README.md) |
-| Vercel production URL | PR #3 and release corrections promoted and checked at be-celeb.org | [D088 production verification](../../harness/evidence/D088/README.md) |
+| Hosted Supabase (`ivtdfioypmzknlhinstg`) | 2026-11-30 (operator WooSungHyun03, not DEV-B): 103 missing changes plus `20261130100000` grant reconciliation applied in one transaction after a network-isolated restore rehearsal. The ledger has 145 rows, matching the 145 repository migrations at `15fee28`, and the release packet's 4 `verify.sql` queries returned 0 rows. Afterwards `20261130102000`–`20261130107000` were applied one by one, each with its ledger row and a fingerprint update. The operator record does not name `20261130101000` (`public_campaign_examples`), although its follow-up `20261130102000` was applied. | [PRODUCTION_20261130](PRODUCTION_20261130.md), `harness/session_log.md` 2026-11-30 |
+| Vercel production URL | Deployment `dpl_DsbQYVNqfC7b7n1NoXR3KbFaPPAH` (`15fee28`) READY at be-celeb.org. `main` pushes now deploy automatically once the fingerprint matches. DEV-B's anonymous read-only smoke on 2026-11-30 passed 14/14. | [D088 2026-11-30](../../harness/evidence/D088/20261130/README.md) |
+| Known regression | `20261130100000` revokes `profiles` UPDATE and `creator_claims` SELECT from `authenticated`, which account settings and own-data export still use. The fix is handed to the migration author (user decision 2026-11-30). | [D085 2026-11-30](../../harness/evidence/D085/20261130/README.md) |
+| History | Before 2026-11-30: release migrations through `20261123100029` applied; PR #3 and release corrections promoted. | [D088 production ledger mapping](../../harness/evidence/D088/README.md) |
 
 The D088 evidence records checks performed against the hosted database and production URL.
 
-## 2026-11-25 pending hosted application packet (D085)
+## 2026-11-25 hosted application packet (D085) — applied 2026-11-30 by the operator
+
+> Applied through a different, verified path (see State above). Do not re-run these rows against the hosted DB. The text below is the plan of record.
 
 Prepared from main for operator review (U004 DB, U005 app). The full packet for these rows (order, checksums, read-only verification SQL, recovery) is [release-20261129/RELEASE_PACKET.md](release-20261129/RELEASE_PACKET.md), covering rows #1–#39; it supersedes the 2026-11-27 packet (#1–#37), which is kept as a record. **Nothing here has been applied to the hosted database by DEV-B.** Local results and hosted state are recorded separately.
 
