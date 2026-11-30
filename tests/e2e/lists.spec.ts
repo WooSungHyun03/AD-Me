@@ -203,8 +203,13 @@ test("dashboard shows default-list favourites by public reference", async ({
   const id = `user-${owner.id}`;
   const name = `저장 후보 ${randomUUID().slice(0, 6)}`;
   sql(
-    `insert into public.creators(id,owner_id,published,claim_status,profile) select '${id}','${owner.id}',true,'verified',profile||jsonb_build_object('is_demo',false,'name','${name}','platforms',jsonb_build_array('youtube'),'owner_consent',true) from public.creators where id='creator-001' on conflict(id) do update set published=true,profile=excluded.profile;`,
+    `insert into public.creators(id,owner_id,published,claim_status,profile) values('${id}','${owner.id}',true,'verified',jsonb_build_object('name','${name}','handle','saved-${owner.id.slice(0,8)}','bio','YouTube 콘텐츠를 제작하는 크리에이터입니다.','categories',jsonb_build_array('라이프스타일'),'vibes',jsonb_build_array('일상적'),'formats',jsonb_build_array('제품 리뷰'),'platforms',jsonb_build_array('youtube'),'price_min_krw',null,'price_max_krw',null,'followers',0,'is_available',null,'is_demo',false,'metrics_source','unavailable','owner_consent',true)) on conflict(id) do update set published=true,profile=excluded.profile;`,
   );
+  expect(
+    sql(
+      `select (adme_creator.catalog_dto(c) is not null)::text from public.creators c where c.id='${id}';`,
+    ),
+  ).toBe("true");
   const ref = sql(`select adme_creator.public_reference('${id}')`);
   const wasSaved =
     sql(
@@ -222,6 +227,15 @@ test("dashboard shows default-list favourites by public reference", async ({
       `select count(*) from public.saved_list_items i join public.saved_lists l on l.id=i.list_id where i.owner_id='${brand.id}' and i.creator_id='${id}' and l.is_default;`,
     ),
   ).toBe("1");
+  const { localSession } = await import("../support/local-session");
+  const viewer = await localSession(brand);
+  const catalog = await viewer.db.rpc("my_saved_creator_catalog");
+  expect(catalog.error).toBeNull();
+  expect(catalog.data).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({ creator: expect.objectContaining({ name }) }),
+    ]),
+  );
   try {
     await page.goto("/dashboard#workspace-saved");
     const section = page.getByTestId("saved-creators");
@@ -239,7 +253,7 @@ test("dashboard shows default-list favourites by public reference", async ({
   } finally {
     const current =
       sql(
-        `select count(*) from public.saved_list_items i join public.saved_lists l on l.id=i.list_id where i.owner_id='${brand.id}' and i.creator_id='${ref}' and l.is_default;`,
+        `select count(*) from public.saved_list_items i join public.saved_lists l on l.id=i.list_id where i.owner_id='${brand.id}' and i.creator_id='${id}' and l.is_default;`,
       ) === "1";
     if (current !== wasSaved)
       await page.request.post("/api/saved", { data: { creatorId: ref } });

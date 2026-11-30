@@ -18,6 +18,20 @@ async function login(page: Page, a: { email: string; password: string }) {
   await page.getByRole("button", { name: "로그인", exact: true }).click();
   await expect(page).toHaveURL(/dashboard/);
 }
+async function getWithConnectionRetry(page: Page, path: string) {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await page.request.get(path);
+    } catch (error) {
+      if (
+        attempt >= 2 ||
+        !/ECONNRESET|socket hang up/i.test(String(error))
+      )
+        throw error;
+      await new Promise((resolve) => setTimeout(resolve, 100 * (attempt + 1)));
+    }
+  }
+}
 test("P0 directory counts match the server and search recovers from delayed/stale requests with pagination", async ({
   page,
 }, info) => {
@@ -179,15 +193,15 @@ test("P0 private image and logo flow uses real Auth/Storage, retries once and de
       200,
     );
     await login(foreign, accounts.other);
-    expect((await foreign.request.get(`/api/images/${fileId}`)).status()).toBe(
-      403,
-    );
+    expect(
+      (await getWithConnectionRetry(foreign, `/api/images/${fileId}`)).status(),
+    ).toBe(403);
     sql(
       `insert into adme_messaging.blocks(proposal_id,actor_id) values('${room}','${brand.id}');`,
     );
-    expect((await creator.request.get(`/api/images/${fileId}`)).status()).toBe(
-      403,
-    );
+    expect(
+      (await getWithConnectionRetry(creator, `/api/images/${fileId}`)).status(),
+    ).toBe(403);
     await page.goto("/settings");
     await page.getByLabel("브랜드 소개 공개", { exact: true }).uncheck();
     await page

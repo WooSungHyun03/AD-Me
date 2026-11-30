@@ -101,6 +101,16 @@
 - 회원이 아닌 가상의 광고주/인플루언서를 실재 고객처럼 공개하거나, 가상 캠페인을 계속 모집 중인 실제 광고처럼 표기하는 것은 학교 시연이라도 허위 표시가 될 수 있어 하지 않는다.
 - 따라서 이 보고서의 “통과”는 표시된 해당 테스트/SQL에 한정된다. 제품 전체의 무결점 또는 상용 출시 승인을 뜻하지 않는다.
 
+## 후속 CI 회귀 조사 및 권한 복구 — 2026-11-30
+
+- 독립적으로 GitHub run `46418641096`의 `checks`는 통과했지만 `migrations`는 실패한 것을 확인했다. E2E 실패는 저장 후보가 공개 카탈로그 DTO 조건을 충족하지 않아 대시보드에 나오지 않은 1건, CI의 별도 캠페인 fixture 4개까지 세던 showcase 총 개수 단정 2건, 권한 거부 요청 중 transient `ECONNRESET` 1건이었다. DB privacy 검사도 grant reconciliation 이후 `privacy_exports` 권한 부족으로 실패했다.
+- 테스트를 삭제하거나 skip하지 않고 저장 fixture를 실제 공개 catalog 조건에 맞게 구성하고, 안전 DTO RPC와 대시보드 결과를 검사하도록 했다. 캠페인 E2E는 공개 marketplace 전체 대신 표시된 showcase 8건만 검사한다. 403 검사는 연결 reset에만 최대 두 번 재시도하고, 최종 응답은 여전히 403이어야 통과한다.
+- `20261130119000_restore_privacy_export_read_columns.sql`은 인증 사용자의 `id`, `user_id`, `expires_at`, `consumed_at`, `created_at`에만 SELECT를 다시 허용한다. 테이블 단위 SELECT와 `token_hash`는 계속 거부된다. migration release manifest에 항목을 추가했다.
+- 운영 적용 전 2026-11-30에 roles/schema/data 백업을 `output/production-backup-20261130-pre-119000/`에 생성했다(세 파일 모두 non-zero). 백업은 공개 저장소에 포함되지 않도록 로컬 제외 상태다. `supabase db push`는 저장소에 없는 기존 remote migration ID를 보고 중단하므로 그 기록들을 되돌리거나 무시하지 않았다. Supabase Management API로 신규 additive SQL만 적용하고, 새 버전 `20261130119000` 하나만 migration ledger에 기록했다. 적용 전 운영 권한은 table/column 모두 거부였고, 적용 후 안전 열 5개는 허용, table-level SELECT와 `token_hash`는 거부임을 확인했다.
+- 같은 migration을 운영 DB 복원 clone에서도 재현해 동일한 grants 결과를 얻었다. 현재 저장소 지문은 163 migrations, SHA-256 `11714e10e4958ab83afe96e805d161c93396a17178baf2b738e16d519f5574e3`다. Production DB에는 163번째 migration이 적용됐지만 Vercel production fingerprint 갱신과 새 앱 배포는 아직 대기 중이며, 기존 production 앱은 새 deployment 검증 전까지 최신 코드로 간주하지 않는다.
+- 수정 후 `npm run lint`, `npm run typecheck`, `npm test`(103 files / 619 tests), `npm run build`, `git diff --check`, `python3 harness/migration_check.py`(163개 migration)가 통과했다. 비밀 스캐너를 포함한 전체 단위 테스트 1회에서 동시 실행 중 일시 실패가 있었으나 스캐너 단독 8 tests와 연속 전체 실행 619 tests가 통과했다. 새 GitHub migration/E2E job 결과는 아직 없으므로 R029/R032는 완료 처리하지 않는다.
+- 운영 DB 대시보드 및 `/api/health` 확인은 필요하나, 이 migration은 안전한 열 권한만 보정한다. 인증 사용자 기준 privacy export E2E는 fresh GitHub migration job이 추가로 통과해야 검증 완료다.
+
 
 ## 공통 상태 색상 재정리 — R031
 

@@ -28,7 +28,10 @@ test("eight distinct campaign concepts have complete honest public details and p
     expect(sql("select adme_ops.seed_campaign_showcases()")).toBe("8");
     await page.goto("/jobs");
     const cards = page.locator(".campaign-gallery-card");
-    await expect(cards).toHaveCount(8);
+    const examples = cards.filter({ hasText: "기획 예시 · 모집 종료" });
+    // CI also contains independent published campaign fixtures. Assert this
+    // showcase subset, not the total marketplace count.
+    await expect(examples).toHaveCount(8);
     await expect(page.getByText("기획 예시 · 모집 종료")).toHaveCount(8);
     await expect(
       page.getByText("CAMPAIGN DIRECTORY", { exact: true }),
@@ -36,12 +39,12 @@ test("eight distinct campaign concepts have complete honest public details and p
     await expect(
       page.getByText("OPEN FOR COLLABORATION", { exact: true }),
     ).toHaveCount(0);
-    await expect(cards.first()).toBeVisible();
+    await expect(examples.first()).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
-    expect(new Set(await cards.locator("h2").allTextContents()).size).toBe(8);
+    expect(new Set(await examples.locator("h2").allTextContents()).size).toBe(8);
     expect(
       new Set(
-        await cards
+        await examples
           .locator("img")
           .evaluateAll((nodes) => nodes.map((n) => n.getAttribute("src"))),
       ).size,
@@ -53,7 +56,7 @@ test("eight distinct campaign concepts have complete honest public details and p
         ".png",
       fullPage: true,
     });
-    await cards
+    await examples
       .first()
       .getByRole("link", { name: "상세 보기", exact: true })
       .click();

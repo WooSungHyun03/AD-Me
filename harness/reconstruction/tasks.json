@@ -24,7 +24,7 @@
     {
       "round": 3,
       "status": "IN_PROGRESS",
-      "scope": "Initial release is deployed. Public campaign without a published advertiser was found on live site; a separate 161-to-162 migration is applied and verified; updated app/schema-fingerprint deployment and fresh CI pending."
+      "scope": "Latest CI independently exposed four Playwright regressions and a missing least-privilege privacy-export SELECT grant. Fixes are in the worktree; unit/lint/type/build and an isolated migration rehearsal pass. Fresh CI and the production migration/deploy remain pending."
     }
   ],
   "tickets": [
@@ -957,9 +957,9 @@
     {
       "id": "R029",
       "priority": "P0",
-      "title": "최신 main 회귀 E2E 7건 수정 및 재검증",
+      "title": "최신 main 회귀 E2E 수정 및 재검증",
       "pages": "캠페인 기획 예시·프로필·저장 목록·홈",
-      "reproduce": "GitHub run 46410098498 migrations job에서 7건 실패를 재현: 구 문구 단정, 제거한 홈 애니메이션 기대, 공개 제외된 ownerless fixture 사용.",
+      "reproduce": "GitHub run 46418641096 migrations job: 기존 회귀 4건(저장 후보 카탈로그 누락, 캠페인 카드 수를 CI seed 전체로 단정한 2건, 모바일 이미지 요청 ECONNRESET). 별도 run 46410098498에는 이전 문구·ownerless fixture·구 애니메이션 기대 7건이 있었음.",
       "files": [
         "src/app/campaigns/[id]/page.tsx",
         "tests/e2e/demo-boundary.spec.ts",
@@ -981,7 +981,10 @@
         "기획 캠페인 상세에 모집이 없음을 명시",
         "기존 UI에 없는 모션 동작 검사를 정적 제품 UI 기준으로 교체",
         "저장 대시보드 fixture를 owner-linked published YouTube creator로 교체",
-        "모집 상태와 무관한 \"OPEN FOR COLLABORATION\" 제거"
+        "모집 상태와 무관한 \"OPEN FOR COLLABORATION\" 제거",
+        "캠페인 E2E는 8개 showcase subset만 세어 독립 fixture와 분리",
+        "브라우저 저장 RPC catalog visibility를 검사하고 cleanup은 내부 creator ID 기준으로 복구",
+        "403 권한 테스트의 transient connection reset에만 제한 재시도 추가"
       ],
       "testCommands": [
         "npm run lint",
@@ -994,7 +997,7 @@
         "GitHub Actions run 46410098498 failure log: /tmp/adme-ci-46410098498-failed.log"
       ],
       "remainingGates": [
-        "변경 push 이후 새 GitHub CI 전체 성공",
+        "수정 후 fresh GitHub migrations/E2E job 전체 성공",
         "Production 배포 후 페이지 렌더 확인"
       ]
     },
@@ -1074,6 +1077,45 @@
         "fresh CI 전체 통과",
         "새 Production SHA·도메인 확인",
         "저장 상태와 성공 배지의 화면 확인"
+      ]
+    },
+    {
+      "id": "R032",
+      "priority": "P0",
+      "title": "운영 grant reconciliation 이후 개인정보 내보내기 안전 열 복구",
+      "pages": "/settings/privacy, privacy export API",
+      "reproduce": "GitHub Actions run 46418641096의 tests/privacy.mjs에서 permission denied for table privacy_exports. 20261130100000 grant reconciliation이 authenticated의 전체 SELECT를 철회하며 기존 column-level safe SELECT도 제거함.",
+      "files": [
+        "supabase/migrations/20261130119000_restore_privacy_export_read_columns.sql",
+        "docs/handoff/RELEASE_MANIFEST.md",
+        "tests/privacy.mjs"
+      ],
+      "acceptance": [
+        "인증 사용자는 id/user_id/expires_at/consumed_at/created_at만 읽을 수 있음",
+        "token_hash 및 기타 열은 읽을 수 없음",
+        "격리 DB에서 기존 privacy regression suite 통과",
+        "운영 DB 백업 후 마이그레이션 적용 및 163개 migration fingerprint 반영"
+      ],
+      "status": "IN_PROGRESS",
+      "figmaNodes": [],
+      "sourceImages": [],
+      "implementation": [
+        "column-scoped SELECT만 복구하는 additive migration 작성",
+        "production restore clone에 migration 실행: 안전 열 5개 true, 전체 테이블과 token_hash SELECT false"
+      ],
+      "testCommands": [
+        "python3 harness/migration_check.py",
+        "npm test",
+        "docker isolated restore clone: has_table_privilege/has_column_privilege"
+      ],
+      "evidence": [
+        "docs/production-readiness/FINAL_AUDIT_20261130.md",
+        "output/production-backup-20261130-pre-119000/"
+      ],
+      "remainingGates": [
+        "fresh GitHub CI migrations job 통과",
+        "production schema fingerprint 갱신 및 새 배포 SHA 확인",
+        "운영 privacy export 사용자 흐름 검증"
       ]
     }
   ],
