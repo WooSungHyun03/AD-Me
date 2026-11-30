@@ -28,7 +28,9 @@ export function NotificationBadge({
     }
   }, []);
   useEffect(() => {
-    void refresh();
+    queueMicrotask(() => {
+      if (!stopped) void refresh();
+    });
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL,
       key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
     const db = url && key ? createBrowserClient(url, key) : null;
@@ -79,6 +81,7 @@ export function NotificationBadge({
             )
             .subscribe((status) => {
               if (stopped) return;
+              if (subscriptionTimeout) window.clearTimeout(subscriptionTimeout);
               setRealtimeState(
                 status === "SUBSCRIBED"
                   ? "subscribed"
@@ -91,7 +94,6 @@ export function NotificationBadge({
             });
         } catch {
           if (!stopped) setRealtimeState("polling");
-        } finally {
           if (subscriptionTimeout) window.clearTimeout(subscriptionTimeout);
         }
       })();
