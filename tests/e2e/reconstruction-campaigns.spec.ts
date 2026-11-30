@@ -39,12 +39,23 @@ test("eight distinct campaign concepts have complete honest public details and p
     await expect(
       page.getByText("OPEN FOR COLLABORATION", { exact: true }),
     ).toHaveCount(0);
-    await expect(
-      page.getByText(
-        "현재 실제 모집 중인 캠페인은 없습니다. 아래 기획 예시에서 캠페인 구성과 협업 조건을 살펴볼 수 있습니다.",
-        { exact: true },
-      ),
-    ).toBeVisible();
+    const noOpenCampaignsNotice = page.getByText(
+      "현재 실제 모집 중인 캠페인은 없습니다. 아래 기획 예시에서 캠페인 구성과 협업 조건을 살펴볼 수 있습니다.",
+      { exact: true },
+    );
+    const resultSummary = await page
+      .getByRole("status")
+      .filter({ hasText: "개 캠페인" })
+      .innerText();
+    const total = Number(resultSummary.match(/기준\s+(\d+)개/)?.[1]);
+    expect(Number.isFinite(total)).toBe(true);
+    const allVisibleRowsAreExamples =
+      (await cards.count()) === total && (await examples.count()) === total;
+    if (allVisibleRowsAreExamples) {
+      await expect(noOpenCampaignsNotice).toBeVisible();
+    } else {
+      await expect(noOpenCampaignsNotice).toHaveCount(0);
+    }
     await expect(examples.first()).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
     expect(new Set(await examples.locator("h2").allTextContents()).size).toBe(8);

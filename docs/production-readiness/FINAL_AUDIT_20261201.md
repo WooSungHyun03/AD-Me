@@ -39,3 +39,10 @@ This is a follow-up to [the 2026-11-30 audit](./FINAL_AUDIT_20261130.md). The re
 ## Release decision
 
 **NO-GO for declaring production-ready or promoting a new production deployment.** First push the verified code, require a fresh green full GitHub workflow, then resolve the existing schema-fingerprint release gate through the documented migration verification path. Recheck the live deployment SHA and authenticated user scenarios afterward. `D088` remains open.
+
+## Post-push CI follow-up
+
+- Commit `2b7cc6e3dfe7cb51edea203eb1bba449c9c09dc6` is now on `origin/main`; the `checks` job passed.
+- Full run [46453629603](https://github.com/WooSungHyun03/AD-Me/actions/runs/46453629603) failed four E2E assertions (two specs on desktop/mobile): campaign showcase notice assumed there were no other published campaign fixtures, and the service smoke expected TEST checkout controls to be absent even though CI explicitly runs in isolated `test_demo` mode with a local-only TEST key. The application and DB/RLS checks passed; the restore drill passed.
+- Updated those two E2E expectations to follow the actual list contents and isolated billing mode. Lint and typecheck pass after the fixes. A fresh full CI run is required before release-gate reassessment.
+- Manual production browser captures (home, pricing, campaigns) were saved under ignored `output/playwright/`; lazy-loaded bottom campaign images were rechecked after scrolling. Public route smoke returned HTTP 200 for all eight checked paths. These read-only checks do not replace authenticated production E2E.

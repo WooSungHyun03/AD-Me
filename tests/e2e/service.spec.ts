@@ -74,10 +74,15 @@ test("public discovery, filters, comparison, history, drafts and responsive layo
   await expect(
     page.getByRole("heading", { name: "고급 검색권", exact: true }),
   ).toBeVisible();
-  // With no public Toss client key, the catalog must not expose a dead checkout.
+  // This E2E runs in the isolated test_demo mode with its local TEST key.
+  // The four checkout actions should be available there; production without a
+  // provider key is covered separately and must not expose a dead checkout.
   await expect(
     page.getByRole("button", { name: "이용권 구매하기" }),
-  ).toHaveCount(0);
+  ).toHaveCount(4);
+  await expect(
+    page.getByText("Toss TEST 결제를 이용하며 실제 요금은 청구되지 않습니다."),
+  ).toBeVisible();
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= window.innerWidth,
