@@ -2,6 +2,9 @@ import { strict as assert } from "node:assert";
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { qaSignupConsent } from "./consent-fixture.mjs";
+import { localRuntime } from "./local-qa.mjs";
+const runtime = localRuntime();
+const project = runtime.DB_CONTAINER.replace(/^supabase_db_/, "");
 
 const entry = readFileSync(".env.local", "utf8").match(
   /^NEXT_PUBLIC_SUPABASE_URL=([^\r\n]+)/m,
@@ -19,7 +22,7 @@ assert.ok(
 );
 const ports = execFileSync(
   "docker",
-  ["port", "supabase_kong_AD-Me", "8000/tcp"],
+  ["port", `supabase_kong_${project}`, "8000/tcp"],
   { encoding: "utf8" },
 );
 assert.ok(
@@ -37,7 +40,7 @@ execFileSync(
   [
     "exec",
     "-i",
-    "supabase_db_AD-Me",
+    runtime.DB_CONTAINER,
     "psql",
     "-U",
     "postgres",

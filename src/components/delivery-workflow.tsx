@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { DeliveryPage } from "@/lib/deliverables";
+import { formatKoreanDateTime } from "@/lib/date-format";
 class DeliveryFailure extends Error {}
 function DeclarationFields({ disabled }: { disabled: boolean }) {
   return (
@@ -309,9 +310,7 @@ export function DeliveryWorkflow({ data }: { data: DeliveryPage }) {
             {s.legacy ? " · 이전 제출 기록" : ""}
           </h3>
           <time dateTime={s.createdAt}>
-            {new Date(s.createdAt).toLocaleString("ko-KR", {
-              timeZone: "Asia/Seoul",
-            })}
+            {formatKoreanDateTime(s.createdAt)}
           </time>
           <p style={{ whiteSpace: "pre-wrap" }}>{s.body}</p>
           {s.url && (
@@ -337,9 +336,7 @@ export function DeliveryWorkflow({ data }: { data: DeliveryPage }) {
               </strong>
               <p>{e.note}</p>
               <time dateTime={e.createdAt}>
-                {new Date(e.createdAt).toLocaleString("ko-KR", {
-                  timeZone: "Asia/Seoul",
-                })}
+                {formatKoreanDateTime(e.createdAt)}
               </time>
               {e.action !== "submitted" && (
                 <p>

@@ -5,7 +5,9 @@ import { createClient } from "@supabase/supabase-js";
 import { readFileSync, writeFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 import { execFileSync } from "node:child_process";
-import { totp } from "./support/local-qa.mjs";
+import { localRuntime, totp } from "./support/local-qa.mjs";
+const runtime = localRuntime();
+const project = runtime.DB_CONTAINER.replace(/^supabase_db_/, "");
 const env = Object.fromEntries(
   readFileSync(".env.local", "utf8")
     .trim()
@@ -17,7 +19,7 @@ if (!/^http:\/\/(127\.0\.0\.1|localhost):/.test(env.NEXT_PUBLIC_SUPABASE_URL))
 const port = new URL(env.NEXT_PUBLIC_SUPABASE_URL).port;
 const kongPorts = execFileSync(
   "docker",
-  ["port", "supabase_kong_AD-Me", "8000/tcp"],
+  ["port", `supabase_kong_${project}`, "8000/tcp"],
   { encoding: "utf8" },
 );
 if (
@@ -42,7 +44,7 @@ const { data, error } = await db.auth.signUp({
 if (error) throw error;
 execFileSync("docker", [
   "exec",
-  "supabase_db_AD-Me",
+  runtime.DB_CONTAINER,
   "psql",
   "-U",
   "postgres",

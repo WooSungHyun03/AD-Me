@@ -74,10 +74,10 @@ test("public discovery, filters, comparison, history, drafts and responsive layo
   await expect(
     page.getByRole("heading", { name: "고급 검색권", exact: true }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "이용권 구매하기" }).first().click();
-  await expect(page.locator("p[role=alert]")).toContainText(
-    /현재 결제를 이용할 수 없습니다|로그인한 뒤|결제창을 열지 못했습니다/,
-  );
+  // With no public Toss client key, the catalog must not expose a dead checkout.
+  await expect(
+    page.getByRole("button", { name: "이용권 구매하기" }),
+  ).toHaveCount(0);
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= window.innerWidth,
@@ -322,18 +322,44 @@ test("public application, shortlist persistence, account settings and administra
     sql(
       `update public.creators set claim_status='verified', published=true where id='user-${fixtureAccounts.creator.id}' and owner_id='${fixtureAccounts.creator.id}';`,
     );
+    expect(
+      sql(
+        `select count(*) from public.creators where id='user-${fixtureAccounts.creator.id}' and owner_id='${fixtureAccounts.creator.id}' and claim_status='verified' and published;`,
+      ),
+    ).toBe("1");
     await cp.goto(`/campaigns/${id}`);
     await cp
       .getByLabel("지원 메시지", { exact: true })
       .fill(`QA 지원 신청 ${unique} 테스트입니다.`);
     await cp.getByRole("button", { name: "캠페인 지원", exact: true }).click();
     await expect(cp.getByRole("status")).toContainText("전송되었습니다");
+    const proposalId = sql(
+      `select id from public.proposals where campaign_id='${id}' and brief='QA 지원 신청 ${unique} 테스트입니다.' order by created_at desc limit 1;`,
+    );
+    expect(proposalId).toMatch(/^[0-9a-f-]{36}$/);
     await page.goto("/dashboard");
     const deal = page
       .locator("article")
       .filter({ hasText: `QA 지원 신청 ${unique}` });
+    const acceptedResponse = page.waitForResponse(
+      (response) =>
+        response.url().endsWith("/api/proposals") &&
+        response.request().method() === "PATCH",
+    );
     await deal.getByRole("button", { name: "수락", exact: true }).click();
-    await expect(deal.getByText("협업 진행", { exact: true })).toBeVisible();
+    const response = await acceptedResponse;
+    expect(response.status()).toBe(200);
+    expect(await response.json()).toEqual({ ok: true, data: "accepted" });
+    expect(
+      sql(`select status from public.proposals where id='${proposalId}'`),
+    ).toBe("accepted");
+    await page.reload();
+    await expect(
+      page
+        .locator("article")
+        .filter({ hasText: `QA 지원 신청 ${unique}` })
+        .getByText("협업 진행", { exact: true }),
+    ).toBeVisible();
     await page.goto("/creators");
     // Search for the profile this test just published (its favourite button is asserted below).
     await page.getByLabel("크리에이터 검색").fill(creatorName);

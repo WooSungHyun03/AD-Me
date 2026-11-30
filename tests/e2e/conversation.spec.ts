@@ -2,14 +2,13 @@ import { test, expect } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import {
   dropCreatorProfile,
-  localAccounts,
   localAppOrigin,
   ensureCreatorProfile,
   localRuntime,
   sql,
 } from "../support/local-qa.mjs";
 import type { Page } from "@playwright/test";
-const accounts = localAccounts();
+import { localAccount } from "../support/local-session";
 
 async function login(page: Page, account: { email: string; password: string }) {
   await page.goto("/login");
@@ -20,15 +19,17 @@ async function login(page: Page, account: { email: string; password: string }) {
 }
 
 test("participants exchange ordered messages over Realtime and recover history after sign-in", async ({
-  page: brand,
+  page: brandPage,
   browser,
 }) => {
   const room = randomUUID();
   const campaign = randomUUID();
-  const creatorProfile = ensureCreatorProfile(accounts.creator.id);
+  const brandAccount = await localAccount("brand", "conversation-realtime-brand");
+  const creatorAccount = await localAccount("creator", "conversation-realtime-creator");
+  const creatorProfile = ensureCreatorProfile(creatorAccount.id);
   const creditHistory = () =>
     sql(
-      `select md5(coalesce(jsonb_agg(to_jsonb(l)order by l.id)::text,'[]'))from public.credit_ledger l where owner_id in('${accounts.brand.id}','${accounts.creator.id}');`,
+      `select md5(coalesce(jsonb_agg(to_jsonb(l)order by l.id)::text,'[]'))from public.credit_ledger l where owner_id in('${brandAccount.id}','${creatorAccount.id}');`,
     );
   const creditsBefore = creditHistory();
   const creatorContext = await browser.newContext({
@@ -42,23 +43,23 @@ test("participants exchange ordered messages over Realtime and recover history a
   ];
   try {
     sql(`insert into public.campaigns(id,owner_id,brief)
-      select '${campaign}','${accounts.brand.id}',brief from public.campaigns limit 1;
+      select '${campaign}','${brandAccount.id}',brief from public.campaigns limit 1;
       insert into public.proposals(id,campaign_id,creator_id,brand_id,creator_user_id,kind,brief,status)
-      values('${room}','${campaign}','${creatorProfile.id}','${accounts.brand.id}','${accounts.creator.id}','proposal','가상 협업 대화 요청입니다.','accepted');`);
-    const creator = await creatorContext.newPage();
-    await login(brand, accounts.brand);
-    await login(creator, accounts.creator);
-    await brand.goto(path);
-    await creator.goto(path);
-    for (const participant of [brand, creator])
+      values('${room}','${campaign}','${creatorProfile.id}','${brandAccount.id}','${creatorAccount.id}','proposal','가상 협업 대화 요청입니다.','accepted');`);
+    const creatorPage = await creatorContext.newPage();
+    await login(brandPage, brandAccount);
+    await login(creatorPage, creatorAccount);
+    await brandPage.goto(path);
+    await creatorPage.goto(path);
+    for (const participant of [brandPage, creatorPage])
       await expect(participant.getByTestId("live-messages")).toHaveAttribute(
         "data-subscribed",
         "true",
         { timeout: 15_000 },
       );
     for (const [sender, receiver, body] of [
-      [brand, creator, text[0]],
-      [creator, brand, text[1]],
+      [brandPage, creatorPage, text[0]],
+      [creatorPage, brandPage, text[1]],
     ] as const) {
       await sender.getByLabel("메시지", { exact: true }).fill(body);
       await sender
@@ -68,16 +69,16 @@ test("participants exchange ordered messages over Realtime and recover history a
         timeout: 6_000,
       });
     }
-    await creator.getByRole("link", { name: "대시보드로" }).click();
-    await creator.goto("/settings");
-    await creator
+    await creatorPage.getByRole("link", { name: "대시보드로" }).click();
+    await creatorPage.goto("/settings");
+    await creatorPage
       .locator("#main")
       .getByRole("button", { name: "로그아웃" })
       .click();
-    await login(creator, accounts.creator);
-    await creator.goto(path);
-    await creator.reload();
-    const messages = creator.getByTestId("conversation-message");
+    await login(creatorPage, creatorAccount);
+    await creatorPage.goto(path);
+    await creatorPage.reload();
+    const messages = creatorPage.getByTestId("conversation-message");
     await expect(messages).toHaveCount(2);
     await expect(messages.nth(0)).toContainText(text[0]);
     await expect(messages.nth(1)).toContainText(text[1]);
@@ -91,6 +92,8 @@ test("participants exchange ordered messages over Realtime and recover history a
       delete from public.proposals where id='${room}';
       delete from public.campaigns where id='${campaign}';`);
     dropCreatorProfile(creatorProfile);
+    await brandAccount.admin.auth.admin.deleteUser(brandAccount.id);
+    await creatorAccount.admin.auth.admin.deleteUser(creatorAccount.id);
   }
 });
 test("conversation loads one room lazily, pages history, retries lost acknowledgement once and offers private safety controls", async ({
@@ -100,21 +103,23 @@ test("conversation loads one room lazily, pages history, retries lost acknowledg
   const room = randomUUID(),
     campaign = randomUUID(),
     marker = `가상 대화 ${randomUUID().slice(0, 8)}`;
-  const own = ensureCreatorProfile(accounts.creator.id),
+  const brandAccount = await localAccount("brand", "conversation-history-brand");
+  const creatorAccount = await localAccount("creator", "conversation-history-creator");
+  const own = ensureCreatorProfile(creatorAccount.id),
     creatorId = own.id;
   expect(creatorId).not.toBe("");
   const xss = '<img src=x onerror="window.__messageXss=1">';
   try {
-    sql(`insert into public.campaigns(id,owner_id,brief) select '${campaign}','${accounts.brand.id}',brief from public.campaigns limit 1;
+    sql(`insert into public.campaigns(id,owner_id,brief) select '${campaign}','${brandAccount.id}',brief from public.campaigns limit 1;
       insert into public.proposals(id,campaign_id,creator_id,brand_id,creator_user_id,kind,brief,status)
-      values('${room}','${campaign}','${creatorId}','${accounts.brand.id}','${accounts.creator.id}','proposal','${marker}','accepted');
-      insert into public.messages(proposal_id,sender_id,body,kind,created_at) select '${room}','${accounts.creator.id}','FICTIONAL history '||n,'message','2000-01-01T00:00:00.123456Z' from generate_series(1,25) n;
-      insert into public.messages(proposal_id,sender_id,body,kind) values('${room}','${accounts.creator.id}','${xss}','message');`);
+      values('${room}','${campaign}','${creatorId}','${brandAccount.id}','${creatorAccount.id}','proposal','${marker}','accepted');
+      insert into public.messages(proposal_id,sender_id,body,kind,created_at) select '${room}','${creatorAccount.id}','FICTIONAL history '||n,'message','2000-01-01T00:00:00.123456Z' from generate_series(1,25) n;
+      insert into public.messages(proposal_id,sender_id,body,kind) values('${room}','${creatorAccount.id}','${xss}','message');`);
     await page.goto("/login");
-    await page.getByLabel("이메일", { exact: true }).fill(accounts.brand.email);
+    await page.getByLabel("이메일", { exact: true }).fill(brandAccount.email);
     await page
       .getByLabel("비밀번호", { exact: true })
-      .fill(accounts.brand.password);
+      .fill(brandAccount.password);
     await page.getByRole("button", { name: "로그인", exact: true }).click();
     await expect(page).toHaveURL(/dashboard/);
     const roomPanel = page.locator("article").filter({ hasText: marker });
@@ -212,7 +217,9 @@ test("conversation loads one room lazily, pages history, retries lost acknowledg
   } finally {
     sql(`delete from adme_messaging.reports where message_id in (select id from public.messages where proposal_id='${room}'); delete from adme_messaging.blocks where proposal_id='${room}';
       delete from public.messages where proposal_id='${room}'; delete from public.proposals where id='${room}'; delete from public.campaigns where id='${campaign}';
-      delete from adme_ops.rate_windows where scope like 'message_report_%' and subject='${accounts.brand.id}';`); // the report quota is not refunded by deleting the report
+      delete from adme_ops.rate_windows where scope like 'message_report_%' and subject='${brandAccount.id}';`); // the report quota is not refunded by deleting the report
     dropCreatorProfile(own);
+    await brandAccount.admin.auth.admin.deleteUser(brandAccount.id);
+    await creatorAccount.admin.auth.admin.deleteUser(creatorAccount.id);
   }
 });

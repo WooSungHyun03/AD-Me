@@ -68,7 +68,9 @@ export const isCi = () =>
   (process.env.CI === "true" || !existsSync("output/dev-a-db/runtime.local.json"));
 // Where Auth mail links must point: the CI stack's site_url, or the replica's TLS origin.
 export const localAppOrigin = () =>
-  isCi() ? "http://localhost:3000" : "https://127.0.0.1:3143";
+  process.env.BASE_URL ??
+  process.env.ADME_LOCAL_APP_ORIGIN ??
+  (isCi() ? "http://localhost:3000" : "https://127.0.0.1:3143");
 export function localAccounts() {
   const path =
     process.env.ADME_ACCOUNTS_FILE ??

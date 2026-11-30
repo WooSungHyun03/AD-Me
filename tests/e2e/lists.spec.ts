@@ -7,6 +7,7 @@ import {
 // D036 UI: named groups, add from creator page, duplicate guard, persistence across re-login, campaign shortlist.
 import { test, expect, type Page } from "@playwright/test";
 import { randomUUID } from "node:crypto";
+import { localAccount } from "../support/local-session";
 const env = localTestEnv();
 test.skip(
   !/^http:\/\/(127\.0\.0\.1|localhost):/.test(
@@ -15,11 +16,14 @@ test.skip(
   "local Supabase only",
 );
 const { brand } = localAccounts();
-async function login(page: Page) {
+async function login(
+  page: Page,
+  account: { email: string; password: string } = brand,
+) {
   await page.context().clearCookies();
   await page.goto("/login");
-  await page.getByLabel("이메일", { exact: true }).fill(brand.email);
-  await page.getByLabel("비밀번호", { exact: true }).fill(brand.password);
+  await page.getByLabel("이메일", { exact: true }).fill(account.email);
+  await page.getByLabel("비밀번호", { exact: true }).fill(account.password);
   await page.getByRole("button", { name: "로그인", exact: true }).click();
   await expect(page).toHaveURL(/dashboard/);
 }
@@ -121,7 +125,7 @@ test("public reference add, retry, denial and shortlist display", async ({
       [
         "exec",
         "-i",
-        process.env.ADME_DB_CONTAINER ?? "supabase_db_AD-Me",
+        process.env.ADME_DB_CONTAINER ?? localRuntime().DB_CONTAINER,
         "psql",
         "-U",
         "postgres",
@@ -195,10 +199,10 @@ test("dashboard shows default-list favourites by public reference", async ({
   page,
 }, info) => {
   localRuntime();
-  await login(page);
+  const brand = await localAccount("brand", "saved-dashboard");
+  await login(page, brand);
   // Use an owner-linked, published YouTube profile. Legacy ownerless fixtures
   // are intentionally excluded by the catalog provenance gate.
-  const { localAccount } = await import("../support/local-session");
   const owner = await localAccount("creator", "saved-dashboard-profile");
   const id = `user-${owner.id}`;
   const name = `저장 후보 ${randomUUID().slice(0, 6)}`;
@@ -251,10 +255,13 @@ test("dashboard shows default-list favourites by public reference", async ({
   try {
     await page.goto("/dashboard#workspace-saved");
     await expect(page).toHaveURL(/dashboard/);
+    // login() already lands on /dashboard; navigating to its hash can be a
+    // same-document URL change, so reload to exercise persisted server data.
+    await page.reload();
     const section = page.getByTestId("saved-creators");
     const card = section
       .getByTestId("saved-creator-card")
-      .filter({ has: page.getByRole("heading", { name, exact: true }) });
+      .filter({ hasText: name });
     await expect(card).toHaveCount(1);
     await expect(
       card.getByRole("link", { name: "프로필 보기", exact: true }),
@@ -272,5 +279,6 @@ test("dashboard shows default-list favourites by public reference", async ({
       await page.request.post("/api/saved", { data: { creatorId: ref } });
     sql(`delete from public.creators where id='${id}'`);
     await owner.admin.auth.admin.deleteUser(owner.id);
+    await brand.admin.auth.admin.deleteUser(brand.id);
   }
 });
