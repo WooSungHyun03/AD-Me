@@ -2,12 +2,14 @@ import { test, expect } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import { localAccounts, localRuntime, sql } from "../support/local-qa.mjs";
 import { completeProductConditionFixture } from "../support/product-condition-worker.mjs";
+import { localAccount } from "../support/local-session";
 const accounts = localAccounts();
 test("owned product proposal requires explicit selection and confirmation before search; retries, stale source and manual fallback", async ({
   page,
   browser,
 }, info) => {
   localRuntime();
+  const brandAccount = await localAccount("brand", "product-condition-ui");
   const product = randomUUID(),
     path = `/brand/products/${product}/recommendations`;
   const controls = JSON.parse(
@@ -19,7 +21,10 @@ test("owned product proposal requires explicit selection and confirmation before
     );
   const otherContext = await browser.newContext({ ignoreHTTPSErrors: true }),
     other = await otherContext.newPage();
-  const login = async (p: typeof page, account: typeof accounts.brand) => {
+  const login = async (
+    p: typeof page,
+    account: { email: string; password: string },
+  ) => {
     await p.goto("/login");
     await p.getByLabel("이메일", { exact: true }).fill(account.email);
     await p.getByLabel("비밀번호", { exact: true }).fill(account.password);
@@ -28,9 +33,9 @@ test("owned product proposal requires explicit selection and confirmation before
   };
   try {
     sql(
-      `insert into public.brand_products(id,owner_id,name,description)values('${product}','${accounts.brand.id}','가상 음식 상품','음식 분야의 제품 리뷰를 자연스러움 분위기로 소개합니다. 음식 <img src="x" onerror="alert(1)">');update adme_product_conditions.controls set enabled=true,policy_ref='FICTIONAL browser PR001 policy',retention_seconds=3600;update adme_ops.resource_controls set llm_enabled=true;`,
+      `insert into public.brand_products(id,owner_id,name,description)values('${product}','${brandAccount.id}','가상 음식 상품','음식 분야의 제품 리뷰를 자연스러움 분위기로 소개합니다. 음식 <img src="x" onerror="alert(1)">');update adme_product_conditions.controls set enabled=true,policy_ref='FICTIONAL browser PR001 policy',retention_seconds=3600;update adme_ops.resource_controls set llm_enabled=true;`,
     );
-    await login(page, accounts.brand);
+    await login(page, brandAccount);
     await page.goto(path);
     await expect(
       page.getByRole("heading", { name: "상품에서 추천 조건 찾기" }),
@@ -100,7 +105,7 @@ test("owned product proposal requires explicit selection and confirmation before
       ),
     ).toBe("1:confirmed");
     await expect(
-      page.getByRole("combobox", { name: "콘텐츠 분야", exact: true }),
+      page.getByRole("combobox", { name: "광고 분야", exact: true }),
     ).toHaveValue("음식");
     await expect(
       page.getByRole("combobox", { name: "콘텐츠 형식 (선택)", exact: true }),
@@ -135,7 +140,7 @@ test("owned product proposal requires explicit selection and confirmation before
     ).toBe(404);
     await other.goto(path);
     await expect(
-      other.getByRole("heading", { name: "찾으시는 페이지가 없습니다." }),
+      other.getByRole("heading", { name: "찾으시는 페이지가 없습니다" }),
     ).toBeVisible();
     sql(
       `update public.brand_products set description=description||' changed fictional source'where id='${product}'`,
@@ -176,7 +181,7 @@ test("owned product proposal requires explicit selection and confirmation before
     await page
       .getByRole("link", { name: "수동으로 유튜버 추천 조건 입력" })
       .click();
-    await expect(page).toHaveURL(/\/#recommendation$/);
+    await expect(page).toHaveURL(/\/recommendations$/);
     await expect(
       page.getByRole("form", { name: "유튜버 추천 조건" }),
     ).toBeInViewport();
@@ -189,7 +194,8 @@ test("owned product proposal requires explicit selection and confirmation before
   } finally {
     await otherContext.close();
     sql(
-      `begin;delete from adme_ops.jobs where id in(select id from adme_product_conditions.requests where product_id='${product}');delete from public.brand_products where id='${product}';delete from adme_ops.rate_windows where subject='${accounts.brand.id}'and scope in('draft_day','product_conditions_read','product_conditions_latest','product_conditions_decide');update adme_product_conditions.controls set enabled=${controls.enabled},policy_ref=${controls.policy_ref === null ? "null" : `'${controls.policy_ref.replaceAll("'", "''")}'`},retention_seconds=${controls.retention_seconds ?? "null"};update adme_ops.resource_controls set llm_enabled=${llm === "t"};commit;`,
+      `begin;delete from adme_ops.jobs where id in(select id from adme_product_conditions.requests where product_id='${product}');delete from public.brand_products where id='${product}';delete from adme_ops.rate_windows where subject='${brandAccount.id}'and scope in('draft_day','product_conditions_read','product_conditions_latest','product_conditions_decide');update adme_product_conditions.controls set enabled=${controls.enabled},policy_ref=${controls.policy_ref === null ? "null" : `'${controls.policy_ref.replaceAll("'", "''")}'`},retention_seconds=${controls.retention_seconds ?? "null"};update adme_ops.resource_controls set llm_enabled=${llm === "t"};commit;`,
     );
+    await brandAccount.admin.auth.admin.deleteUser(brandAccount.id);
   }
 });

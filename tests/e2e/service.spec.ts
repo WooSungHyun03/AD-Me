@@ -4,16 +4,19 @@ import { test, expect, type Page } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import { fillCampaignTerms } from "../support/campaign-terms-form";
 import { localAccounts, localRuntime, sql } from "../support/local-qa.mjs";
+import { localAccount } from "../support/local-session";
 const accounts = localAccounts() as Record<
   string,
   { email: string; password: string; id: string; totpSecret: string }
 >;
-async function login(page: Page, role: string) {
+async function login(
+  page: Page,
+  role: string,
+  credentials: { email: string; password: string } = accounts[role],
+) {
   await page.goto("/login");
-  await page.getByLabel("이메일", { exact: true }).fill(accounts[role].email);
-  await page
-    .getByLabel("비밀번호", { exact: true })
-    .fill(accounts[role].password);
+  await page.getByLabel("이메일", { exact: true }).fill(credentials.email);
+  await page.getByLabel("비밀번호", { exact: true }).fill(credentials.password);
   await page.getByRole("button", { name: "로그인", exact: true }).click();
   await expect(page).toHaveURL(/dashboard/);
 }
@@ -69,7 +72,7 @@ test("public discovery, filters, comparison, history, drafts and responsive layo
   await expect(page).toHaveURL(/\/creators$/);
   await page.goto("/pricing");
   await expect(
-    page.getByRole("heading", { name: "AI 검색권", exact: true }),
+    page.getByRole("heading", { name: "고급 검색권", exact: true }),
   ).toBeVisible();
   await page.getByRole("button", { name: "이용권 구매하기" }).first().click();
   await expect(page.locator("p[role=alert]")).toContainText(
@@ -128,7 +131,7 @@ test("two-role real DB golden path, permissions, persistence, delivery, billing 
   await expect(page).toHaveURL(/campaigns\/[a-f0-9-]{36}/);
   const campaignId = page.url().split("/").pop()!;
   await expect(
-    page.getByRole("heading", { name: "브랜드에 어울리는 발견." }),
+    page.getByRole("heading", { name: "브랜드에 어울리는 발견" }),
   ).toBeVisible();
   await page.goto("/compare?ids=user-" + accounts.creator.id);
   await expect(page.getByRole("table")).toContainText(name);
@@ -171,7 +174,7 @@ test("two-role real DB golden path, permissions, persistence, delivery, billing 
   expect(denied.status()).toBe(401);
   await ap.goto(`/campaigns/${campaignId}`);
   await expect(
-    ap.getByRole("heading", { name: "찾으시는 페이지가 없습니다." }),
+    ap.getByRole("heading", { name: "찾으시는 페이지가 없습니다" }),
   ).toBeVisible();
   await anonymous.close();
   const other = await browser.newContext();
@@ -197,21 +200,28 @@ test("two-role real DB golden path, permissions, persistence, delivery, billing 
   expect(forbidden.status()).toBe(403);
   await op.goto("/admin");
   await expect(
-    op.getByRole("heading", { name: "관리자 권한이 필요합니다." }),
+    op.getByRole("heading", { name: "관리자 권한이 필요합니다" }),
   ).toBeVisible();
   await other.close();
+  expect(
+    (
+      await page.request.post("/api/billing/orders", {
+        data: { sku: "brand_pro" },
+      })
+    ).status(),
+  ).toBe(422);
   const order = await page.request.post("/api/billing/orders", {
-    data: { sku: "brand_pro", amount: 1 },
+    data: { sku: "search_run", amount: 1 },
   });
   expect(order.status()).toBe(200);
   const o = await order.json();
-  expect(o.amount).toBe(49000);
+  expect(o.amount).toBe(3000);
   const bad = await page.request.post("/api/billing/confirm", {
     data: { orderId: o.id, paymentKey: "fake", amount: 1 },
   });
   expect(bad.status()).toBe(409);
   const fake = await page.request.post("/api/billing/confirm", {
-    data: { orderId: o.id, paymentKey: "fake", amount: 49000 },
+    data: { orderId: o.id, paymentKey: "fake", amount: 3000 },
   });
   // Keyless local stack: 503 "secret missing"; with a TEST key, Toss refuses the fake key (400). No pass either way.
   expect([400, 503]).toContain(fake.status());
@@ -224,7 +234,7 @@ test("two-role real DB golden path, permissions, persistence, delivery, billing 
     ),
   ).toBe("0");
   const wrongRole = await cp.request.post("/api/billing/orders", {
-    data: { sku: "brand_pro" },
+    data: { sku: "search_run" },
   });
   // D004 error contract: a role/product mismatch is a permission failure (403), like proposals.
   expect(wrongRole.status()).toBe(403);
@@ -266,125 +276,138 @@ test("public application, shortlist persistence, account settings and administra
   browser,
 }) => {
   localRuntime();
-  await login(page, "brand");
-  const unique = randomUUID().slice(0, 8);
-  const brief = {
-    title: `QA 공개 모집 ${unique}`,
-    product: "QA 제품",
-    category: "뷰티",
-    vibes: ["자연스러움"],
-    format: "숏폼",
-    platforms: ["instagram"],
-    budget_krw: 1000000,
-    target_audience: "20대 QA",
-    goal: "테스트",
-    status: "published",
-  };
-  const made = await page.request.post("/api/campaigns", { data: brief });
-  expect(made.status()).toBe(201);
-  const { id } = await made.json();
-  await page.goto(`/campaigns/${id}/edit`);
-  await page.getByLabel("광고 목적", { exact: true }).fill("수정된 QA 목표");
-  // Legacy briefs have no structured terms; D041 asks for usage rights before saving.
-  const rights = page.getByLabel("산출물 1 사용권", { exact: true });
-  if (await rights.count()) await rights.fill("브랜드 채널 3개월 2차 활용");
-  await page.getByRole("button", { name: "캠페인 저장" }).click();
-  await expect(page.getByText("수정된 QA 목표", { exact: true })).toBeVisible();
-  const cc = await browser.newContext();
-  const cp = await cc.newPage();
-  await login(cp, "creator");
-  const creatorName = "QA 협업 후보 " + unique;
-  await cp.goto("/settings");
-  await cp.getByLabel("크리에이터 이름", { exact: true }).fill(creatorName);
-  await cp.getByLabel("프로필 공개", { exact: true }).check();
-  await cp.getByRole("button", { name: "프로필 저장", exact: true }).click();
-  await expect(
-    cp.getByRole("status").filter({ hasText: "프로필을 저장했습니다" }),
-  ).toBeVisible();
-  // Acceptance is tested from the verified state set by the isolated local
-  // claim fixture; the dedicated claims E2E verifies the real proof workflow.
-  sql(
-    `update public.creators set claim_status='verified', published=true where id='user-${accounts.creator.id}' and owner_id='${accounts.creator.id}';`,
-  );
-  await cp.goto(`/campaigns/${id}`);
-  await cp
-    .getByLabel("지원 메시지", { exact: true })
-    .fill(`QA 지원 신청 ${unique} 테스트입니다.`);
-  await cp.getByRole("button", { name: "캠페인 지원", exact: true }).click();
-  await expect(cp.getByRole("status")).toContainText("전송되었습니다");
-  await page.goto("/dashboard");
-  const deal = page
-    .locator("article")
-    .filter({ hasText: `QA 지원 신청 ${unique}` });
-  await deal.getByRole("button", { name: "수락", exact: true }).click();
-  await expect(deal.getByText("협업 진행", { exact: true })).toBeVisible();
-  await page.goto("/creators");
-  // Search for the profile this test just published (its favourite button is asserted below).
-  await page.getByLabel("크리에이터 검색").fill(creatorName);
-  const save = page.getByRole("button", {
-    name: creatorName + " 즐겨찾기",
-    exact: true,
-  });
-  if (!(await save.getAttribute("class"))?.includes("saved"))
-    await save.click();
-  await expect(save).toHaveClass(/saved/);
-  await page.reload();
-  await page.getByLabel("크리에이터 검색").fill(creatorName);
-  await expect(
-    page.getByRole("button", { name: creatorName + " 즐겨찾기", exact: true }),
-  ).toHaveClass(/saved/);
-  const csv = await page.request.get("/api/export");
-  expect(csv.status()).toBe(200);
-  expect(await csv.text()).toContain(creatorName);
-  await page.goto("/settings");
-  await page
-    .getByLabel("계정 표시 이름", { exact: true })
-    .fill("QA 브랜드 설정");
-  await page.getByRole("button", { name: "계정 정보 저장" }).click();
-  // Settings now has several forms, each with its own status line.
-  await expect(
-    page
-      .locator("form", { has: page.getByLabel("계정 표시 이름") })
-      .getByRole("status"),
-  ).toContainText("저장했습니다");
-  const admin = await browser.newContext();
-  const ap = await admin.newPage();
-  await login(ap, "admin");
-  // D016/D060: the admin console requires a recent TOTP (aal2) session.
-  await verifyAdminOtp(ap, accounts.admin.totpSecret);
-  await ap.goto("/admin");
-  await expect(
-    ap.getByRole("heading", { name: "서비스 운영 현황." }),
-  ).toBeVisible();
-  await expect(
-    ap.getByRole("heading", { name: "회원 관리", exact: true }),
-  ).toBeVisible();
-  await expect(
-    ap.getByRole("heading", { name: "이용권·HOT 운영" }),
-  ).toBeVisible();
-  await ap.screenshot({
-    path: `output/playwright/admin-${test.info().project.name}.png`,
-    fullPage: true,
-  });
-  await admin.close();
-  const removed = await cp.request.delete("/api/profile");
-  expect(removed.status()).toBe(200);
-  await cp.goto(`/creators/user-${accounts.creator.id}`);
-  await expect(
-    cp.getByRole("heading", { name: "찾으시는 페이지가 없습니다." }),
-  ).toBeVisible();
-  const disposable = await page.request.post("/api/campaigns", {
-    data: { ...brief, title: `QA 삭제검증 ${unique}`, status: "draft" },
-  });
-  expect(disposable.status()).toBe(201);
-  const removeId = (await disposable.json()).id;
-  expect(
-    (await page.request.delete(`/api/campaigns?id=${removeId}`)).status(),
-  ).toBe(200);
-  await page.goto("/settings");
-  await page.getByRole("button", { name: "로그아웃", exact: true }).click();
-  await expect(page).toHaveURL(/\/$/);
-  await page.goto("/dashboard");
-  await expect(page).toHaveURL(/login/);
-  await cc.close();
+  const brand = await localAccount("brand", "service-ui");
+  const creator = await localAccount("creator", "service-ui");
+  const fixtureAccounts = { ...accounts, brand, creator };
+  try {
+    await login(page, "brand", brand);
+    const unique = randomUUID().slice(0, 8);
+    const brief = {
+      title: `QA 공개 모집 ${unique}`,
+      product: "QA 제품",
+      category: "뷰티",
+      vibes: ["자연스러움"],
+      format: "숏폼",
+      platforms: ["instagram"],
+      budget_krw: 1000000,
+      target_audience: "20대 QA",
+      goal: "테스트",
+      status: "published",
+    };
+    const made = await page.request.post("/api/campaigns", { data: brief });
+    expect(made.status()).toBe(201);
+    const { id } = await made.json();
+    await page.goto(`/campaigns/${id}/edit`);
+    await page.getByLabel("광고 목적", { exact: true }).fill("수정된 QA 목표");
+    // Legacy briefs have no structured terms; D041 asks for usage rights before saving.
+    const rights = page.getByLabel("산출물 1 사용권", { exact: true });
+    if (await rights.count()) await rights.fill("브랜드 채널 3개월 2차 활용");
+    await page.getByRole("button", { name: "캠페인 저장" }).click();
+    await expect(
+      page.getByText("수정된 QA 목표", { exact: true }),
+    ).toBeVisible();
+    const cc = await browser.newContext();
+    const cp = await cc.newPage();
+    await login(cp, "creator", creator);
+    const creatorName = "QA 협업 후보 " + unique;
+    await cp.goto("/settings");
+    await cp.getByLabel("크리에이터 이름", { exact: true }).fill(creatorName);
+    await cp.getByLabel("프로필 공개", { exact: true }).check();
+    await cp.getByRole("button", { name: "프로필 저장", exact: true }).click();
+    await expect(
+      cp.getByRole("status").filter({ hasText: "프로필을 저장했습니다" }),
+    ).toBeVisible();
+    // Acceptance is tested from the verified state set by the isolated local
+    // claim fixture; the dedicated claims E2E verifies the real proof workflow.
+    sql(
+      `update public.creators set claim_status='verified', published=true where id='user-${fixtureAccounts.creator.id}' and owner_id='${fixtureAccounts.creator.id}';`,
+    );
+    await cp.goto(`/campaigns/${id}`);
+    await cp
+      .getByLabel("지원 메시지", { exact: true })
+      .fill(`QA 지원 신청 ${unique} 테스트입니다.`);
+    await cp.getByRole("button", { name: "캠페인 지원", exact: true }).click();
+    await expect(cp.getByRole("status")).toContainText("전송되었습니다");
+    await page.goto("/dashboard");
+    const deal = page
+      .locator("article")
+      .filter({ hasText: `QA 지원 신청 ${unique}` });
+    await deal.getByRole("button", { name: "수락", exact: true }).click();
+    await expect(deal.getByText("협업 진행", { exact: true })).toBeVisible();
+    await page.goto("/creators");
+    // Search for the profile this test just published (its favourite button is asserted below).
+    await page.getByLabel("크리에이터 검색").fill(creatorName);
+    const save = page.getByRole("button", {
+      name: creatorName + " 즐겨찾기",
+      exact: true,
+    });
+    if (!(await save.getAttribute("class"))?.includes("saved"))
+      await save.click();
+    await expect(save).toHaveClass(/saved/);
+    await page.reload();
+    await page.getByLabel("크리에이터 검색").fill(creatorName);
+    await expect(
+      page.getByRole("button", {
+        name: creatorName + " 즐겨찾기",
+        exact: true,
+      }),
+    ).toHaveClass(/saved/);
+    const csv = await page.request.get("/api/export");
+    expect(csv.status()).toBe(200);
+    expect(await csv.text()).toContain(creatorName);
+    await page.goto("/settings");
+    await page
+      .getByLabel("계정 표시 이름", { exact: true })
+      .fill("QA 브랜드 설정");
+    await page.getByRole("button", { name: "계정 정보 저장" }).click();
+    // Settings now has several forms, each with its own status line.
+    await expect(
+      page
+        .locator("form", { has: page.getByLabel("계정 표시 이름") })
+        .getByRole("status"),
+    ).toContainText("저장했습니다");
+    const admin = await browser.newContext();
+    const ap = await admin.newPage();
+    await login(ap, "admin");
+    // D016/D060: the admin console requires a recent TOTP (aal2) session.
+    await verifyAdminOtp(ap, accounts.admin.totpSecret);
+    await ap.goto("/admin");
+    await expect(
+      ap.getByRole("heading", { name: "서비스 운영 현황" }),
+    ).toBeVisible();
+    await expect(
+      ap.getByRole("heading", { name: "회원 관리", exact: true }),
+    ).toBeVisible();
+    await expect(
+      ap.getByRole("heading", { name: "이용권·HOT 운영" }),
+    ).toBeVisible();
+    await ap.screenshot({
+      path: `output/playwright/admin-${test.info().project.name}.png`,
+      fullPage: true,
+    });
+    await admin.close();
+    const removed = await cp.request.delete("/api/profile");
+    expect(removed.status()).toBe(200);
+    await cp.goto(`/creators/user-${fixtureAccounts.creator.id}`);
+    await expect(
+      cp.getByRole("heading", { name: "찾으시는 페이지가 없습니다" }),
+    ).toBeVisible();
+    const disposable = await page.request.post("/api/campaigns", {
+      data: { ...brief, title: `QA 삭제검증 ${unique}`, status: "draft" },
+    });
+    expect(disposable.status()).toBe(201);
+    const removeId = (await disposable.json()).id;
+    expect(
+      (await page.request.delete(`/api/campaigns?id=${removeId}`)).status(),
+    ).toBe(200);
+    await page.goto("/settings");
+    await page.getByRole("button", { name: "로그아웃", exact: true }).click();
+    await expect(page).toHaveURL(/\/$/);
+    await page.goto("/dashboard");
+    await expect(page).toHaveURL(/login/);
+    await cc.close();
+  } finally {
+    await creator.admin.auth.admin.deleteUser(creator.id);
+    await brand.admin.auth.admin.deleteUser(brand.id);
+  }
 });

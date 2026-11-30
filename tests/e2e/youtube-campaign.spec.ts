@@ -8,14 +8,19 @@ import {
   sql,
 } from "../support/local-qa.mjs";
 
+import { localAccount } from "../support/local-session";
 const accounts = () =>
   localAccounts() as Record<
     "brand" | "creator",
     { id: string; email: string; password: string }
   >;
 
-async function login(page: Page, role: "brand" | "creator") {
-  const { email, password } = accounts()[role];
+async function login(
+  page: Page,
+  role: "brand" | "creator",
+  credentials = accounts()[role],
+) {
+  const { email, password } = credentials;
   await page.goto("/login");
   await page.getByLabel("이메일", { exact: true }).fill(email);
   await page.getByLabel("비밀번호", { exact: true }).fill(password);
@@ -28,7 +33,9 @@ test("YouTube campaign defaults and an unverified application conflict are visib
   browser,
 }) => {
   localRuntime();
-  const own = ensureCreatorProfile(accounts().creator.id);
+  const fixtureBrand = await localAccount("brand", "youtube-campaign-ui");
+  const fixtureCreator = await localAccount("creator", "youtube-campaign-ui");
+  const own = ensureCreatorProfile(fixtureCreator.id);
   // Earlier specs may leave this shared account verified; the conflict below needs it unclaimed.
   const claim = sql(
     `select claim_status from public.creators where id='${own.id}';`,
@@ -36,7 +43,7 @@ test("YouTube campaign defaults and an unverified application conflict are visib
   sql(
     `update public.creators set claim_status='unclaimed' where id='${own.id}';`,
   );
-  await login(page, "brand");
+  await login(page, "brand", fixtureBrand);
   await page.goto("/campaigns/new");
   await expect(page.getByRole("checkbox", { name: "youtube" })).toBeChecked();
   await expect(page.getByRole("checkbox", { name: "instagram" })).toHaveCount(
@@ -65,7 +72,7 @@ test("YouTube campaign defaults and an unverified application conflict are visib
   const creator = await browser.newContext();
   try {
     const applicant = await creator.newPage();
-    await login(applicant, "creator");
+    await login(applicant, "creator", fixtureCreator);
     const pitch = name + " 지원합니다.";
     await applicant.goto("/campaigns/" + id);
     await applicant.getByLabel("지원 메시지", { exact: true }).fill(pitch);
@@ -90,5 +97,7 @@ test("YouTube campaign defaults and an unverified application conflict are visib
       `update public.creators set claim_status='${claim}' where id='${own.id}';`,
     );
     dropCreatorProfile(own);
+    await fixtureCreator.admin.auth.admin.deleteUser(fixtureCreator.id);
+    await fixtureBrand.admin.auth.admin.deleteUser(fixtureBrand.id);
   }
 });
