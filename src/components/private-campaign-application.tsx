@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { useRouter } from "next/navigation";
 
 export function PrivateCampaignApplication({
@@ -10,6 +10,7 @@ export function PrivateCampaignApplication({
   initial: { pitch: string; status: string } | null;
 }) {
   const router = useRouter();
+  const pitchId = useId();
   const [pitch, setPitch] = useState(initial?.pitch ?? "");
   const [status, setStatus] = useState(initial?.status ?? "");
   const [pending, setPending] = useState(false);
@@ -43,10 +44,11 @@ export function PrivateCampaignApplication({
         void save("submitted");
       }}
     >
-      <h2>캠페인 지원</h2>
-      <label className="field">
-        지원 메시지
+      <h2>시연 지원</h2>
+      <div className="field">
+        <label htmlFor={pitchId}>지원 메시지</label>
         <textarea
+          id={pitchId}
           value={pitch}
           onChange={(e) => setPitch(e.target.value)}
           minLength={10}
@@ -55,7 +57,7 @@ export function PrivateCampaignApplication({
           required
           disabled={pending}
         />
-      </label>
+      </div>
       {status === "submitted" ? (
         <>
           <p role="status">지원 완료 · 제출한 지원 내용이 저장되었습니다.</p>
