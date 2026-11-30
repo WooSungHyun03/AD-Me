@@ -13,7 +13,7 @@ export default async function Reports({
   const { cursor } = await searchParams;
   return (
     <section className="wrap">
-      <h1 className="page-title">자료 검토와 당사자 입장.</h1>
+      <h1 className="page-title">자료 검토와 당사자 입장</h1>
       <p>내가 제출했거나 내 프로필에 관한 비공개 자료를 확인합니다.</p>
       <Link href="/dashboard">내 워크스페이스 ↗</Link>
       <MyRequests db={c.db} userId={c.user.id} />

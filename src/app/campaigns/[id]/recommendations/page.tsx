@@ -42,7 +42,7 @@ export default async function RecommendationHistory({
   )
     return (
       <section className="wrap narrow">
-        <h1>추천을 불러오지 못했습니다.</h1>
+        <h1>추천을 불러오지 못했습니다</h1>
         <p>저장 기능의 적용 상태를 확인한 뒤 다시 시도해주세요.</p>
         <Link
           className="button outline"
@@ -57,7 +57,7 @@ export default async function RecommendationHistory({
   return (
     <section className="wrap narrow">
       <Link href={`/campaigns/${id}`}>← 캠페인으로</Link>
-      <h1 className="page-title">추천 기록과 근거.</h1>
+      <h1 className="page-title">추천 기록과 근거</h1>
       <p>
         브랜드 본인만 보는 저장 결과입니다. 태그·분야·예산·형식과 저장한 필수
         조건을 사용하며 HOT 노출은 점수 입력에 포함하지 않습니다. 실제 성과를

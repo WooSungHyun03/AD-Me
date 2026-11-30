@@ -49,7 +49,7 @@ export default async function Intelligence() {
   if (accessError)
     return (
       <section className="wrap">
-        <h1>운영 콘솔에 연결할 수 없습니다.</h1>
+        <h1>운영 콘솔에 연결할 수 없습니다</h1>
       </section>
     );
   if (!role) {
@@ -57,7 +57,7 @@ export default async function Intelligence() {
     if (enrollment) redirect("/admin/security");
     return (
       <section className="wrap">
-        <h1>관리자 권한이 필요합니다.</h1>
+        <h1>관리자 권한이 필요합니다</h1>
       </section>
     );
   }
@@ -65,7 +65,7 @@ export default async function Intelligence() {
   if (error || !data)
     return (
       <section className="wrap">
-        <h1>운영 데이터를 불러오지 못했습니다.</h1>
+        <h1>운영 데이터를 불러오지 못했습니다</h1>
         <p>잠시 후 새로고침해주세요.</p>
       </section>
     );

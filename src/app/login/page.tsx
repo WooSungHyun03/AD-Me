@@ -14,7 +14,7 @@ export default async function Login({
   const { error, next, reauth, password } = await searchParams;
   return (
     <FigmaAuthShell>
-      <h1>반가워요, 다시 함께해요.</h1>
+      <h1>반가워요, 다시 함께해요</h1>
       <p>우리의 다음 협업이 기다리고 있어요.</p>
       {error === "link" && (
         <p role="alert" className="error">

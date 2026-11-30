@@ -28,7 +28,7 @@ export default async function Campaigns() {
       <div className="section-heading">
         <div>
           <span className="eyebrow">Open opportunities</span>
-          <h1 className="page-title">함께 만들 다음 이야기.</h1>
+          <h1 className="page-title">함께 만들 다음 이야기</h1>
           <p>브랜드의 새로운 캠페인을 만나보세요.</p>
         </div>
         <Link className="button primary" href="/campaigns/new">

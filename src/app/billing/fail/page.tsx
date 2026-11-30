@@ -25,7 +25,7 @@ export default async function Fail({
   const known = typeof code === "string" && Object.hasOwn(reasons, code);
   return (
     <section className="wrap">
-      <h1 className="page-title">결제가 완료되지 않았습니다.</h1>
+      <h1 className="page-title">결제가 완료되지 않았습니다</h1>
       <p data-testid="fail-reason">
         {known ? reasons[code] : "결제 오류로 승인되지 않았습니다."}
       </p>

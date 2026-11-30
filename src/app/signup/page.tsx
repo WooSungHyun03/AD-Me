@@ -19,7 +19,7 @@ export default async function Signup() {
   }
   return (
     <FigmaAuthShell>
-      <h1>처음 만나는 가능성.</h1>
+      <h1>처음 만나는 가능성</h1>
       <p>브랜드 또는 크리에이터로 함께하세요.</p>
       <p>
         만 19세 이상 이용할 수 있습니다. 연령·신원 검증을 위한 생년월일,

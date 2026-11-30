@@ -21,7 +21,7 @@ export default async function YoutubeSettings() {
   if (c.role !== "creator")
     return (
       <section className="wrap">
-        <h1>크리에이터 계정이 필요합니다.</h1>
+        <h1>크리에이터 계정이 필요합니다</h1>
       </section>
     );
   const [{ data, error }, contacts] = await Promise.all([

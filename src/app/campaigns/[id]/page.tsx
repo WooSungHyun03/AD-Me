@@ -245,7 +245,7 @@ export default async function Campaign({
               ))}
             </section>
           )}
-          <h2>브랜드에 어울리는 발견.</h2>
+          <h2>브랜드에 어울리는 발견</h2>
           <p style={{ fontSize: 13 }}>
             추천 정책: 분야{" "}
             {brief.policy?.category === "hard" ? "필수" : "선호"} · 예산{" "}
@@ -378,7 +378,7 @@ export default async function Campaign({
             </div>
           ))}
           <h2 id="proposal" style={{ marginTop: 40 }}>
-            협업의 첫 문장.
+            협업의 첫 문장
           </h2>
           {isDemo ? (
             <div className="notice">

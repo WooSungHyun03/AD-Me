@@ -24,7 +24,7 @@ export default async function Terms({
     <section className="wrap" style={{ maxWidth: 920 }}>
       <Link href="/dashboard">내 워크스페이스 ↗</Link>{" "}
       <Link href={`/collaborations/${id}/deliverables`}>결과물 ↗</Link>
-      <h1 className="page-title">협업 조건과 합의 이력.</h1>
+      <h1 className="page-title">협업 조건과 합의 이력</h1>
       {error || !state.success || state.data.proposalId !== id ? (
         <p className="notice">
           협업 조건을 불러오지 못했습니다. 잠시 후 다시 확인해주세요.

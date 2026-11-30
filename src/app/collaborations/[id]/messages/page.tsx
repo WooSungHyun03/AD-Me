@@ -58,7 +58,7 @@ export default async function Messages({
       <div className="section-heading">
         <div>
           <p className="figma-eyebrow">워크스페이스 · 메시지</p>
-          <h1 className="page-title">좋은 협업은, 좋은 대화에서.</h1>
+          <h1 className="page-title">좋은 협업은, 좋은 대화에서</h1>
         </div>
         <Link className="button outline" href="/dashboard#workspace-collaboration">
           대시보드로
