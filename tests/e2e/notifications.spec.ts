@@ -113,6 +113,7 @@ test("unread badge updates live in two tabs; read cursor persists after re-login
   );
   await expect(badgeA).toHaveText("새 알림 없음", LIVE); // other tab follows the cursor
 
+  await page.goto("/settings");
   await page.locator("#main").getByRole("button", { name: "로그아웃" }).click();
   await login(page, "brand");
   await expect(page.getByTestId("unread-count")).toHaveText("새 알림 없음");

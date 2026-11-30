@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useHydrated } from "./use-hydrated";
 export function AccountForm({
   name,
   optOut,
@@ -9,6 +10,8 @@ export function AccountForm({
   optOut: boolean;
 }) {
   const [message, setMessage] = useState("");
+  const [pending, setPending] = useState(false);
+  const hydrated = useHydrated();
   const router = useRouter();
   return (
     <form
@@ -16,6 +19,8 @@ export function AccountForm({
       style={{ marginBottom: 40 }}
       onSubmit={async (e) => {
         e.preventDefault();
+        if (pending) return;
+        setPending(true);
         try {
           const res = await fetch("/api/account", {
             method: "PATCH",
@@ -30,6 +35,8 @@ export function AccountForm({
           if (res.ok) router.refresh();
         } catch {
           setMessage("네트워크 오류입니다.");
+        } finally {
+          setPending(false);
         }
       }}
     >
@@ -48,7 +55,9 @@ export function AccountForm({
         서비스 개선용 이용 통계(가명 처리, 원문 미수집)에서 제외하고 지난 기록
         삭제
       </label>
-      <button className="button outline">계정 정보 저장</button>
+      <button className="button outline" disabled={!hydrated || pending}>
+        {pending ? "저장 중…" : "계정 정보 저장"}
+      </button>
       <p role="status">{message}</p>
     </form>
   );

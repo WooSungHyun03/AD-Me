@@ -249,12 +249,14 @@ test("P0 authenticated brand creator and MFA admin main flows pass axe", async (
       await menu.locator("summary").click();
       await expect(menu.getByRole("link", { name: /워크스페이스/ }).last()).toBeVisible();
       await expect(menu.getByRole("link", { name: "로그인" })).toHaveCount(0);
-      await expect(menu.getByRole("button", { name: "로그아웃" })).toBeVisible();
+      await expect(menu.getByRole("link", { name: "내 정보", exact: true })).toBeVisible();
+      await expect(menu.getByRole("button", { name: "로그아웃" })).toHaveCount(0);
       await menu.locator("summary").click();
     } else {
       const accountNav = page.locator(".figma-nav-account");
       await expect(accountNav.getByRole("link", { name: "로그인" })).toHaveCount(0);
-      await expect(accountNav.getByRole("button", { name: "로그아웃" })).toBeVisible();
+      await expect(accountNav.getByRole("link", { name: "내 정보", exact: true })).toBeVisible();
+      await expect(accountNav.getByRole("button", { name: "로그아웃" })).toHaveCount(0);
     }
     if (role === "admin") {
       await page.goto("/admin/security");

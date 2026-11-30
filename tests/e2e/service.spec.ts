@@ -381,7 +381,7 @@ test("public application, shortlist persistence, account settings and administra
   expect(
     (await page.request.delete(`/api/campaigns?id=${removeId}`)).status(),
   ).toBe(200);
-  await page.goto("/dashboard");
+  await page.goto("/settings");
   await page.getByRole("button", { name: "로그아웃", exact: true }).click();
   await expect(page).toHaveURL(/\/$/);
   await page.goto("/dashboard");

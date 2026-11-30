@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createBrowserClient } from "@supabase/ssr";
+import { Bell } from "lucide-react";
 const REFRESH = "adme:notifications";
 const POLL_MS = 30_000;
 // Realtime is only a "something changed" signal; the count always comes from the server (RLS-checked).
@@ -18,12 +19,16 @@ export function NotificationBadge({
   const refresh = useCallback(async () => {
     try {
       const res = await fetch("/api/notifications", { cache: "no-store" });
-      if (res.ok) setUnread((await res.json()).unread);
+      if (res.ok) {
+        const value = (await res.json()).unread;
+        if (Number.isSafeInteger(value) && value >= 0) setUnread(value);
+      }
     } catch {
       /* keep the last known count; the next poll retries */
     }
   }, []);
   useEffect(() => {
+    void refresh();
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL,
       key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
     const db = url && key ? createBrowserClient(url, key) : null;
@@ -105,9 +110,23 @@ export function NotificationBadge({
     };
   }, [userId, refresh]);
   return (
-    <Link href="/notifications" className="button outline small">
-      알림함{" "}
-      <span data-testid="unread-count" data-realtime-state={realtimeState} aria-live="polite">
+    <Link
+      href="/notifications"
+      className="nav-notification"
+      aria-label={unread ? `알림, ${unread}개 안 읽음` : "알림, 새 알림 없음"}
+    >
+      <Bell size={21} aria-hidden="true" />
+      {unread > 0 && (
+        <span className="nav-notification-count" aria-hidden="true">
+          {unread > 99 ? "99+" : unread}
+        </span>
+      )}
+      <span
+        className="sr-only"
+        data-testid="unread-count"
+        data-realtime-state={realtimeState}
+        aria-live="polite"
+      >
         {unread > 0
           ? `${unread > 99 ? "99+" : unread}개 안 읽음`
           : "새 알림 없음"}

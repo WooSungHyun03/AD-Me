@@ -25,6 +25,7 @@ test("D013 global logout denies refresh and same-browser tabs; expired credentia
       await expect(
         tab.getByRole("heading", { name: "나를 보여주는 방식." }),
       ).toBeVisible();
+      await page.goto("/settings");
       await page.locator("#main").getByRole("button", { name: "로그아웃", exact: true }).click();
       await expect(page).toHaveURL(baseURL! + "/");
       expect(

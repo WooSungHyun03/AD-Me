@@ -51,6 +51,7 @@ test("participants exchange ordered messages over Realtime and recover history a
       await expect(receiver.getByText(body, { exact: true })).toBeVisible({ timeout: 6_000 });
     }
     await creator.getByRole("link", { name: "대시보드로" }).click();
+    await creator.goto("/settings");
     await creator.locator("#main").getByRole("button", { name: "로그아웃" }).click();
     await login(creator, accounts.creator);
     await creator.goto(path);

@@ -3,10 +3,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
 import { usePathname } from "next/navigation";
-import { Bell, LogOut, Menu, UserRound } from "lucide-react";
+import { Menu, UserRound } from "lucide-react";
 import { createBrowserClient } from "@supabase/ssr";
+import { NotificationBadge } from "./notifications";
 
 const pages = [
   { href: "/creators", label: "크리에이터 탐색" },
@@ -17,30 +17,51 @@ const pages = [
 ];
 
 type NavigationUser = { id: string; name: string; role: string; email: string };
-export function FigmaNavigation({ user: initialUser }: { user: NavigationUser | null }) {
+export function FigmaNavigation({
+  user: initialUser,
+}: {
+  user: NavigationUser | null;
+}) {
   const mobileMenu = useRef<HTMLDetailsElement>(null);
   const [user, setUser] = useState(initialUser);
-  const router = useRouter();
   const pathname = usePathname();
   useEffect(() => {
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
     const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
     if (!url || !key) return;
     const db = createBrowserClient(url, key);
-    const syncUser = async (session: Awaited<ReturnType<typeof db.auth.getSession>>["data"]["session"]) => {
+    let active = true;
+    let revision = 0;
+    const syncUser = async (
+      session: Awaited<
+        ReturnType<typeof db.auth.getSession>
+      >["data"]["session"],
+    ) => {
+      const request = ++revision;
       if (!session) {
-        setUser(null);
+        if (active) setUser(null);
         return;
       }
-      const response = await fetch("/api/navigation", { cache: "no-store" }).catch(() => null);
-      if (response?.ok) setUser(await response.json());
+      const response = await fetch("/api/navigation", {
+        cache: "no-store",
+      }).catch(() => null);
+      if (response?.ok) {
+        const nextUser = await response.json();
+        if (active && request === revision) setUser(nextUser);
+      } else if (active && request === revision && response?.status === 401)
+        setUser(null);
     };
-    db.auth.getSession().then(({ data: sessionData }) => syncUser(sessionData.session));
+    db.auth
+      .getSession()
+      .then(({ data: sessionData }) => syncUser(sessionData.session));
     const { data } = db.auth.onAuthStateChange((_event, session) => {
       window.setTimeout(() => void syncUser(session), 0);
     });
-    return () => data.subscription.unsubscribe();
-  }, [pathname, router]);
+    return () => {
+      active = false;
+      data.subscription.unsubscribe();
+    };
+  }, [pathname]);
   function closeMenu() {
     if (mobileMenu.current) mobileMenu.current.open = false;
   }
@@ -62,30 +83,27 @@ export function FigmaNavigation({ user: initialUser }: { user: NavigationUser | 
           </Link>
         ))}
       </nav>
-      <div className="figma-nav-account">
-        {user ? (
-          <>
-            <Link href={user.role === "admin" ? "/admin" : "/dashboard"}>
-              <UserRound size={16} aria-hidden="true" /> {user.name}
-            </Link>
-            <Link href="/notifications" aria-label="알림">
-              <Bell size={17} aria-hidden="true" /> 알림
-            </Link>
-            <button className="button outline" type="button" onClick={async () => {
-              const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-              const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-              if (url && key) await createBrowserClient(url, key).auth.signOut();
-              setUser(null);
-              router.push("/");
-              router.refresh();
-            }}><LogOut size={16} aria-hidden="true" /> 로그아웃</button>
-          </>
-        ) : (
-          <>
-            <Link href="/login">로그인</Link>
-            <Link className="button primary" href="/signup">시작하기</Link>
-          </>
+      <div className="figma-nav-tools">
+        {user && (
+          <NotificationBadge key={user.id} userId={user.id} initial={0} />
         )}
+        <div className="figma-nav-account">
+          {user ? (
+            <>
+              <Link href="/settings">
+                <UserRound size={16} aria-hidden="true" /> 내 정보
+              </Link>
+              {user.role === "admin" && <Link href="/admin">운영 관리</Link>}
+            </>
+          ) : (
+            <>
+              <Link href="/login">로그인</Link>
+              <Link className="button primary" href="/signup">
+                시작하기
+              </Link>
+            </>
+          )}
+        </div>
       </div>
       <details
         ref={mobileMenu}
@@ -108,19 +126,23 @@ export function FigmaNavigation({ user: initialUser }: { user: NavigationUser | 
           ))}
           {user ? (
             <>
-              <Link className="button outline" href={user.role === "admin" ? "/admin" : "/dashboard"}>{user.name} · 워크스페이스</Link>
-              <Link className="button outline" href="/notifications">메시지·알림</Link>
-              <Link className="button outline" href="/settings">계정 설정</Link>
-              <button className="button outline" type="button" onClick={async () => {
-                const url = process.env.NEXT_PUBLIC_SUPABASE_URL, key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-                if (url && key) await createBrowserClient(url, key).auth.signOut();
-                setUser(null); closeMenu(); router.push("/"); router.refresh();
-              }}>로그아웃</button>
+              <Link className="button outline" href="/settings">
+                내 정보
+              </Link>
+              {user.role === "admin" && (
+                <Link className="button outline" href="/admin">
+                  운영 관리
+                </Link>
+              )}
             </>
           ) : (
             <>
-              <Link className="button outline" href="/login">로그인</Link>
-              <Link className="button outline" href="/signup">회원가입</Link>
+              <Link className="button outline" href="/login">
+                로그인
+              </Link>
+              <Link className="button outline" href="/signup">
+                회원가입
+              </Link>
             </>
           )}
         </nav>

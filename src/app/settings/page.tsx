@@ -22,6 +22,7 @@ const actionText: Record<string, string> = {
 };
 import { categories } from "@/lib/catalog";
 import { PURPOSES } from "@/lib/consent";
+import { logout } from "@/app/actions";
 export const dynamic = "force-dynamic";
 export default async function Settings() {
   const user = await currentUser();
@@ -200,6 +201,16 @@ export default async function Settings() {
         <p>아직 기록이 없습니다.</p>
       )}
       <AccountDeletionForm enabled={!intake.error && intake.data === true} />
+      <section
+        className="panel account-security"
+        aria-labelledby="account-session"
+      >
+        <h2 id="account-session">로그인 관리</h2>
+        <p>이 계정에서 로그아웃하고 로그인 화면으로 돌아갑니다.</p>
+        <form action={logout}>
+          <button className="button outline">로그아웃</button>
+        </form>
+      </section>
     </section>
   );
 }
