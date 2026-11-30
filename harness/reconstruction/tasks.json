@@ -978,7 +978,7 @@
         "회귀를 skip/delete하지 않고 전체 migration/E2E CI 통과",
         "고정 캠페인 상단 문구가 모집 상태와 일치"
       ],
-      "status": "IN_PROGRESS",
+      "status": "LOCAL_VERIFIED",
       "figmaNodes": [],
       "sourceImages": [],
       "implementation": [
@@ -1002,15 +1002,12 @@
         "GitHub migrations job / full Playwright"
       ],
       "evidence": [
-        "GitHub Actions run 46410098498 failure log: /tmp/adme-ci-46410098498-failed.log"
+        "harness/reconstruction/R029.md",
+        "https://github.com/WooSungHyun03/AD-Me/actions/runs/46462530551"
       ],
       "remainingGates": [
-        "수정 후 fresh GitHub migrations/E2E job 전체 성공",
-        "Production 배포 후 페이지 렌더 확인",
-        "GitHub run 46439002101 migration/E2E job 완료",
-        "신규 E2E 문구 변경 푸시 이후 최신 main CI 완료",
-        "최신 main에 대응하는 Vercel production 배포 및 SHA 확인",
-        "정책 표기 변경이 포함된 consent E2E의 최신 CI 통과"
+        "Production migration fingerprint verification and actual deployment SHA confirmation",
+        "Production browser confirmation of the updated campaign notice and saved-list flow"
       ]
     },
     {
