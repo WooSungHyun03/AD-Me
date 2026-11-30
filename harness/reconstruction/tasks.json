@@ -24,7 +24,7 @@
     {
       "round": 3,
       "status": "IN_PROGRESS",
-      "scope": "Local unit/build/privacy checks passed; exact hosted migration rehearsal and atomic release passed. Fresh GitHub CI, commit deployment, and live browser verification pending."
+      "scope": "Initial release is deployed. Public campaign without a published advertiser was found on live site; a separate 161-to-162 migration is applied and verified; updated app/schema-fingerprint deployment and fresh CI pending."
     }
   ],
   "tickets": [
@@ -916,6 +916,42 @@
       ],
       "remainingGates": [
         "Fresh GitHub CI and production deployment/browser verification"
+      ]
+    },
+    {
+      "id": "R028",
+      "priority": "P0",
+      "title": "공개 광고주 프로필이 없는 게시 캠페인 비노출",
+      "pages": "/jobs 목록·상세·공개 RPC",
+      "reproduce": "운영 /jobs에 광고주 프로필이 비공개/부재인데 published 상태인 세럼 공고가 노출됨",
+      "files": [
+        "supabase/migrations/20261130118000_require_public_advertiser_for_public_campaigns.sql",
+        "tests/local-campaign-showcases.mjs",
+        "deliverables/reconstruction-20261130/public-campaign-visibility-apply.sql"
+      ],
+      "acceptance": [
+        "공개 프로필 없는 캠페인은 익명 목록과 상세 RPC에서 비노출",
+        "소유자는 본인 캠페인에 계속 접근",
+        "게시 브랜드/기획 예시 기능은 보존",
+        "운영 마이그레이션 원자 적용 및 사후 검증"
+      ],
+      "status": "HOSTED_DB_VERIFIED",
+      "figmaNodes": [],
+      "sourceImages": [],
+      "implementation": [
+        "supabase/migrations/20261130118000_require_public_advertiser_for_public_campaigns.sql",
+        "tests/local-campaign-showcases.mjs"
+      ],
+      "testCommands": [
+        "backup clone: target campaign hidden publicly, owner sees it, 8 closed examples remain",
+        "production verify SQL: 3 result sets / 0 rows"
+      ],
+      "evidence": [
+        "deliverables/reconstruction-20261130/public-campaign-visibility-verify.sql",
+        "output/production-backup-20261130-post-release/post-visibility-smoke.out"
+      ],
+      "remainingGates": [
+        "Code deployment for updated production-schema fingerprint; browser smoke after alias activation"
       ]
     }
   ],

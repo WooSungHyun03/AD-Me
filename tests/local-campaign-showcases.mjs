@@ -21,10 +21,17 @@ try{
  const brands=await anon.rpc('brand_directory_page',{p_filters:{},p_limit:50});assert.equal(brands.error,null);assert.equal(brands.data.items.filter(x=>x.isExample).length,8);for(const row of examples)assert.ok(brands.data.items.some(b=>b.id===row.brand_id&&b.brandName===row.brand_name&&b.products.includes(row.brief.product)));
  const historical=sql(`select id from public.campaigns where owner_id='${users[0]}' and id not in(select campaign_id from adme_ops.campaign_showcases)limit 1`);
  const one=await anon.rpc('marketplace_board',{p_id:historical});assert.equal(one.error,null);assert.equal(one.data[0].id,historical,'retained legacy detail ID');
- assert.equal(sql(`select md5(string_agg(id::text||brief::text||status,','order by id))from public.campaigns where owner_id in('${users.join("','")}')`),originals,'all original records are immutable');
+ const hiddenEmail=`${tag}-without-public-brand@example.test`,hiddenPassword=randomUUID()+'Aa!';
+ const hiddenOwner=await createConfirmedLocalUser(hiddenEmail,hiddenPassword,{...qaSignupConsent,role:'brand',name:'가상 QA 비공개 광고주'});users.push(hiddenOwner.id);
+ const hiddenCampaign=randomUUID();
+ sql(`insert into public.campaigns(id,owner_id,brief,status,moderation_status,is_demo) select '${hiddenCampaign}','${hiddenOwner.id}',brief,'published','allowed',false from public.campaigns limit 1;`);
+ const hiddenPublic=await anon.rpc('marketplace_board',{p_id:hiddenCampaign});assert.equal(hiddenPublic.error,null);assert.deepEqual(hiddenPublic.data,[],'campaign without a published advertiser profile stays private');
+ const ownerClient=localClient();assert.equal((await ownerClient.auth.signInWithPassword({email:hiddenEmail,password:hiddenPassword})).error,null);
+ const hiddenPrivate=await ownerClient.rpc('marketplace_board',{p_id:hiddenCampaign});assert.equal(hiddenPrivate.error,null);assert.equal(hiddenPrivate.data[0].id,hiddenCampaign,'owner retains access to own campaign');
+ assert.equal(sql(`select md5(string_agg(id::text||brief::text||status,','order by id))from public.campaigns where owner_id in('${users.slice(0,8).join("','")}')`),originals,'all original records are immutable');
  assert.ok((await anon.schema('adme_ops').from('campaign_showcases').select('*')).error,'private editorial storage is not an API table');
  assert.ok((await anon.rpc('seed_campaign_showcases')).error,'no client seeding function');
- console.log('PASS 16 originals retained; 8 distinct curated campaigns/advertisers/images; complete brief; closed/demo gates; historical detail; no private seed/table access');
+ console.log('PASS 16 originals retained; 8 distinct curated campaigns/advertisers/images; complete brief; closed/demo gates; historical detail; unverified advertiser hidden publicly; owner access retained; no private seed/table access');
 }finally{
  for(const id of users){sql(`delete from public.campaigns where owner_id='${id}';delete from public.brand_profiles where owner_id='${id}';`);assert.equal((await admin.auth.admin.deleteUser(id)).error,null);}
 }

@@ -1,7 +1,7 @@
 {
   "date": "2026-11-30",
   "baselineMigrations": 152,
-  "afterMigrations": 161,
+  "afterMigrations": 162,
   "sources": [
     {
       "file": "supabase/migrations/20261130110000_restore_account_column_privileges.sql",
@@ -38,11 +38,18 @@
     {
       "file": "supabase/migrations/20261130117000_capability_contact_reason_contract.sql",
       "sha256": "460e448a09b598355aff63282904dd1cf358b23175e877084558b7e7d196ee7c"
+    },
+    {
+      "file": "supabase/migrations/20261130118000_require_public_advertiser_for_public_campaigns.sql",
+      "sha256": "7d9449585ce51e9a39288a265f9e208ad51dadef9728840f159eefcadfdd9a37"
     }
   ],
-  "productionSchemaFingerprint": "d0760bd0a3b4bcfbdb88e7c364e2160577c5dcfe703c62bb6e6ca57279ddb009",
+  "productionSchemaFingerprint": "d15f0eb875617926609b5b98cb90c4d28a4f49ddbf426670453e4ba08710e441",
   "hostedApplied": true,
   "packetRehearsal": "PASS",
   "productionBaselineVersionSetSha256": "938bbe2373f39309462844d0c36d786778c4c636926d4f9546474f03c9c19c1a",
-  "baselineNote": "Exact 152-version set observed read-only in production on 2026-11-30; local migration history contains alternate identifiers, so this packet guards the observed production set instead of rewriting remote migration history."
+  "baselineNote": "Exact 152-version set observed read-only in production on 2026-11-30; local migration history contains alternate identifiers, so this packet guards the observed production set instead of rewriting remote migration history.",
+  "supplementalPacket": "public-campaign-visibility-apply.sql",
+  "supplementalApplied": true,
+  "supplementalRehearsal": "PASS"
 }

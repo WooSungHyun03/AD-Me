@@ -31,7 +31,7 @@
 4. 운영 적용 직전 원격 DB의 버전 집합을 재확인: 152행, 최신 `20261130107000`, 예상 버전 집합 차이 0.
 5. 운영 패킷을 한 트랜잭션으로 실행해 9개 릴리스 항목을 적용했다. 반환된 seed 함수 결과 8건은 기존 기획 showcase 행수이며 광고주/채널/결제 고객 수가 아니다.
 6. 운영 `verify.sql`: `missing_version`, `kind/object`, `definer_without_search_path`, `table_without_rls` 위반이 모두 0행.
-7. Vercel Production의 `ADME_PRODUCTION_SCHEMA_SHA256`을 매니페스트 `productionSchemaFingerprint`로 갱신했다. 비밀값은 이 문서와 콘솔에 남기지 않았다.
+7. Vercel Production의 `ADME_PRODUCTION_SCHEMA_SHA256`을 161개 릴리스 스키마 지문으로 갱신했고 201a37f가 Production에 배포됐다. 이후 공개 광고주가 없는 게시 공고를 숨기는 문제가 발견되어, 161개 migration 전체를 정확히 대조한 뒤 추가 백업·복제 리허설을 진행하고 20261130118000을 운영에 적용했다. 현재 지문은 162개 migration 기준이며 다음 코드 배포가 진행 중이다. 비밀값은 이 문서와 콘솔에 남기지 않았다.
 
 상세 릴리스 정의와 해시는 [매니페스트](../../deliverables/reconstruction-20261130/manifest.json), [적용 SQL](../../deliverables/reconstruction-20261130/apply.sql), [읽기 전용 검증 SQL](../../deliverables/reconstruction-20261130/verify.sql)에 기록되어 있다.
 
@@ -54,6 +54,13 @@
 1. **요구/변경 확인:** 첨부 요구와 최신 main/팀원 브랜치를 대조. merge 누락 발견 없음. 이미지, 정책 표현과 외부 migration ledger 차이를 재현.
 2. **수정/독립 검증:** 자산·문구·QA helper 수정, lint/typecheck/unit/build, 프라이버시 QA 수행. 운영 DB는 백업 복제본에서 릴리스 재현 후 운영 버전 집합을 재확인하고 적용.
 3. **실제 시연/배포 검증:** 배포 전. fresh CI, 운영 SHA, 배포 URL별 화면/콘솔/모바일, 로그인 양역할 채팅까지 아직 완료로 처리하지 않는다.
+
+## 추가 발견 및 2차 운영 수정
+
+- `https://be-celeb.org/jobs`에서 브랜드 프로필이 게시되지 않은 일반 캠페인이 `모집 중`으로 표시되고 본문 상품명과 실제 검증 상태가 일치하지 않았다. 이 계정에 공개 브랜드 프로필이 없고, Instagram 결과물 문구가 포함된 것을 확인했다. 이 캠페인을 실제 광고주/모집으로 단정하지 않는다.
+- 새 마이그레이션 `20261130118000_require_public_advertiser_for_public_campaigns.sql`은 소유자가 아닌 공개 요청에 대해 게시·안전성 검사 외에 공개 광고주 프로필 존재를 추가 요구한다. 소유자 자신의 캠페인 접근은 유지한다.
+- 백업 복제본에서 대상 캠페인이 공개 `marketplace_board`에서 사라지고 소유자 RPC에서는 남으며, 기존 8개 닫힌 기획 예시는 유지됨을 재현했다. 운영에서는 같은 캠페인의 목록 제외와 migration 162행을 확인했다. 운영 검증 SQL은 3개 결과 세트 모두 0행이다.
+- 이 수정은 광고주의 신원·상품·계약 사실을 검증하는 절차를 대체하지 않는다. 유효한 브랜드 프로필 제출 전 공개 검색에 노출하지 않는 방어선이다.
 
 ## 배포 후 갱신할 항목
 
