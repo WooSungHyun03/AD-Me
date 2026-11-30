@@ -17,6 +17,7 @@ node tests/support/prepare-ci-consent.mjs
 node tests/provision.mjs > /dev/null
 node tests/provision-admin.mjs
 node tests/local-account-grants.mjs
+node tests/local-saved-youtube.mjs
 docker exec -i supabase_db_AD-Me psql -U postgres -v ON_ERROR_STOP=1 < tests/setup-isolated-youtube.sql
 status=0
 ADME_E2E_ISOLATED_YOUTUBE=1 ADME_FEATURE_INGESTION=on ADME_FEATURE_LLM=on ADME_FEATURE_TEST_BILLING=on \

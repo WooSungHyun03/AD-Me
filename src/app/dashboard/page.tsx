@@ -3,13 +3,13 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { currentUser, supabase } from "@/lib/supabase";
 import { privateActivityAllowed } from "@/lib/private-activity";
-import { featuredYoutube } from "@/lib/featured-youtube";
-import { logout } from "@/app/actions";
+import { readSavedYoutube } from "@/lib/saved-youtube";
+import { readMySavedCreatorCatalog } from "@/lib/creator-catalog-read";
+import { SavedYoutubeCard, SavedProfileCard } from "@/components/saved-creators";
 import { DealControls, ReadButton } from "@/components/deal-controls";
 import { Conversation } from "@/components/conversation";
-import { NotificationBadge } from "@/components/notifications";
 import { loadNotifications } from "@/lib/notifications";
-import { itemLabel, readSavedLists } from "@/lib/saved-lists";
+import { readSavedLists } from "@/lib/saved-lists";
 import { canTransition } from "@/lib/schemas";
 import { isDemoMode } from "@/lib/mode";
 import { teamPageSchema } from "@/lib/teams";
@@ -48,7 +48,8 @@ export default async function Dashboard({
     { data: orders },
     { data: entitlements },
     savedLists,
-    { data: savedChannels, error: savedChannelsError },
+    savedChannels,
+    savedProfiles,
   ] = await Promise.all([
     db.from("profiles").select("*").eq("id", user.id).single(),
     db
@@ -74,10 +75,8 @@ export default async function Dashboard({
       .gt("expires_at", new Date().toISOString()),
     // D036: ♡ favourites live in the default list; read the owner-only public DTO.
     readSavedLists(db),
-    db
-      .from("saved_youtube_channels")
-      .select("channel_id")
-      .eq("owner_id", user.id),
+    readSavedYoutube(db),
+    readMySavedCreatorCatalog(db).catch(() => null),
   ]);
   // D071: campaigns teammates linked to a shared team (team_page filters to current teams; own rows are above).
   const teamCampaigns =
@@ -150,13 +149,7 @@ export default async function Dashboard({
   for (const n of notes?.items ?? [])
     if (n.id > notes!.lastReadId && n.proposal_id)
       newBy.set(n.proposal_id, (newBy.get(n.proposal_id) ?? 0) + 1);
-  const saved = savedLists?.find((l) => l.is_default)?.items ?? [];
-  const publicChannels = savedChannels?.length
-    ? await featuredYoutube("", null, 50)
-    : null;
-  const directory = new Map(
-    publicChannels?.items.map((channel) => [channel.channel_id, channel.title]),
-  );
+  const savedList = savedLists?.find((l) => l.is_default);
   const lastRead = new Map(
     reads?.map((row) => [row.proposal_id, Date.parse(row.last_read_at)]),
   );
@@ -230,12 +223,11 @@ export default async function Dashboard({
               광고 이력 제출
             </Link>
           )}
-          <NotificationBadge userId={user.id} initial={notes?.unread ?? 0} />
           <Link className="button outline small" href="/reports">
             자료 검토·내 입장
           </Link>
           <Link className="button outline small" href="/settings">
-            프로필 설정
+            내 정보
           </Link>
           {profile?.role === "brand" && (
             <Link className="button outline small" href="/brand/products">
@@ -247,9 +239,6 @@ export default async function Dashboard({
               운영 관리
             </Link>
           )}
-          <form action={logout}>
-            <button className="button outline small">로그아웃</button>
-          </form>
         </div>
       </div>
       {done < steps.length && (
@@ -511,47 +500,20 @@ export default async function Dashboard({
       <h2 id="workspace-saved" style={{ marginTop: 45 }}>
         저장한 크리에이터
       </h2>
-      <a href="/api/export" className="button outline small">
-        후보 CSV 내보내기
-      </a>
-      <div className="inline" data-testid="saved-creators">
-        {!savedLists && (
+      <div className="section-heading saved-creator-heading">
+        <p className="muted">관심 있는 채널과 크리에이터를 모아 비교해보세요</p>
+        <a href="/api/export" className="button outline small">후보 CSV 내보내기</a>
+      </div>
+      <div className="saved-creator-grid" data-testid="saved-creators">
+        {(!savedLists || !savedProfiles) && (
           <p role="alert">저장한 크리에이터를 불러오지 못했습니다.</p>
         )}
-        {savedChannelsError || publicChannels?.unavailable ? (
+        {!savedChannels ? (
           <p role="alert">저장한 YouTube 채널을 불러오지 못했습니다.</p>
         ) : null}
-        {savedChannels?.map(({ channel_id }) =>
-          directory.has(channel_id) ? (
-            <Link
-              className="button outline"
-              key={channel_id}
-              href={`/creators/youtube/${channel_id}`}
-            >
-              {directory.get(channel_id)} ↗
-            </Link>
-          ) : null,
-        )}
-        {saved.length
-          ? saved.map((s) =>
-              s.visible ? (
-                <Link
-                  className="button outline"
-                  key={s.ref}
-                  href={`/creators/${encodeURIComponent(s.ref)}`}
-                >
-                  {itemLabel(s)} ↗
-                </Link>
-              ) : (
-                <span className="button outline" key={s.ref} aria-disabled>
-                  {itemLabel(s)}
-                </span>
-              ),
-            )
-          : savedLists &&
-            !savedChannels?.some(({ channel_id }) =>
-              directory.has(channel_id),
-            ) && <p>탐색에서 관심 있는 후보를 저장해보세요.</p>}
+        {savedChannels?.map(({channel_id,channel}) => <SavedYoutubeCard key={channel_id} id={channel_id} channel={channel}/>)}
+        {savedList && savedProfiles?.map(row => <SavedProfileCard key={row.creator_id} id={row.creator_id} creator={row.creator} listId={savedList.id}/>)}
+        {savedChannels && savedProfiles && !savedChannels.length && !savedProfiles.length && <div className="saved-creator-empty"><p>아직 저장한 크리에이터가 없습니다</p><Link className="button primary" href="/creators">크리에이터 탐색하기</Link></div>}
       </div>
       {(isDemoMode() || showPrivateActivity) && (
         <>
