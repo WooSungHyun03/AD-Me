@@ -13,6 +13,8 @@ test("consent: no pre-checked marketing; preferences persist and can be withdraw
   page,
 }) => {
   await page.goto("/signup");
+  await expect(page.getByRole("group", { name: "가입에 필요한 확인" })).toBeVisible();
+  await expect(page.getByText(/beta-/)).toHaveCount(0);
   await expect(page.locator("input[type=checkbox]:checked")).toHaveCount(0);
 
   await login(page, accounts.creator);

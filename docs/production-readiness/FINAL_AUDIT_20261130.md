@@ -119,3 +119,17 @@
 - 코드 변경 후 `npm run lint`, `npm run typecheck`, `npm test`(103 files / 619 tests), `npm run build`가 통과했다. 전체 테스트의 첫 회 실행에서 비밀 스캐너 환경 테스트 1건이 간헐 실패했고, 해당 파일 단독 8 tests 및 전체 재실행 619 tests는 통과했다. 이 테스트 안정성은 최신 CI 결과로 추가 확인한다.
 - CSS/상태 변경은 `1671c121511d7a6219e52462bff8fc5a19053319`로 `origin/main`에 반영했고, Vercel Production `dpl_AwBPdzFLCoygebq3p6nRvTjPJnYi`가 `READY`로 `be-celeb.org` alias 및 같은 Git SHA를 제공하는 것을 확인했다. 운영 `/jobs`의 최신 모바일 뷰포트 캡처는 [campaign mobile latest](../../harness/evidence/FINAL_AUDIT_20261130/live/campaigns-mobile-latest.png)다. 저장 토글은 로그인한 실제 사용자의 화면에서 확인하지 못했다.
 - 최신 GitHub run `46422487956`은 일반 `checks` job 성공, 격리 DB/migration/E2E job 실행 중이다. 따라서 전체 CI 성공 여부는 아직 미확정이고 R029/R031을 완료로 표시하지 않는다.
+
+## 2026-11-30 공개 브라우저 재검수 및 최신 CI — 진행 중
+
+- 최신 `origin/main`은 `1909a47771eaf706effae73aa13352502fa10031`이다. GitHub run `46439002101`의 `checks`는 성공했으며, 격리 migration/E2E job은 아직 실행 중이다. 전체 CI 성공이나 출시 승인을 뜻하지 않는다.
+- Vercel production alias `be-celeb.org`는 여전히 `e478fa79484c684ba2ec41d71e453b7882f82680` 배포를 가리킨다. 최신 커밋 `1909a47`용 deployment는 build log가 “Production release blocked: the migration fingerprint has not been verified against production”을 반환해 취소됐다. 운영 fingerprint는 CI와 DB 확인 후에만 갱신한다.
+- 비로그인 운영 브라우저에서 홈, `/creators`, YouTube 공개 채널 상세, `/brands`, `/jobs`, `/pricing`을 확인했다. YouTube 페이지는 공개 구독자 수와 최근 공개 영상 5개 평균 조회수를 보였고, 광고 이력은 공개 출처 검증 자료가 없다고 표시했다. 요금제는 무료 기본 이용과 유료 이용권 출시 예정가를 공개하며 구매 버튼은 노출하지 않았다.
+- 운영 `/jobs`에는 현재 `기획 예시 · 모집 종료`만 있으며 실제 모집 중 캠페인은 없다. 기존 카드 설명이 길고 반복되어 R029에서 카드별 안내를 제거하고, 전체 결과가 닫힌 예시일 때 목록 상단에 실제 모집이 없음을 한 번 명시하도록 수정했다. 상세에는 실제 모집·계약·지급이 진행되지 않는다고 표시한다. 허구 광고주/공고를 실제 모집으로 보이게 하는 표시는 적용하지 않았다.
+- 캡처: [production home desktop](../../harness/evidence/FINAL_AUDIT_20261130/live/production-home-desktop-sha-e478fa7.png), [jobs mobile 390px](../../harness/evidence/FINAL_AUDIT_20261130/live/production-jobs-mobile-390px-sha-e478fa7.png), [creators mobile 390px](../../harness/evidence/FINAL_AUDIT_20261130/live/production-creators-mobile-390px-sha-e478fa7.png). 두 모바일 목록의 측정 폭은 각각 390/390px였다. 이 캡처들은 새 변경 이전의 운영 SHA `e478fa7` 화면이다.
+- CI `46429706760` 실패 목록에서 캠페인 상세 안내 문구가 테스트 기대값과 다른 점, campaign-terms 테스트의 공유 계정 로그인 실패, 저장 후보 카드 부재를 확인했다. R029에서 실제 상세 안내를 정합화하고 campaign terms 테스트 계정을 매 사례 새로 만들게 했으며, lists 테스트에는 `my_saved_lists` DTO와 dashboard URL 검사를 추가해 실패 지점을 분리했다. 해당 브라우저 수정은 GitHub run `46439002101` 결과가 나와야 완료 판정한다.
+- 브라우저 수동 테스트 중 `.env.local`의 Supabase가 운영 URL인 것을 발견했다. 해당 로컬 앱에서 테스트 계정 인증이 dashboard로 가지 않아 즉시 중단했으며, 운영 DB/계정은 수정하지 않았다. R033으로 Playwright webServer를 `localTestEnv()`로 고정하고 명시 허용 없는 원격 `BASE_URL`을 시작 전에 차단했다. 원격 target 거부 및 기본 설정의 250개 테스트 목록 출력을 확인했다.
+- 개선한 목록 문구, `playwright.config.ts` 안전 가드, 최신 운영 캡처의 commit/deployment 반영은 아직 진행 중이다. 전체 CI, 운영 RLS/계정 권한의 로그인 E2E, 결제/채팅/관리자, Local AI 및 Google Docs 첨부자료 전수검토가 완료되지 않았으므로 최종 서비스 완성 판정은 보류한다.
+- `git fetch origin` 후 확인한 DEV-A, DEV-B, external-setup 원격 브랜치는 모두 `origin/main`에 포함되어 있었고, main에 없는 고유 커밋은 0개였다.
+- 회원가입 페이지에서 정책 버전 `beta-*`가 사용자에게 노출되는 것도 발견했다. 저장되는 `policyVersion`과 hash, 실제 약관 동의는 유지하고 legend만 일반 문구로 바꿨으며, consent E2E에는 beta 표기가 없고 필수 체크가 미리 선택되지 않았는지 확인을 추가했다.
+- 운영 `/api/health`는 현재 `{"status":"ok"}`를 반환했다. 이 endpoint는 구성요소별 Local AI/YouTube/SMTP/Toss 상태를 검증하지 않으므로 공급자 준비 완료로 해석하지 않는다.

@@ -68,7 +68,7 @@ export function AuthForm({
       )}
       {mode === "signup" && policy && (
         <fieldset className="consent-fields">
-          <legend>가입에 필요한 확인 · {policy.version}</legend>
+          <legend>가입에 필요한 확인</legend>
           <input type="hidden" name="policyVersion" value={policy.version} />
           <input type="hidden" name="policyHash" value={policy.documentHash} />
           <label>

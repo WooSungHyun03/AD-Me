@@ -134,6 +134,13 @@ export default async function CampaignBoard({
           <p className="directory-result-count" role="status">
             전체 데이터 기준 {data!.total.toLocaleString("ko-KR")}개 캠페인
           </p>
+          {data!.items.length > 0 &&
+            data!.items.length === data!.total &&
+            data!.items.every((row) => row.is_example || row.is_demo) && (
+              <p className="notice" role="note">
+                현재 실제 모집 중인 캠페인은 없습니다. 아래 기획 예시에서 캠페인 구성과 협업 조건을 살펴볼 수 있습니다.
+              </p>
+            )}
           {!data!.items.length ? (
             <div className="marketplace-empty">
               <ClipboardList aria-hidden="true" />
@@ -189,12 +196,6 @@ export default async function CampaignBoard({
                       >
                         {row.brand_name}
                       </Link>
-                    )}
-                    {(row.is_example || row.is_demo) && (
-                      <p className="muted">
-                        협업 조건을 살펴보는 기획 예시입니다. 현재 지원을 받지
-                        않습니다.
-                      </p>
                     )}
                     {jobDeadline(row) && (
                       <p>{jobExpiry(jobDeadline(row)!)} 마감</p>

@@ -24,7 +24,7 @@
     {
       "round": 3,
       "status": "IN_PROGRESS",
-      "scope": "Latest CI independently exposed four Playwright regressions and a missing least-privilege privacy-export SELECT grant. Fixes are in the worktree; unit/lint/type/build and an isolated migration rehearsal pass. Fresh CI and the production migration/deploy remain pending."
+      "scope": "Latest CI checks pass; migration/E2E job pending. Production browser reviewed at deployed SHA e478fa7; new fixes are local/main pending rollout. Google Doc link unavailable in this session; prior local ticket and Figma evidence retained."
     }
   ],
   "tickets": [
@@ -966,7 +966,11 @@
         "tests/e2e/light-surface.spec.ts",
         "tests/e2e/lists.spec.ts",
         "tests/e2e/reconstruction-campaigns.spec.ts",
-        "src/app/jobs/page.tsx"
+        "src/app/jobs/page.tsx",
+        "src/components/campaign-showcase-detail.tsx",
+        "tests/e2e/campaign-terms.spec.ts",
+        "src/components/auth-form.tsx",
+        "playwright.config.ts"
       ],
       "acceptance": [
         "화면 문구와 회귀 검증 기대가 일치",
@@ -984,7 +988,11 @@
         "모집 상태와 무관한 \"OPEN FOR COLLABORATION\" 제거",
         "캠페인 E2E는 8개 showcase subset만 세어 독립 fixture와 분리",
         "브라우저 저장 RPC catalog visibility를 검사하고 cleanup은 내부 creator ID 기준으로 복구",
-        "403 권한 테스트의 transient connection reset에만 제한 재시도 추가"
+        "403 권한 테스트의 transient connection reset에만 제한 재시도 추가",
+        "기획 예시 캠페인의 상세 상태 문구를 실제 모집/계약/지급이 진행되지 않는다고 명시하고, 목록에는 반복 문구 대신 상태 전체 안내를 표시",
+        "저장 후보 E2E에 my_saved_lists 및 dashboard URL 계약을 추가해 카드 누락 원인을 구분",
+        "campaign terms E2E에 매 테스트마다 격리 계정을 생성하여 공유 QA 로그인 상태를 제거",
+        "가입 정책의 내부 beta 버전은 hidden policyVersion/hash로 유지하고 공개 legend에서는 제거; 필수 동의 체크박스는 미선택 상태 유지"
       ],
       "testCommands": [
         "npm run lint",
@@ -998,7 +1006,11 @@
       ],
       "remainingGates": [
         "수정 후 fresh GitHub migrations/E2E job 전체 성공",
-        "Production 배포 후 페이지 렌더 확인"
+        "Production 배포 후 페이지 렌더 확인",
+        "GitHub run 46439002101 migration/E2E job 완료",
+        "신규 E2E 문구 변경 푸시 이후 최신 main CI 완료",
+        "최신 main에 대응하는 Vercel production 배포 및 SHA 확인",
+        "정책 표기 변경이 포함된 consent E2E의 최신 CI 통과"
       ]
     },
     {
@@ -1117,6 +1129,37 @@
         "production schema fingerprint 갱신 및 새 배포 SHA 확인",
         "운영 privacy export 사용자 흐름 검증"
       ]
+    },
+    {
+      "id": "R033",
+      "priority": "P1",
+      "title": "Playwright 기본 브라우저 테스트가 운영 Supabase로 향하지 않도록 차단",
+      "pages": "Playwright test runner / local E2E server",
+      "reproduce": "로컬 .env.local의 Supabase URL이 운영 주소여도 테스트 서버 환경에 복사되지 않는지 검증. 원격 BASE_URL은 명시 허용 없이 거부.",
+      "files": [
+        "playwright.config.ts",
+        "tests/support/local-qa.mjs"
+      ],
+      "acceptance": [
+        "webServer는 localTestEnv()의 loopback Supabase를 사용",
+        "BASE_URL에 원격 URL을 주면 명확한 오류로 테스트 시작 전에 중단",
+        "기본 Playwright 설정은 테스트 목록을 정상 출력"
+      ],
+      "status": "LOCAL_VERIFIED",
+      "figmaNodes": [],
+      "sourceImages": [],
+      "implementation": [
+        "Playwright webServer env에 localTestEnv() 적용",
+        "명시 승인 변수 없이 원격 E2E target을 fail-closed 처리"
+      ],
+      "testCommands": [
+        "BASE_URL=https://be-celeb.org npx playwright test --list (guard rejection expected)",
+        "npx playwright test --list"
+      ],
+      "evidence": [
+        "Remote browser target rejected before test startup; default project lists 250 tests across 82 specs."
+      ],
+      "remainingGates": []
     }
   ],
   "lastUpdated": "2026-11-30",
