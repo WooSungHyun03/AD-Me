@@ -13,10 +13,12 @@ import {
   parseBody,
   requireContext,
   requireTestBilling,
+  requireDatabaseTestBilling,
 } from "@/lib/api";
 export const createOrder = apiRoute("billing.orders.post", async (req) => {
   if (!(await privateActivityAllowed())) requireTestBilling();
   const c = await requireContext();
+  await requireDatabaseTestBilling(c.db);
   const body = await parseBody(
     req,
     z.object({

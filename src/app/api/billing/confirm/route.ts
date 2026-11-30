@@ -7,6 +7,7 @@ import {
   parseBody,
   requireContext,
   requireTestBilling,
+  requireDatabaseTestBilling,
 } from "@/lib/api";
 import { validateConfirmation } from "@/lib/billing";
 import { getConfig } from "@/lib/config";
@@ -20,6 +21,7 @@ export const POST = apiRoute("billing.confirm.post", async (req) => {
   const config = getConfig().supabase;
   if (!config) fail("승인 서버 연결을 준비 중입니다.", 503);
   const c = await requireContext();
+  await requireDatabaseTestBilling(c.db);
   const p = await parseBody(
     req,
     confirmationInput,

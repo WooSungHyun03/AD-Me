@@ -289,6 +289,14 @@ export function requireTestBilling() {
     fail("TEST 결제 연결을 준비 중입니다.", 503);
 }
 
+export async function requireDatabaseTestBilling(
+  db: Awaited<ReturnType<typeof supabase>>,
+) {
+  const { data, error } = await db.rpc("test_billing_available");
+  if (error) failDatabase(error, "결제 제공 상태를 확인하지 못했습니다.");
+  if (data !== true) fail("현재 환경에서 TEST 결제를 제공하지 않습니다.", 404);
+}
+
 export function requireFeature(feature: "ingestion" | "llm") {
   const state = getConfig().features[feature];
   if (state === "off") fail("현재 제공하지 않는 기능입니다.", 404);
