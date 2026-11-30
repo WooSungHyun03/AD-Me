@@ -736,3 +736,8 @@ GitHub 소유자 승인 뒤 Vercel 프로젝트를 연결했다. Vercel API 기�
 - Verified hosted intake=true, public sample brands=0, public campaigns=0, retained sample campaigns=100.
 - Checks passed: lint, typecheck, 609 unit tests, 147 migration checks, secret scan, production build via local E2E server. Desktop/mobile password-change and both-role withdrawal E2E: 6 passed. Fixed read-only release verifier to recognize functions in execute revocations, addressing its grant-only migration coverage regression.
 - Production deployment and browser verification are tracked in the following entry.
+
+### Follow-up operator campaign instruction
+- Operator requested arbitrary content again after the request for actual brand/product details. Reused the already provisioned 30 brands / 100 campaigns and restored their explicitly labeled, closed showcase publication through migration 20261130103000.
+- Labels and application restrictions are required to avoid presenting synthetic companies as real clients or fictional budgets as contractual offers. No real recruiting or payment obligations were invented.
+- Applied 20261130103000 to hosted DB and updated the production schema fingerprint before the following push. Earlier migration remains immutable.

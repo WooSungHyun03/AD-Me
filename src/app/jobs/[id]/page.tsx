@@ -34,7 +34,7 @@ export default async function JobPage({
       </section>
     );
   const row = result.data[0];
-  if (!row || (row.is_example && !isDemoMode())) notFound();
+  if (!row) notFound();
   const b = row.brief;
   const open = jobAccepting(row);
   const deadline = jobDeadline(row);

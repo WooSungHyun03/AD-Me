@@ -266,3 +266,5 @@ These rows complete the source inventory; they do not assert any hosted applicat
 | `20261130101000` | switch | `20261130101000_public_campaign_examples.sql` | Publishes explicitly marked, closed examples through the existing campaign read gateway. Keeps application rules and tightens the deletion deadline for stale official YouTube cache rows. |
 
 | `20261130102000` | switch | `20261130102000_hide_public_campaign_examples.sql` | Restricts synthetic campaigns to the existing demo catalog or their owner and unpublishes explicitly marked sample brands while retaining records. |
+
+| `20261130103000` | switch | `20261130103000_operator_campaign_showcase.sql` | Restores operator-authored, labeled closed examples after the operator requested arbitrary campaign content. Application gates and account provenance remain enforced. |

@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { ArrowUpRight, ClipboardList } from "lucide-react";
 import { configured, supabase } from "@/lib/supabase";
-import { isDemoMode } from "@/lib/mode";
 import { jobAccepting, jobDeadline, jobExpiry, jobsSchema } from "./model";
 
 export const metadata = { title: "캠페인", alternates: { canonical: "/jobs" } };
@@ -27,10 +26,7 @@ export default async function CampaignBoard({
     ? await (await supabase()).rpc("marketplace_board")
     : null;
   const parsed = jobsSchema.safeParse(response?.data ?? []);
-  const demo = isDemoMode();
-  const rows = parsed.success
-    ? parsed.data.filter((row) => demo || !row.is_example)
-    : [];
+  const rows = parsed.success ? parsed.data : [];
   const categories = [...new Set(rows.map(({ brief }) => brief.category))].sort(
     (a, b) => a.localeCompare(b, "ko"),
   );
