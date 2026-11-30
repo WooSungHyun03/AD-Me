@@ -5,7 +5,7 @@ test("pricing separates advertiser and influencer products and omits the removed
 }) => {
   await page.goto("/pricing");
   await expect(
-    page.getByRole("heading", { name: "협업에 필요한 만큼.", exact: true }),
+    page.getByRole("heading", { name: "협업에 필요한 만큼", exact: true }),
   ).toBeVisible();
   await expect(
     page.getByRole("heading", { name: "광고사를 위한 상품", exact: true }),

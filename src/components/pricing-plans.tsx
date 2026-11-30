@@ -5,24 +5,13 @@ import {
   freeFeatures,
   testProductDescriptions,
   testProductTerms,
+  productName,
   type TestProduct,
 } from "@/lib/billing";
 
 type TestCatalog = { key: string; products: TestProduct[] } | null;
 
 const plannedOffers = [
-  {
-    sku: "brand_pro",
-    name: "브랜드 Pro",
-    detail: "브랜드 1곳의 고급 후보 탐색과 캠페인 운영",
-    included: "30일 이용권",
-  },
-  {
-    sku: "agency",
-    name: "에이전시",
-    detail: "여러 캠페인을 운영하는 팀을 위한 공동 워크스페이스",
-    included: "30일 이용권",
-  },
   {
     sku: "creator_hot",
     name: "크리에이터 HOT",
@@ -41,12 +30,6 @@ const plannedOffers = [
     detail: "구독 없이 캠페인 1건을 공개 모집할 때 사용합니다.",
     included: "게시 1회 · 30일",
   },
-  {
-    sku: "ai_credits",
-    name: "AI 분석 크레딧",
-    detail: "상품과 캠페인의 협업 조건을 분석할 때 사용합니다.",
-    included: "20크레딧 · 30일",
-  },
 ] as const;
 
 export function PricingPlans({
@@ -62,8 +45,12 @@ export function PricingPlans({
       <section className="pricing-hero">
         <div className="wrap pricing-intro">
           <div>
-            <h1>협업에 필요한 만큼.</h1>
+            <h1>협업에 필요한 만큼</h1>
             <p>크리에이터 탐색과 캠페인 초안은 무료로 시작하세요.</p>
+            <p>
+              새 대화 시작과 기존 채팅방의 답장에는 이용권이 필요하지 않습니다.
+              별도의 채팅 이용권을 판매하지 않습니다.
+            </p>
           </div>
           <div className="pricing-free">
             <div>
@@ -111,7 +98,7 @@ export function PricingPlans({
                       data-testid={`pricing-${product.sku}`}
                     >
                       <div>
-                        <h3>{product.name}</h3>
+                        <h3>{productName(product.sku)}</h3>
                         <p className="pricing-amount">
                           {product.amount.toLocaleString("ko-KR")}
                           <small>원</small>
@@ -144,7 +131,7 @@ export function PricingPlans({
             <Link className="button outline" href="/creators">
               크리에이터 탐색
             </Link>
-            <Link className="button outline" href="/jobs/new">
+            <Link className="button outline" href="/campaigns/new">
               캠페인 초안 작성
             </Link>
           </div>

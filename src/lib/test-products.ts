@@ -6,6 +6,7 @@ import {
   testProductSchema,
   testSkus,
   testSkuSchema,
+  canPurchaseTestProduct,
 } from "./billing";
 import { getConfig } from "./config";
 import { serverAdmin } from "./server-admin";
@@ -36,7 +37,9 @@ export async function getTestProducts() {
   assertTestClient(key);
   return {
     key,
-    products: await getProductCatalog(),
+    products: (await getProductCatalog()).filter((p) =>
+      canPurchaseTestProduct(p.sku),
+    ),
   };
 }
 
@@ -45,7 +48,9 @@ export async function getTestProducts() {
 export async function getPublicPrices() {
   const db = serverAdmin();
   if (!db) return [];
-  const skus = testSkus.filter((sku) => sku !== "job_application");
+  const skus = testSkus.filter(
+    (sku) => canPurchaseTestProduct(sku) && sku !== "job_application",
+  );
   const { data, error } = await db
     .from("products")
     .select("sku,amount")

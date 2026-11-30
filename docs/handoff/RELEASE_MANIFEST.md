@@ -295,4 +295,6 @@ These rows complete the source inventory; they do not assert any hosted applicat
 
 | `20261130115000` | expand/switch | `20261130115000_curated_campaign_showcases.sql` | R008: private editorial projections for eight marked operator examples. Original campaigns and accounts remain unchanged. Public lists prioritize curated examples; direct historical IDs remain readable. Every record stays explicitly fictional and closed. No client table access or real applications. Apply before campaign UI. |
 
+| `20261130116000` | switch | `20261130116000_supported_test_product_purchases.sql` | R010: rejects new orders for unconnected historical plan SKUs in the authoritative DB function. Keeps all product, order, entitlement and refund records. Four existing benefit-backed TEST products remain available under current role/claim/release guards. |
+
 | `20261130117000` | switch | `20261130117000_capability_contact_reason_contract.sql` | R006 forward correction: contact_denied returns a nullable reason. Capabilities require IS NULL, preserving restriction privacy and fail-closed availability. No historical migration edit. |

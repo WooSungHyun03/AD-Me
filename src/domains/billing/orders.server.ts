@@ -1,7 +1,11 @@
 import { privateActivityAllowed } from "@/lib/private-activity";
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { testSkuSchema } from "@/lib/billing";
+import {
+  testSkuSchema,
+  canPurchaseTestProduct,
+  productName,
+} from "@/lib/billing";
 import {
   apiRoute,
   fail,
@@ -21,6 +25,8 @@ export const createOrder = apiRoute("billing.orders.post", async (req) => {
     }),
     "상품을 선택해주세요.",
   );
+  if (!canPurchaseTestProduct(body.sku))
+    fail("현재 신규 구매를 제공하지 않는 이용권입니다.", 422);
   const { data: item, error: itemError } = await c.db
     .from("products")
     .select("name,role,amount")
@@ -39,5 +45,5 @@ export const createOrder = apiRoute("billing.orders.post", async (req) => {
   if (error?.code === "P0001" && error.message === "invalid product or role")
     fail("역할에 맞는 상품을 선택해주세요.", 403);
   if (error) failDatabase(error, "주문을 만들지 못했습니다.");
-  return NextResponse.json({ ...data, name: item.name });
+  return NextResponse.json({ ...data, name: productName(body.sku) });
 });

@@ -5,6 +5,7 @@ import {
   testProductSchema,
   testProductTerms,
   testSkus,
+  canPurchaseTestProduct,
 } from "@/lib/billing";
 
 describe("TEST product display contract", () => {
@@ -62,5 +63,30 @@ describe("TEST product display contract", () => {
     );
     expect(page).toContain('export const dynamic = "force-dynamic"');
     expect(freeFeatures.join(" ")).toContain("YouTube");
+  });
+  it("offers only connected TEST benefits and states that new chats and replies are free", () => {
+    for (const sku of ["brand_pro", "agency", "ai_credits"])
+      expect(canPurchaseTestProduct(sku)).toBe(false);
+    for (const sku of [
+      "search_run",
+      "job_post",
+      "job_application",
+      "creator_hot",
+    ])
+      expect(canPurchaseTestProduct(sku)).toBe(true);
+    expect(canPurchaseTestProduct("contact_100")).toBe(false);
+    expect(freeFeatures.join(" ")).toContain(
+      "신규 대화와 기존 채팅방 답장 무료",
+    );
+    expect(
+      testProductTerms({
+        sku: "job_post",
+        name: "게시권",
+        amount: 5000,
+        role: "brand",
+        days: 30,
+        credits: 1,
+      }),
+    ).toBe("캠페인 게시 1회 / 5,000원 · 30일");
   });
 });

@@ -4,6 +4,7 @@ export const freeFeatures = [
   "YouTube 채널 탐색",
   "캠페인 초안과 기본 추천",
   "협업 제안과 진행 관리",
+  "신규 대화와 기존 채팅방 답장 무료",
 ] as const;
 
 export const testSkus = [
@@ -16,6 +17,17 @@ export const testSkus = [
   "job_application",
 ] as const;
 export const testSkuSchema = z.enum(testSkus);
+// Historical SKUs remain valid for order history/refunds and administrator recovery.
+// New purchases require an implemented service benefit.
+export const purchasableTestSkus = [
+  "search_run",
+  "job_post",
+  "job_application",
+  "creator_hot",
+] as const;
+export function canPurchaseTestProduct(sku: string) {
+  return (purchasableTestSkus as readonly string[]).includes(sku);
+}
 export const testProductSchema = z.object({
   sku: testSkuSchema,
   name: z.string().min(1),
@@ -26,21 +38,51 @@ export const testProductSchema = z.object({
 });
 export type TestProduct = z.infer<typeof testProductSchema>;
 
+export const productNames: Record<TestProduct["sku"], string> = {
+  brand_pro: "브랜드 Pro",
+  agency: "에이전시",
+  creator_hot: "크리에이터 HOT",
+  ai_credits: "AI 분석 크레딧",
+  search_run: "고급 검색권",
+  job_post: "캠페인 게시권",
+  job_application: "캠페인 지원권",
+};
+export function productName(sku: string) {
+  return Object.hasOwn(productNames, sku)
+    ? productNames[sku as TestProduct["sku"]]
+    : "이용권";
+}
+export function passBalance(sku: string, credits: number) {
+  if (sku === "search_run") return `검색 ${credits}회 남음`;
+  if (sku === "job_post") return `캠페인 게시 ${credits}회 남음`;
+  if (sku === "job_application") return `캠페인 지원 ${credits}회 남음`;
+  if (sku === "ai_credits") return `분석 ${credits}크레딧 남음`;
+  return "기간형 이용권";
+}
+
 export const testProductDescriptions = {
   brand_pro: "브랜드 이용권 승인 흐름을 확인합니다.",
   agency:
-    "에이전시 이용권 승인 흐름을 확인합니다. 팀 워크스페이스는 준비 중입니다.",
+    "에이전시의 기간형 이용권입니다. 팀 공동 작업은 내 정보에서 관리합니다.",
   creator_hot:
-    "별도 광고 영역에 표시됩니다. 일반 추천 순위에는 영향을 주지 않습니다.",
+    "소유권 인증 채널을 탐색의 별도 HOT 광고 영역에 30일 표시합니다. 일반 검색과 AI 추천 순위에는 영향을 주지 않습니다.",
   ai_credits: "TEST 크레딧 적립을 확인합니다. 고급 AI 분석은 준비 중입니다.",
-  search_run: "후보가 있는 새 YouTube 조건 검색의 TEST 검색권입니다.",
-  job_post: "YouTube 광고 공고를 게시할 때 사용하는 TEST 게시권입니다.",
+  search_run:
+    "고급 탐색에서 결과가 있는 새 조건 검색 1회에 사용합니다. 같은 조건의 재시도와 결과가 없는 검색은 차감하지 않습니다.",
+  job_post:
+    "TEST 공고 1건을 30일 공개할 때 사용합니다. 초안 작성과 수정에는 사용하지 않습니다.",
   job_application:
-    "소유권을 확인한 YouTube 채널로 지원할 때 사용하는 TEST 지원권입니다.",
+    "소유권을 확인한 YouTube 채널로 TEST 공고 1건에 지원할 때 사용합니다. 같은 지원의 재시도는 다시 차감하지 않습니다. 무료 서비스의 지원은 무료입니다.",
 } satisfies Record<TestProduct["sku"], string>;
 
 export function testProductTerms(product: TestProduct) {
   const cost = `${product.amount.toLocaleString("ko-KR")}원`;
+  const unit = {
+    search_run: "조건 검색",
+    job_post: "캠페인 게시",
+    job_application: "캠페인 지원",
+  }[product.sku as "search_run" | "job_post" | "job_application"];
+  if (unit) return `${unit} ${product.credits}회 / ${cost} · ${product.days}일`;
   return product.credits
     ? `${product.credits} 크레딧 / ${cost} · ${product.days}일`
     : `${cost} / ${product.days}일`;
