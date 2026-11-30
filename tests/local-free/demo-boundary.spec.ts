@@ -62,7 +62,7 @@ test("D005 free DB shows registered data while hiding DEMO detail, legacy APIs, 
     for (const path of ["/creators/creator-001", "/campaigns/campaign-001"]) {
       await page.goto(path);
       await expect(
-        page.getByRole("heading", { name: "찾으시는 페이지가 없습니다." }),
+        page.getByRole("heading", { name: "찾으시는 페이지가 없습니다" }),
       ).toBeVisible();
     }
     await page.goto(`/creators/${ref}`);

@@ -13,7 +13,7 @@ test("D001 free pricing and signed-in roles cannot issue TEST grants or expose e
   expect(sql("select enabled from adme_release.billing_boundary")).toBe("f");
   await page.goto("/pricing");
   await expect(
-    page.getByRole("heading", { name: "무료 베타", exact: true }),
+    page.getByRole("heading", { name: "협업에 필요한 만큼", exact: true }),
   ).toBeVisible();
   await expect(page.getByTestId(/^pricing-/)).toHaveCount(0);
   await expect(
@@ -77,7 +77,7 @@ test("D001 free pricing and signed-in roles cannot issue TEST grants or expose e
       if (role !== "admin") {
         await page.goto("/admin");
         await expect(
-          page.getByRole("heading", { name: "관리자 권한이 필요합니다." }),
+          page.getByRole("heading", { name: "관리자 권한이 필요합니다" }),
         ).toBeVisible();
       }
     } finally {

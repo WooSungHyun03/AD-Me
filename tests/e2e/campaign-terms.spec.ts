@@ -21,7 +21,7 @@ test("structured campaign terms persist KST/UTC, product/mixed/unknown and edit 
     if (process.env.ADME_QA_FREE === "1") {
       await page.goto("/pricing");
       await expect(
-        page.getByRole("heading", { name: "무료 베타", exact: true }),
+        page.getByRole("heading", { name: "협업에 필요한 만큼", exact: true }),
       ).toBeVisible();
       expect(
         (await page.request.post("/api/billing/orders", { data: {} })).status(),
