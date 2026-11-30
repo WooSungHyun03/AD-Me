@@ -268,3 +268,5 @@ These rows complete the source inventory; they do not assert any hosted applicat
 | `20261130102000` | switch | `20261130102000_hide_public_campaign_examples.sql` | Restricts synthetic campaigns to the existing demo catalog or their owner and unpublishes explicitly marked sample brands while retaining records. |
 
 | `20261130103000` | switch | `20261130103000_operator_campaign_showcase.sql` | Restores operator-authored, labeled closed examples after the operator requested arbitrary campaign content. Application gates and account provenance remain enforced. |
+
+| `20261130104000` | expand | `20261130104000_private_campaign_applications.sql` | Owner-isolated application records and narrowly allowlisted TEST checkout access. Production buyer enrollment is an explicit operator configuration. Public billing remains disabled. |

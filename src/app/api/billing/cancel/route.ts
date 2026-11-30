@@ -1,3 +1,4 @@
+import { privateActivityAllowed } from "@/lib/private-activity";
 import { compatibleApiRoute } from "@/lib/api";
 import { NextResponse } from "next/server";
 import { z } from "zod";
@@ -8,7 +9,7 @@ import { reportError } from "@/lib/observability";
 // D068: forwards to the Edge Function, which alone holds the Toss TEST secret. No paymentKey is accepted here.
 async function handlePOST(req: Request) {
   if (!safeOrigin(req)) return fail("허용되지 않은 요청입니다.", 403);
-  if (!isDemoMode())
+  if (!isDemoMode() && !(await privateActivityAllowed()))
     return fail("무료 베타에서는 결제·유료 이용권을 제공하지 않습니다.", 403);
   const c = await context();
   if (!c) return fail("로그인이 필요합니다.", 401);

@@ -26,7 +26,7 @@ export default async function JobPage({
   const id = z.uuid().safeParse((await params).id);
   if (!id.success) notFound();
   if (await privateActivityAllowed())
-    redirect("/dashboard/activity#campaign-" + id.data);
+    redirect("/dashboard/activity/" + id.data);
   const [c, db] = await Promise.all([context(), supabase()]);
   const { data, error } = await db.rpc("marketplace_board", { p_id: id.data });
   const result = jobsSchema.safeParse(data);

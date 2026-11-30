@@ -1,3 +1,4 @@
+import { privateActivityAllowed } from "@/lib/private-activity";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getConfig } from "@/lib/config";
@@ -15,7 +16,11 @@ export default async function Fail({
 }: {
   searchParams: Promise<{ code?: string | string[] }>;
 }) {
-  if (getConfig().features.testBilling !== "enabled") notFound();
+  if (
+    getConfig().features.testBilling !== "enabled" &&
+    !(await privateActivityAllowed())
+  )
+    notFound();
   const { code } = await searchParams;
   const known = typeof code === "string" && Object.hasOwn(reasons, code);
   return (

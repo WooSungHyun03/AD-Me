@@ -1,6 +1,12 @@
+import { privateActivityAllowed } from "./private-activity";
 import "server-only";
 import { z } from "zod";
-import { testProductSchema, testSkus, testSkuSchema } from "./billing";
+import {
+  assertTestClient,
+  testProductSchema,
+  testSkus,
+  testSkuSchema,
+} from "./billing";
 import { getConfig } from "./config";
 import { serverAdmin } from "./server-admin";
 import { supabase } from "./supabase";
@@ -21,8 +27,13 @@ export async function getProductCatalog() {
 }
 
 export async function getTestProducts() {
-  const key = getConfig().testBillingClientKey;
+  const key =
+    getConfig().testBillingClientKey ||
+    ((await privateActivityAllowed())
+      ? process.env.NEXT_PUBLIC_TOSS_CLIENT_KEY
+      : null);
   if (!key) return null;
+  assertTestClient(key);
   return {
     key,
     products: await getProductCatalog(),
@@ -39,9 +50,13 @@ export async function getPublicPrices() {
     .from("products")
     .select("sku,amount")
     .in("sku", skus);
-  const prices = z.array(z.object({
-    sku: testSkuSchema,
-    amount: z.number().int().positive(),
-  })).safeParse(data);
+  const prices = z
+    .array(
+      z.object({
+        sku: testSkuSchema,
+        amount: z.number().int().positive(),
+      }),
+    )
+    .safeParse(data);
   return error || !prices.success ? [] : prices.data;
 }

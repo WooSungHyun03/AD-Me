@@ -1,3 +1,4 @@
+import { privateActivityAllowed } from "@/lib/private-activity";
 import { PaymentConfirm } from "@/components/payment-confirm";
 import { notFound } from "next/navigation";
 import { getConfig } from "@/lib/config";
@@ -9,7 +10,11 @@ export default async function Success({
 }: {
   searchParams: Promise<Record<string, string>>;
 }) {
-  if (getConfig().features.testBilling !== "enabled") notFound();
+  if (
+    getConfig().features.testBilling !== "enabled" &&
+    !(await privateActivityAllowed())
+  )
+    notFound();
   const p = await searchParams;
   return (
     <section className="wrap prose">

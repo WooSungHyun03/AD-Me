@@ -42,6 +42,7 @@ export default async function PrivateActivity() {
       <nav className="account-settings-links" aria-label="활동 메뉴">
         <a href="#active-campaigns">모집 중 캠페인</a>
         <a href="#active-hot">HOT 크리에이터</a>
+        <Link href="/pricing">요금제·TEST 결제</Link>
         <Link href="/dashboard">워크스페이스</Link>
       </nav>
       <dl className="activity-summary">
@@ -93,6 +94,12 @@ export default async function PrivateActivity() {
               </div>
               <div>
                 <span className="tag">모집 중</span>
+                <Link
+                  className="button primary"
+                  href={"/dashboard/activity/" + campaign.id}
+                >
+                  상세 보기·지원
+                </Link>
                 <strong>
                   {new Intl.NumberFormat("ko-KR").format(
                     campaign.brief.budget_krw,

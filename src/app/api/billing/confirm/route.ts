@@ -1,3 +1,4 @@
+import { privateActivityAllowed } from "@/lib/private-activity";
 import { NextResponse } from "next/server";
 import {
   apiRoute,
@@ -15,7 +16,7 @@ import {
 } from "@/lib/billing-confirmation";
 
 export const POST = apiRoute("billing.confirm.post", async (req) => {
-  requireTestBilling();
+  if (!(await privateActivityAllowed())) requireTestBilling();
   const config = getConfig().supabase;
   if (!config) fail("승인 서버 연결을 준비 중입니다.", 503);
   const c = await requireContext();

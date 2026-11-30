@@ -1,3 +1,4 @@
+import { privateActivityAllowed } from "@/lib/private-activity";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { testSkuSchema } from "@/lib/billing";
@@ -10,7 +11,7 @@ import {
   requireTestBilling,
 } from "@/lib/api";
 export const createOrder = apiRoute("billing.orders.post", async (req) => {
-  requireTestBilling();
+  if (!(await privateActivityAllowed())) requireTestBilling();
   const c = await requireContext();
   const body = await parseBody(
     req,

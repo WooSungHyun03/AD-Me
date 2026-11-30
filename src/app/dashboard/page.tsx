@@ -553,7 +553,7 @@ export default async function Dashboard({
               directory.has(channel_id),
             ) && <p>탐색에서 관심 있는 후보를 저장해보세요.</p>}
       </div>
-      {isDemoMode() && (
+      {(isDemoMode() || showPrivateActivity) && (
         <>
           <h2 style={{ marginTop: 45 }}>이용권·결제 내역</h2>
           {!!impressions?.length && (

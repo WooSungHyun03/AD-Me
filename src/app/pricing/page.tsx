@@ -1,3 +1,4 @@
+import { privateActivityAllowed } from "@/lib/private-activity";
 import { getConfig } from "@/lib/config";
 import { getPublicPrices, getTestProducts } from "@/lib/test-products";
 import { PricingPlans } from "@/components/pricing-plans";
@@ -11,7 +12,8 @@ export const metadata = {
 };
 
 export default async function Pricing() {
-  const demo = getConfig().serviceMode === "test_demo";
+  const demo =
+    getConfig().serviceMode === "test_demo" || (await privateActivityAllowed());
   const test = demo ? await getTestProducts() : null;
   const catalog = demo ? [] : await getPublicPrices().catch(() => []);
   return <PricingPlans test={test} catalog={catalog} />;
