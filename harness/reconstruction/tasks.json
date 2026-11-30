@@ -13,18 +13,18 @@
   "rounds": [
     {
       "round": 1,
-      "status": "IN_PROGRESS",
-      "scope": "All document text, 18 images and appended ChatGPT review"
+      "status": "LOCAL_REVIEWED_EXTERNAL_GATES",
+      "scope": "Complete source document text and 18 images reviewed; implemented local changes, provider/model/production gates remain"
     },
     {
       "round": 2,
-      "status": "OPEN",
-      "scope": "Independent route, API, permission and accessibility audit"
+      "status": "LOCAL_REVIEWED",
+      "scope": "58 pages / 81 API route files inventoried; 246-case run with failures preserved and affected regressions fixed/retested; independent R018-R026 findings"
     },
     {
       "round": 3,
-      "status": "OPEN",
-      "scope": "Two-role demonstration and production verification"
+      "status": "IN_PROGRESS",
+      "scope": "116 role-selected desktop/mobile captures reviewed; 12 affected rechecks clear; free two-role real DB/Realtime path passed; fresh CI and hosted production verification pending"
     }
   ],
   "tickets": [
@@ -44,13 +44,21 @@
         "본인 이름·분석 동의 저장",
         "본인 claim 공개열만 조회"
       ],
-      "status": "IN_PROGRESS",
+      "status": "LOCAL_VERIFIED",
       "figmaNodes": [],
       "sourceImages": [],
-      "implementation": [],
-      "testCommands": [],
-      "evidence": [],
-      "remainingGates": []
+      "implementation": [
+        "See linked per-ticket evidence and implementation commits; original records retained."
+      ],
+      "testCommands": [
+        "node tests/local-account-grants.mjs"
+      ],
+      "evidence": [
+        "harness/reconstruction/R001.md"
+      ],
+      "remainingGates": [
+        "Fresh GitHub CI, hosted 152-to-161 rehearsal/application/fingerprint and actual production URL verification. Local evidence is not production completion."
+      ]
     },
     {
       "id": "R002",
@@ -69,13 +77,21 @@
         "로그아웃은 내 정보",
         "로그인·로그아웃 헤더 동기화"
       ],
-      "status": "OPEN",
+      "status": "LOCAL_VERIFIED",
       "figmaNodes": [],
       "sourceImages": [],
-      "implementation": [],
-      "testCommands": [],
-      "evidence": [],
-      "remainingGates": []
+      "implementation": [
+        "See linked per-ticket evidence and implementation commits; original records retained."
+      ],
+      "testCommands": [
+        "Playwright reconstruction-navigation.spec.ts and notifications.spec.ts (desktop/mobile)"
+      ],
+      "evidence": [
+        "harness/reconstruction/R002.md"
+      ],
+      "remainingGates": [
+        "Fresh GitHub CI, hosted 152-to-161 rehearsal/application/fingerprint and actual production URL verification. Local evidence is not production completion."
+      ]
     },
     {
       "id": "R003",
@@ -92,13 +108,22 @@
         "페이지 범위 밖 저장 채널 포함",
         "즉시 해제와 빈 상태 CTA"
       ],
-      "status": "OPEN",
+      "status": "LOCAL_VERIFIED",
       "figmaNodes": [],
       "sourceImages": [],
-      "implementation": [],
-      "testCommands": [],
-      "evidence": [],
-      "remainingGates": []
+      "implementation": [
+        "See linked per-ticket evidence and implementation commits; original records retained."
+      ],
+      "testCommands": [
+        "node tests/local-saved-youtube.mjs",
+        "Playwright lists.spec.ts and youtube-profile.spec.ts"
+      ],
+      "evidence": [
+        "harness/reconstruction/R003.md"
+      ],
+      "remainingGates": [
+        "Fresh GitHub CI, hosted 152-to-161 rehearsal/application/fingerprint and actual production URL verification. Local evidence is not production completion."
+      ]
     },
     {
       "id": "R004",
@@ -116,13 +141,21 @@
         "짧은 제목 마침표 제거",
         "원본 최신 로고 아이콘·캐시 버전"
       ],
-      "status": "OPEN",
+      "status": "LOCAL_VERIFIED",
       "figmaNodes": [],
       "sourceImages": [],
-      "implementation": [],
-      "testCommands": [],
-      "evidence": [],
-      "remainingGates": []
+      "implementation": [
+        "See linked per-ticket evidence and implementation commits; original records retained."
+      ],
+      "testCommands": [
+        "Playwright premium-visual.spec.ts and reconstruction-navigation.spec.ts"
+      ],
+      "evidence": [
+        "harness/reconstruction/R004.md"
+      ],
+      "remainingGates": [
+        "Fresh GitHub CI, hosted 152-to-161 rehearsal/application/fingerprint and actual production URL verification. Local evidence is not production completion."
+      ]
     },
     {
       "id": "R005",
@@ -140,13 +173,22 @@
         "광고주 목록/상세 공개 필드",
         "안정적 서버 페이지와 필터 유지"
       ],
-      "status": "OPEN",
+      "status": "LOCAL_VERIFIED",
       "figmaNodes": [],
       "sourceImages": [],
-      "implementation": [],
-      "testCommands": [],
-      "evidence": [],
-      "remainingGates": []
+      "implementation": [
+        "See linked per-ticket evidence and implementation commits; original records retained."
+      ],
+      "testCommands": [
+        "node tests/local-marketplace-directory.mjs",
+        "Playwright reconstruction-directory.spec.ts"
+      ],
+      "evidence": [
+        "harness/reconstruction/R005.md"
+      ],
+      "remainingGates": [
+        "Fresh GitHub CI, hosted 152-to-161 rehearsal/application/fingerprint and actual production URL verification. Local evidence is not production completion."
+      ]
     },
     {
       "id": "R006",
@@ -163,13 +205,22 @@
         "HOT은 탐색 별도 슬롯",
         "적격성·근거·연락 가능 우선"
       ],
-      "status": "OPEN",
+      "status": "LOCAL_VERIFIED",
       "figmaNodes": [],
       "sourceImages": [],
-      "implementation": [],
-      "testCommands": [],
-      "evidence": [],
-      "remainingGates": []
+      "implementation": [
+        "See linked per-ticket evidence and implementation commits; original records retained."
+      ],
+      "testCommands": [
+        "node tests/local-collaboration-capabilities.mjs",
+        "Vitest recommendation/capability tests"
+      ],
+      "evidence": [
+        "harness/reconstruction/R006.md"
+      ],
+      "remainingGates": [
+        "Fresh GitHub CI, hosted 152-to-161 rehearsal/application/fingerprint and actual production URL verification. Local evidence is not production completion."
+      ]
     },
     {
       "id": "R007",
@@ -186,16 +237,25 @@
         "프로필 이미지 서버 저장",
         "이메일·암호·동의·탈퇴·로그아웃"
       ],
-      "status": "OPEN",
+      "status": "LOCAL_VERIFIED",
       "figmaNodes": [
         "36:1039",
         "36:1125"
       ],
       "sourceImages": [],
-      "implementation": [],
-      "testCommands": [],
-      "evidence": [],
-      "remainingGates": []
+      "implementation": [
+        "See linked per-ticket evidence and implementation commits; original records retained."
+      ],
+      "testCommands": [
+        "node tests/local-account-avatar.mjs",
+        "Playwright reconstruction-avatar.spec.ts (4 role/viewport cases)"
+      ],
+      "evidence": [
+        "harness/reconstruction/R007.md"
+      ],
+      "remainingGates": [
+        "Fresh GitHub CI, hosted 152-to-161 rehearsal/application/fingerprint and actual production URL verification. Local evidence is not production completion."
+      ]
     },
     {
       "id": "R008",
@@ -214,13 +274,22 @@
         "상세 브리프·일정·가이드·산출물",
         "시연 표시·실제 모집 오인 방지"
       ],
-      "status": "OPEN",
+      "status": "LOCAL_VERIFIED",
       "figmaNodes": [],
       "sourceImages": [],
-      "implementation": [],
-      "testCommands": [],
-      "evidence": [],
-      "remainingGates": []
+      "implementation": [
+        "See linked per-ticket evidence and implementation commits; original records retained."
+      ],
+      "testCommands": [
+        "node tests/local-campaign-showcases.mjs",
+        "Playwright reconstruction-campaigns.spec.ts (desktop/mobile)"
+      ],
+      "evidence": [
+        "harness/reconstruction/R008.md"
+      ],
+      "remainingGates": [
+        "Fresh GitHub CI, hosted 152-to-161 rehearsal/application/fingerprint and actual production URL verification. Local evidence is not production completion."
+      ]
     },
     {
       "id": "R009",
@@ -237,13 +306,20 @@
         "소유자·역할·마감·경합 검증",
         "채팅 연결"
       ],
-      "status": "OPEN",
+      "status": "LOCAL_VERIFIED",
       "figmaNodes": [],
       "sourceImages": [],
-      "implementation": [],
-      "testCommands": [],
+      "implementation": [
+        "See linked per-ticket evidence and implementation commits; original records retained."
+      ],
+      "testCommands": [
+        "Playwright service.spec.ts, recruiting.spec.ts, proposal-cancel.spec.ts, selection-review.spec.ts",
+        "Free-mode free-campaign-journey.spec.ts (desktop/mobile)"
+      ],
       "evidence": [],
-      "remainingGates": []
+      "remainingGates": [
+        "Fresh GitHub CI, hosted 152-to-161 rehearsal/application/fingerprint and actual production URL verification. Local evidence is not production completion."
+      ]
     },
     {
       "id": "R010",
@@ -261,13 +337,22 @@
         "재시도 중복 차감 방지",
         "TEST 명시 및 실결제 비활성 유지"
       ],
-      "status": "OPEN",
+      "status": "LOCAL_VERIFIED",
       "figmaNodes": [],
       "sourceImages": [],
-      "implementation": [],
-      "testCommands": [],
-      "evidence": [],
-      "remainingGates": []
+      "implementation": [
+        "See linked per-ticket evidence and implementation commits; original records retained."
+      ],
+      "testCommands": [
+        "node tests/local-supported-products.mjs",
+        "Playwright service.spec.ts, billing-cancel.spec.ts, billing-fail.spec.ts"
+      ],
+      "evidence": [
+        "harness/reconstruction/R010.md"
+      ],
+      "remainingGates": [
+        "Fresh GitHub CI, hosted 152-to-161 rehearsal/application/fingerprint and actual production URL verification. Local evidence is not production completion."
+      ]
     },
     {
       "id": "R011",
@@ -284,13 +369,19 @@
         "외부인 권한 차단",
         "중복 요청/이용권"
       ],
-      "status": "OPEN",
+      "status": "LOCAL_VERIFIED",
       "figmaNodes": [],
       "sourceImages": [],
-      "implementation": [],
-      "testCommands": [],
+      "implementation": [
+        "See linked per-ticket evidence and implementation commits; original records retained."
+      ],
+      "testCommands": [
+        "Playwright conversation.spec.ts, notifications.spec.ts and free-campaign-journey.spec.ts"
+      ],
       "evidence": [],
-      "remainingGates": []
+      "remainingGates": [
+        "Fresh GitHub CI, hosted 152-to-161 rehearsal/application/fingerprint and actual production URL verification. Local evidence is not production completion."
+      ]
     },
     {
       "id": "R012",
@@ -306,13 +397,21 @@
         "사용자 노출 작성 경로 하나",
         "레거시 링크·추천 컨텍스트 보존"
       ],
-      "status": "OPEN",
+      "status": "LOCAL_VERIFIED",
       "figmaNodes": [],
       "sourceImages": [],
-      "implementation": [],
-      "testCommands": [],
-      "evidence": [],
-      "remainingGates": []
+      "implementation": [
+        "See linked per-ticket evidence and implementation commits; original records retained."
+      ],
+      "testCommands": [
+        "Playwright marketplace.spec.ts and free-campaign-journey.spec.ts"
+      ],
+      "evidence": [
+        "harness/reconstruction/R012.md"
+      ],
+      "remainingGates": [
+        "Fresh GitHub CI, hosted 152-to-161 rehearsal/application/fingerprint and actual production URL verification. Local evidence is not production completion."
+      ]
     },
     {
       "id": "R013",
@@ -330,13 +429,17 @@
         "quota·TTL·실패 복구",
         "공급자 실제/fixture 증거 구분"
       ],
-      "status": "OPEN",
+      "status": "BLOCKED_EXTERNAL",
       "figmaNodes": [],
       "sourceImages": [],
-      "implementation": [],
+      "implementation": [
+        "See linked per-ticket evidence and implementation commits; original records retained."
+      ],
       "testCommands": [],
       "evidence": [],
-      "remainingGates": []
+      "remainingGates": [
+        "This Windows session has no signed-in Supabase/Vercel CLI and no running local model endpoint. Historical host evidence is not a current provider check."
+      ]
     },
     {
       "id": "R014",
@@ -353,13 +456,22 @@
         "내부 sku·enum 제거",
         "이용 횟수·만료·사용 내역"
       ],
-      "status": "OPEN",
+      "status": "LOCAL_VERIFIED",
       "figmaNodes": [],
       "sourceImages": [],
-      "implementation": [],
-      "testCommands": [],
-      "evidence": [],
-      "remainingGates": []
+      "implementation": [
+        "See linked per-ticket evidence and implementation commits; original records retained."
+      ],
+      "testCommands": [
+        "Vitest product-name/unit tests",
+        "Playwright entitlements, billing and two-role workspace regressions"
+      ],
+      "evidence": [
+        "harness/reconstruction/R014.md"
+      ],
+      "remainingGates": [
+        "Fresh GitHub CI, hosted 152-to-161 rehearsal/application/fingerprint and actual production URL verification. Local evidence is not production completion."
+      ]
     },
     {
       "id": "R015",
@@ -376,13 +488,20 @@
         "MFA·세션·외부인 거부",
         "보존 예외와 삭제 상태"
       ],
-      "status": "OPEN",
+      "status": "LOCAL_VERIFIED",
       "figmaNodes": [],
       "sourceImages": [],
-      "implementation": [],
-      "testCommands": [],
+      "implementation": [
+        "See linked per-ticket evidence and implementation commits; original records retained."
+      ],
+      "testCommands": [
+        "Playwright account, email, password and erasure specs in full local suite",
+        "node tests/local-account-avatar.mjs"
+      ],
       "evidence": [],
-      "remainingGates": []
+      "remainingGates": [
+        "Fresh GitHub CI, hosted 152-to-161 rehearsal/application/fingerprint and actual production URL verification. Local evidence is not production completion."
+      ]
     },
     {
       "id": "R016",
@@ -399,13 +518,20 @@
         "중복·잘림·간격·대비 수정",
         "캡처 전후 대조"
       ],
-      "status": "OPEN",
+      "status": "LOCAL_VERIFIED",
       "figmaNodes": [],
       "sourceImages": [],
-      "implementation": [],
-      "testCommands": [],
+      "implementation": [
+        "See linked per-ticket evidence and implementation commits; original records retained."
+      ],
+      "testCommands": [
+        "116 role-selected route captures, then 12 affected-route rechecks",
+        "Playwright p0-consent-accessibility.spec.ts and csp.spec.ts"
+      ],
       "evidence": [],
-      "remainingGates": []
+      "remainingGates": [
+        "Fresh GitHub CI, hosted 152-to-161 rehearsal/application/fingerprint and actual production URL verification. Local evidence is not production completion."
+      ]
     },
     {
       "id": "R017",
@@ -423,13 +549,328 @@
         "품질 게이트와 실제 운영 SHA",
         "남은 승인·공급자 게이트 정직한 기록"
       ],
-      "status": "OPEN",
+      "status": "IN_PROGRESS",
       "figmaNodes": [],
       "sourceImages": [],
-      "implementation": [],
+      "implementation": [
+        "See linked per-ticket evidence and implementation commits; original records retained."
+      ],
       "testCommands": [],
       "evidence": [],
-      "remainingGates": []
+      "remainingGates": [
+        "Fresh GitHub CI, hosted 152-to-161 rehearsal/application/fingerprint and actual production URL verification. Local evidence is not production completion."
+      ]
+    },
+    {
+      "id": "R018",
+      "priority": "P1",
+      "title": "저장된 지원서의 접근 가능한 입력란 이름",
+      "pages": "/dashboard/activity/[id]",
+      "reproduce": "See linked reproduction evidence",
+      "files": [
+        "src/components/private-campaign-application.tsx",
+        "tests/e2e/reconstruction-campaigns.spec.ts"
+      ],
+      "acceptance": [
+        "Reproduction preserved",
+        "Fix and targeted check",
+        "Final shared checks and release verified"
+      ],
+      "status": "LOCAL_VERIFIED",
+      "figmaNodes": [],
+      "sourceImages": [],
+      "implementation": [
+        "src/components/private-campaign-application.tsx",
+        "tests/e2e/reconstruction-campaigns.spec.ts"
+      ],
+      "testCommands": [
+        "Playwright reconstruction-campaigns.spec.ts exact saved textarea label and cancellation"
+      ],
+      "evidence": [
+        "harness/reconstruction/R018.md"
+      ],
+      "remainingGates": [
+        "Fresh GitHub CI, hosted 152-to-161 rehearsal/application/fingerprint and actual production URL verification. Local evidence is not production completion."
+      ]
+    },
+    {
+      "id": "R019",
+      "priority": "P1",
+      "title": "출처 미확인 공개 인물 이미지 교체",
+      "pages": "홈·추천·인증",
+      "reproduce": "See linked reproduction evidence",
+      "files": [
+        "assets/archive/figma",
+        "public/brand/generated",
+        "docs/licenses/README.md"
+      ],
+      "acceptance": [
+        "Reproduction preserved",
+        "Fix and targeted check",
+        "Final shared checks and release verified"
+      ],
+      "status": "LOCAL_VERIFIED",
+      "figmaNodes": [
+        "45:1260"
+      ],
+      "sourceImages": [],
+      "implementation": [
+        "assets/archive/figma",
+        "public/brand/generated",
+        "docs/licenses/README.md"
+      ],
+      "testCommands": [
+        "Vitest asset inventory/license checks",
+        "Visual review of generated homepage/auth/campaign captures"
+      ],
+      "evidence": [
+        "harness/reconstruction/R019.md"
+      ],
+      "remainingGates": [
+        "Fresh GitHub CI, hosted 152-to-161 rehearsal/application/fingerprint and actual production URL verification. Local evidence is not production completion."
+      ]
+    },
+    {
+      "id": "R020",
+      "priority": "P1",
+      "title": "별도 워크트리의 빌드 파일이 lint 대상에 섞임",
+      "pages": "검증 도구",
+      "reproduce": "See linked reproduction evidence",
+      "files": [
+        "eslint.config.mjs",
+        "src/components/notifications.tsx"
+      ],
+      "acceptance": [
+        "Reproduction preserved",
+        "Fix and targeted check",
+        "Final shared checks and release verified"
+      ],
+      "status": "LOCAL_VERIFIED",
+      "figmaNodes": [],
+      "sourceImages": [],
+      "implementation": [
+        "eslint.config.mjs",
+        "src/components/notifications.tsx"
+      ],
+      "testCommands": [
+        "npm run lint",
+        "Playwright notifications fallback/unread tests"
+      ],
+      "evidence": [
+        "harness/reconstruction/R020.md"
+      ],
+      "remainingGates": [
+        "Fresh GitHub CI, hosted 152-to-161 rehearsal/application/fingerprint and actual production URL verification. Local evidence is not production completion."
+      ]
+    },
+    {
+      "id": "R021",
+      "priority": "P0",
+      "title": "열 권한 복구가 배포 검증 SQL에서 누락",
+      "pages": "검증 도구",
+      "reproduce": "See linked reproduction evidence",
+      "files": [
+        "scripts/release-verify-sql.mjs",
+        "tests/release-verify-sql.test.ts"
+      ],
+      "acceptance": [
+        "Reproduction preserved",
+        "Fix and targeted check",
+        "Final shared checks and release verified"
+      ],
+      "status": "LOCAL_VERIFIED",
+      "figmaNodes": [],
+      "sourceImages": [],
+      "implementation": [
+        "scripts/release-verify-sql.mjs",
+        "tests/release-verify-sql.test.ts"
+      ],
+      "testCommands": [
+        "npx vitest run tests/release-verify-sql.test.ts",
+        "Four read-only release verify.sql queries returned zero rows on current local 161 schema"
+      ],
+      "evidence": [
+        "harness/reconstruction/R021.md"
+      ],
+      "remainingGates": [
+        "Fresh GitHub CI, hosted 152-to-161 rehearsal/application/fingerprint and actual production URL verification. Local evidence is not production completion."
+      ]
+    },
+    {
+      "id": "R022",
+      "priority": "P1",
+      "title": "반복 QA 계정의 한도가 후속 브라우저 검사를 오염",
+      "pages": "See reproduction evidence",
+      "reproduce": "harness/reconstruction/R022.md",
+      "files": [
+        "tests/e2e/intelligence.spec.ts",
+        "tests/e2e/product-condition-workflow.spec.ts",
+        "tests/e2e/service.spec.ts",
+        "tests/e2e/youtube-campaign.spec.ts"
+      ],
+      "acceptance": [
+        "Original failure reproduced",
+        "Fix and meaningful regression verified",
+        "Hosted release remains separately gated"
+      ],
+      "status": "LOCAL_VERIFIED",
+      "figmaNodes": [],
+      "sourceImages": [],
+      "implementation": [
+        "tests/e2e/intelligence.spec.ts",
+        "tests/e2e/product-condition-workflow.spec.ts",
+        "tests/e2e/service.spec.ts",
+        "tests/e2e/youtube-campaign.spec.ts"
+      ],
+      "testCommands": [
+        "Affected original failures retested successfully; per-owner production quotas retained"
+      ],
+      "evidence": [
+        "harness/reconstruction/R022.md"
+      ],
+      "remainingGates": [
+        "Fresh CI and actual production release verification"
+      ]
+    },
+    {
+      "id": "R023",
+      "priority": "P0",
+      "title": "지원 요청 한도 초과를 저장 장애로 표시",
+      "pages": "See reproduction evidence",
+      "reproduce": "harness/reconstruction/R023.md",
+      "files": [
+        "src/app/api/proposals/route.ts",
+        "tests/proposal-rate-limit-api.test.ts"
+      ],
+      "acceptance": [
+        "Original failure reproduced",
+        "Fix and meaningful regression verified",
+        "Hosted release remains separately gated"
+      ],
+      "status": "LOCAL_VERIFIED",
+      "figmaNodes": [],
+      "sourceImages": [],
+      "implementation": [
+        "src/app/api/proposals/route.ts",
+        "tests/proposal-rate-limit-api.test.ts"
+      ],
+      "testCommands": [
+        "Route unit returns 429/RATE_LIMITED with safe Korean retry wording"
+      ],
+      "evidence": [
+        "harness/reconstruction/R023.md"
+      ],
+      "remainingGates": [
+        "Fresh CI and actual production release verification"
+      ]
+    },
+    {
+      "id": "R024",
+      "priority": "P0",
+      "title": "이전 캠페인 편집·복제 오류 및 무제한 구 목록",
+      "pages": "See reproduction evidence",
+      "reproduce": "harness/reconstruction/R024.md",
+      "files": [
+        "src/app/campaigns/page.tsx",
+        "src/lib/campaign-copy.ts",
+        "src/components/campaign-form.tsx",
+        "tests/e2e/campaign-legacy-compat.spec.ts"
+      ],
+      "acceptance": [
+        "Original failure reproduced",
+        "Fix and meaningful regression verified",
+        "Hosted release remains separately gated"
+      ],
+      "status": "LOCAL_VERIFIED",
+      "figmaNodes": [],
+      "sourceImages": [],
+      "implementation": [
+        "src/app/campaigns/page.tsx",
+        "src/lib/campaign-copy.ts",
+        "src/components/campaign-form.tsx",
+        "tests/e2e/campaign-legacy-compat.spec.ts"
+      ],
+      "testCommands": [
+        "Owner legacy browser cases + recruiting desktop/mobile passed",
+        "12 affected route captures: zero findings"
+      ],
+      "evidence": [
+        "harness/reconstruction/R024.md"
+      ],
+      "remainingGates": [
+        "Fresh CI and actual production release verification"
+      ]
+    },
+    {
+      "id": "R025",
+      "priority": "P1",
+      "title": "hydration 전 실패한 YouTube 이미지의 깨진 표시",
+      "pages": "See reproduction evidence",
+      "reproduce": "harness/reconstruction/R025.md",
+      "files": [
+        "src/components/youtube-image.tsx",
+        "tests/e2e/youtube-profile.spec.ts"
+      ],
+      "acceptance": [
+        "Original failure reproduced",
+        "Fix and meaningful regression verified",
+        "Hosted release remains separately gated"
+      ],
+      "status": "LOCAL_VERIFIED",
+      "figmaNodes": [],
+      "sourceImages": [],
+      "implementation": [
+        "src/components/youtube-image.tsx",
+        "tests/e2e/youtube-profile.spec.ts"
+      ],
+      "testCommands": [
+        "Media/legacy compatibility: 14 passed, 2 explicit live-topic skips"
+      ],
+      "evidence": [
+        "harness/reconstruction/R025.md"
+      ],
+      "remainingGates": [
+        "Fresh CI and actual production release verification"
+      ]
+    },
+    {
+      "id": "R026",
+      "priority": "P0",
+      "title": "인증 계정 결제 API가 실제 DB 비활성 게이트를 뒤늦게 검사",
+      "pages": "See reproduction evidence",
+      "reproduce": "harness/reconstruction/R026.md",
+      "files": [
+        "src/shared/server/http.ts",
+        "src/domains/billing/orders.server.ts",
+        "src/app/api/billing/confirm/route.ts",
+        "tests/billing-database-gate.test.ts"
+      ],
+      "acceptance": [
+        "Original failure reproduced",
+        "Fix and meaningful regression verified",
+        "Hosted release remains separately gated"
+      ],
+      "status": "LOCAL_VERIFIED",
+      "figmaNodes": [],
+      "sourceImages": [],
+      "implementation": [
+        "src/shared/server/http.ts",
+        "src/domains/billing/orders.server.ts",
+        "src/app/api/billing/confirm/route.ts",
+        "tests/billing-database-gate.test.ts"
+      ],
+      "testCommands": [
+        "619 full unit tests passed",
+        "Free authenticated order denial + public release boundary passed both viewports"
+      ],
+      "evidence": [
+        "harness/reconstruction/R026.md"
+      ],
+      "remainingGates": [
+        "Fresh CI and actual production release verification"
+      ]
     }
-  ]
+  ],
+  "lastUpdated": "2026-11-30",
+  "verificationReport": "harness/reconstruction/VERIFICATION_20261130.md"
 }

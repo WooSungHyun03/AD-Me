@@ -1094,5 +1094,25 @@
     "full_e2e_blocker": "DEV-B fixture setup on fresh104 schema: source policy pending; local targeted regressions pass, full suite not verified",
     "deployment_hold": "Preserved; no cloud application/deploy",
     "ticket_status_changes": false
+  },
+  "reconstruction_20261130": {
+    "status": "LOCAL_VERIFIED_RELEASE_GATED",
+    "tickets": "harness/reconstruction/tasks.json",
+    "evidence": [
+      "harness/reconstruction/VERIFICATION_20261130.md",
+      "deliverables/reconstruction-20261130/README.md"
+    ],
+    "localUnitTests": 619,
+    "localMigrations": 161,
+    "hostedApplied": false,
+    "productionVerified": false,
+    "externalGates": [
+      "Current account access/hosted baseline and backup verification",
+      "Atomic 152-to-161 clone rehearsal and hosted migration verification",
+      "Verified production fingerprint before Vercel release",
+      "Actual Local AI/YouTube/SMTP/Toss provider checks",
+      "Computer Use automatically stopped this turn: browser URL could not be identified confidently"
+    ],
+    "note": "Preserves all historical D/U ticket states; no mock or partial external work marked DONE."
   }
 }

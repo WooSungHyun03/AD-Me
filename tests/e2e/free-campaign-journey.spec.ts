@@ -160,7 +160,9 @@ test("free YouTube campaign from draft to private two-role conversation", async 
     await expect(thirdParty.getByText(message, { exact: true })).toHaveCount(0);
   } finally {
     await Promise.all([creatorContext.close(), thirdPartyContext.close()]);
-    sql(`delete from public.messages where proposal_id in(select id from public.proposals where brand_id='${brandAccount.id}' and creator_user_id='${creatorAccount.id}');`);
+    sql(
+      `delete from public.messages where proposal_id in(select id from public.proposals where brand_id='${brandAccount.id}' and creator_user_id='${creatorAccount.id}');`,
+    );
     dropCreatorProfile(own);
     await creatorAccount.admin.auth.admin.deleteUser(creatorAccount.id);
     await brandAccount.admin.auth.admin.deleteUser(brandAccount.id);

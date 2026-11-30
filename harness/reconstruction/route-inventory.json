@@ -1,0 +1,978 @@
+{
+  "generated": "2026-11-30",
+  "scope": "Code inventory; presence does not prove role/permission or browser coverage",
+  "pages": [
+    {
+      "route": "/about",
+      "file": "src/app/about/page.tsx",
+      "kind": "page"
+    },
+    {
+      "route": "/ad-history/new",
+      "file": "src/app/ad-history/new/page.tsx",
+      "kind": "page"
+    },
+    {
+      "route": "/admin/intelligence",
+      "file": "src/app/admin/intelligence/page.tsx",
+      "kind": "page"
+    },
+    {
+      "route": "/admin",
+      "file": "src/app/admin/page.tsx",
+      "kind": "page"
+    },
+    {
+      "route": "/admin/reviews",
+      "file": "src/app/admin/reviews/page.tsx",
+      "kind": "page"
+    },
+    {
+      "route": "/admin/security",
+      "file": "src/app/admin/security/page.tsx",
+      "kind": "page"
+    },
+    {
+      "route": "/auth/confirm",
+      "file": "src/app/auth/confirm/page.tsx",
+      "kind": "page"
+    },
+    {
+      "route": "/auth/error",
+      "file": "src/app/auth/error/page.tsx",
+      "kind": "page"
+    },
+    {
+      "route": "/billing/fail",
+      "file": "src/app/billing/fail/page.tsx",
+      "kind": "page"
+    },
+    {
+      "route": "/billing/success",
+      "file": "src/app/billing/success/page.tsx",
+      "kind": "page"
+    },
+    {
+      "route": "/brand/products/[id]/recommendations",
+      "file": "src/app/brand/products/[id]/recommendations/page.tsx",
+      "kind": "page"
+    },
+    {
+      "route": "/brand/products",
+      "file": "src/app/brand/products/page.tsx",
+      "kind": "page"
+    },
+    {
+      "route": "/brands/[id]",
+      "file": "src/app/brands/[id]/page.tsx",
+      "kind": "page"
+    },
+    {
+      "route": "/brands",
+      "file": "src/app/brands/page.tsx",
+      "kind": "page"
+    },
+    {
+      "route": "/campaigns/[id]/brief",
+      "file": "src/app/campaigns/[id]/brief/page.tsx",
+      "kind": "page"
+    },
+    {
+      "route": "/campaigns/[id]/copy",
+      "file": "src/app/campaigns/[id]/copy/page.tsx",
+      "kind": "page"
+    },
+    {
+      "route": "/campaigns/[id]/edit",
+      "file": "src/app/campaigns/[id]/edit/page.tsx",
+      "kind": "page"
+    },
+    {
+      "route": "/campaigns/[id]",
+      "file": "src/app/campaigns/[id]/page.tsx",
+      "kind": "page"
+    },
+    {
+      "route": "/campaigns/[id]/recommendations",
+      "file": "src/app/campaigns/[id]/recommendations/page.tsx",
+      "kind": "page"
+    },
+    {
+      "route": "/campaigns/new",
+      "file": "src/app/campaigns/new/page.tsx",
+      "kind": "page"
+    },
+    {
+      "route": "/campaigns",
+      "file": "src/app/campaigns/page.tsx",
+      "kind": "page"
+    },
+    {
+      "route": "/collaborations/[id]/deliverables",
+      "file": "src/app/collaborations/[id]/deliverables/page.tsx",
+      "kind": "page"
+    },
+    {
+      "route": "/collaborations/[id]/messages",
+      "file": "src/app/collaborations/[id]/messages/page.tsx",
+      "kind": "page"
+    },
+    {
+      "route": "/collaborations/[id]/terms",
+      "file": "src/app/collaborations/[id]/terms/page.tsx",
+      "kind": "page"
+    },
+    {
+      "route": "/compare",
+      "file": "src/app/compare/page.tsx",
+      "kind": "page"
+    },
+    {
+      "route": "/creators/[id]",
+      "file": "src/app/creators/[id]/page.tsx",
+      "kind": "page"
+    },
+    {
+      "route": "/creators",
+      "file": "src/app/creators/page.tsx",
+      "kind": "page"
+    },
+    {
+      "route": "/creators/youtube/[id]",
+      "file": "src/app/creators/youtube/[id]/page.tsx",
+      "kind": "page"
+    },
+    {
+      "route": "/creators/youtube",
+      "file": "src/app/creators/youtube/page.tsx",
+      "kind": "page"
+    },
+    {
+      "route": "/dashboard/activity/[id]",
+      "file": "src/app/dashboard/activity/[id]/page.tsx",
+      "kind": "page"
+    },
+    {
+      "route": "/dashboard/activity",
+      "file": "src/app/dashboard/activity/page.tsx",
+      "kind": "page"
+    },
+    {
+      "route": "/dashboard",
+      "file": "src/app/dashboard/page.tsx",
+      "kind": "page"
+    },
+    {
+      "route": "/explore",
+      "file": "src/app/explore/page.tsx",
+      "kind": "page"
+    },
+    {
+      "route": "/forgot-password",
+      "file": "src/app/forgot-password/page.tsx",
+      "kind": "page"
+    },
+    {
+      "route": "/help",
+      "file": "src/app/help/page.tsx",
+      "kind": "page"
+    },
+    {
+      "route": "/jobs/[id]",
+      "file": "src/app/jobs/[id]/page.tsx",
+      "kind": "page"
+    },
+    {
+      "route": "/jobs/new",
+      "file": "src/app/jobs/new/page.tsx",
+      "kind": "page"
+    },
+    {
+      "route": "/jobs",
+      "file": "src/app/jobs/page.tsx",
+      "kind": "page"
+    },
+    {
+      "route": "/licenses",
+      "file": "src/app/licenses/page.tsx",
+      "kind": "page"
+    },
+    {
+      "route": "/lists",
+      "file": "src/app/lists/page.tsx",
+      "kind": "page"
+    },
+    {
+      "route": "/login",
+      "file": "src/app/login/page.tsx",
+      "kind": "page"
+    },
+    {
+      "route": "/matches",
+      "file": "src/app/matches/page.tsx",
+      "kind": "page"
+    },
+    {
+      "route": "/notifications",
+      "file": "src/app/notifications/page.tsx",
+      "kind": "page"
+    },
+    {
+      "route": "/",
+      "file": "src/app/page.tsx",
+      "kind": "page"
+    },
+    {
+      "route": "/pricing",
+      "file": "src/app/pricing/page.tsx",
+      "kind": "page"
+    },
+    {
+      "route": "/privacy",
+      "file": "src/app/privacy/page.tsx",
+      "kind": "page"
+    },
+    {
+      "route": "/recommendations",
+      "file": "src/app/recommendations/page.tsx",
+      "kind": "page"
+    },
+    {
+      "route": "/reports/new",
+      "file": "src/app/reports/new/page.tsx",
+      "kind": "page"
+    },
+    {
+      "route": "/reports",
+      "file": "src/app/reports/page.tsx",
+      "kind": "page"
+    },
+    {
+      "route": "/reset-password",
+      "file": "src/app/reset-password/page.tsx",
+      "kind": "page"
+    },
+    {
+      "route": "/saved-searches",
+      "file": "src/app/saved-searches/page.tsx",
+      "kind": "page"
+    },
+    {
+      "route": "/settings",
+      "file": "src/app/settings/page.tsx",
+      "kind": "page"
+    },
+    {
+      "route": "/settings/youtube",
+      "file": "src/app/settings/youtube/page.tsx",
+      "kind": "page"
+    },
+    {
+      "route": "/signup",
+      "file": "src/app/signup/page.tsx",
+      "kind": "page"
+    },
+    {
+      "route": "/signup/resend",
+      "file": "src/app/signup/resend/page.tsx",
+      "kind": "page"
+    },
+    {
+      "route": "/team/join",
+      "file": "src/app/team/join/page.tsx",
+      "kind": "page"
+    },
+    {
+      "route": "/terms",
+      "file": "src/app/terms/page.tsx",
+      "kind": "page"
+    },
+    {
+      "route": "/unsubscribe",
+      "file": "src/app/unsubscribe/page.tsx",
+      "kind": "page"
+    }
+  ],
+  "handlers": [
+    {
+      "route": "/api/account/avatar",
+      "file": "src/app/api/account/avatar/route.ts",
+      "kind": "handler",
+      "methods": [
+        "DELETE"
+      ]
+    },
+    {
+      "route": "/api/account/deletion/process",
+      "file": "src/app/api/account/deletion/process/route.ts",
+      "kind": "handler",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "route": "/api/account/deletion",
+      "file": "src/app/api/account/deletion/route.ts",
+      "kind": "handler",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "route": "/api/account/deletion/status",
+      "file": "src/app/api/account/deletion/status/route.ts",
+      "kind": "handler",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "route": "/api/account",
+      "file": "src/app/api/account/route.ts",
+      "kind": "handler",
+      "methods": [
+        "PATCH",
+        "PUT"
+      ]
+    },
+    {
+      "route": "/api/ad-history/competitors",
+      "file": "src/app/api/ad-history/competitors/route.ts",
+      "kind": "handler",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "route": "/api/ad-history",
+      "file": "src/app/api/ad-history/route.ts",
+      "kind": "handler",
+      "methods": [
+        "POST",
+        "GET"
+      ]
+    },
+    {
+      "route": "/api/ad-history/search",
+      "file": "src/app/api/ad-history/search/route.ts",
+      "kind": "handler",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "route": "/api/admin/email-outbox",
+      "file": "src/app/api/admin/email-outbox/route.ts",
+      "kind": "handler",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "route": "/api/admin/entitlements",
+      "file": "src/app/api/admin/entitlements/route.ts",
+      "kind": "handler",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "route": "/api/admin/inquiries",
+      "file": "src/app/api/admin/inquiries/route.ts",
+      "kind": "handler",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "route": "/api/admin/intelligence",
+      "file": "src/app/api/admin/intelligence/route.ts",
+      "kind": "handler",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "route": "/api/admin/mfa",
+      "file": "src/app/api/admin/mfa/route.ts",
+      "kind": "handler",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "route": "/api/admin/moderate",
+      "file": "src/app/api/admin/moderate/route.ts",
+      "kind": "handler",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "route": "/api/admin/restrict",
+      "file": "src/app/api/admin/restrict/route.ts",
+      "kind": "handler",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "route": "/api/admin/retention",
+      "file": "src/app/api/admin/retention/route.ts",
+      "kind": "handler",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "route": "/api/admin/reviews",
+      "file": "src/app/api/admin/reviews/route.ts",
+      "kind": "handler",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "route": "/api/admin",
+      "file": "src/app/api/admin/route.ts",
+      "kind": "handler",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "route": "/api/admin/search",
+      "file": "src/app/api/admin/search/route.ts",
+      "kind": "handler",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "route": "/api/admin/uploads",
+      "file": "src/app/api/admin/uploads/route.ts",
+      "kind": "handler",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "route": "/api/agreements",
+      "file": "src/app/api/agreements/route.ts",
+      "kind": "handler",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "route": "/api/ai/draft",
+      "file": "src/app/api/ai/draft/route.ts",
+      "kind": "handler",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "route": "/api/billing/cancel",
+      "file": "src/app/api/billing/cancel/route.ts",
+      "kind": "handler",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "route": "/api/billing/confirm",
+      "file": "src/app/api/billing/confirm/route.ts",
+      "kind": "handler",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "route": "/api/billing/orders",
+      "file": "src/app/api/billing/orders/route.ts",
+      "kind": "handler",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "route": "/api/brands/[id]/contact",
+      "file": "src/app/api/brands/[id]/contact/route.ts",
+      "kind": "handler",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "route": "/api/brands/[id]/logo",
+      "file": "src/app/api/brands/[id]/logo/route.ts",
+      "kind": "handler",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "route": "/api/brands/[id]",
+      "file": "src/app/api/brands/[id]/route.ts",
+      "kind": "handler",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "route": "/api/brands",
+      "file": "src/app/api/brands/route.ts",
+      "kind": "handler",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "route": "/api/campaigns/[id]/brief/[fileId]",
+      "file": "src/app/api/campaigns/[id]/brief/[fileId]/route.ts",
+      "kind": "handler",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "route": "/api/campaigns/[id]/brief",
+      "file": "src/app/api/campaigns/[id]/brief/route.ts",
+      "kind": "handler",
+      "methods": [
+        "GET",
+        "PATCH",
+        "POST"
+      ]
+    },
+    {
+      "route": "/api/campaigns/[id]/calendar",
+      "file": "src/app/api/campaigns/[id]/calendar/route.ts",
+      "kind": "handler",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "route": "/api/campaigns",
+      "file": "src/app/api/campaigns/route.ts",
+      "kind": "handler",
+      "methods": [
+        "POST",
+        "PATCH",
+        "DELETE"
+      ]
+    },
+    {
+      "route": "/api/campaigns/search",
+      "file": "src/app/api/campaigns/search/route.ts",
+      "kind": "handler",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "route": "/api/chat",
+      "file": "src/app/api/chat/route.ts",
+      "kind": "handler",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "route": "/api/claims",
+      "file": "src/app/api/claims/route.ts",
+      "kind": "handler",
+      "methods": [
+        "POST",
+        "PATCH"
+      ]
+    },
+    {
+      "route": "/api/compare",
+      "file": "src/app/api/compare/route.ts",
+      "kind": "handler",
+      "methods": [
+        "POST",
+        "PATCH",
+        "GET"
+      ]
+    },
+    {
+      "route": "/api/consent",
+      "file": "src/app/api/consent/route.ts",
+      "kind": "handler",
+      "methods": [
+        "GET",
+        "POST"
+      ]
+    },
+    {
+      "route": "/api/creators",
+      "file": "src/app/api/creators/route.ts",
+      "kind": "handler",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "route": "/api/creators/search",
+      "file": "src/app/api/creators/search/route.ts",
+      "kind": "handler",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "route": "/api/creators/youtube",
+      "file": "src/app/api/creators/youtube/route.ts",
+      "kind": "handler",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "route": "/api/deliverables",
+      "file": "src/app/api/deliverables/route.ts",
+      "kind": "handler",
+      "methods": [
+        "GET",
+        "POST",
+        "PATCH"
+      ]
+    },
+    {
+      "route": "/api/email/unsubscribe",
+      "file": "src/app/api/email/unsubscribe/route.ts",
+      "kind": "handler",
+      "methods": [
+        "POST",
+        "GET"
+      ]
+    },
+    {
+      "route": "/api/export",
+      "file": "src/app/api/export/route.ts",
+      "kind": "handler",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "route": "/api/health",
+      "file": "src/app/api/health/route.ts",
+      "kind": "handler",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "route": "/api/images/[id]",
+      "file": "src/app/api/images/[id]/route.ts",
+      "kind": "handler",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "route": "/api/images/room",
+      "file": "src/app/api/images/room/route.ts",
+      "kind": "handler",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "route": "/api/images",
+      "file": "src/app/api/images/route.ts",
+      "kind": "handler",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "route": "/api/import",
+      "file": "src/app/api/import/route.ts",
+      "kind": "handler",
+      "methods": [
+        "POST",
+        "GET"
+      ]
+    },
+    {
+      "route": "/api/inquiries",
+      "file": "src/app/api/inquiries/route.ts",
+      "kind": "handler",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "route": "/api/intelligence",
+      "file": "src/app/api/intelligence/route.ts",
+      "kind": "handler",
+      "methods": [
+        "POST",
+        "GET"
+      ]
+    },
+    {
+      "route": "/api/lists/items",
+      "file": "src/app/api/lists/items/route.ts",
+      "kind": "handler",
+      "methods": [
+        "POST",
+        "DELETE"
+      ]
+    },
+    {
+      "route": "/api/lists",
+      "file": "src/app/api/lists/route.ts",
+      "kind": "handler",
+      "methods": [
+        "POST",
+        "PATCH",
+        "DELETE"
+      ]
+    },
+    {
+      "route": "/api/matching-feedback",
+      "file": "src/app/api/matching-feedback/route.ts",
+      "kind": "handler",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "route": "/api/messages/block",
+      "file": "src/app/api/messages/block/route.ts",
+      "kind": "handler",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "route": "/api/messages/report",
+      "file": "src/app/api/messages/report/route.ts",
+      "kind": "handler",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "route": "/api/messages",
+      "file": "src/app/api/messages/route.ts",
+      "kind": "handler",
+      "methods": [
+        "GET",
+        "POST"
+      ]
+    },
+    {
+      "route": "/api/navigation",
+      "file": "src/app/api/navigation/route.ts",
+      "kind": "handler",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "route": "/api/notes/checklist",
+      "file": "src/app/api/notes/checklist/route.ts",
+      "kind": "handler",
+      "methods": [
+        "POST",
+        "DELETE"
+      ]
+    },
+    {
+      "route": "/api/notes/review",
+      "file": "src/app/api/notes/review/route.ts",
+      "kind": "handler",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "route": "/api/notes",
+      "file": "src/app/api/notes/route.ts",
+      "kind": "handler",
+      "methods": [
+        "PUT"
+      ]
+    },
+    {
+      "route": "/api/notifications",
+      "file": "src/app/api/notifications/route.ts",
+      "kind": "handler",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "route": "/api/privacy/download",
+      "file": "src/app/api/privacy/download/route.ts",
+      "kind": "handler",
+      "methods": [
+        "POST",
+        "GET"
+      ]
+    },
+    {
+      "route": "/api/privacy/exports",
+      "file": "src/app/api/privacy/exports/route.ts",
+      "kind": "handler",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "route": "/api/private-activity/applications",
+      "file": "src/app/api/private-activity/applications/route.ts",
+      "kind": "handler",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "route": "/api/product-conditions",
+      "file": "src/app/api/product-conditions/route.ts",
+      "kind": "handler",
+      "methods": [
+        "POST",
+        "GET",
+        "PATCH"
+      ]
+    },
+    {
+      "route": "/api/profile",
+      "file": "src/app/api/profile/route.ts",
+      "kind": "handler",
+      "methods": [
+        "POST",
+        "DELETE"
+      ]
+    },
+    {
+      "route": "/api/promotions",
+      "file": "src/app/api/promotions/route.ts",
+      "kind": "handler",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "route": "/api/proposals",
+      "file": "src/app/api/proposals/route.ts",
+      "kind": "handler",
+      "methods": [
+        "POST",
+        "PATCH"
+      ]
+    },
+    {
+      "route": "/api/read",
+      "file": "src/app/api/read/route.ts",
+      "kind": "handler",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "route": "/api/recommendations",
+      "file": "src/app/api/recommendations/route.ts",
+      "kind": "handler",
+      "methods": [
+        "POST",
+        "GET"
+      ]
+    },
+    {
+      "route": "/api/reports",
+      "file": "src/app/api/reports/route.ts",
+      "kind": "handler",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "route": "/api/reviews/public",
+      "file": "src/app/api/reviews/public/route.ts",
+      "kind": "handler",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "route": "/api/reviews",
+      "file": "src/app/api/reviews/route.ts",
+      "kind": "handler",
+      "methods": [
+        "GET",
+        "POST"
+      ]
+    },
+    {
+      "route": "/api/safety",
+      "file": "src/app/api/safety/route.ts",
+      "kind": "handler",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "route": "/api/saved-searches",
+      "file": "src/app/api/saved-searches/route.ts",
+      "kind": "handler",
+      "methods": [
+        "GET",
+        "POST",
+        "DELETE",
+        "PATCH"
+      ]
+    },
+    {
+      "route": "/api/saved",
+      "file": "src/app/api/saved/route.ts",
+      "kind": "handler",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "route": "/api/teams",
+      "file": "src/app/api/teams/route.ts",
+      "kind": "handler",
+      "methods": [
+        "GET",
+        "POST"
+      ]
+    },
+    {
+      "route": "/api/uploads/[id]",
+      "file": "src/app/api/uploads/[id]/route.ts",
+      "kind": "handler",
+      "methods": [
+        "POST",
+        "DELETE"
+      ]
+    },
+    {
+      "route": "/api/uploads",
+      "file": "src/app/api/uploads/route.ts",
+      "kind": "handler",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "route": "/auth/callback",
+      "file": "src/app/auth/callback/route.ts",
+      "kind": "handler",
+      "methods": [
+        "GET"
+      ]
+    }
+  ]
+}
