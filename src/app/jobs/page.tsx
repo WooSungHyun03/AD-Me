@@ -198,6 +198,7 @@ export default async function CampaignBoard({
                     {jobDeadline(row) && (
                       <p>{jobExpiry(jobDeadline(row)!)} 마감</p>
                     )}
+                    {row.capacity != null && <p>선정 {row.capacity}명</p>}
                     <div className="campaign-gallery-footer">
                       <span>
                         광고 예산

@@ -33,6 +33,19 @@ export default async function RecommendationHistory({
       p_demo: isDemoMode(),
     });
   if (error?.code === "42501") notFound();
+  if (error?.code === "22023")
+    return (
+      <section className="wrap narrow">
+        <h1>추천 조건을 확인해주세요</h1>
+        <p>
+          이전 형식의 캠페인입니다. 광고 플랫폼과 협업 조건을 확인하고 저장한 뒤
+          추천을 이용해주세요.
+        </p>
+        <Link className="button primary" href={`/campaigns/${id}/edit`}>
+          캠페인 조건 확인
+        </Link>
+      </section>
+    );
   const parsed = recommendationPageSchema.safeParse(data);
   if (
     error ||

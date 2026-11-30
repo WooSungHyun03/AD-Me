@@ -18,6 +18,19 @@ const brief = {
   notes: "private",
 };
 describe("campaign copy privacy boundary", () => {
+  it("opens historical YouTube briefs without weakening new campaign validation", () => {
+    const historical = { ...brief, platforms: undefined };
+    expect(
+      copyCampaignBrief({ ownerId: "a", isDemo: false, brief: historical }, "a")
+        .platforms,
+    ).toEqual(["youtube"]);
+    expect(() =>
+      copyCampaignBrief(
+        { ownerId: "a", isDemo: false, brief: { ...brief, platforms: [] } },
+        "a",
+      ),
+    ).toThrow();
+  });
   it("copies the validated matching policy without sharing mutable state", () => {
     const policy = { category: "hard", budget: "hard", unknown: "exclude" };
     const copy = copyCampaignBrief(

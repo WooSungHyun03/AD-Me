@@ -46,9 +46,12 @@ test("brand sets recruiting deadline and capacity; past deadline is refused", as
   const id = page.url().split("/").pop()!;
   await expect(page.getByText("0/2명")).toBeVisible();
 
-  await page.goto("/campaigns");
+  await page.goto("/campaigns?q=" + encodeURIComponent(title));
+  await expect(page).toHaveURL(/\/jobs\?q=/);
   await expect(
-    page.getByRole("link", { name: new RegExp(title) }),
+    page
+      .locator(".campaign-gallery-card")
+      .filter({ has: page.getByRole("heading", { name: title, exact: true }) }),
   ).toContainText("선정 2명");
 
   await page.goto(`/campaigns/${id}/edit`);

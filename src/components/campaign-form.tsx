@@ -331,7 +331,7 @@ export function CampaignForm({
           .filter(
             (platform) =>
               platform === "youtube" ||
-              (id && initial?.platforms.includes(platform)),
+              (id && initial?.platforms?.includes(platform)),
           )
           .map((p) => (
             <label key={p} className="inline">
