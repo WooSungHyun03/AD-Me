@@ -30,6 +30,12 @@ test("eight distinct campaign concepts have complete honest public details and p
     const cards = page.locator(".campaign-gallery-card");
     await expect(cards).toHaveCount(8);
     await expect(page.getByText("기획 예시 · 모집 종료")).toHaveCount(8);
+    await expect(
+      page.getByText("CAMPAIGN DIRECTORY", { exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByText("OPEN FOR COLLABORATION", { exact: true }),
+    ).toHaveCount(0);
     await expect(cards.first()).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
     expect(new Set(await cards.locator("h2").allTextContents()).size).toBe(8);

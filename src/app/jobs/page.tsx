@@ -43,7 +43,7 @@ export default async function CampaignBoard({
       <ExploreTabs active="campaigns" />
       <div className="figma-section-head">
         <div>
-          <p className="figma-eyebrow">OPEN FOR COLLABORATION</p>
+          <p className="figma-eyebrow">CAMPAIGN DIRECTORY</p>
           <h1>나다운 콘텐츠가 빛날 기회</h1>
           <p>상품과 광고 분야, 예산에 맞는 캠페인을 찾아보세요</p>
         </div>
@@ -192,7 +192,8 @@ export default async function CampaignBoard({
                     )}
                     {(row.is_example || row.is_demo) && (
                       <p className="muted">
-                        협업 조건을 살펴보는 기획 예시입니다. 현재 지원을 받지 않습니다.
+                        협업 조건을 살펴보는 기획 예시입니다. 현재 지원을 받지
+                        않습니다.
                       </p>
                     )}
                     {jobDeadline(row) && (

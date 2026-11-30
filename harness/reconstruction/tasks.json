@@ -965,12 +965,14 @@
         "tests/e2e/demo-boundary.spec.ts",
         "tests/e2e/light-surface.spec.ts",
         "tests/e2e/lists.spec.ts",
-        "tests/e2e/reconstruction-campaigns.spec.ts"
+        "tests/e2e/reconstruction-campaigns.spec.ts",
+        "src/app/jobs/page.tsx"
       ],
       "acceptance": [
         "화면 문구와 회귀 검증 기대가 일치",
         "공개 카탈로그 정책을 통과하는 소유자 연결 계정으로 저장 목록 영속성 검증",
-        "회귀를 skip/delete하지 않고 전체 migration/E2E CI 통과"
+        "회귀를 skip/delete하지 않고 전체 migration/E2E CI 통과",
+        "고정 캠페인 상단 문구가 모집 상태와 일치"
       ],
       "status": "IN_PROGRESS",
       "figmaNodes": [],
@@ -978,7 +980,8 @@
       "implementation": [
         "기획 캠페인 상세에 모집이 없음을 명시",
         "기존 UI에 없는 모션 동작 검사를 정적 제품 UI 기준으로 교체",
-        "저장 대시보드 fixture를 owner-linked published YouTube creator로 교체"
+        "저장 대시보드 fixture를 owner-linked published YouTube creator로 교체",
+        "모집 상태와 무관한 \"OPEN FOR COLLABORATION\" 제거"
       ],
       "testCommands": [
         "npm run lint",
