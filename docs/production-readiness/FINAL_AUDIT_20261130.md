@@ -88,7 +88,7 @@
 ## 최신 재검수 결과 — 2026-11-30
 
 - 원격을 다시 fetch한 뒤 `main`과 `origin/main`은 `1d02f5fb47424df6529cfb2657523db8f1e920e8`에서 일치했다. 배포 기록은 Vercel Production `dpl_4Etmnqk2toSa8LHn3FpNyPVqTdrw`, 상태 `READY/PROMOTED`, `be-celeb.org` alias와 Git SHA가 일치한다.
-- GitHub run `46418641096`의 `checks` job은 완료·성공했다(비밀값 스캔, Python/Harness 검증, lint, typecheck, 도메인 경계, 619 unit tests, production build 포함). 같은 run의 `migrations` job은 마지막 확인 시 `tests/ci-db.sh` 실행 중이므로 전체 CI 성공으로 표시하지 않는다. 7건의 이전 브라우저 회귀 원인을 고친 커밋은 `6120444`; 공개 캠페인 디렉터리의 모집 문구 정합성 수정은 `1d02f5f`다.
+- GitHub run `46418641096`의 `checks` job은 완료·성공했다(비밀값 스캔, Python/Harness 검증, lint, typecheck, 도메인 경계, 619 unit tests, production build 포함). 이 run의 `migrations` job은 최신 변경으로 대체되었다. 7건의 이전 브라우저 회귀 원인을 고친 커밋은 `6120444`; 공개 캠페인 디렉터리의 모집 문구 정합성 수정은 `1d02f5f`다.
 - 실제 Chromium 운영 브라우저로 홈을 다시 열어 타이틀, AD Me 원본 로고 로드, 데스크톱 폭 `1280/1280`, 콘솔 이상 유무를 확인하고 캡처했다. 갱신 캡처: [home regression](../../harness/evidence/FINAL_AUDIT_20261130/live/home-regression-latest.png), [campaign desktop](../../harness/evidence/FINAL_AUDIT_20261130/live/campaigns-desktop.png), [campaign mobile](../../harness/evidence/FINAL_AUDIT_20261130/live/campaigns-mobile.png). 기존 전체 홈·상세 캡처는 위의 live evidence 링크에 있다.
 - 공개 URL 스모크에서 `/`, `/creators`, `/brands`, `/jobs`, `/campaigns`, `/pricing`, `/recommendations`, `/login`, `/signup`, `/forgot-password`, `/reset-password`, `/compare`, `/brand/products`, `/lists`, `/matches`, `/notifications`, `/settings`, `/settings/youtube`, `/admin` 및 관련 하위 경로가 HTTP 200을 반환했다. 이 중 보호 페이지 세 개(`/dashboard`, `/admin`, `/campaigns/new`)는 비로그인 Playwright 세션에서 실제 `/login`으로 이동했다. HTTP 200은 인증 이후 기능 검증을 의미하지 않는다.
 - 최신 공개 캠페인 페이지는 8개의 `기획 예시 · 모집 종료`만 보이며 모집 중 캠페인은 없다. 이전의 상단 “OPEN FOR COLLABORATION” 문구를 “CAMPAIGN DIRECTORY”로 고쳐 상태와 모순을 제거했다. 모바일 `/jobs`는 가로 폭 390px 안에 맞고 모든 예시를 종료 상태로 표시한다.
@@ -107,4 +107,5 @@
 - 소스 전수 검색에서 `--lime`/`.lime`이 성공 상태뿐 아니라 저장 아이콘에 재사용되는 것을 발견했다. 저장 표시의 녹색을 라벤더로 변경하고, 성공 배지는 `status-success` 및 `--status-success-bg`로 이름을 분리했다. 성공 상태에 쓰이는 의미 색은 유지했다.
 - 현재 홈에서 사용하지 않는 이전 `art-note`, `steps` 스타일도 제거했다. 단순 문자열 확인 기준으로 이 CSS 클래스 참조는 남아 있지 않다.
 - 코드 변경 후 `npm run lint`, `npm run typecheck`, `npm test`(103 files / 619 tests), `npm run build`가 통과했다. 전체 테스트의 첫 회 실행에서 비밀 스캐너 환경 테스트 1건이 간헐 실패했고, 해당 파일 단독 8 tests 및 전체 재실행 619 tests는 통과했다. 이 테스트 안정성은 최신 CI 결과로 추가 확인한다.
-- 이 CSS/상태 변경은 아직 `origin/main`에 반영되거나 운영 배포 검증되지 않았다. R031을 `IN_PROGRESS`로 두고 push 후 CI와 실제 사이트를 재확인한다.
+- CSS/상태 변경은 `1671c121511d7a6219e52462bff8fc5a19053319`로 `origin/main`에 반영했고, Vercel Production `dpl_AwBPdzFLCoygebq3p6nRvTjPJnYi`가 `READY`로 `be-celeb.org` alias 및 같은 Git SHA를 제공하는 것을 확인했다. 운영 `/jobs`의 최신 모바일 뷰포트 캡처는 [campaign mobile latest](../../harness/evidence/FINAL_AUDIT_20261130/live/campaigns-mobile-latest.png)다. 저장 토글은 로그인한 실제 사용자의 화면에서 확인하지 못했다.
+- 최신 GitHub run `46422487956`은 일반 `checks` job 성공, 격리 DB/migration/E2E job 실행 중이다. 따라서 전체 CI 성공 여부는 아직 미확정이고 R029/R031을 완료로 표시하지 않는다.
