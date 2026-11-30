@@ -229,6 +229,18 @@ button, input, select, textarea { font-family: inherit; }
 .account-security > p { max-width: 48ch; }
 .account-settings-links { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-block: 20px; }
 .account-settings-links a { color: var(--action-text); text-underline-offset: 3px; }
+.account-settings { max-width: 1120px; padding-block: 48px 72px; }
+.account-panel { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: clamp(20px,3vw,32px); margin-block: 24px; scroll-margin-top: 24px; }
+.account-panel > h2:first-child { margin-top: 0; }
+.account-panel .panel { border: 0; padding: 0; box-shadow: none; }
+.account-panel .form-stack { max-width: 720px; }
+.account-avatar { display: flex; gap: 24px; align-items: flex-start; margin-block: 24px 32px; }
+.account-avatar-preview { display: grid; place-items: center; width: 88px; height: 88px; flex: 0 0 88px; border-radius: 50%; overflow: hidden; background: var(--figma-lavender); color: var(--action-text); }
+.account-avatar-preview img { width: 100%; height: 100%; object-fit: cover; }
+.pass-usage { list-style: none; padding: 0; }
+.pass-usage li { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: baseline; border-bottom: 1px solid var(--line); padding-block: 16px; }
+.pass-usage time { color: var(--muted); font-size: 13px; }
+@media(max-width: 600px) { .account-avatar { flex-direction: column; } .account-settings { padding-block: 32px; } }
 @media (max-width: 780px) {
   .figma-matching-layout { grid-template-columns: minmax(0, 1fr); }
   .figma-matching-aside img { display: none; }

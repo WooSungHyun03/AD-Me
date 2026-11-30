@@ -5,7 +5,7 @@ import { imageByteLimit } from "./image-limits";
 export const imageUploadQuery = z
   .strictObject({
     id: z.uuid(),
-    purpose: z.enum(["brand_logo", "message_image"]),
+    purpose: z.enum(["brand_logo", "message_image", "profile_avatar"]),
     proposalId: z.uuid().optional(),
     name: z
       .string()
@@ -26,7 +26,7 @@ export const imageDescriptor = z.strictObject({
 });
 export async function normalizePrivateImage(
   bytes: Uint8Array,
-  purpose: "brand_logo" | "message_image",
+  purpose: "brand_logo" | "message_image" | "profile_avatar",
 ) {
   if (!bytes.length || bytes.length > imageByteLimit)
     throw Error("이미지는 4MB 이하여야 합니다.");
@@ -50,7 +50,7 @@ export async function normalizePrivateImage(
     (metadata.pages ?? 1) > 1
   )
     throw Error("정지 PNG·JPEG·WebP 이미지만 지원합니다.");
-  const maximum = purpose === "brand_logo" ? 512 : 1000;
+  const maximum = purpose === "message_image" ? 1000 : 512;
   const buffer = await image
     .rotate()
     .resize({

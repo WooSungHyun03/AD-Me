@@ -172,7 +172,7 @@ for (const role of ["creator", "brand"] as const)
       await expect(
         page.getByRole("heading", {
           level: 1,
-          name: "나를 보여주는 방식.",
+          name: "내 정보",
           exact: true,
         }),
       ).toBeVisible();

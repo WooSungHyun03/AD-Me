@@ -101,6 +101,11 @@ export const POST = apiRoute("images.upload", async (req) => {
       );
   }
   let messageId: string | undefined;
+  if (q.purpose === "profile_avatar") {
+    const linked = await c.db.rpc("set_account_avatar", { p_file: f.id });
+    if (linked.error)
+      failDatabase(linked.error, "프로필 이미지를 적용하지 못했습니다.");
+  }
   if (q.purpose === "message_image") {
     const sent = await c.db.rpc("image_message_publish", { p_id: f.id });
     if (sent.error)

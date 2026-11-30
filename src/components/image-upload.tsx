@@ -5,7 +5,7 @@ export function ImageUpload({
   proposalId,
   onUploaded,
 }: {
-  purpose: "brand_logo" | "message_image";
+  purpose: "brand_logo" | "message_image" | "profile_avatar";
   proposalId?: string;
   onUploaded?: (id: string) => void;
 }) {
@@ -44,9 +44,11 @@ export function ImageUpload({
       }
       onUploaded?.(data.id);
       setMessage(
-        purpose === "brand_logo"
-          ? "로고를 확인했습니다. 브랜드 정보를 저장하면 적용됩니다."
-          : "이미지 메시지를 보냈습니다.",
+        purpose === "profile_avatar"
+          ? "프로필 이미지를 변경했습니다."
+          : purpose === "brand_logo"
+            ? "로고를 확인했습니다. 브랜드 정보를 저장하면 적용됩니다."
+            : "이미지 메시지를 보냈습니다.",
       );
     } catch {
       setMessage(
@@ -60,7 +62,11 @@ export function ImageUpload({
   return (
     <div className="form-stack">
       <label className="field">
-        {purpose === "brand_logo" ? "브랜드 로고 파일" : "대화 이미지 파일"}
+        {purpose === "profile_avatar"
+          ? "프로필 이미지 파일"
+          : purpose === "brand_logo"
+            ? "브랜드 로고 파일"
+            : "대화 이미지 파일"}
         <input
           type="file"
           accept="image/png,image/jpeg,image/webp"
@@ -84,9 +90,11 @@ export function ImageUpload({
       >
         {pending
           ? "이미지 확인 중…"
-          : purpose === "brand_logo"
-            ? "로고 이미지 업로드"
-            : "이미지 보내기"}
+          : purpose === "profile_avatar"
+            ? "프로필 이미지 변경"
+            : purpose === "brand_logo"
+              ? "로고 이미지 업로드"
+              : "이미지 보내기"}
       </button>
       <p role="status">{message}</p>
     </div>
