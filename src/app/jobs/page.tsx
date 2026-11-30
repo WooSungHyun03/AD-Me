@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
+import { privateActivityAllowed } from "@/lib/private-activity";
 import { ArrowUpRight, ClipboardList } from "lucide-react";
 import { configured, supabase } from "@/lib/supabase";
 import { jobAccepting, jobDeadline, jobExpiry, jobsSchema } from "./model";
@@ -21,6 +23,8 @@ export default async function CampaignBoard({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  if (await privateActivityAllowed())
+    redirect("/dashboard/activity#active-campaigns");
   const input = await searchParams;
   const response = configured()
     ? await (await supabase()).rpc("marketplace_board")

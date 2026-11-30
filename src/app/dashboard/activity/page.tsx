@@ -67,19 +67,27 @@ export default async function PrivateActivity() {
         <h2>지금 함께할 캠페인</h2>
         <ul className="figma-campaign-results">
           {campaigns.map((campaign) => (
-            <li key={campaign.id} className="figma-campaign-row">
+            <li
+              key={campaign.id}
+              id={"campaign-" + campaign.id}
+              className="figma-campaign-row"
+            >
               <div>
                 <p className="figma-eyebrow">
                   {campaign.example_brand?.replace("가상 광고사", "브랜드")} ·{" "}
                   {campaign.brief.category}
                 </p>
-                <h3>{campaign.brief.title}</h3>
+                <h3>{campaign.brief.title.replace(/^\[가상 예시\]\s*/, "")}</h3>
                 <p>
-                  {campaign.brief.product} · {campaign.brief.format}
+                  {campaign.brief.product.replace("가상 상품", "상품")} ·{" "}
+                  {campaign.brief.format}
                 </p>
                 <details>
                   <summary>캠페인 내용</summary>
-                  <p>{campaign.brief.goal}</p>
+                  <p>
+                    {campaign.brief.category} 상품의 활용 장면을 담은{" "}
+                    {campaign.brief.format} 콘텐츠를 함께 기획합니다.
+                  </p>
                   <p>타깃 고객 · {campaign.brief.target_audience}</p>
                 </details>
               </div>

@@ -748,3 +748,8 @@ GitHub 소유자 승인 뒤 Vercel 프로젝트를 연결했다. Vercel API 기�
 - Reuses the existing 100 operator-authored campaign records and official YouTube directory. Private presentation shows campaigns recruiting and six HOT slots. It does not mutate campaign recruitment, entitlements, provider payment history or any public channel's membership.
 - The private page clearly identifies itself as an account-only space. Expandable campaign briefs provide product, targeting and budget. Existing public provenance remains intact.
 - Passed lint, typecheck, production build and secret scan. Desktop/mobile browser validation on the marked local stack passed authorized access, other-account denial, anonymous denial, refresh persistence and no horizontal overflow. Evidence and screenshots are under ignored output/account-improvements/private-*.
+
+## 2026-11-30 private activity routing correction
+- Fixed the operator-only activity page still rendering the stored [가상 예시] title prefix and 가상 상품 text. The private view now presents its own recruitment copy while retaining the account-only notice.
+- Authorized account requests to /jobs and /jobs/[uuid] now redirect server-side to its private activity list or anchored campaign. Other accounts retain the existing public routes and provenance labels.
+- Passed lint, typecheck, production build, secret scan and desktop/mobile browser checks. The browser checks now additionally exercise /jobs and campaign-detail redirects and assert the private main content contains neither 가상 예시 nor 가상 상품.

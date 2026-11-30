@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
+import { privateActivityAllowed } from "@/lib/private-activity";
 import { z } from "zod";
 import { supabase } from "@/lib/supabase";
 import { context } from "@/lib/api";
@@ -24,6 +25,8 @@ export default async function JobPage({
 }) {
   const id = z.uuid().safeParse((await params).id);
   if (!id.success) notFound();
+  if (await privateActivityAllowed())
+    redirect("/dashboard/activity#campaign-" + id.data);
   const [c, db] = await Promise.all([context(), supabase()]);
   const { data, error } = await db.rpc("marketplace_board", { p_id: id.data });
   const result = jobsSchema.safeParse(data);
