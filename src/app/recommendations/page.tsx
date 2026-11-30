@@ -20,7 +20,7 @@ export default function Recommendations() {
         <RecommendationBrief />
         <aside aria-label="추천 기준" className="figma-matching-aside">
           <Image
-            src="/brand/figma/editorial.png"
+            src="/brand/generated/editorial-20261130.webp"
             alt=""
             width={1672}
             height={941}

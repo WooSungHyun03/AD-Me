@@ -11,7 +11,7 @@ export default function Home() {
       <section className="product-hero premium-hero figma-home-hero">
         <div className="figma-hero-image">
           <Image
-            src="/brand/figma/hero.png"
+            src="/brand/generated/hero-20261130.webp"
             alt=""
             width={1672}
             height={941}
@@ -72,7 +72,7 @@ export default function Home() {
           </div>
           <div className="figma-two-columns">
             <Image
-              src="/brand/figma/editorial.png"
+              src="/brand/generated/editorial-20261130.webp"
               alt=""
               width={1672}
               height={941}
@@ -135,7 +135,7 @@ export default function Home() {
       <section className="figma-editorial">
         <div className="figma-width figma-two-columns">
           <Image
-            src="/brand/figma/creator-editorial.png"
+            src="/brand/generated/creator-editorial-20261130.webp"
             alt=""
             width={1672}
             height={941}
