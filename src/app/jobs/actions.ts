@@ -31,7 +31,8 @@ export async function saveProduct(_: string, form: FormData) {
   const { error } = await session.db.from("brand_products").insert(input.data);
   if (error) return message(error);
   revalidatePath("/brand/products");
-  return "상품을 등록했습니다.";
+  revalidatePath("/jobs/new");
+  return "상품을 등록했습니다. 캠페인 작성을 이어가세요.";
 }
 
 export async function saveJob(_: string, form: FormData) {

@@ -1,3 +1,4 @@
+import { jobsSchema } from "@/app/jobs/model";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import {
@@ -22,14 +23,16 @@ export const POST = apiRoute("private-activity.application", async (req) => {
     }),
     "지원 내용을 10~2,000자로 입력해주세요.",
   );
-  const { data: campaign, error: campaignError } = await c.db
-    .from("campaigns")
-    .select("id,is_demo,seed_id")
-    .eq("id", input.campaignId)
-    .maybeSingle();
+  const { data, error: campaignError } = await c.db.rpc("marketplace_board", {
+    p_id: input.campaignId,
+  });
   if (campaignError)
     failDatabase(campaignError, "캠페인을 확인하지 못했습니다.");
-  if (!campaign?.is_demo || !campaign.seed_id?.startsWith("public-example-"))
+  const rows = jobsSchema.safeParse(data);
+  if (
+    !rows.success ||
+    !rows.data.some((row) => row.id === input.campaignId && row.is_example)
+  )
     fail("캠페인을 찾을 수 없습니다.", 404);
   const { error } = await c.db.from("private_campaign_applications").upsert(
     {

@@ -206,21 +206,37 @@ export default async function YoutubeChannel({
               {!creatorId && <span className="badge">AD Me 소유권 미확인</span>}
             </div>
             <h1>{channel.title}</h1>
+            <p>
+              최근 영상 평균 조회수 ·{" "}
+              {channel.average_views == null
+                ? "집계 가능한 공개 영상 없음"
+                : Math.floor(channel.average_views).toLocaleString("ko-KR") +
+                  "회"}{" "}
+              <small>공개 영상 {channel.view_sample_size ?? 0}개 기준</small>
+            </p>
             {metadata?.handle && (
               <p className="youtube-handle">{metadata.handle}</p>
             )}
             {!!topics.length && (
               <ul className="figma-channel-topics tags">
                 {topics.slice(0, 5).map((topic) => (
-                  <li className="badge" key={topic}>{topic}</li>
+                  <li className="badge" key={topic}>
+                    {topic}
+                  </li>
                 ))}
               </ul>
             )}
           </div>
         </div>
         <dl className="figma-profile-key-stats" aria-label="채널 공개 지표">
-          <div><dt>구독자</dt><dd>{youtubeCount(channel.subscriber_count)}</dd></div>
-          <div><dt>채널 누적 조회수</dt><dd>{youtubeMetric(metadata?.views, "회")}</dd></div>
+          <div>
+            <dt>구독자</dt>
+            <dd>{youtubeCount(channel.subscriber_count)}</dd>
+          </div>
+          <div>
+            <dt>채널 누적 조회수</dt>
+            <dd>{youtubeMetric(metadata?.views, "회")}</dd>
+          </div>
         </dl>
         <div className="youtube-actions">
           {creatorId && (

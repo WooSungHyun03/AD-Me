@@ -8,7 +8,9 @@ Deno.serve(async(req:Request)=>{
  const admin=createClient(url,Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
  const auth=req.headers.get('Authorization');if(!auth?.startsWith('Bearer '))return json({error:'로그인이 필요합니다.'},401);
  const {data:{user},error:authError}=await admin.auth.getUser(auth.slice(7));if(authError||!user)return json({error:'로그인이 필요합니다.'},401);
- const privateBuyer=user.id===Deno.env.get('ADME_ACTIVITY_ACCOUNT_ID');
+ const actorClient=createClient(url,Deno.env.get('SUPABASE_ANON_KEY')!,{global:{headers:{Authorization:auth}}});
+ const {data:privateAccess,error:privateAccessError}=await actorClient.rpc('private_test_checkout_available');
+ const privateBuyer=!privateAccessError&&privateAccess===true;
  if(!privateBuyer&&!allowsTestPayment(Deno.env.get('ADME_SERVICE_MODE'),Deno.env.get('ADME_FEATURE_TEST_BILLING')))return json({error:'현재 환경에서 TEST 결제를 제공하지 않습니다.'},404);
  const {data:billingEnabled,error:billingError}=await admin.rpc('test_billing_available');
  if(!privateBuyer&&(billingError||billingEnabled!==true))return json({error:'현재 DB에서 TEST 결제를 제공하지 않습니다.'},404);

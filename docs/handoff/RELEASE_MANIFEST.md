@@ -270,3 +270,9 @@ These rows complete the source inventory; they do not assert any hosted applicat
 | `20261130103000` | switch | `20261130103000_operator_campaign_showcase.sql` | Restores operator-authored, labeled closed examples after the operator requested arbitrary campaign content. Application gates and account provenance remain enforced. |
 
 | `20261130104000` | expand | `20261130104000_private_campaign_applications.sql` | Owner-isolated application records and narrowly allowlisted TEST checkout access. Production buyer enrollment is an explicit operator configuration. Public billing remains disabled. |
+
+| `20261130105000` | expand | `20261130105000_shared_activity_and_channel_metrics.sql` | Restores column-scoped channel-save insert rights, enrolls confirmed internal accounts for TEST checkout, and exposes recent-video averages after operator-confirmed provider approval. Preserves raw data and global paid gate. |
+
+| `20261130106000` | switch | `20261130106000_daily_youtube_refresh_batches.sql` | Enqueues daily KST directory refreshes in bounded 25-channel checkpoint batches, keeps per-day deduplication and existing quotas/retries, and prevents fresh-cache shortcuts from skipping daily refresh candidates. |
+
+| `20261130107000` | switch | `20261130107000_internal_application_eligibility.sql` | Uses a narrow definer eligibility check so internal example applications work even when public campaign RLS excludes synthetic rows. Ownership restrictions remain enforced. |

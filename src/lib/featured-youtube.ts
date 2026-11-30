@@ -51,6 +51,8 @@ export const featuredChannelSchema = z.object({
   title: z.string(),
   subscriber_count: z.number().nullable(),
   fetched_at: timestamp,
+  average_views: z.number().nonnegative().nullable().optional(),
+  view_sample_size: z.number().int().min(0).max(20).optional(),
   metadata: metadata.optional(),
   videos: z.array(video),
 });

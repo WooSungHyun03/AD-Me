@@ -1,3 +1,5 @@
+import Image from "next/image";
+import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { privateActivityAllowed } from "@/lib/private-activity";
@@ -30,19 +32,21 @@ export default async function PrivateActivity() {
       </section>
     );
   }
-  const campaigns = parsed.data.filter((item) => item.is_example);
+  const campaigns = parsed.data;
   const brands = new Set(campaigns.map((item) => item.example_brand));
   return (
     <section className="wrap private-activity">
       <p className="figma-eyebrow">MY WORKSPACE</p>
       <h1>협업이 이어지는 공간.</h1>
       <p>
-        내 계정 전용 · 이 화면의 모집 상태와 HOT 구성은 내 계정에만 적용됩니다.
+        로그인한 사용자를 위한 활동 공간입니다. 지원 내역은 본인만 확인할 수
+        있습니다.
       </p>
       <nav className="account-settings-links" aria-label="활동 메뉴">
         <a href="#active-campaigns">모집 중 캠페인</a>
         <a href="#active-hot">HOT 크리에이터</a>
-        <Link href="/pricing">요금제·TEST 결제</Link>
+        <Link href="/pricing">요금제</Link>
+        <Link href="/jobs/new">캠페인 만들기</Link>
         <Link href="/dashboard">워크스페이스</Link>
       </nav>
       <dl className="activity-summary">
@@ -60,52 +64,79 @@ export default async function PrivateActivity() {
         </div>
       </dl>
       <section id="active-hot">
-        <h2>HOT 크리에이터</h2>
+        <h2>HOT 크리에이터 미리보기</h2>
         <p className="figma-eyebrow">HOT 활성 · 스폰서</p>
         <YoutubeChannelCards channels={directory.items.slice(0, 6)} />
       </section>
       <section id="active-campaigns">
         <h2>지금 함께할 캠페인</h2>
-        <ul className="figma-campaign-results">
-          {campaigns.map((campaign) => (
-            <li
-              key={campaign.id}
-              id={"campaign-" + campaign.id}
-              className="figma-campaign-row"
-            >
-              <div>
-                <p className="figma-eyebrow">
-                  {campaign.example_brand?.replace("가상 광고사", "브랜드")} ·{" "}
-                  {campaign.brief.category}
+        <ul className="campaign-gallery">
+          {campaigns.map((campaign, index) => (
+            <li key={campaign.id} className="campaign-gallery-card">
+              <Link
+                className="campaign-gallery-image"
+                aria-label={
+                  campaign.brief.title.replace(/^\[가상 예시\]\s*/, "") +
+                  " 상세 보기"
+                }
+                href={
+                  campaign.is_example
+                    ? "/dashboard/activity/" + campaign.id
+                    : "/jobs/" + campaign.id
+                }
+              >
+                <Image
+                  src={
+                    index % 2
+                      ? "/brand/figma/editorial.png"
+                      : "/brand/figma/creator-editorial.png"
+                  }
+                  alt=""
+                  width={640}
+                  height={400}
+                />
+                <span className="campaign-status">
+                  {campaign.is_example || campaign.status === "published"
+                    ? "모집 중"
+                    : campaign.status === "draft"
+                      ? "작성 중"
+                      : "모집 종료"}
+                </span>
+              </Link>
+              <div className="campaign-gallery-content">
+                <p className="campaign-category">
+                  {campaign.brief.category} · {campaign.brief.format}
                 </p>
-                <h3>{campaign.brief.title.replace(/^\[가상 예시\]\s*/, "")}</h3>
-                <p>
-                  {campaign.brief.product.replace("가상 상품", "상품")} ·{" "}
-                  {campaign.brief.format}
-                </p>
-                <details>
-                  <summary>캠페인 내용</summary>
-                  <p>
-                    {campaign.brief.category} 상품의 활용 장면을 담은{" "}
-                    {campaign.brief.format} 콘텐츠를 함께 기획합니다.
-                  </p>
-                  <p>타깃 고객 · {campaign.brief.target_audience}</p>
-                </details>
-              </div>
-              <div>
-                <span className="tag">모집 중</span>
-                <Link
-                  className="button primary"
-                  href={"/dashboard/activity/" + campaign.id}
-                >
-                  상세 보기·지원
-                </Link>
-                <strong>
-                  {new Intl.NumberFormat("ko-KR").format(
-                    campaign.brief.budget_krw,
-                  )}
-                  원
-                </strong>
+                <h3>
+                  <Link
+                    href={
+                      campaign.is_example
+                        ? "/dashboard/activity/" + campaign.id
+                        : "/jobs/" + campaign.id
+                    }
+                  >
+                    {campaign.brief.title.replace(/^\[가상 예시\]\s*/, "")}
+                  </Link>
+                </h3>
+                <p>{campaign.brief.product.replace("가상 상품", "상품")}</p>
+                <div className="campaign-gallery-footer">
+                  <span>
+                    광고 예산
+                    <strong>
+                      {campaign.brief.budget_krw.toLocaleString("ko-KR")}원
+                    </strong>
+                  </span>
+                  <Link
+                    className="button outline"
+                    href={
+                      campaign.is_example
+                        ? "/dashboard/activity/" + campaign.id
+                        : "/jobs/" + campaign.id
+                    }
+                  >
+                    상세 보기 <ArrowUpRight size={16} aria-hidden="true" />
+                  </Link>
+                </div>
               </div>
             </li>
           ))}

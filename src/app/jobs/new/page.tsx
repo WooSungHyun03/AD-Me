@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { context } from "@/lib/api";
-import { JobDraftForm } from "../forms";
+import { JobDraftForm, ProductForm } from "../forms";
 
 export default async function NewJob() {
   const c = await context();
@@ -22,16 +22,20 @@ export default async function NewJob() {
       <Link href="/jobs">캠페인 목록</Link>
       <p className="figma-eyebrow">CREATE A CAMPAIGN</p>
       <h1 className="page-title">좋은 협업의 시작, 명확한 제안.</h1>
-      <p>초안 저장은 무료입니다. 공개할 때 게시권 1장이 필요합니다.</p>
+      <p>
+        광고할 상품을 선택하고 캠페인 조건을 작성해주세요. 초안은 결제 없이
+        저장할 수 있습니다.
+      </p>
       {error ? (
         <p role="alert">상품 목록을 불러오지 못했습니다.</p>
       ) : data.length ? (
         <JobDraftForm products={data} />
       ) : (
-        <p>
-          캠페인에 연결할{" "}
-          <Link href="/brand/products">광고 상품을 먼저 등록</Link>해주세요.
-        </p>
+        <section className="panel">
+          <h2>먼저 광고할 상품을 등록해주세요</h2>
+          <p>이름과 설명을 저장하면 캠페인 작성을 이어갈 수 있습니다.</p>
+          <ProductForm />
+        </section>
       )}
     </section>
   );

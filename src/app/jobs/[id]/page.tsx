@@ -25,8 +25,6 @@ export default async function JobPage({
 }) {
   const id = z.uuid().safeParse((await params).id);
   if (!id.success) notFound();
-  if (await privateActivityAllowed())
-    redirect("/dashboard/activity/" + id.data);
   const [c, db] = await Promise.all([context(), supabase()]);
   const { data, error } = await db.rpc("marketplace_board", { p_id: id.data });
   const result = jobsSchema.safeParse(data);
@@ -38,6 +36,8 @@ export default async function JobPage({
     );
   const row = result.data[0];
   if (!row) notFound();
+  if (row.is_example && (await privateActivityAllowed()))
+    redirect("/dashboard/activity/" + id.data);
   const b = row.brief;
   const open = jobAccepting(row);
   const deadline = jobDeadline(row);

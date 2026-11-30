@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { privateActivityAllowed } from "@/lib/private-activity";
@@ -176,39 +177,64 @@ export default async function CampaignBoard({
               )}
             </div>
           ) : (
-            <ul className="figma-campaign-results">
+            <ul className="campaign-gallery">
               {active
                 .slice((page - 1) * pageSize, page * pageSize)
-                .map((row) => (
-                  <li key={row.id} className="figma-campaign-row">
-                    <div>
-                      <p className="figma-eyebrow">
+                .map((row, index) => (
+                  <li key={row.id} className="campaign-gallery-card">
+                    <Link
+                      className="campaign-gallery-image"
+                      href={"/jobs/" + row.id}
+                      aria-label={row.brief.title + " 상세 보기"}
+                    >
+                      <Image
+                        src={
+                          index % 2
+                            ? "/brand/figma/editorial.png"
+                            : "/brand/figma/creator-editorial.png"
+                        }
+                        alt=""
+                        width={640}
+                        height={400}
+                      />
+                      <span className="campaign-status">
                         {row.is_example
-                          ? `가상 예시 · ${row.example_brand ?? "광고사"}`
-                          : row.brief.product}{" "}
-                        · {row.brief.category}
+                          ? "운영자 제작 예시"
+                          : jobAccepting(row)
+                            ? "모집 중"
+                            : row.status === "draft"
+                              ? "작성 중"
+                              : "모집 종료"}
+                      </span>
+                    </Link>
+                    <div className="campaign-gallery-content">
+                      <p className="campaign-category">
+                        {row.brief.category} · {row.brief.format}
                       </p>
-                      <h2>{row.brief.title}</h2>
+                      <h2>
+                        <Link href={"/jobs/" + row.id}>{row.brief.title}</Link>
+                      </h2>
                       <p>
-                        {row.brief.format}
-                        {row.owned &&
-                          row.status !== "published" &&
-                          (row.status === "draft" ? " · 내 초안" : " · 마감")}
+                        {row.is_example ? row.example_brand : row.brief.product}
                       </p>
-                    </div>
-                    <div>
-                      <strong>{currency.format(row.brief.budget_krw)}원</strong>
                       {jobDeadline(row) && (
                         <p>{jobExpiry(jobDeadline(row)!)} 마감</p>
                       )}
-                      <Link
-                        className="button outline"
-                        href={"/jobs/" + row.id}
-                        aria-label={row.brief.title + " 상세 보기"}
-                      >
-                        캠페인 상세 보기{" "}
-                        <ArrowUpRight size={16} aria-hidden="true" />
-                      </Link>
+                      <div className="campaign-gallery-footer">
+                        <span>
+                          광고 예산
+                          <strong>
+                            {currency.format(row.brief.budget_krw)}원
+                          </strong>
+                        </span>
+                        <Link
+                          className="button outline"
+                          href={"/jobs/" + row.id}
+                        >
+                          상세 보기{" "}
+                          <ArrowUpRight size={16} aria-hidden="true" />
+                        </Link>
+                      </div>
                     </div>
                   </li>
                 ))}

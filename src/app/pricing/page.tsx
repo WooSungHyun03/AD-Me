@@ -15,6 +15,8 @@ export default async function Pricing() {
   const demo =
     getConfig().serviceMode === "test_demo" || (await privateActivityAllowed());
   const test = demo ? await getTestProducts() : null;
-  const catalog = demo ? [] : await getPublicPrices().catch(() => []);
+  const catalog = test?.products.length
+    ? []
+    : await getPublicPrices().catch(() => []);
   return <PricingPlans test={test} catalog={catalog} />;
 }

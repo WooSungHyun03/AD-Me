@@ -1,6 +1,10 @@
 import Link from "next/link";
 import { ArrowUpRight, CalendarDays, UsersRound } from "lucide-react";
-import { youtubeCount, type FeaturedChannel } from "@/lib/featured-youtube";
+import {
+  youtubeCount,
+  youtubeMetric,
+  type FeaturedChannel,
+} from "@/lib/featured-youtube";
 import { YoutubeImage } from "./youtube-image";
 
 const updatedDate = new Intl.DateTimeFormat("ko-KR", {
@@ -38,6 +42,11 @@ export function YoutubeChannelCards({
                 <UsersRound size={14} aria-hidden="true" /> 구독자
               </span>
               <strong>{youtubeCount(channel.subscriber_count)}</strong>
+            </div>
+            <div>
+              <span>최근 영상 평균 조회수</span>
+              <strong>{youtubeMetric(channel.average_views, "회")}</strong>
+              <small>공개 영상 {channel.view_sample_size ?? 0}개 기준</small>
             </div>
             <div>
               <span>
