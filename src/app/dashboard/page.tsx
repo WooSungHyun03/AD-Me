@@ -5,7 +5,10 @@ import { currentUser, supabase } from "@/lib/supabase";
 import { privateActivityAllowed } from "@/lib/private-activity";
 import { readSavedYoutube } from "@/lib/saved-youtube";
 import { readMySavedCreatorCatalog } from "@/lib/creator-catalog-read";
-import { SavedYoutubeCard, SavedProfileCard } from "@/components/saved-creators";
+import {
+  SavedYoutubeCard,
+  SavedProfileCard,
+} from "@/components/saved-creators";
 import { DealControls, ReadButton } from "@/components/deal-controls";
 import { Conversation } from "@/components/conversation";
 import { loadNotifications } from "@/lib/notifications";
@@ -15,6 +18,7 @@ import { isDemoMode } from "@/lib/mode";
 import { teamPageSchema } from "@/lib/teams";
 import { CancelOrder } from "@/components/cancel-order";
 import { onboardingSteps } from "@/lib/onboarding";
+import { productName, passBalance } from "@/lib/billing";
 import { BlockButton, RestrictionAppeal } from "@/components/safety";
 import {
   inStage,
@@ -25,10 +29,22 @@ import {
 } from "@/lib/pipeline";
 // D068: TEST order states in Korean; only paid TEST orders offer the guarded cancel.
 const ORDER_STATUS: Record<string, string> = {
-  pending: "TEST 결제 대기",
-  paid: "TEST 결제 완료",
-  failed: "TEST 결제 실패",
-  cancelled: "TEST 취소·회수됨",
+  pending: "결제 대기",
+  paid: "결제 완료",
+  failed: "결제 실패",
+  cancelled: "취소 완료",
+};
+const CAMPAIGN_STATUS: Record<string, string> = {
+  draft: "작성 중",
+  published: "공개 중",
+  closed: "모집 종료",
+};
+const USAGE_STATUS: Record<string, string> = {
+  grant: "지급",
+  reserve: "이용 예약",
+  consume: "이용 완료",
+  release: "예약 반환",
+  revoke: "회수",
 };
 export default async function Dashboard({
   searchParams,
@@ -50,6 +66,7 @@ export default async function Dashboard({
     savedLists,
     savedChannels,
     savedProfiles,
+    { data: usage, error: usageError },
   ] = await Promise.all([
     db.from("profiles").select("*").eq("id", user.id).single(),
     db
@@ -77,6 +94,12 @@ export default async function Dashboard({
     readSavedLists(db),
     readSavedYoutube(db),
     readMySavedCreatorCatalog(db).catch(() => null),
+    db
+      .from("credit_ledger")
+      .select("id,kind,delta,balance,created_at,entitlements(sku)")
+      .eq("owner_id", user.id)
+      .order("created_at", { ascending: false })
+      .limit(50),
   ]);
   // D071: campaigns teammates linked to a shared team (team_page filters to current teams; own rows are above).
   const teamCampaigns =
@@ -208,8 +231,8 @@ export default async function Dashboard({
           </span>
           <h1 className="page-title">
             {creator
-              ? `${profile?.name ?? "크리에이터"}님다운 이야기, 더 넓은 기회로.`
-              : `${profile?.name ?? "브랜드"}님, 다음 협업이 기다리고 있어요.`}
+              ? `${profile?.name ?? "크리에이터"}님다운 이야기, 더 넓은 기회로`
+              : `${profile?.name ?? "브랜드"}님, 다음 협업이 기다리고 있어요`}
           </h1>
         </div>
         <div className="inline">
@@ -303,7 +326,7 @@ export default async function Dashboard({
       <div className="section-heading" id="workspace-campaigns">
         <h2>내 캠페인</h2>
         {profile?.role === "brand" && (
-          <Link href="/jobs/new" className="button primary">
+          <Link href="/campaigns/new" className="button primary">
             캠페인 만들기 ↗
           </Link>
         )}
@@ -320,7 +343,8 @@ export default async function Dashboard({
             <div>
               <h3>{c.brief.title}</h3>
               <p>
-                {c.brief.category} · {c.status}
+                {c.brief.category} ·{" "}
+                {CAMPAIGN_STATUS[c.status] ?? "상태 확인 중"}
               </p>
             </div>
             <span>{Number(c.brief.budget_krw).toLocaleString()}원</span>
@@ -502,7 +526,9 @@ export default async function Dashboard({
       </h2>
       <div className="section-heading saved-creator-heading">
         <p className="muted">관심 있는 채널과 크리에이터를 모아 비교해보세요</p>
-        <a href="/api/export" className="button outline small">후보 CSV 내보내기</a>
+        <a href="/api/export" className="button outline small">
+          후보 CSV 내보내기
+        </a>
       </div>
       <div className="saved-creator-grid" data-testid="saved-creators">
         {(!savedLists || !savedProfiles) && (
@@ -511,13 +537,41 @@ export default async function Dashboard({
         {!savedChannels ? (
           <p role="alert">저장한 YouTube 채널을 불러오지 못했습니다.</p>
         ) : null}
-        {savedChannels?.map(({channel_id,channel}) => <SavedYoutubeCard key={channel_id} id={channel_id} channel={channel}/>)}
-        {savedList && savedProfiles?.map(row => <SavedProfileCard key={row.creator_id} id={row.creator_id} creator={row.creator} listId={savedList.id}/>)}
-        {savedChannels && savedProfiles && !savedChannels.length && !savedProfiles.length && <div className="saved-creator-empty"><p>아직 저장한 크리에이터가 없습니다</p><Link className="button primary" href="/creators">크리에이터 탐색하기</Link></div>}
+        {savedChannels?.map(({ channel_id, channel }) => (
+          <SavedYoutubeCard
+            key={channel_id}
+            id={channel_id}
+            channel={channel}
+          />
+        ))}
+        {savedList &&
+          savedProfiles?.map((row) => (
+            <SavedProfileCard
+              key={row.creator_id}
+              id={row.creator_id}
+              creator={row.creator}
+              listId={savedList.id}
+            />
+          ))}
+        {savedChannels &&
+          savedProfiles &&
+          !savedChannels.length &&
+          !savedProfiles.length && (
+            <div className="saved-creator-empty">
+              <p>아직 저장한 크리에이터가 없습니다</p>
+              <Link className="button primary" href="/creators">
+                크리에이터 탐색하기
+              </Link>
+            </div>
+          )}
       </div>
       {(isDemoMode() || showPrivateActivity) && (
         <>
           <h2 style={{ marginTop: 45 }}>이용권·결제 내역</h2>
+          <p className="notice">
+            시연 결제 기록입니다. Toss TEST 환경에서 처리되며 실제 요금은
+            청구되지 않습니다.
+          </p>
           {!!impressions?.length && (
             <div
               className="panel"
@@ -551,11 +605,11 @@ export default async function Dashboard({
           )}
           {entitlements?.map((e) => (
             <p className="notice" key={e.id}>
-              {e.sku} ·{" "}
+              {productName(e.sku)} · {passBalance(e.sku, e.credits)} ·{" "}
               {new Date(e.expires_at).toLocaleDateString("ko-KR", {
                 timeZone: "Asia/Seoul",
               })}{" "}
-              만료 · 잔여 크레딧 {e.credits}
+              만료
             </p>
           ))}
           <div className="table-scroll">
@@ -563,7 +617,7 @@ export default async function Dashboard({
               <thead>
                 <tr>
                   <th>상품</th>
-                  <th>TEST 금액</th>
+                  <th>금액</th>
                   <th>상태</th>
                   <th>주문일</th>
                   <th>취소</th>
@@ -572,9 +626,9 @@ export default async function Dashboard({
               <tbody>
                 {orders?.map((o) => (
                   <tr key={o.id}>
-                    <td>{o.sku}</td>
+                    <td>{productName(o.sku)}</td>
                     <td>{o.amount.toLocaleString()}원</td>
-                    <td>{ORDER_STATUS[o.status] ?? o.status}</td>
+                    <td>{ORDER_STATUS[o.status] ?? "상태 확인 중"}</td>
                     <td>
                       {new Date(o.created_at).toLocaleDateString("ko-KR", {
                         timeZone: "Asia/Seoul",
@@ -589,6 +643,35 @@ export default async function Dashboard({
             </table>
             {!orders?.length && <p className="empty">결제 내역이 없습니다.</p>}
           </div>
+          <h3>최근 이용 내역</h3>
+          {usageError ? (
+            <p role="alert">이용 내역을 불러오지 못했습니다.</p>
+          ) : usage?.length ? (
+            <ul className="pass-usage">
+              {usage.map((row) => {
+                const item = row.entitlements as unknown as {
+                  sku: string;
+                } | null;
+                return (
+                  <li key={row.id}>
+                    <strong>{productName(item?.sku ?? "")}</strong>
+                    <span>
+                      {USAGE_STATUS[row.kind] ?? "이용권 변경"} ·{" "}
+                      {row.delta > 0 ? "+" : ""}
+                      {row.delta} · 잔여 {row.balance}
+                    </span>
+                    <time dateTime={row.created_at}>
+                      {new Date(row.created_at).toLocaleString("ko-KR", {
+                        timeZone: "Asia/Seoul",
+                      })}
+                    </time>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <p className="muted">아직 이용 내역이 없습니다</p>
+          )}
         </>
       )}
     </section>

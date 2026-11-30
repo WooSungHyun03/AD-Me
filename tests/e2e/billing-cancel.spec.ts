@@ -71,8 +71,8 @@ test("TEST cancel is offered on paid orders and fails safely without provider ke
     await page.getByLabel("비밀번호", { exact: true }).fill(password);
     await page.getByRole("button", { name: "로그인", exact: true }).click();
     await expect(page).toHaveURL(/dashboard/);
-    const row = page.getByRole("row").filter({ hasText: "brand_pro" });
-    await expect(row).toContainText("TEST 결제 완료");
+    const row = page.getByRole("row").filter({ hasText: "브랜드 Pro" });
+    await expect(row).toContainText("결제 완료");
     const bad = await page.request.post("/api/billing/cancel", {
       data: { orderId: order, paymentKey: "x", reason: "a" },
     });

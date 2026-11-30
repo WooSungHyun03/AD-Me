@@ -94,7 +94,7 @@ test("admin manual grant needs a reason; member sees it; revoke removes it", asy
     const ctx = await browser.newContext();
     const mp = await ctx.newPage();
     await login(mp, acc);
-    await expect(mp.getByText(/ai_credits .*잔여 크레딧 7/)).toBeVisible();
+    await expect(mp.getByText(/AI 분석 크레딧 .*분석 7크레딧 남음/)).toBeVisible();
     // A member cannot grant themselves anything.
     expect(
       (
@@ -117,7 +117,7 @@ test("admin manual grant needs a reason; member sees it; revoke removes it", asy
     await expect(row).toContainText("회수됨");
     await expect(row).toContainText("크레딧 0");
     await mp.reload();
-    await expect(mp.getByText(/ai_credits .*잔여 크레딧/)).toHaveCount(0);
+    await expect(mp.getByText(/AI 분석 크레딧 .*크레딧 남음/)).toHaveCount(0);
     await ctx.close();
   } finally {
     sql(`delete from entitlements where owner_id = '${uid}'`);
