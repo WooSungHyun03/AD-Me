@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { FigmaNavigation } from "@/components/figma-navigation";
+import "@fontsource-variable/noto-sans-kr";
 import "./globals.css";
 import "./marketplace-theme.css";
 import "./figma-theme.css";

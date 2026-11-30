@@ -11,6 +11,9 @@ export default function Licenses() {
         <a href="/legal/third-party-notices.txt">소프트웨어 고지 전체 보기</a>
       </p>
       <p>
+        <a href="/legal/noto-sans-kr-OFL.txt">Noto Sans KR 글꼴 라이선스</a>
+      </p>
+      <p>
         <a href="/legal/third-party-supplement-20261122.txt">
           배포물의 보완 고지·구성요소 자료 보기
         </a>

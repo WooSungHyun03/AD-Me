@@ -1,7 +1,7 @@
 "use server";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { configured, supabase } from "@/lib/supabase";
+import { configured, currentUser, supabase } from "@/lib/supabase";
 import { getConfig } from "@/lib/config";
 import { reserveRequestBudget } from "@/lib/request-budget";
 import {
@@ -17,6 +17,7 @@ import {
   signupEmailAcknowledgement,
 } from "@/lib/auth-links";
 import { hasRecentSessionSignIn } from "@/lib/session-reauth";
+import { verifyDeletionPassword } from "@/lib/deletion-reauth";
 export async function authAction(_: unknown, form: FormData) {
   if (!configured())
     return {
@@ -113,6 +114,56 @@ export async function logout() {
 }
 
 type FormState = { error?: string; message?: string } | null;
+export async function changePassword(
+  _: FormState,
+  form: FormData,
+): Promise<FormState> {
+  const parsed = z
+    .object({
+      currentPassword: z.string().min(1).max(128),
+      newPassword: z.string().min(10).max(128),
+      confirmation: z.string().max(128),
+      code: z.union([z.literal(""), z.string().regex(/^\d{6}$/)]),
+    })
+    .safeParse(Object.fromEntries(form));
+  if (!parsed.success)
+    return { error: "현재 비밀번호와 10자 이상의 새 비밀번호를 입력해주세요." };
+  const { currentPassword, newPassword, confirmation, code } = parsed.data;
+  if (newPassword !== confirmation)
+    return { error: "새 비밀번호가 서로 다릅니다." };
+  if (newPassword === currentPassword)
+    return { error: "현재 비밀번호와 다른 비밀번호를 입력해주세요." };
+  const user = await currentUser();
+  if (!user?.email) return { error: "다시 로그인해주세요." };
+  const budget = await reserveRequestBudget("login", user.email);
+  if (budget) return { error: budget };
+
+  let proof: Awaited<ReturnType<typeof verifyDeletionPassword>>;
+  try {
+    proof = await verifyDeletionPassword(
+      user.id,
+      user.email,
+      currentPassword,
+      code || undefined,
+    );
+  } catch {
+    return { error: "현재 비밀번호와 등록된 인증 앱 코드를 확인해주세요." };
+  }
+  const { error } = await proof.client.auth.updateUser({
+    password: newPassword,
+  });
+  if (error) {
+    await proof.client.auth.signOut({ scope: "local" });
+    return {
+      error:
+        "비밀번호를 변경하지 못했습니다. 다른 비밀번호로 다시 시도해주세요.",
+    };
+  }
+  await proof.client.auth.signOut({ scope: "global" });
+  await (await supabase()).auth.signOut({ scope: "local" });
+  redirect("/login?password=changed");
+}
+
 export async function changeEmail(
   _: FormState,
   form: FormData,

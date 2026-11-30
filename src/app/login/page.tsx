@@ -4,9 +4,14 @@ import { FigmaAuthShell } from "@/components/figma-auth-shell";
 export default async function Login({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string; next?: string; reauth?: string }>;
+  searchParams: Promise<{
+    error?: string;
+    next?: string;
+    reauth?: string;
+    password?: string;
+  }>;
 }) {
-  const { error, next, reauth } = await searchParams;
+  const { error, next, reauth, password } = await searchParams;
   return (
     <FigmaAuthShell>
       <h1>반가워요, 다시 함께해요.</h1>
@@ -17,6 +22,11 @@ export default async function Login({
         </p>
       )}
       {reauth && <p role="status">보안을 위해 비밀번호를 다시 확인해주세요.</p>}
+      {password === "changed" && (
+        <p role="status">
+          비밀번호를 변경했습니다. 새 비밀번호로 로그인해주세요.
+        </p>
+      )}
       {error === "logout" && (
         <p role="alert" className="error">
           로그아웃을 완료하지 못했습니다. 연결을 확인하고 워크스페이스에서 다시

@@ -6,7 +6,7 @@ import { ProfileForm } from "@/components/profile-form";
 import { BrandAccountForm } from "@/components/brand-account-form";
 import { ConsentSettings } from "@/components/consent-settings";
 import { AccountDeletionForm } from "@/components/account-deletion-form";
-import { EmailForm } from "@/components/account-auth-forms";
+import { EmailForm, PasswordForm } from "@/components/account-auth-forms";
 import { PrivacyExport } from "@/components/privacy-panel";
 import { getConfig } from "@/lib/config";
 import { PortfolioFiles } from "@/components/portfolio-files";
@@ -67,6 +67,10 @@ export default async function Settings() {
       <p>
         {profile?.name} · {profile?.role} · {user.email}
       </p>
+      <nav className="account-settings-links" aria-label="계정 보안 바로가기">
+        <a href="#account-security">비밀번호 변경</a>
+        <a href="#account-deletion">회원탈퇴</a>
+      </nav>
       <AccountForm
         name={profile?.name ?? ""}
         optOut={profile?.analytics_opt_out ?? false}
@@ -130,6 +134,21 @@ export default async function Settings() {
         purposes={PURPOSES}
       />
       <ConsentSettings />
+      <section
+        className="panel account-security"
+        aria-labelledby="account-security"
+      >
+        <h2 id="account-security">비밀번호 변경</h2>
+        <p>
+          새 비밀번호는 10자 이상이어야 합니다. 변경을 마치면 다시
+          로그인해주세요.
+        </p>
+        <PasswordForm
+          needsCode={Boolean(
+            user.factors?.some((factor) => factor.status === "verified"),
+          )}
+        />
+      </section>
       <h2>이메일 변경</h2>
       <p>
         확인 메일의 안내를 완료하기 전까지 기존 이메일로 로그인할 수 있습니다.

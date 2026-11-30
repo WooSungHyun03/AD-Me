@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowUpRight, ClipboardList } from "lucide-react";
 import { configured, supabase } from "@/lib/supabase";
+import { isDemoMode } from "@/lib/mode";
 import { jobAccepting, jobDeadline, jobExpiry, jobsSchema } from "./model";
 
 export const metadata = { title: "캠페인", alternates: { canonical: "/jobs" } };
@@ -26,7 +27,10 @@ export default async function CampaignBoard({
     ? await (await supabase()).rpc("marketplace_board")
     : null;
   const parsed = jobsSchema.safeParse(response?.data ?? []);
-  const rows = parsed.success ? parsed.data : [];
+  const demo = isDemoMode();
+  const rows = parsed.success
+    ? parsed.data.filter((row) => demo || !row.is_example)
+    : [];
   const categories = [...new Set(rows.map(({ brief }) => brief.category))].sort(
     (a, b) => a.localeCompare(b, "ko"),
   );
@@ -35,12 +39,17 @@ export default async function CampaignBoard({
       ? input.category
       : "";
   const open = input.open === "1" ? "1" : "";
-  const exampleBrands = [...new Set(rows.flatMap((row) =>
-    row.is_example && row.example_brand ? [row.example_brand] : [],
-  ))].sort((a, b) => a.localeCompare(b, "ko"));
-  const brand = typeof input.brand === "string" && exampleBrands.includes(input.brand)
-    ? input.brand
-    : "";
+  const exampleBrands = [
+    ...new Set(
+      rows.flatMap((row) =>
+        row.is_example && row.example_brand ? [row.example_brand] : [],
+      ),
+    ),
+  ].sort((a, b) => a.localeCompare(b, "ko"));
+  const brand =
+    typeof input.brand === "string" && exampleBrands.includes(input.brand)
+      ? input.brand
+      : "";
   const sort = input.sort === "deadline" ? "deadline" : "";
   const filters = { category, open, sort, brand };
   const active = rows.filter(
@@ -128,12 +137,24 @@ export default async function CampaignBoard({
           </nav>
           {exampleBrands.length > 0 && (
             <details className="ops-row">
-              <summary>{brand || "가상 광고사로 보기"} · {exampleBrands.length}곳</summary>
-              <p>광고사와 캠페인은 서비스 이용 방법을 보여주는 가상 예시입니다.</p>
-              <nav className="figma-campaign-filters" aria-label="가상 광고사 필터">
-                <Link href={campaignURL({ ...filters, brand: "" })}>모든 광고사</Link>
+              <summary>
+                {brand || "가상 광고사로 보기"} · {exampleBrands.length}곳
+              </summary>
+              <p>
+                광고사와 캠페인은 서비스 이용 방법을 보여주는 가상 예시입니다.
+              </p>
+              <nav
+                className="figma-campaign-filters"
+                aria-label="가상 광고사 필터"
+              >
+                <Link href={campaignURL({ ...filters, brand: "" })}>
+                  모든 광고사
+                </Link>
                 {exampleBrands.map((name) => (
-                  <Link key={name} href={campaignURL({ ...filters, open: "", brand: name })}>
+                  <Link
+                    key={name}
+                    href={campaignURL({ ...filters, open: "", brand: name })}
+                  >
                     {name}
                   </Link>
                 ))}
@@ -162,7 +183,10 @@ export default async function CampaignBoard({
                   <li key={row.id} className="figma-campaign-row">
                     <div>
                       <p className="figma-eyebrow">
-                        {row.is_example ? `가상 예시 · ${row.example_brand ?? "광고사"}` : row.brief.product} · {row.brief.category}
+                        {row.is_example
+                          ? `가상 예시 · ${row.example_brand ?? "광고사"}`
+                          : row.brief.product}{" "}
+                        · {row.brief.category}
                       </p>
                       <h2>{row.brief.title}</h2>
                       <p>

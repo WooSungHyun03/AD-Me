@@ -305,7 +305,7 @@ export function Catalog({
           </div>
           <p className="catalog-filter-help">
             예산은 견적 범위와 겹치는 후보를 찾습니다. 팔로워 조건을 사용하면
-            미확보 프로필은 제외합니다. DEMO 수치는 가상입니다.
+            팔로워 수가 공개되지 않은 프로필은 제외합니다.
           </p>
           <label>
             <input

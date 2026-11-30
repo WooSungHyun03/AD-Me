@@ -726,3 +726,13 @@ GitHub 소유자 승인 뒤 Vercel 프로젝트를 연결했다. Vercel API 기�
 - A network-isolated restore of the hosted snapshot and rollback rehearsal preserved account, campaign, proposal and order counts and created the product RPC. Production fingerprint remains unapproved until current signup policy and channel refresh/publication are verified. See docs/production-readiness/RELEASE_CHECKLIST.md for the blocking findings.
 - Restored optional KST recruitment deadline and selection limit on campaign create/edit, confirmed display and server-mapped errors. Existing SQL remains authoritative. Updated the browser setup to fill required structured terms, then verified save, dashboard-independent public listing, edit round-trip, past deadline rejection and close on desktop/mobile.
 - Existing YouTube API key returned 17/17 known channels. The current worker fetched all 17 again, and the migrated offline restore accepted each through the cache policy trigger. The directory returned 10 eligible public rows. The simulated source policy and refreshed rows were rolled back in isolation.
+
+## 2026-11-30 account security and public typography
+- Removed the homepage profile-count/timestamp block and shipped self-hosted Noto Sans KR with its OFL notice. Recommendation criteria use consistent typography and spacing.
+- Added authenticated password change with current-password reauthentication, verified-factor MFA, mismatch checks and session sign-out. Added account security/withdrawal navigation.
+- Enabled hosted deletion intake on the operator's request. Requests restrict access and quarantine files, with permanent erasure subject to the existing retention review.
+- Retained 30 synthetic brand accounts and 100 closed campaign examples privately. Synthetic records are excluded from the ordinary public campaign gateway and explicit sample brands unpublished. No synthetic accounts or campaigns were relabeled as real customers.
+- Hosted pre-change function, sample-profile and intake snapshot stored in ignored output/account-improvements/before.json. Applied migration 20261130102000 transactionally and registered its migration ledger version.
+- Verified hosted intake=true, public sample brands=0, public campaigns=0, retained sample campaigns=100.
+- Checks passed: lint, typecheck, 609 unit tests, 147 migration checks, secret scan, production build via local E2E server. Desktop/mobile password-change and both-role withdrawal E2E: 6 passed. Fixed read-only release verifier to recognize functions in execute revocations, addressing its grant-only migration coverage regression.
+- Production deployment and browser verification are tracked in the following entry.

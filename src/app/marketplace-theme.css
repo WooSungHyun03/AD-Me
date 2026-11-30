@@ -11,7 +11,7 @@
 }
 
 body {
-  font-family: "IBM Plex Sans KR", "Noto Sans KR", "Apple SD Gothic Neo", Arial, sans-serif;
+  font-family: var(--font-sans, system-ui, sans-serif);
   letter-spacing: -.025em;
 }
 :where(a, button, input, select, textarea):focus-visible { outline-color: var(--action-text); }

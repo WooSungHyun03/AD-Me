@@ -15,8 +15,10 @@
   --discovery-surface: var(--figma-lavender);
   --surface-elevated: var(--figma-lavender);
   --control-line: #8c829e;
+  --font-sans: "Noto Sans KR Variable", "Noto Sans CJK KR", "Apple SD Gothic Neo", system-ui, sans-serif;
 }
-body { font-family: "Noto Sans KR", "Noto Sans CJK KR", "Apple SD Gothic Neo", sans-serif; }
+body { font-family: var(--font-sans); }
+button, input, select, textarea { font-family: inherit; }
 .button.primary { color: #fff; background: var(--figma-purple); border-radius: 16px; box-shadow: none; }
 .button.primary:hover { filter: none; background: #6531c0; }
 .button.outline { border-radius: 16px; }
@@ -198,6 +200,16 @@ body { font-family: "Noto Sans KR", "Noto Sans CJK KR", "Apple SD Gothic Neo", s
 .figma-matching-layout .brief-registered li { border-radius: 16px; }
 .figma-matching-aside img { display: block; width: 100%; height: auto; border-radius: 22px; margin-bottom: 18px; }
 .figma-matching-aside .figma-workspace-panel { background: var(--figma-lavender); }
+.figma-matching-aside h2 { margin: 0; font-size: clamp(1.25rem, 2vw, 1.6rem); line-height: 1.35; }
+.matching-criteria { margin: 18px 0 22px; padding: 0; list-style: none; }
+.matching-criteria li { display: grid; grid-template-columns: 18px minmax(0, 1fr); align-items: start; gap: 10px; padding: 10px 0; line-height: 1.6; word-break: keep-all; overflow-wrap: anywhere; }
+.matching-criteria li + li { border-top: 1px solid var(--line); }
+.matching-criteria svg { margin-top: 4px; color: var(--action-text); }
+.account-security { margin-block: 32px; }
+.account-security h2 { margin-top: 0; }
+.account-security > p { max-width: 48ch; }
+.account-settings-links { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-block: 20px; }
+.account-settings-links a { color: var(--action-text); text-underline-offset: 3px; }
 @media (max-width: 780px) {
   .figma-matching-layout { grid-template-columns: minmax(0, 1fr); }
   .figma-matching-aside img { display: none; }

@@ -34,7 +34,7 @@ export default async function JobPage({
       </section>
     );
   const row = result.data[0];
-  if (!row) notFound();
+  if (!row || (row.is_example && !isDemoMode())) notFound();
   const b = row.brief;
   const open = jobAccepting(row);
   const deadline = jobDeadline(row);
@@ -74,7 +74,10 @@ export default async function JobPage({
           </p>
           <h1 className="page-title">{b.title}</h1>
           {row.is_example && (
-            <p className="notice">가상 광고사 {row.example_brand}의 캠페인 예시입니다. 지원을 받지 않습니다.</p>
+            <p className="notice">
+              가상 광고사 {row.example_brand}의 캠페인 예시입니다. 지원을 받지
+              않습니다.
+            </p>
           )}
           <p>YouTube · {b.format}</p>
           <p>대상 {b.target_audience}</p>
@@ -84,13 +87,15 @@ export default async function JobPage({
         </div>
         <aside className="figma-campaign-summary" aria-label="캠페인 조건">
           <p className="figma-eyebrow">
-            {row.is_example ? "가상 예시" : open
-              ? "모집 중"
-              : row.status === "draft"
-                ? "작성 중"
-                : scheduled
-                  ? "모집 예정"
-                  : "마감"}
+            {row.is_example
+              ? "가상 예시"
+              : open
+                ? "모집 중"
+                : row.status === "draft"
+                  ? "작성 중"
+                  : scheduled
+                    ? "모집 예정"
+                    : "마감"}
           </p>
           <strong>{b.budget_krw.toLocaleString("ko-KR")}원</strong>
           <p>총 예산 · {b.format}</p>

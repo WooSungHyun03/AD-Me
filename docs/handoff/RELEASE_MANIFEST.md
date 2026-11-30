@@ -264,3 +264,5 @@ These rows complete the source inventory; they do not assert any hosted applicat
 
 | `20261130100000` | switch | `20261130100000_hosted_grant_reconciliation.sql` | Revokes excess hosted role grants found by comparing the restored production schema with a clean migration run. Keeps the canonical permissions and disables a retired legacy report overload if present. |
 | `20261130101000` | switch | `20261130101000_public_campaign_examples.sql` | Publishes explicitly marked, closed examples through the existing campaign read gateway. Keeps application rules and tightens the deletion deadline for stale official YouTube cache rows. |
+
+| `20261130102000` | switch | `20261130102000_hide_public_campaign_examples.sql` | Restricts synthetic campaigns to the existing demo catalog or their owner and unpublishes explicitly marked sample brands while retaining records. |

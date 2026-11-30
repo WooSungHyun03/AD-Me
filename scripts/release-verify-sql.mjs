@@ -51,6 +51,14 @@ if (!/^\d{12,14}$/.test(after ?? "")) {
           fn(m[1] ?? "public", m[2]),
         ),
     );
+    each(String.raw`revoke\s+execute\s+on\s+function\s+${qual}\s*\(`, (m) =>
+      add(
+        v,
+        "function",
+        `${m[1] ?? "public"}.${m[2]}`,
+        fn(m[1] ?? "public", m[2]),
+      ),
+    );
     each(String.raw`pg_get_functiondef\(\s*'${qual}\(`, (m) =>
       add(
         v,

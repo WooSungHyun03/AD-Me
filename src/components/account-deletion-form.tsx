@@ -50,13 +50,16 @@ export function AccountDeletionForm({ enabled }: { enabled: boolean }) {
     }
   }
   return (
-    <section className="panel" style={{ marginTop: 32 }} aria-busy={pending}>
+    <section
+      className="panel"
+      id="account-deletion"
+      style={{ marginTop: 32 }}
+      aria-busy={pending}
+    >
       <h2>계정 삭제 요청</h2>
       <p>
-        프로필 비공개와 계정·파일 전체 파기는 다릅니다. 요청이 접수되면 계정
-        접근을 제한하고 원본 파일 경로를 비공개 보관 위치로 전환합니다. 보존
-        근거·기간·예외 검토가 끝날 때까지 영구 파기는 대기합니다. 이미
-        내려받거나 캐시된 사본까지 즉시 회수할 수는 없습니다.
+        회원탈퇴를 요청하면 서비스 접근이 제한되고 공개 프로필과 파일이 비공개로
+        전환됩니다. 영구 삭제는 보존 여부와 필요한 기간을 확인한 후 진행합니다.
       </p>
       {!enabled && !state ? (
         <p>
