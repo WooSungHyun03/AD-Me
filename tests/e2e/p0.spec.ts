@@ -104,7 +104,7 @@ test("administrator MFA and audited moderation survive owner republish", async (
   await page.goto("/admin");
   await expect(page).toHaveURL(/admin\/security/);
   await expect(
-    page.getByRole("heading", { name: "관리자 OTP 확인." }),
+    page.getByRole("heading", { name: "관리자 OTP 확인" }),
   ).toBeVisible();
   await page.screenshot({
     path: `output/playwright/admin-mfa-${info.project.name}.png`,
@@ -178,7 +178,7 @@ test("administrator MFA and audited moderation survive owner republish", async (
   const id = `user-${accounts.creator.id}`;
   await cp.goto(`/creators/${id}`);
   await expect(
-    cp.getByRole("heading", { name: "찾으시는 페이지가 없습니다." }),
+    cp.getByRole("heading", { name: "찾으시는 페이지가 없습니다" }),
   ).toBeVisible();
   await row.getByLabel("운영 조치 사유").fill("QA 격리 환경 운영 잠금 해제");
   await row.getByRole("button", { name: "운영 잠금 해제" }).click();

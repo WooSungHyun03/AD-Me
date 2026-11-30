@@ -184,7 +184,7 @@ test("versioned delivery survives lost acknowledgement, requires a new revised v
     expect(denied.status()).toBe(403);
     await other.goto(path);
     await expect(
-      other.getByRole("heading", { name: "찾으시는 페이지가 없습니다." }),
+      other.getByRole("heading", { name: "찾으시는 페이지가 없습니다" }),
     ).toBeVisible();
     await page.screenshot({
       path: `output/playwright/deliverables-${info.project.name}.png`,

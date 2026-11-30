@@ -23,6 +23,6 @@ test("D005 keyless free mode reports missing data and never substitutes bundled 
   ).toHaveCount(0);
   await page.goto("/campaigns/campaign-001");
   await expect(
-    page.getByRole("heading", { name: "찾으시는 페이지가 없습니다." }),
+    page.getByRole("heading", { name: "찾으시는 페이지가 없습니다" }),
   ).toBeVisible();
 });

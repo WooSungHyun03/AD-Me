@@ -10,7 +10,7 @@ const sql = (q: string) =>
     [
       "exec",
       "-i",
-      (process.env.ADME_DB_CONTAINER ?? "supabase_db_AD-Me"),
+      process.env.ADME_DB_CONTAINER ?? "supabase_db_AD-Me",
       "psql",
       "-U",
       "postgres",
@@ -81,7 +81,9 @@ test("HOT slot is a labelled ad, organic results unchanged, owner sees exposure 
 
     await page.goto("/creators");
     const slot = page.getByTestId("promotion-slot");
-    await expect(slot.getByText("광고 · 스폰서", { exact: true })).toBeVisible();
+    await expect(
+      slot.getByText("HOT 광고 · 스폰서", { exact: true }),
+    ).toBeVisible();
     await expect(slot.locator(`a[href="/creators/${ref}"]`)).toContainText(
       "광고 ~",
     );

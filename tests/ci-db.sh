@@ -19,7 +19,11 @@ node tests/provision-admin.mjs
 node tests/local-account-grants.mjs
 node tests/local-saved-youtube.mjs
 node tests/local-account-avatar.mjs
+node tests/local-marketplace-directory.mjs
+node tests/local-campaign-showcases.mjs
+node tests/local-supported-products.mjs
 docker exec -i supabase_db_AD-Me psql -U postgres -v ON_ERROR_STOP=1 < tests/setup-isolated-youtube.sql
+node tests/local-collaboration-capabilities.mjs
 status=0
 ADME_E2E_ISOLATED_YOUTUBE=1 ADME_FEATURE_INGESTION=on ADME_FEATURE_LLM=on ADME_FEATURE_TEST_BILLING=on \
   MAILPIT_URL="${MAILPIT_URL:-http://127.0.0.1:54324}" npx playwright test --reporter=line || status=1

@@ -134,7 +134,7 @@ test("independent D042/D055: owner copies a draft and downloads private UTC cale
       await other.goto(`/campaigns/${id}/copy`);
       await expect(
         other.getByRole("heading", {
-          name: "찾으시는 페이지가 없습니다.",
+          name: "찾으시는 페이지가 없습니다",
           exact: true,
         }),
       ).toBeVisible();

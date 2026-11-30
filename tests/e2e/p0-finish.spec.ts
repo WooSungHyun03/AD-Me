@@ -18,16 +18,16 @@ async function login(page: Page, a: { email: string; password: string }) {
   await page.getByRole("button", { name: "로그인", exact: true }).click();
   await expect(page).toHaveURL(/dashboard/);
 }
-test("P0 home uses actual public counts and search recovers from delayed/stale requests with pagination", async ({
+test("P0 directory counts match the server and search recovers from delayed/stale requests with pagination", async ({
   page,
 }, info) => {
   localRuntime();
-  await page.goto("/");
-  await expect(
-    page.getByText("현재 공개 프로필", { exact: false }),
-  ).toBeVisible();
-  await expect(page.getByText("집계 시각", { exact: false })).toBeVisible();
   await page.goto("/creators");
+  const response = await page.request.get("/api/creators/search");
+  expect(response.ok()).toBe(true);
+  await expect(page.getByTestId("catalog-count")).toHaveText(
+    `${(await response.json()).total}명의 크리에이터`,
+  );
   await expect(page.getByTestId("creator-card")).toHaveCount(24);
   await page.getByRole("button", { name: "다음 후보 더 불러오기" }).click();
   await expect(page.getByTestId("creator-card")).toHaveCount(48);

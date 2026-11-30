@@ -26,12 +26,20 @@ test("participants exchange ordered messages over Realtime and recover history a
   const room = randomUUID();
   const campaign = randomUUID();
   const creatorProfile = ensureCreatorProfile(accounts.creator.id);
+  const creditHistory = () =>
+    sql(
+      `select md5(coalesce(jsonb_agg(to_jsonb(l)order by l.id)::text,'[]'))from public.credit_ledger l where owner_id in('${accounts.brand.id}','${accounts.creator.id}');`,
+    );
+  const creditsBefore = creditHistory();
   const creatorContext = await browser.newContext({
     baseURL: localAppOrigin(),
     ignoreHTTPSErrors: true,
   });
   const path = `/collaborations/${room}/messages`;
-  const text = ["시연 일정 확인 부탁드립니다.", "일정 확인했습니다. 진행하겠습니다."];
+  const text = [
+    "시연 일정 확인 부탁드립니다.",
+    "일정 확인했습니다. 진행하겠습니다.",
+  ];
   try {
     sql(`insert into public.campaigns(id,owner_id,brief)
       select '${campaign}','${accounts.brand.id}',brief from public.campaigns limit 1;
@@ -43,16 +51,29 @@ test("participants exchange ordered messages over Realtime and recover history a
     await brand.goto(path);
     await creator.goto(path);
     for (const participant of [brand, creator])
-      await expect(participant.getByTestId("live-messages"))
-        .toHaveAttribute("data-subscribed", "true", { timeout: 15_000 });
-    for (const [sender, receiver, body] of [[brand, creator, text[0]], [creator, brand, text[1]]] as const) {
+      await expect(participant.getByTestId("live-messages")).toHaveAttribute(
+        "data-subscribed",
+        "true",
+        { timeout: 15_000 },
+      );
+    for (const [sender, receiver, body] of [
+      [brand, creator, text[0]],
+      [creator, brand, text[1]],
+    ] as const) {
       await sender.getByLabel("메시지", { exact: true }).fill(body);
-      await sender.getByRole("button", { name: "메시지 저장", exact: true }).click();
-      await expect(receiver.getByText(body, { exact: true })).toBeVisible({ timeout: 6_000 });
+      await sender
+        .getByRole("button", { name: "메시지 저장", exact: true })
+        .click();
+      await expect(receiver.getByText(body, { exact: true })).toBeVisible({
+        timeout: 6_000,
+      });
     }
     await creator.getByRole("link", { name: "대시보드로" }).click();
     await creator.goto("/settings");
-    await creator.locator("#main").getByRole("button", { name: "로그아웃" }).click();
+    await creator
+      .locator("#main")
+      .getByRole("button", { name: "로그아웃" })
+      .click();
     await login(creator, accounts.creator);
     await creator.goto(path);
     await creator.reload();
@@ -60,6 +81,10 @@ test("participants exchange ordered messages over Realtime and recover history a
     await expect(messages).toHaveCount(2);
     await expect(messages.nth(0)).toContainText(text[0]);
     await expect(messages.nth(1)).toContainText(text[1]);
+    expect(
+      creditHistory(),
+      "new conversations and replies are free; no chat credits deducted",
+    ).toBe(creditsBefore);
   } finally {
     await creatorContext.close();
     sql(`delete from public.messages where proposal_id='${room}';

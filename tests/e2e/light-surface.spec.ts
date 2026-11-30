@@ -25,7 +25,7 @@ test("light public surfaces and candidate entry points fit each viewport", async
   await page.goto("/");
   await expect(
     page.getByRole("link", { name: "추천 조건 입력" }),
-  ).toHaveAttribute("href", "#recommendation");
+  ).toHaveAttribute("href", "/recommendations");
   await expect(page.getByRole("link", { name: "상품 등록" })).toHaveAttribute(
     "href",
     "/brand/products",

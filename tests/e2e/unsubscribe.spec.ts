@@ -48,7 +48,7 @@ test("unsubscribe: GET is inert, button and one-click POST turn mail off, bad to
     ).data as string;
     await page.goto(`/unsubscribe?t=${encodeURIComponent(token)}`);
     await expect(
-      page.getByRole("heading", { name: "메일 수신 거부." }),
+      page.getByRole("heading", { name: "메일 수신 거부" }),
     ).toBeVisible();
     expect((await prefs()).marketing_email).toBe(true); // opening the link alone does nothing
     await page.getByRole("button", { name: "수신 거부" }).click();

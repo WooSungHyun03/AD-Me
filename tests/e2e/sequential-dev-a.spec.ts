@@ -146,7 +146,7 @@ test("D044 current form applies explicit hard/soft policy and displays honest co
     await form.getByLabel("상품명·설명").fill("가상 식품 QA");
     await form.getByLabel("타깃 고객").fill("성인 고객");
     await form
-      .getByRole("combobox", { name: "콘텐츠 분야", exact: true })
+      .getByRole("combobox", { name: "광고 분야", exact: true })
       .selectOption("음식");
     await form.getByLabel("광고 예산 (원)").fill("10000");
     await form.getByLabel("선호 태그 (선택)").fill("자연스러움");
@@ -168,7 +168,7 @@ test("D044 current form applies explicit hard/soft policy and displays honest co
       "기간별 평균 조회수",
     );
     await expect(
-      form.getByRole("combobox", { name: "콘텐츠 분야", exact: true }),
+      form.getByRole("combobox", { name: "광고 분야", exact: true }),
     ).toHaveValue("음식");
     await form
       .getByRole("combobox", { name: "예산 조건", exact: true })

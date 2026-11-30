@@ -123,7 +123,7 @@ test("creator: steps are role-specific and roles cannot be self-assigned", async
   // The admin area stays closed to the tampering account.
   await page.goto("/admin");
   await expect(
-    page.getByRole("heading", { name: "관리자 권한이 필요합니다." }),
+    page.getByRole("heading", { name: "관리자 권한이 필요합니다" }),
   ).toBeVisible();
   await expect(page.getByTestId("admin-search-results")).toHaveCount(0);
 });

@@ -38,7 +38,7 @@ test("health: anonymous and non-admin get status only; admin gets details", asyn
   expect(JSON.stringify(d)).not.toMatch(/eyJ|sb_secret|@example\.com/);
   await page.goto("/admin");
   await expect(
-    page.getByRole("heading", { name: "서비스 운영 현황." }),
+    page.getByRole("heading", { name: "서비스 운영 현황" }),
   ).toBeVisible();
   expect(d.usage).toHaveLength(3);
 });

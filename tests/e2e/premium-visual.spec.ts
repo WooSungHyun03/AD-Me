@@ -67,7 +67,7 @@ test("job posting pass and all primary pricing actions have visible, readable ta
     const draft = page.getByRole("link", { name: "캠페인 초안 작성" });
     await expectReadableAction(draft);
     await draft.click();
-    await expect(page).toHaveURL(/\/jobs\/new|\/login/);
+    await expect(page).toHaveURL(/\/campaigns\/new|\/login/);
     return;
   }
   for (const sku of [
@@ -106,9 +106,10 @@ test("home navigation links reach the discovery and recommendation sections", as
   const recommend = hero.getByRole("link", { name: "추천 조건 입력" });
   await expectReadableAction(recommend);
   await recommend.click();
-  await expect(page).toHaveURL(/#recommendation$/);
+  await expect(page).toHaveURL(/\/recommendations$/);
   const form = page.getByRole("form", { name: "유튜버 추천 조건" });
   await expect(form.getByLabel("상품명·설명")).toBeVisible();
+  await page.goto('/');
   await hero.getByRole("link", { name: "채널 탐색" }).click();
   await expect(page).toHaveURL(/\/creators$/);
   await expect(page.getByLabel("YouTube 주제")).toBeVisible();

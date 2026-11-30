@@ -31,6 +31,8 @@ test("eight distinct campaign concepts have complete honest public details and p
       .locator(".campaign-gallery-card")
       .filter({ hasText: "가상 브랜드의 시연 예시" });
     await expect(cards).toHaveCount(8);
+    await expect(cards.first()).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
     expect(new Set(await cards.locator("h2").allTextContents()).size).toBe(8);
     expect(
       new Set(

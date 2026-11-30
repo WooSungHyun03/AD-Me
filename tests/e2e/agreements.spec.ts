@@ -1,4 +1,8 @@
-import { createConfirmedLocalUser, localAccounts, localTestEnv } from "../support/local-qa.mjs";
+import {
+  createConfirmedLocalUser,
+  localAccounts,
+  localTestEnv,
+} from "../support/local-qa.mjs";
 // D050 UI: a brand proposes collaboration terms, the creator sees them as unconfirmed and agrees; a later
 // one-sided change keeps the agreed terms until the other party accepts; outsiders get 404.
 import { qaSignupConsent } from "../support/consent-fixture.mjs";
@@ -90,7 +94,7 @@ test("terms: proposal needs the other party; agreed terms survive a new one-side
     await login(op, accounts.other.email, accounts.other.password);
     // Streamed not-found may answer HTTP 200; assert the not-found UI and that no terms leak.
     await op.goto(`/collaborations/${proposal}/terms`);
-    await expect(op.getByText("찾으시는 페이지가 없습니다.")).toBeVisible();
+    await expect(op.getByText("찾으시는 페이지가 없습니다")).toBeVisible();
     await expect(op.getByTestId("agreement")).toHaveCount(0);
     await expect(op.locator("body")).not.toContainText("500,000원");
     await expect(op.locator("body")).not.toContainText("숏폼 1편");

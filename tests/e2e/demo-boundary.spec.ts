@@ -24,7 +24,11 @@ test("D005 explicit isolated TEST DB retains labeled legacy creators and campaig
     path: `output/playwright/d005-test-profile-${info.project.name}.png`,
     fullPage: true,
   });
-  const response = await page.request.get("/api/creators");
+  // Other specs may add real QA profiles before this mobile run. Search the
+  // known demo fixture instead of assuming it is in an unfiltered first page.
+  const response = await page.request.get(
+    "/api/creators?q=" + encodeURIComponent("서하린"),
+  );
   expect(response.status()).toBe(200);
   expect(
     (await response.json()).items.some((c: { is_demo: boolean }) => c.is_demo),

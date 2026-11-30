@@ -1,4 +1,9 @@
-import { localAccounts, localTestEnv, localRuntime, sql } from "../support/local-qa.mjs";
+import {
+  localAccounts,
+  localTestEnv,
+  localRuntime,
+  sql,
+} from "../support/local-qa.mjs";
 // D036 UI: named groups, add from creator page, duplicate guard, persistence across re-login, campaign shortlist.
 import { test, expect, type Page } from "@playwright/test";
 import { randomUUID } from "node:crypto";
@@ -116,7 +121,7 @@ test("public reference add, retry, denial and shortlist display", async ({
       [
         "exec",
         "-i",
-        (process.env.ADME_DB_CONTAINER ?? "supabase_db_AD-Me"),
+        process.env.ADME_DB_CONTAINER ?? "supabase_db_AD-Me",
         "psql",
         "-U",
         "postgres",
@@ -214,10 +219,13 @@ test("dashboard shows default-list favourites by public reference", async ({
   try {
     await page.goto("/dashboard#workspace-saved");
     const section = page.getByTestId("saved-creators");
-    await expect(section.getByRole("link", { name })).toHaveAttribute(
-      "href",
-      `/creators/${encodeURIComponent(ref)}`,
-    );
+    const card = section
+      .getByTestId("saved-creator-card")
+      .filter({ has: page.getByRole("heading", { name, exact: true }) });
+    await expect(card).toHaveCount(1);
+    await expect(
+      card.getByRole("link", { name: "프로필 보기", exact: true }),
+    ).toHaveAttribute("href", `/creators/${encodeURIComponent(ref)}`);
     if (process.env.ADME_EVIDENCE_DIR)
       await section.screenshot({
         path: `${process.env.ADME_EVIDENCE_DIR}/dashboard-saved-${info.project.name}.png`,

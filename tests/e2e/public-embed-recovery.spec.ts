@@ -55,7 +55,7 @@ test("opt-in embed keeps original fallback, retries, shares without clipboard pe
     expect([200, 404]).toContain(withdrawn?.status());
     await expect(
       page.getByRole("heading", {
-        name: "찾으시는 페이지가 없습니다.",
+        name: "찾으시는 페이지가 없습니다",
         exact: true,
       }),
     ).toBeVisible();

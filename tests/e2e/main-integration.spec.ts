@@ -34,7 +34,7 @@ test("main directory renders an explicitly fictional local channel, then hides e
     );
     await page.reload();
     await expect(
-      page.getByRole("heading", { name: "찾으시는 페이지가 없습니다." }),
+      page.getByRole("heading", { name: "찾으시는 페이지가 없습니다" }),
     ).toBeVisible();
   } finally {
     sql(

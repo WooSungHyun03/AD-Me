@@ -120,7 +120,7 @@ test("saved recommendations preserve lost-ack retries, source changes, explicit 
     ).toBe(403);
     await other.goto(path);
     await expect(
-      other.getByRole("heading", { name: "찾으시는 페이지가 없습니다." }),
+      other.getByRole("heading", { name: "찾으시는 페이지가 없습니다" }),
     ).toBeVisible();
     await page.screenshot({
       path: `output/playwright/recommendations-${info.project.name}.png`,
