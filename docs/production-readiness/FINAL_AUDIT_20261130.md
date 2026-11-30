@@ -2,21 +2,21 @@
 
 ## 판정
 
-**배포 검증 진행 중 — 상용 출시 완료 판정은 보류.** 이번 세션에서 운영 DB 백업, 백업 복제본 재현, 릴리스 SQL 적용과 DB 사후 검증을 완료했다. 이미지와 공개 캠페인 예시 표시, 로컬 QA 경로를 개선하고 lint·typecheck·unit tests·production build를 통과했다. 변경사항은 아직 push/배포/실사이트 확인 전이므로 해당 단계는 성공으로 기록하지 않는다. 실제 고객·유료 판매·YouTube 대량 수집·양방향 운영 채팅까지 모두 검증했다는 뜻도 아니다.
+**이번 배포와 확인된 공개 경로는 완료, 전체 서비스 출시 가능 여부는 미확정.** 운영 DB 백업·복제·두 단계 migration·사후 검증, GitHub push, Vercel Production alias 반영과 실제 브라우저 공개 경로 확인을 완료했다. GitHub 일반 checks는 통과했으며 migration/E2E job은 마지막 확인 시 계속 실행 중이었다. 실제 고객 계정의 인증·결제·양방향 채팅, 대량 YouTube 수집/Local AI 운영은 완전 검증하지 않았다.
 
 ## 기준 및 Git 조사
 
 - 프로젝트: `WooSungHyun03/AD-Me`, `origin/main` 시작 SHA `9b36ee96785ad885c6fd0ff8c2cde1fd4727bf70`.
 - 작업 시작 시 `git fetch --all --prune`를 실행했다. 원격 `dev-b/week-2026-11-23`, `codex/dev-a-p0-20261120`, `codex/dev-a-p0-continue`에는 시작점 기준 미병합 커밋이 없었다. 로컬의 `design/claude-reconstruction` 워크트리도 확인했으며 원격 미병합 변경은 발견하지 못했다. 보존된 이전 stash는 적용하지 않았다.
-- 기준 SHA의 GitHub checks: `checks` 성공, `migrations` 실패. 이 변경 커밋 후 새 CI가 끝나기 전까지 CI 전체 성공은 주장하지 않는다.
-- 운영 도메인은 Vercel `ad-me` 프로젝트에 연결되어 있다. 당시 기존 배포는 오래된 SHA였고 `/brands`는 404를 반환했다. 이번 변경 배포 후 이를 재확인한다.
+- 기준 SHA `9b36ee9`의 GitHub checks는 `checks` 성공, `migrations` 실패였다. 새 커밋 `644c931`에서 GitHub `checks`는 성공했으나 `migrations`는 E2E 7건 실패로 종료했다. 세부 원인과 수정은 R029에 기록했으며, 수정 커밋의 재실행이 성공하기 전까지 CI 전체 통과로 기록하지 않는다.
+- 운영 도메인은 Vercel `ad-me` 프로젝트에 연결되어 있다. 당시 기존 배포는 오래된 SHA였고 `/brands`는 404를 반환했다. 운영 배포 이후 `dpl_FDGrfyUUoAEAFfsLKXGSuZHRFW97` (Production URL `ad-npz9yow69-sunghyuns-projects-da008879.vercel.app`)가 `READY`이며 `be-celeb.org` 별칭을 가리킴을 확인했다. CLI 배포는 깨끗한 `644c9319e546113130650739575b1d0bf9625ad8` worktree에서 수행했다.
 
 ## 기존 요구사항별 독립 상태
 
 | 요구 영역 | 확인 상태 | 이번 조치 / 남은 확인 |
 |---|---|---|
 | 실제 광고주·모집 캠페인과 기획 예시 구분 | 개선 | 허구의 상품/브랜드 캠페인은 기획 예시이고 모집 종료로 표시. 실제 고객이나 결제 회원으로 가장하는 데이터를 만들지 않음. |
-| 홈/캠페인 이미지 | 수정 | 합성 인물 이미지를 제거하고 Unsplash 참고 이미지로 교체. 출처·저작자·링크·라이선스를 `docs/licenses/stock-images.json`에 기록. 모바일 레이아웃의 로컬 캡처와 배포 후 스모크는 별도 확인. |
+| 홈/캠페인 이미지 | 수정 | 합성 인물 이미지를 제거하고 Unsplash 참고 이미지로 교체. 출처·저작자·링크·라이선스를 `docs/licenses/stock-images.json`에 기록. 실제 운영 브라우저 데스크톱·모바일 캡처와 손상 이미지 0건 확인. |
 | 프로필·검색·캠페인·결제·채팅·관리자 | 미전수 | 기존 코드와 이전 E2E 증거만으로 운영 전체 기능을 통과 처리하지 않는다. 사용자 계정으로 실제 양방향 메시지·결제 재실행은 이번 회귀 범위에서 하지 않음. |
 | 광고주/크리에이터/관리자 권한과 RLS | 부분 검증 | 기존 격리 테스트를 유지. 이번 운영 릴리스 SQL의 보안 점검 위반 0행을 확인했으나 역할별 모든 UI/API 운영 시나리오 검증은 아님. |
 | YouTube 데이터·Local AI·SMTP·Toss | 미전수 | 실제 수집량, 로컬 AI 운영 워커, 모든 공급자 장애 복구, 새 결제/취소는 이 세션에서 주장하지 않음. 기존 TEST 거래를 중복 생성하지 않음. |
@@ -31,7 +31,7 @@
 4. 운영 적용 직전 원격 DB의 버전 집합을 재확인: 152행, 최신 `20261130107000`, 예상 버전 집합 차이 0.
 5. 운영 패킷을 한 트랜잭션으로 실행해 9개 릴리스 항목을 적용했다. 반환된 seed 함수 결과 8건은 기존 기획 showcase 행수이며 광고주/채널/결제 고객 수가 아니다.
 6. 운영 `verify.sql`: `missing_version`, `kind/object`, `definer_without_search_path`, `table_without_rls` 위반이 모두 0행.
-7. Vercel Production의 `ADME_PRODUCTION_SCHEMA_SHA256`을 161개 릴리스 스키마 지문으로 갱신했고 201a37f가 Production에 배포됐다. 이후 공개 광고주가 없는 게시 공고를 숨기는 문제가 발견되어, 161개 migration 전체를 정확히 대조한 뒤 추가 백업·복제 리허설을 진행하고 20261130118000을 운영에 적용했다. 현재 지문은 162개 migration 기준이며 다음 코드 배포가 진행 중이다. 비밀값은 이 문서와 콘솔에 남기지 않았다.
+7. Vercel Production의 `ADME_PRODUCTION_SCHEMA_SHA256`을 161개 릴리스 스키마 지문으로 갱신했고 201a37f가 Production에 배포됐다. 이후 공개 광고주가 없는 게시 공고를 숨기는 문제가 발견되어, 161개 migration 전체를 정확히 대조한 뒤 추가 백업·복제 리허설을 진행하고 20261130118000을 운영에 적용했다. 현재 지문은 162개 migration 기준이며 후속 배포 `dpl_FDGrfyUUoAEAFfsLKXGSuZHRFW97`가 READY다. 비밀값은 이 문서와 콘솔에 남기지 않았다.
 
 상세 릴리스 정의와 해시는 [매니페스트](../../deliverables/reconstruction-20261130/manifest.json), [적용 SQL](../../deliverables/reconstruction-20261130/apply.sql), [읽기 전용 검증 SQL](../../deliverables/reconstruction-20261130/verify.sql)에 기록되어 있다.
 
@@ -55,6 +55,13 @@
 2. **수정/독립 검증:** 자산·문구·QA helper 수정, lint/typecheck/unit/build, 프라이버시 QA 수행. 운영 DB는 백업 복제본에서 릴리스 재현 후 운영 버전 집합을 재확인하고 적용.
 3. **실제 시연/배포 검증:** 배포 전. fresh CI, 운영 SHA, 배포 URL별 화면/콘솔/모바일, 로그인 양역할 채팅까지 아직 완료로 처리하지 않는다.
 
+## 배포 및 브라우저 스모크
+
+- 실제 운영 URL: `/`, `/creators`, `/jobs`, `/brands`, `/pricing`, `/favicon.ico`, `/robots.txt`, `/api/health` 모두 HTTP 200. `/brands` 기존 404를 배포로 해결했다.
+- Chromium 데스크톱(1440px) 및 모바일(390px)에서 홈·캠페인 목록·캠페인 상세를 직접 열고 캡처했다. 홈과 캠페인 목록은 `scrollWidth === viewport`이고 페이지 오류/깨진 이미지가 0건. 목록은 `모집 중` 0개, 종료된 기획 예시 8개.
+- 보호된 `/dashboard`, `/campaigns/new`, `/notifications`, `/settings` 경로도 비로그인 컨텍스트에서 시도했다. 세션이 없는 계정의 UI와 저장 작업을 대신 시험하지 않았으며, 인증 이후 계정 기능 검증은 남아 있다.
+- 캡처: [home desktop](../../harness/evidence/FINAL_AUDIT_20261130/live/home-desktop.png), [home mobile](../../harness/evidence/FINAL_AUDIT_20261130/live/home-mobile.png), [campaign list desktop](../../harness/evidence/FINAL_AUDIT_20261130/live/campaigns-desktop.png), [campaign list mobile](../../harness/evidence/FINAL_AUDIT_20261130/live/campaigns-mobile.png), [campaign detail desktop](../../harness/evidence/FINAL_AUDIT_20261130/live/campaign-detail-desktop.png), [campaign detail mobile](../../harness/evidence/FINAL_AUDIT_20261130/live/campaign-detail-mobile.png).
+
 ## 추가 발견 및 2차 운영 수정
 
 - `https://be-celeb.org/jobs`에서 브랜드 프로필이 게시되지 않은 일반 캠페인이 `모집 중`으로 표시되고 본문 상품명과 실제 검증 상태가 일치하지 않았다. 이 계정에 공개 브랜드 프로필이 없고, Instagram 결과물 문구가 포함된 것을 확인했다. 이 캠페인을 실제 광고주/모집으로 단정하지 않는다.
@@ -62,13 +69,13 @@
 - 백업 복제본에서 대상 캠페인이 공개 `marketplace_board`에서 사라지고 소유자 RPC에서는 남으며, 기존 8개 닫힌 기획 예시는 유지됨을 재현했다. 운영에서는 같은 캠페인의 목록 제외와 migration 162행을 확인했다. 운영 검증 SQL은 3개 결과 세트 모두 0행이다.
 - 이 수정은 광고주의 신원·상품·계약 사실을 검증하는 절차를 대체하지 않는다. 유효한 브랜드 프로필 제출 전 공개 검색에 노출하지 않는 방어선이다.
 
-## 배포 후 갱신할 항목
+## 회귀 실패와 후속 수정 — R029
 
-- 원격 main SHA와 GitHub CI 각 job 결과
-- Vercel Production Deployment SHA와 별칭 연결
-- `https://be-celeb.org/`, `/creators`, `/jobs`, `/brands`, `/pricing`, `/robots.txt` HTTP 결과
-- 실제 데스크톱/모바일 캡처와 브라우저 콘솔
-- 실패 시 수정·재검증 결과
+- GitHub run `46410098498`의 migration job은 250개 브라우저 테스트 중 7개가 실패했다. migration reset, 직접 DB 보안 검사, 복구 훈련은 완료했으나 E2E 전체는 실패 상태다.
+- 실패는 구 UI 문구를 기대하던 demo-boundary 및 campaign showcase 검사, 더는 홈에 쓰지 않는 애니메이션을 요구한 검사, ownerless 가상 `creator-001`이 공개 목록에 있다고 가정한 즐겨찾기 검사에서 발생했다.
+- `/campaigns/[id]` 기획 페이지에서 모집이 없음을 명시하는 문구로 교체했고, 테스트는 현재 문구와 UI에 맞췄다. 저장 목록 검증은 공개 카탈로그 조건을 충족하는 소유자 연결 YouTube 프로필을 만든 뒤 공개 참조 저장·대시보드 조회·해제를 검증하게 바꿨다. 테스트를 skip하거나 제거하지 않았다.
+- 수정 후 lint, typecheck, 619 unit tests, production build, migration/static check, production-readiness, secret scan은 통과했다.
+- 로컬 Playwright는 구 버전 `dev-a-db`와 이미 떠 있는 별도 QA 앱을 사용하게 되어 실패했다. 이 결과는 현재 코드의 성공 또는 실패 증거로 사용하지 않는다. 새 GitHub migration/E2E job 결과가 최종 재검증 게이트다.
 
 ## 남은 출시 제한
 

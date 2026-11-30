@@ -953,6 +953,47 @@
       "remainingGates": [
         "Code deployment for updated production-schema fingerprint; browser smoke after alias activation"
       ]
+    },
+    {
+      "id": "R029",
+      "priority": "P0",
+      "title": "최신 main 회귀 E2E 7건 수정 및 재검증",
+      "pages": "캠페인 기획 예시·프로필·저장 목록·홈",
+      "reproduce": "GitHub run 46410098498 migrations job에서 7건 실패를 재현: 구 문구 단정, 제거한 홈 애니메이션 기대, 공개 제외된 ownerless fixture 사용.",
+      "files": [
+        "src/app/campaigns/[id]/page.tsx",
+        "tests/e2e/demo-boundary.spec.ts",
+        "tests/e2e/light-surface.spec.ts",
+        "tests/e2e/lists.spec.ts",
+        "tests/e2e/reconstruction-campaigns.spec.ts"
+      ],
+      "acceptance": [
+        "화면 문구와 회귀 검증 기대가 일치",
+        "공개 카탈로그 정책을 통과하는 소유자 연결 계정으로 저장 목록 영속성 검증",
+        "회귀를 skip/delete하지 않고 전체 migration/E2E CI 통과"
+      ],
+      "status": "IN_PROGRESS",
+      "figmaNodes": [],
+      "sourceImages": [],
+      "implementation": [
+        "기획 캠페인 상세에 모집이 없음을 명시",
+        "기존 UI에 없는 모션 동작 검사를 정적 제품 UI 기준으로 교체",
+        "저장 대시보드 fixture를 owner-linked published YouTube creator로 교체"
+      ],
+      "testCommands": [
+        "npm run lint",
+        "npm run typecheck",
+        "npm test",
+        "npm run build",
+        "GitHub migrations job / full Playwright"
+      ],
+      "evidence": [
+        "GitHub Actions run 46410098498 failure log: /tmp/adme-ci-46410098498-failed.log"
+      ],
+      "remainingGates": [
+        "변경 push 이후 새 GitHub CI 전체 성공",
+        "Production 배포 후 페이지 렌더 확인"
+      ]
     }
   ],
   "lastUpdated": "2026-11-30",

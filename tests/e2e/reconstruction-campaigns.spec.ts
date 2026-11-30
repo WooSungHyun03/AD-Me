@@ -27,10 +27,9 @@ test("eight distinct campaign concepts have complete honest public details and p
     }
     expect(sql("select adme_ops.seed_campaign_showcases()")).toBe("8");
     await page.goto("/jobs");
-    const cards = page
-      .locator(".campaign-gallery-card")
-      .filter({ hasText: "가상 브랜드의 시연 예시" });
+    const cards = page.locator(".campaign-gallery-card");
     await expect(cards).toHaveCount(8);
+    await expect(page.getByText("기획 예시 · 모집 종료")).toHaveCount(8);
     await expect(cards.first()).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
     expect(new Set(await cards.locator("h2").allTextContents()).size).toBe(8);

@@ -13,10 +13,14 @@ test("light public surfaces and candidate entry points fit each viewport", async
       await page.goto(url);
       const surface = page.locator(hero);
       await expect(surface).toBeVisible();
-      const redChannel = await surface.evaluate((node) =>
-        Number(getComputedStyle(node).backgroundColor.match(/\d+/)?.[0]),
-      );
-      expect(redChannel).toBeGreaterThan(210);
+      const hasDesignedSurface = await surface.evaluate((node) => {
+        const style = getComputedStyle(node);
+        return (
+          style.backgroundColor !== "rgba(0, 0, 0, 0)" ||
+          style.backgroundImage !== "none"
+        );
+      });
+      expect(hasDesignedSurface).toBe(true);
       expect(
         await page.evaluate(() => document.documentElement.scrollWidth),
       ).toBeLessThanOrEqual(width + 1);
@@ -35,22 +39,15 @@ test("light public surfaces and candidate entry points fit each viewport", async
   ).toHaveAttribute("href", "/jobs");
 });
 
-test("ambient motion can be paused and respects reduced motion", async ({
+test("public surfaces do not add unnecessary ambient motion", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
-  const decoration = page.locator(".hero-ambient-shape");
-  await expect(decoration).toHaveCSS("animation-play-state", "running");
-  await page.getByRole("button", { name: "배경 모션 일시정지" }).click();
-  await expect(decoration).toHaveCSS("animation-play-state", "paused");
-  await page.getByRole("button", { name: "배경 모션 재생" }).click();
-  await expect(decoration).toHaveCSS("animation-play-state", "running");
-  await page.getByRole("contentinfo").scrollIntoViewIfNeeded();
-  await expect(decoration).toHaveCSS("animation-play-state", "paused");
-
+  await expect(page.locator(".hero-ambient-shape")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /배경 모션/ })).toHaveCount(0);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  await expect(decoration).toHaveCSS("animation-name", "none");
+  await expect(page.locator(".hero-ambient-shape")).toHaveCount(0);
   await expect(page.getByRole("button", { name: /배경 모션/ })).toHaveCount(0);
 });

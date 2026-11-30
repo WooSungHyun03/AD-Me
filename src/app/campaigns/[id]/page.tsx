@@ -125,7 +125,7 @@ export default async function Campaign({
       <div className="split" style={{ marginTop: 32 }}>
         <div>
           <span className="badge">
-            {isDemo ? "가상 캠페인 · DEMO" : "캠페인 브리프"}
+            {isDemo ? "협업 기획 예시 · 실제 모집 없음" : "캠페인 브리프"}
           </span>
           <h1 className="page-title">{brief.title}</h1>
           <p>

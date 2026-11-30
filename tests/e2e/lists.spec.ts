@@ -196,13 +196,19 @@ test("dashboard shows default-list favourites by public reference", async ({
 }, info) => {
   localRuntime();
   await login(page);
-  // Use an actual published local catalog fixture. An ownerless non-demo row is
-  // intentionally hidden by the collected-profile provenance gate.
-  const ref = "creator-001",
-    name = "서하린";
+  // Use an owner-linked, published YouTube profile. Legacy ownerless fixtures
+  // are intentionally excluded by the catalog provenance gate.
+  const { localAccount } = await import("../support/local-session");
+  const owner = await localAccount("creator", "saved-dashboard-profile");
+  const id = `user-${owner.id}`;
+  const name = `저장 후보 ${randomUUID().slice(0, 6)}`;
+  sql(
+    `insert into public.creators(id,owner_id,published,claim_status,profile) select '${id}','${owner.id}',true,'verified',profile||jsonb_build_object('is_demo',false,'name','${name}','platforms',jsonb_build_array('youtube'),'owner_consent',true) from public.creators where id='creator-001' on conflict(id) do update set published=true,profile=excluded.profile;`,
+  );
+  const ref = sql(`select adme_creator.public_reference('${id}')`);
   const wasSaved =
     sql(
-      `select count(*) from public.saved_list_items i join public.saved_lists l on l.id=i.list_id where i.owner_id='${brand.id}' and i.creator_id='${ref}' and l.is_default;`,
+      `select count(*) from public.saved_list_items i join public.saved_lists l on l.id=i.list_id where i.owner_id='${brand.id}' and i.creator_id='${id}' and l.is_default;`,
     ) === "1";
   if (wasSaved)
     await page.request.post("/api/saved", { data: { creatorId: ref } });
@@ -213,7 +219,7 @@ test("dashboard shows default-list favourites by public reference", async ({
   expect((await added.json()).saved).toBe(true);
   expect(
     sql(
-      `select count(*) from public.saved_list_items i join public.saved_lists l on l.id=i.list_id where i.owner_id='${brand.id}' and i.creator_id='${ref}' and l.is_default;`,
+      `select count(*) from public.saved_list_items i join public.saved_lists l on l.id=i.list_id where i.owner_id='${brand.id}' and i.creator_id='${id}' and l.is_default;`,
     ),
   ).toBe("1");
   try {
@@ -237,5 +243,7 @@ test("dashboard shows default-list favourites by public reference", async ({
       ) === "1";
     if (current !== wasSaved)
       await page.request.post("/api/saved", { data: { creatorId: ref } });
+    sql(`delete from public.creators where id='${id}'`);
+    await owner.admin.auth.admin.deleteUser(owner.id);
   }
 });

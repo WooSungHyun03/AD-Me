@@ -13,7 +13,7 @@ test("D005 explicit isolated TEST DB retains labeled legacy creators and campaig
     page.getByRole("heading", { name: "서하린", exact: true }),
   ).toBeVisible();
   await expect(
-    page.getByText("가상 프로필 · DEMO", { exact: true }),
+    page.getByText("협업 기획 프로필 · 실제 채널 연결 없음", { exact: true }),
   ).toBeVisible();
   expect(
     await page.evaluate(
@@ -35,7 +35,7 @@ test("D005 explicit isolated TEST DB retains labeled legacy creators and campaig
   ).toBe(true);
   await page.goto("/campaigns/campaign-001");
   await expect(
-    page.getByText("가상 캠페인 · DEMO", { exact: true }),
+    page.getByText("협업 기획 예시 · 실제 모집 없음", { exact: true }),
   ).toBeVisible();
   expect(
     (
