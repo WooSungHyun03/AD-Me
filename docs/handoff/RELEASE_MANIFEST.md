@@ -280,3 +280,5 @@ These rows complete the source inventory; they do not assert any hosted applicat
 | `20261130106000` | switch | `20261130106000_daily_youtube_refresh_batches.sql` | Enqueues daily KST directory refreshes in bounded 25-channel checkpoint batches, keeps per-day deduplication and existing quotas/retries, and prevents fresh-cache shortcuts from skipping daily refresh candidates. |
 
 | `20261130107000` | switch | `20261130107000_internal_application_eligibility.sql` | Uses a narrow definer eligibility check so internal example applications work even when public campaign RLS excludes synthetic rows. Ownership restrictions remain enforced. |
+
+| `20261130110000` | expand | `20261130110000_restore_account_column_privileges.sql` | R001: restores authenticated UPDATE(name,analytics_opt_out) and SELECT of eight owner-safe creator_claims columns. Existing owner/deletion RLS stays enforced. No role, claim-proof or reviewer grant. Local Auth/PostgREST positive/negative checks pass. Apply before the account UI; rollback revokes these exact column grants (disables settings/export again). Hosted application and schema fingerprint verification pending. |
