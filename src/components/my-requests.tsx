@@ -65,7 +65,7 @@ export async function MyRequests({
           >
             <div className="inline" style={{ justifyContent: "space-between" }}>
               <strong>{r.ticket_no}</strong>
-              <span className="badge lime">{reportStatuses[r.status]}</span>
+              <span className="badge status-success">{reportStatuses[r.status]}</span>
             </div>
             <p style={{ margin: "8px 0" }}>
               {reportKinds[r.kind]} · 처리 기한 {kst(r.due_at)}

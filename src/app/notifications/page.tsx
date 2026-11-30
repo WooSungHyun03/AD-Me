@@ -29,7 +29,7 @@ export default async function Notifications() {
                 borderLeftColor: n.id > lastReadId ? undefined : "transparent",
               }}
             >
-              {n.id > lastReadId && <span className="badge lime">새 알림</span>}{" "}
+              {n.id > lastReadId && <span className="badge status-success">새 알림</span>}{" "}
               <Link
                 href={
                   n.proposal_id

@@ -199,7 +199,7 @@ export default async function YoutubeChannel({
             <div className="tags">
               <span className="badge">YouTube 공개 채널</span>
               {creatorId && (
-                <span className="badge lime">
+                <span className="badge status-success">
                   <BadgeCheck size={14} /> AD Me 소유권 인증
                 </span>
               )}

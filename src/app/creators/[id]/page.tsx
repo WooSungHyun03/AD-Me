@@ -118,7 +118,7 @@ export default async function Detail({
         </aside>
         <div>
           <div className="tags">
-            <span className="badge lime">
+            <span className="badge status-success">
               {c.is_available === null
                 ? "협업 의사 미확인"
                 : c.is_available

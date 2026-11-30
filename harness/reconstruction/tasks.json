@@ -1032,6 +1032,49 @@
         "소유자가 확인한 유효한 YouTube 채널 URL 또는 channel ID",
         "해당 계정으로 OAuth를 직접 승인"
       ]
+    },
+    {
+      "id": "R031",
+      "priority": "P2",
+      "title": "퍼플 테마의 저장 상태와 성공 상태 색상 의미 분리",
+      "pages": "공통 배지, 크리에이터 목록, 관리자·대시보드 상태",
+      "reproduce": "공통 --lime 토큰이 성공 상태와 저장된 채널 UI에 함께 사용되고, 사용하지 않는 이전 홈 art-note/steps 규칙이 남아 퍼플 테마 토큰 정리를 방해한다.",
+      "files": [
+        "src/app/globals.css",
+        "src/app/dashboard/page.tsx",
+        "src/components/catalog.tsx",
+        "src/components/admin-operations.tsx"
+      ],
+      "acceptance": [
+        "저장 상태는 퍼플/라벤더로 표시",
+        "정상적인 성공 상태에만 의미 있는 성공색 사용",
+        "구 --lime 토큰과 미사용 art-note/steps 스타일 제거",
+        "lint/typecheck/unit/build 및 프로덕션 배포 검증"
+      ],
+      "status": "IN_PROGRESS",
+      "figmaNodes": [],
+      "sourceImages": [],
+      "implementation": [
+        "--lime을 --status-success-bg 및 status-success 의미로 이름 변경",
+        "저장 아이콘 상태를 라벤더로 변경",
+        "미사용 랜딩 art-note/steps 스타일 제거"
+      ],
+      "testCommands": [
+        "npm run lint",
+        "npm run typecheck",
+        "npm test",
+        "npm run build",
+        "Playwright production visual smoke after deploy"
+      ],
+      "evidence": [
+        "docs/production-readiness/FINAL_AUDIT_20261130.md"
+      ],
+      "remainingGates": [
+        "변경사항 push",
+        "fresh CI 전체 통과",
+        "새 Production SHA·도메인 확인",
+        "저장 상태와 성공 배지의 화면 확인"
+      ]
     }
   ],
   "lastUpdated": "2026-11-30",

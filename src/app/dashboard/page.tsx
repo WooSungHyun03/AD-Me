@@ -405,7 +405,7 @@ export default async function Dashboard({
         {(Object.keys(STAGES) as Stage[]).map((k) => (
           <Link
             key={k}
-            className={k === stage ? "badge lime" : "badge"}
+            className={k === stage ? "badge status-success" : "badge"}
             href={`/dashboard?stage=${k}`}
             aria-current={k === stage ? "page" : undefined}
             data-stage={k}
@@ -428,7 +428,7 @@ export default async function Dashboard({
             style={{ marginBottom: 20 }}
             key={p.id}
           >
-            <span className="badge lime">{status[p.status]}</span>
+            <span className="badge status-success">{status[p.status]}</span>
             {(newBy.get(p.id) ?? 0) > 0 && (
               <span className="badge">새 알림 {newBy.get(p.id)}</span>
             )}

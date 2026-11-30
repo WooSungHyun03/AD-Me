@@ -116,7 +116,7 @@ export function ReviewForm({
       onSubmit={(e) => e.preventDefault()}
     >
       <strong>{name}</strong>{" "}
-      <span className={approved ? "badge lime" : "badge"}>
+      <span className={approved ? "badge status-success" : "badge"}>
         {approved
           ? `승인됨 · ${new Date(review!.reviewed_at!).toLocaleDateString("ko-KR", { timeZone: "Asia/Seoul" })}`
           : "미승인"}

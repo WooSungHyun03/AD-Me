@@ -358,7 +358,7 @@ export async function AdminOperations({
           <Link
             key={d}
             href={`/admin?days=${d}`}
-            className={d === days ? "badge lime" : "badge"}
+            className={d === days ? "badge status-success" : "badge"}
             aria-current={d === days ? "page" : undefined}
           >
             최근 {d}일

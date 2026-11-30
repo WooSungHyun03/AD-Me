@@ -51,7 +51,7 @@ export default async function Deliverables({
         </p>
       ) : (
         <>
-          <p className="badge lime">{status[result.data.status]}</p>
+          <p className="badge status-success">{status[result.data.status]}</p>
           <DeliveryWorkflow
             key={`${id}-${result.data.roomRevision}-${before.data ?? 0}`}
             data={result.data}

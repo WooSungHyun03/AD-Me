@@ -40,7 +40,7 @@ export default async function Lists() {
               {l.name} {l.is_default && <span className="badge">기본</span>}
               {l.campaign_id && (
                 <Link
-                  className="badge lime"
+                  className="badge status-success"
                   href={`/campaigns/${l.campaign_id}`}
                 >
                   캠페인 후보

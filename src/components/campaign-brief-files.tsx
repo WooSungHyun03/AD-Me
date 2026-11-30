@@ -164,7 +164,7 @@ export function CampaignBriefFiles({
           <h3>
             {file.name ?? "보존 기간이 종료된 파일"}{" "}
             {file.fileId && page.activeFile === file.fileId && (
-              <span className="badge lime">활성</span>
+              <span className="badge status-success">활성</span>
             )}
           </h3>
           <p>
