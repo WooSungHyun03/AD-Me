@@ -997,6 +997,41 @@
         "변경 push 이후 새 GitHub CI 전체 성공",
         "Production 배포 후 페이지 렌더 확인"
       ]
+    },
+    {
+      "id": "R030",
+      "priority": "P1",
+      "title": "운영자 YouTube 채널 정확한 ID 조회 및 OAuth 소유권 연결",
+      "pages": "/creators/youtube, /settings/youtube, creator claims",
+      "reproduce": "운영자가 이전에 제공한 https://www.youtube.com/@괘변브레이커 는 YouTube 직접 탐색 404이며 YouTube Data API channels.list forHandle에서도 채널을 반환하지 않았다. 공개 채널 검색 결과도 0건.",
+      "files": [
+        "src/app/settings/youtube",
+        "src/app/api/creators/youtube",
+        "src/app/api/claims"
+      ],
+      "acceptance": [
+        "올바른 canonical YouTube 채널 URL·ID 확인",
+        "공식 OAuth/claim 흐름으로 로그인 계정 소유권 연결",
+        "외부 검증 및 소유자 동의 상태 저장; 공개 채널 데이터와 가입 회원 구분"
+      ],
+      "status": "BLOCKED",
+      "figmaNodes": [],
+      "sourceImages": [],
+      "implementation": [
+        "현재 채널 연결/인증을 완료로 주장하지 않고 검색 결과와 근거를 기록"
+      ],
+      "testCommands": [
+        "Playwright production handle search: 0 public channels",
+        "YouTube API channels.list byHandle: items 0",
+        "Direct supplied channel URL: HTTP 404"
+      ],
+      "evidence": [
+        "docs/production-readiness/FINAL_AUDIT_20261130.md"
+      ],
+      "remainingGates": [
+        "소유자가 확인한 유효한 YouTube 채널 URL 또는 channel ID",
+        "해당 계정으로 OAuth를 직접 승인"
+      ]
     }
   ],
   "lastUpdated": "2026-11-30",

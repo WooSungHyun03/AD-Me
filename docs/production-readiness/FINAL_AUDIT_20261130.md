@@ -62,6 +62,13 @@
 - 보호된 `/dashboard`, `/campaigns/new`, `/notifications`, `/settings` 경로도 비로그인 컨텍스트에서 시도했다. 세션이 없는 계정의 UI와 저장 작업을 대신 시험하지 않았으며, 인증 이후 계정 기능 검증은 남아 있다.
 - 캡처: [home desktop](../../harness/evidence/FINAL_AUDIT_20261130/live/home-desktop.png), [home mobile](../../harness/evidence/FINAL_AUDIT_20261130/live/home-mobile.png), [campaign list desktop](../../harness/evidence/FINAL_AUDIT_20261130/live/campaigns-desktop.png), [campaign list mobile](../../harness/evidence/FINAL_AUDIT_20261130/live/campaigns-mobile.png), [campaign detail desktop](../../harness/evidence/FINAL_AUDIT_20261130/live/campaign-detail-desktop.png), [campaign detail mobile](../../harness/evidence/FINAL_AUDIT_20261130/live/campaign-detail-mobile.png).
 
+## YouTube 공개 데이터 및 소유 채널 검수
+
+- 운영 `/creators`의 공식 YouTube 공개 채널 카운터는 91개다. 사용자가 과거 요청한 1,000개 목표는 현재 미달이며, 임의 채널 ID를 만들거나 데이터로 채우지 않았다.
+- 공개 검색에서 `겜브링`을 입력하면 전체 91개 중 1개 채널이 반환된다. 상세는 채널명/ID, YouTube 원본 링크, 구독자, 최근 영상 5개, 영상 조회수·좋아요, 갱신 시각, 소유권 미확인 상태를 표시한다. 검색 결과와 공개 데이터 연결은 브라우저에서 확인했다.
+- 사용자가 제공한 `@괘변브레이커` URL은 운영 검색에서 0개 채널이고 YouTube 직접 방문도 HTTP 404다. 보유된 YouTube API 키로 공식 `channels.list` `forHandle` 조회를 두 형식(@ 포함/미포함)으로 했지만 채널 항목이 없다. 임의 ID로 연결하지 않았다. 정확한 URL/채널 ID와 OAuth 소유권 승인이 있어야 계정 연결이 가능하다.
+- 이 검수에서 공개 수집·정렬·필터 외 인증된 계정의 즐겨찾기, 관리자 조회, 지원/채팅/결제는 실행하지 않았다. 이는 공개 채널 회원 인증을 우회하지 않기 위해서다.
+
 ## 추가 발견 및 2차 운영 수정
 
 - `https://be-celeb.org/jobs`에서 브랜드 프로필이 게시되지 않은 일반 캠페인이 `모집 중`으로 표시되고 본문 상품명과 실제 검증 상태가 일치하지 않았다. 이 계정에 공개 브랜드 프로필이 없고, Instagram 결과물 문구가 포함된 것을 확인했다. 이 캠페인을 실제 광고주/모집으로 단정하지 않는다.
@@ -77,6 +84,15 @@
 - 수정 후 lint, typecheck, 619 unit tests, production build, migration/static check, production-readiness, secret scan은 통과했다.
 - Figma `45:1260`의 홈 화면은 인물 중심의 생성 이미지와 움직이는 인사이트 카드를 사용한다. 현재 코드는 사용자의 이미지 품질 요구에 맞춰 제품 검색 UI를 CSS로 표현하고 모션을 제거했다. 기존 Figma 이미지의 기계적인 복제보다 생성 인물의 부자연스러움 제거를 우선한 의도된 차이로 기록한다. 390px 운영 브라우저에서 홈 레이아웃 폭 390px, 크리에이터·광고주·요금제 화면도 가로 넘침 0을 확인했다. 크리에이터 목록의 지연 로딩 이미지는 전체 스크롤 후 손상 이미지 0개, 브라우저 콘솔 오류/경고 0개였다.
 - 로컬 Playwright는 구 버전 `dev-a-db`와 이미 떠 있는 별도 QA 앱을 사용하게 되어 실패했다. 이 결과는 현재 코드의 성공 또는 실패 증거로 사용하지 않는다. 새 GitHub migration/E2E job 결과가 최종 재검증 게이트다.
+
+## 최신 재검수 결과 — 2026-11-30
+
+- 원격을 다시 fetch한 뒤 `main`과 `origin/main`은 `1d02f5fb47424df6529cfb2657523db8f1e920e8`에서 일치했다. 배포 기록은 Vercel Production `dpl_4Etmnqk2toSa8LHn3FpNyPVqTdrw`, 상태 `READY/PROMOTED`, `be-celeb.org` alias와 Git SHA가 일치한다.
+- GitHub run `46418641096`의 `checks` job은 완료·성공했다(비밀값 스캔, Python/Harness 검증, lint, typecheck, 도메인 경계, 619 unit tests, production build 포함). 같은 run의 `migrations` job은 마지막 확인 시 `tests/ci-db.sh` 실행 중이므로 전체 CI 성공으로 표시하지 않는다. 7건의 이전 브라우저 회귀 원인을 고친 커밋은 `6120444`; 공개 캠페인 디렉터리의 모집 문구 정합성 수정은 `1d02f5f`다.
+- 실제 Chromium 운영 브라우저로 홈을 다시 열어 타이틀, AD Me 원본 로고 로드, 데스크톱 폭 `1280/1280`, 콘솔 이상 유무를 확인하고 캡처했다. 갱신 캡처: [home regression](../../harness/evidence/FINAL_AUDIT_20261130/live/home-regression-latest.png), [campaign desktop](../../harness/evidence/FINAL_AUDIT_20261130/live/campaigns-desktop.png), [campaign mobile](../../harness/evidence/FINAL_AUDIT_20261130/live/campaigns-mobile.png). 기존 전체 홈·상세 캡처는 위의 live evidence 링크에 있다.
+- 공개 URL 스모크에서 `/`, `/creators`, `/brands`, `/jobs`, `/campaigns`, `/pricing`, `/recommendations`, `/login`, `/signup`, `/forgot-password`, `/reset-password`, `/compare`, `/brand/products`, `/lists`, `/matches`, `/notifications`, `/settings`, `/settings/youtube`, `/admin` 및 관련 하위 경로가 HTTP 200을 반환했다. 이 중 보호 페이지 세 개(`/dashboard`, `/admin`, `/campaigns/new`)는 비로그인 Playwright 세션에서 실제 `/login`으로 이동했다. HTTP 200은 인증 이후 기능 검증을 의미하지 않는다.
+- 최신 공개 캠페인 페이지는 8개의 `기획 예시 · 모집 종료`만 보이며 모집 중 캠페인은 없다. 이전의 상단 “OPEN FOR COLLABORATION” 문구를 “CAMPAIGN DIRECTORY”로 고쳐 상태와 모순을 제거했다. 모바일 `/jobs`는 가로 폭 390px 안에 맞고 모든 예시를 종료 상태로 표시한다.
+- Google Docs는 현재 연결된 문서 제공 도구에서 열리지 않아, 이번 재검수에서 해당 문서의 본문·첨부 이미지를 독립 확인한 것으로 간주하지 않는다. Figma 전체 24개 이상 화면의 세 차례 대조, 로그인한 브랜드/크리에이터/관리자 역할, 실시간 2계정 채팅, 결제·지원·HOT 처리도 미완료다.
 
 ## 남은 출시 제한
 
