@@ -763,3 +763,10 @@ GitHub 소유자 승인 뒤 Vercel 프로젝트를 연결했다. Vercel API 기�
 - Checked production client key has the expected test_ck_ prefix without printing values.
 - Passed lint, typecheck, production build, 609 unit tests, 149 migration checks and secret scan. Marked local desktop/mobile browser checks passed detail navigation, application persistence, duplicate row prevention, cancellation, TEST product display, tampered amount rejection, real DB order creation, and other-account route/RLS/order denial. Browser scripts and evidence are in ignored output/account-improvements.
 - Actual provider TEST checkout authentication and a new provider-confirmed payment remain unverified until the account owner completes the Toss test flow. No charge, approval, credit or payment record was fabricated.
+
+## 2026-11-30 operator TEST payment verified after owner authentication
+- Owner reported completing the new checkout. Independently checked the latest Brand Pro order (49,000 KRW) against the provider using the existing TEST secret for a read-only payment lookup.
+- Toss payment status DONE, order ID and amount match the persisted order; hosted order is paid and has exactly one active, unrevoked entitlement. Paid 2026-11-30 10:49:15 KST, expires 2026-12-30 10:49:15 KST.
+- One separate, earlier pending order has no payment key and no entitlement. No extra provider confirmation or cancellation was issued during this verification.
+- Sanitized evidence saved to ignored output/account-improvements/user-test-payment-verified.json; provider key, personal authentication and credentials were not logged or committed.
+- This verifies the owner-completed provider approval and entitlement persistence for Brand Pro. It does not claim a new refund/cancellation or every product's checkout was executed.
