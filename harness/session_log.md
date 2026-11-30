@@ -741,3 +741,10 @@ GitHub 소유자 승인 뒤 Vercel 프로젝트를 연결했다. Vercel API 기�
 - Operator requested arbitrary content again after the request for actual brand/product details. Reused the already provisioned 30 brands / 100 campaigns and restored their explicitly labeled, closed showcase publication through migration 20261130103000.
 - Labels and application restrictions are required to avoid presenting synthetic companies as real clients or fictional budgets as contractual offers. No real recruiting or payment obligations were invented.
 - Applied 20261130103000 to hosted DB and updated the production schema fingerprint before the following push. Earlier migration remains immutable.
+
+## 2026-11-30 account-only activity workspace
+- Added /dashboard/activity, dynamically rendered with noindex and a server-side exact authenticated UUID + confirmed-email gate. The private account UUID is configured in the production-only ADME_ACTIVITY_ACCOUNT_ID environment variable after resolving the operator's confirmed email. No email or identity value was committed.
+- Only the authorized account receives the dashboard navigation link. Other accounts and anonymous sessions render the not-found screen without fetching private activity data. Next.js streaming can retain HTTP 200 for this not-found screen, so browser verification checks content denial.
+- Reuses the existing 100 operator-authored campaign records and official YouTube directory. Private presentation shows campaigns recruiting and six HOT slots. It does not mutate campaign recruitment, entitlements, provider payment history or any public channel's membership.
+- The private page clearly identifies itself as an account-only space. Expandable campaign briefs provide product, targeting and budget. Existing public provenance remains intact.
+- Passed lint, typecheck, production build and secret scan. Desktop/mobile browser validation on the marked local stack passed authorized access, other-account denial, anonymous denial, refresh persistence and no horizontal overflow. Evidence and screenshots are under ignored output/account-improvements/private-*.

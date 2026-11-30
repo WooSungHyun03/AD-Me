@@ -216,3 +216,11 @@ button, input, select, textarea { font-family: inherit; }
 }
 .figma-campaign-completion { margin-bottom: 2rem; background: var(--figma-lavender); }
 .figma-campaign-completion h2 { margin-top: 0; }
+
+.private-activity { padding-block: 48px; }
+.private-activity > section { margin-block: 48px; scroll-margin-top: 100px; }
+.activity-summary { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 20px; padding: 24px; background: var(--figma-lavender); border-radius: 20px; }
+.activity-summary dd { margin: 8px 0 0; font-size: 1.8rem; font-weight: 700; }
+.private-activity .figma-campaign-row strong { display: block; margin-top: 12px; }
+.private-activity summary { cursor: pointer; margin-block: 12px; }
+@media (max-width: 600px) { .activity-summary { gap: 12px; padding: 16px; } .activity-summary dt { font-size: .8rem; } .activity-summary dd { font-size: 1.4rem; } }

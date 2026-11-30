@@ -2,6 +2,7 @@ import { LiveMessages, ChatSafety } from "@/components/live-chat";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { currentUser, supabase } from "@/lib/supabase";
+import { privateActivityAllowed } from "@/lib/private-activity";
 import { featuredYoutube } from "@/lib/featured-youtube";
 import { logout } from "@/app/actions";
 import { DealControls, ReadButton } from "@/components/deal-controls";
@@ -38,6 +39,7 @@ export default async function Dashboard({
   const stage = isStage(rawStage) ? rawStage : undefined;
   const user = await currentUser();
   if (!user) redirect("/login");
+  const showPrivateActivity = await privateActivityAllowed();
   const db = await supabase();
   const [
     { data: profile },
@@ -218,6 +220,11 @@ export default async function Dashboard({
           </h1>
         </div>
         <div className="inline">
+          {showPrivateActivity && (
+            <Link className="button primary small" href="/dashboard/activity">
+              내 활동 공간
+            </Link>
+          )}
           {profile?.role === "creator" && (
             <Link className="button outline small" href="/ad-history/new">
               광고 이력 제출
