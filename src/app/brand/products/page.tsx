@@ -54,7 +54,7 @@ async function ProductList({
       ) : (
         <p className="empty">등록한 상품이 없습니다.</p>
       )}
-      <Link className="button outline" href="/jobs/new">
+      <Link className="button outline" href="/campaigns/new">
         캠페인 초안 만들기
       </Link>
     </>

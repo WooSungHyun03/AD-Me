@@ -36,10 +36,14 @@ export function CampaignForm({
   id,
   initial,
   creatorId,
+  productName,
+  products = [],
 }: {
   id?: string;
   initial?: CampaignInput;
   creatorId?: string;
+  productName?: string;
+  products?: { id: string; name: string }[];
 }) {
   const [tags, setTags] = useState<string[]>(initial?.vibes ?? ["자연스러움"]),
     [platforms, setPlatforms] = useState(
@@ -129,11 +133,19 @@ export function CampaignForm({
           상품·서비스
           <input
             name="product"
-            defaultValue={initial?.product}
+            defaultValue={initial?.product ?? productName}
+            list={products.length ? "registered-campaign-products" : undefined}
             required
             maxLength={120}
             placeholder="함께 알리고 싶은 상품"
           />
+          {products.length > 0 && (
+            <datalist id="registered-campaign-products">
+              {products.map((p) => (
+                <option key={p.id} value={p.name} />
+              ))}
+            </datalist>
+          )}
         </label>
         <label className="field">
           콘텐츠 분야
