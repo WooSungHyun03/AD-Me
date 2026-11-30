@@ -15,10 +15,10 @@ export async function generateMetadata(): Promise<Metadata> {
     description: "브랜드와 YouTube 크리에이터를 연결하는 광고 협업 플랫폼.",
     icons: {
       icon: [
-        { url: "/favicon.ico", sizes: "32x32" },
-        { url: "/brand/ad-me-symbol.png", type: "image/png" },
+        { url: "/favicon.ico?v=20261130-purple", sizes: "16x16 32x32 48x48" },
+        { url: "/brand/ad-me-symbol-purple.png", type: "image/png", sizes: "512x512" },
       ],
-      apple: "/apple-touch-icon.png",
+      apple: "/apple-touch-icon.png?v=20261130-purple",
     },
     manifest: "/site.webmanifest",
     openGraph: {

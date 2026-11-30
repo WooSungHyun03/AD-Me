@@ -23,14 +23,14 @@ export default function Home() {
           <p className="figma-eyebrow">YOUTUBE CREATORS, BETTER TOGETHER</p>
           <h1>
             브랜드의 다음 장면,
-            <br />딱 맞는 크리에이터와.
+            <br />딱 맞는 크리에이터와
           </h1>
           <p>
             상품을 소개할 YouTube 크리에이터를 찾고, 조건을 비교해 다음 캠페인을
             준비하세요.
           </p>
           <div className="figma-actions">
-            <Link className="button primary" href="#recommendation">
+            <Link className="button primary" href="/recommendations">
               추천 조건 입력 <ArrowDown size={16} aria-hidden="true" />
             </Link>
             <Link className="button outline" href="/jobs">
@@ -47,7 +47,7 @@ export default function Home() {
         <h2>
           좋은 협업은,
           <br />
-          좋은 발견에서.
+          좋은 발견에서
         </h2>
         <p>
           <strong>Discover</strong>크리에이터를 살펴보세요.
@@ -64,7 +64,7 @@ export default function Home() {
           <div className="figma-section-head">
             <div>
               <p className="figma-eyebrow">CREATOR IN FOCUS</p>
-              <h2>다음 협업의 주인공을 만나보세요.</h2>
+              <h2>다음 협업의 주인공을 만나보세요</h2>
             </div>
             <Link className="button outline" href="/creators">
               전체 크리에이터 보기 <ArrowUpRight size={16} aria-hidden="true" />
@@ -79,12 +79,12 @@ export default function Home() {
               sizes="(max-width: 740px) 90vw, 648px"
             />
             <div>
-              <h3>채널의 콘텐츠를 먼저 살펴보세요.</h3>
+              <h3>채널의 콘텐츠를 먼저 살펴보세요</h3>
               <p>
                 YouTube 공개 정보와 최근 영상으로 협업 후보를 비교해 보세요.
                 공개 채널의 AD Me 등록·협업 가능 여부는 별도입니다.
               </p>
-              <Link className="button outline" href="/creators/youtube">
+              <Link className="button outline" href="/creators">
                 채널 인사이트 살펴보기{" "}
                 <ArrowUpRight size={16} aria-hidden="true" />
               </Link>
@@ -99,7 +99,7 @@ export default function Home() {
             <h2>
               상품을 알려주면,
               <br />
-              가능성이 보입니다.
+              가능성이 보입니다
             </h2>
             <p>
               상품 설명과 타깃, 콘텐츠 분야, 예산을 입력하고 추천 근거를
@@ -113,20 +113,20 @@ export default function Home() {
         </div>
       </section>
       <section className="figma-width figma-stages">
-        <h2>발견 이후의 모든 순간도, 함께.</h2>
+        <h2>발견 이후의 모든 순간도, 함께</h2>
         <div>
           <article>
-            <h3>후보를 비교하세요.</h3>
+            <h3>후보를 비교하세요</h3>
             <p>채널의 정보와 협업 조건을 나란히 살펴보세요.</p>
             <Link href="/compare">후보 비교</Link>
           </article>
           <article>
-            <h3>캠페인을 준비하세요.</h3>
+            <h3>캠페인을 준비하세요</h3>
             <p>상품과 목표를 정리하고 협업 기회를 찾아보세요.</p>
             <Link href="/jobs">공개 캠페인</Link>
           </article>
           <article>
-            <h3>협업을 이어가세요.</h3>
+            <h3>협업을 이어가세요</h3>
             <p>제안, 메시지, 결과물을 워크스페이스에서 확인하세요.</p>
             <Link href="/dashboard">워크스페이스</Link>
           </article>
@@ -146,7 +146,7 @@ export default function Home() {
             <h2>
               나다운 콘텐츠가
               <br />
-              좋은 기회를 만나도록.
+              좋은 기회를 만나도록
             </h2>
             <p>내 채널에 맞는 캠페인을 찾아보세요.</p>
             <Link className="button primary" href="/jobs">
@@ -175,7 +175,7 @@ export default function Home() {
       </section>
       <section className="figma-recommendation">
         <div className="figma-width figma-section-head">
-          <h2>다음 캠페인에, 좋은 케미를.</h2>
+          <h2>다음 캠페인에, 좋은 케미를</h2>
           <Link className="button primary" href="/signup">
             무료로 시작하기 <ArrowUpRight size={16} aria-hidden="true" />
           </Link>

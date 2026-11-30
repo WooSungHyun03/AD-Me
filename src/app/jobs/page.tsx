@@ -78,7 +78,7 @@ export default async function CampaignBoard({
       <div className="figma-section-head">
         <div>
           <p className="figma-eyebrow">OPEN FOR COLLABORATION</p>
-          <h1>나다운 콘텐츠가 빛날 기회.</h1>
+          <h1>나다운 콘텐츠가 빛날 기회</h1>
           <p>당신의 채널과 잘 맞는 브랜드의 제안을 만나보세요.</p>
         </div>
         <Link className="button primary" href="/jobs/new">
@@ -165,7 +165,7 @@ export default async function CampaignBoard({
           {!active.length ? (
             <div className="marketplace-empty">
               <ClipboardList aria-hidden="true" size={28} />
-              <h2>표시할 캠페인이 없습니다.</h2>
+              <h2>표시할 캠페인이 없습니다</h2>
               {category || open || brand ? (
                 <Link href="/jobs" className="button outline">
                   필터 초기화

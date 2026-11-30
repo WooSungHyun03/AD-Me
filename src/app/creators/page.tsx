@@ -37,7 +37,7 @@ export default async function Creators({
       <section className="discovery-hero discovery-hero--compact figma-discovery-hero">
         <div className="wrap discovery-hero-inner">
           <p className="figma-eyebrow">DISCOVER YOUR NEXT PARTNER</p>
-          <h1>우리 브랜드다운 유튜버, 여기서.</h1>
+          <h1>우리 브랜드다운 유튜버, 여기서</h1>
           <p>공식 YouTube 데이터로 채널과 최근 공개 영상을 확인하세요.</p>
           <ChannelSearch query={params.get("q") ?? ""} params={params} />
         </div>
@@ -137,7 +137,7 @@ async function CreatorResults({ params }: { params: URLSearchParams }) {
               </p>
             )}
             {(params.has("yt-cursor") || featured?.nextCursor) && (
-              <nav aria-label="공개 채널 페이지" className="inline">
+              <nav aria-label="공개 채널 페이지" className="inline discovery-pagination">
                 {params.has("yt-cursor") && (
                   <Link
                     className="button outline"
@@ -162,7 +162,7 @@ async function CreatorResults({ params }: { params: URLSearchParams }) {
                 상품 설명과 광고 목표를 적고, 조건에 맞는 후보와 추천 근거를
                 확인하세요.
               </p>
-              <Link className="button primary" href="/#recommendation">
+              <Link className="button primary" href="/recommendations">
                 AI 추천 알아보기
               </Link>
             </div>

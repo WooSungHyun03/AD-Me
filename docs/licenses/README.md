@@ -16,7 +16,7 @@
 |---|---|---|
 | `assets/brand/ad-me-logo.png`, `public/brand/ad-me-logo.png` | 프로젝트 제공 원본. 두 파일의 SHA-256 동일 | 프로젝트 브랜드 표시용. 제3자의 재사용 허락 범위는 확인 필요 |
 | `public/brand/ad-me-logo-trimmed.png`, `ad-me-symbol.png`, `ad-me-wordmark.png` | 제공 로고의 표시용 크롭 | 원본과 동일한 검토 범위. 별도 일반 사용 라이선스 부여 기록 없음 |
-| `public/favicon.ico`, `public/apple-touch-icon.png` | 위의 프로젝트 제공 AD Me 심볼에서 파생한 브라우저 아이콘 | 프로젝트 브랜드 표시용. 원본과 동일한 권리 검토 범위 |
+| `public/favicon.ico`, `public/apple-touch-icon.png`, `public/brand/ad-me-symbol-purple.png` | Figma 원본 `public/brand/figma/logo.png`의 심볼에서 파생한 퍼플 브라우저 아이콘. `scripts/generate-brand-icons.mjs`로 재생성 | 프로젝트 브랜드 표시용. 원본과 동일한 권리 검토 범위 |
 | `public/site.webmanifest` | 앱 표시 이름·아이콘 경로를 기록한 프로젝트 메타데이터 | 프로젝트 코드 |
 | `public/brand/figma/logo.png` | Figma 원본 로고(SHARED_CONTRACT 지정), 2026-11-24 `59306d6` 반입. 제공 원본과 별도 파일 | 프로젝트 브랜드 표시용. 일반 재사용 라이선스 부여 기록 없음 |
 | `public/brand/figma/hero.png`, `public/brand/figma/editorial.png`, `public/brand/figma/creator-editorial.png` | Figma 시안에서 2026-11-24 `59306d6` 반입한 인물 사진형 이미지. 촬영·스톡·생성 여부, 저작권자, 초상권 동의 기록 없음 | RIGHTS_UNVERIFIED · 출시 차단. 권리 근거(라이선스·모델 릴리스 또는 생성 도구 약관과 실존 인물 아님 확인)를 기록하거나 교체 |

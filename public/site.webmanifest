@@ -7,8 +7,8 @@
   "theme_color": "#7846db",
   "icons": [
     {
-      "src": "/brand/ad-me-symbol.png",
-      "sizes": "any",
+      "src": "/brand/ad-me-symbol-purple.png",
+      "sizes": "512x512",
       "type": "image/png"
     }
   ]
