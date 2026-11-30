@@ -30,6 +30,8 @@ export const POST = apiRoute("proposals.post", async (req) => {
   if (error?.code === "23505") fail("이미 지원하거나 제안했습니다.", 409);
   if (error?.code === "PT409" && error.message === "RECRUITMENT_NOT_OPEN")
     fail("현재 모집 기간 또는 모집 인원을 확인해주세요.", 409);
+  if (error?.message === "rate_limited")
+    fail(recruitingError(error.message)!, 429);
   // D062: block/restriction reasons from the contact guard get the shared user wording
   // (same text whoever blocked whom, so the block itself is not revealed).
   if (error && /^(blocked|contact_restricted)$/.test(error.message))
