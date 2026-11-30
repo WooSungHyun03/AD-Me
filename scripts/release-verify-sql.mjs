@@ -67,6 +67,29 @@ if (!/^\d{12,14}$/.test(after ?? "")) {
         fn(m[1] ?? "public", m[2]),
       ),
     );
+    // Grant-only repairs need privilege checks even though they create no object.
+    each(
+      String.raw`grant\s+(select|insert|update|references)\s*\(([^)]+)\)\s+on\s+(?:table\s+)?${qual}\s+to\s+([^;]+);`,
+      (m) => {
+        const relation = `${m[3] ?? "public"}.${m[4]}`;
+        const columns = m[2].split(",").map((c) => c.trim());
+        const roles = m[5].split(",").map((r) => r.trim());
+        if ([...columns, ...roles].some((x) => !/^[a-z_][a-z0-9_]*$/i.test(x)))
+          throw Error(`Unsupported column grant in ${f}`);
+        const checks = roles.flatMap((role) =>
+          columns.map(
+            (column) =>
+              `has_column_privilege(${lit(role)},${lit(relation)},${lit(column)},${lit(m[1].toUpperCase())})`,
+          ),
+        );
+        add(
+          v,
+          "column grant",
+          `${relation}:${m[1]}(${columns.join(",")})`,
+          `case when to_regclass(${lit(relation)}) is not null then (${checks.join(" and ")}) else false end`,
+        );
+      },
+    );
     each(String.raw`create\s+table\s+(?:if\s+not\s+exists\s+)?${qual}`, (m) =>
       add(
         v,

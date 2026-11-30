@@ -41,4 +41,15 @@ describe("release verification SQL (D085)", () => {
   it("refuses a malformed version", () => {
     expect(() => gen("latest")).toThrow();
   });
+  it("checks repaired account column privileges, not just object existence", () => {
+    expect(sql).toContain(
+      "has_column_privilege('authenticated','public.profiles','name','UPDATE')",
+    );
+    expect(sql).toContain(
+      "has_column_privilege('authenticated','public.creator_claims','expires_at','SELECT')",
+    );
+    expect(sql).not.toContain(
+      "has_column_privilege('authenticated','public.creator_claims','code_hash','SELECT')",
+    );
+  });
 });
