@@ -94,7 +94,7 @@ export default async function Settings() {
         <h2>기본 정보</h2>
         {avatar.error ? (
           <p role="alert">
-            프로필 이미지를 불러오지 못했습니다. 다시 시도해주세요.
+            프로필 이미지를 불러오지 못했습니다. 다시 시도해주세요
           </p>
         ) : (
           <AccountAvatar
@@ -113,7 +113,7 @@ export default async function Settings() {
         {creator?.moderation_locked && (
           <p className="notice" role="status">
             운영 검토로 비공개 처리된 프로필입니다. 내용 수정은 가능하지만 공개
-            전환은 운영자 검토 후 가능합니다.
+            전환은 운영자 검토 후 가능합니다
           </p>
         )}
         {profile?.role === "creator" ? (
@@ -136,7 +136,7 @@ export default async function Settings() {
           brandError ? (
             <p role="alert">
               브랜드 정보를 불러오지 못했습니다. 기존 정보를 보호하기 위해
-              새로고침 후 다시 시도해주세요.
+              새로고침 후 다시 시도해주세요
             </p>
           ) : (
             <BrandAccountForm
@@ -168,7 +168,6 @@ export default async function Settings() {
         </section>
       ) : null}
       <section className="account-panel" id="account-preferences">
-        <h2>알림 설정</h2>
         <PreferencesForm
           serviceEmail={profile?.service_email ?? true}
           marketingEmail={profile?.marketing_email ?? false}
@@ -185,7 +184,7 @@ export default async function Settings() {
         <h2 id="account-security">비밀번호 변경</h2>
         <p>
           새 비밀번호는 10자 이상이어야 합니다. 변경을 마치면 다시
-          로그인해주세요.
+          로그인해주세요
         </p>
         <PasswordForm
           needsCode={Boolean(
@@ -200,12 +199,12 @@ export default async function Settings() {
           {user.email_confirmed_at ? "인증 완료" : "인증 필요"}
         </p>
         <p>
-          확인 메일의 안내를 완료하기 전까지 기존 이메일로 로그인할 수 있습니다.
+          확인 메일의 안내를 완료하기 전까지 기존 이메일로 로그인할 수 있습니다
         </p>
         {getConfig().features.mail === "enabled" ? (
           <EmailForm />
         ) : (
-          <p role="status">이메일 변경 서비스 연결을 준비 중입니다.</p>
+          <p role="status">이메일 변경 서비스 연결을 준비 중입니다</p>
         )}
       </section>
       <section className="account-panel" id="privacy">
@@ -234,7 +233,7 @@ export default async function Settings() {
           </ul>
         ) : (
           <p>
-            차단한 상대가 없습니다. 협업 화면에서 상대를 차단할 수 있습니다.
+            차단한 상대가 없습니다. 협업 화면에서 상대를 차단할 수 있습니다
           </p>
         )}
         <h3>내 데이터</h3>
@@ -252,7 +251,7 @@ export default async function Settings() {
             ))}
           </ul>
         ) : (
-          <p>아직 기록이 없습니다.</p>
+          <p>아직 기록이 없습니다</p>
         )}
       </section>
       <AccountDeletionForm enabled={!intake.error && intake.data === true} />
@@ -261,7 +260,7 @@ export default async function Settings() {
         aria-labelledby="account-session"
       >
         <h2 id="account-session">로그인 관리</h2>
-        <p>다른 계정으로 이용하려면 현재 계정에서 로그아웃해주세요.</p>
+        <p>다른 계정으로 이용하려면 현재 계정에서 로그아웃해주세요</p>
         <form action={logout}>
           <button className="button outline">로그아웃</button>
         </form>

@@ -5,6 +5,7 @@ import "@fontsource-variable/noto-sans-kr";
 import "./globals.css";
 import "./marketplace-theme.css";
 import "./figma-theme.css";
+import "./polish.css";
 import { isDemoMode } from "@/lib/mode";
 import { siteUrl } from "@/lib/seo";
 import { currentUser, supabase } from "@/lib/supabase";
@@ -12,7 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     metadataBase: new URL(siteUrl()),
     title: { default: "AD Me — 브랜드의 다음 파트너", template: "%s | AD Me" },
-    description: "브랜드와 YouTube 크리에이터를 연결하는 광고 협업 플랫폼.",
+    description: "브랜드와 YouTube 크리에이터를 연결하는 광고 협업 플랫폼",
     icons: {
       icon: [
         { url: "/favicon.ico?v=20261130-purple", sizes: "16x16 32x32 48x48" },

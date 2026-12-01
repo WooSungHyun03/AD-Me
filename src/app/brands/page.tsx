@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { Building2, ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { configured, supabase } from "@/lib/supabase";
 import {
   brandDirectoryPage,
@@ -36,7 +36,7 @@ export default async function Brands({
     data = brandDirectoryPage.parse(r.data);
   } catch {
     error =
-      "광고주를 불러오지 못했습니다. 검색 조건을 확인하거나 다시 시도해주세요.";
+      "광고주를 불러오지 못했습니다. 검색 조건을 확인하거나 다시 시도해주세요";
   }
   return (
     <section className="figma-width brand-directory">
@@ -97,15 +97,14 @@ export default async function Brands({
                     alt={b.brandName + " 로고"}
                   />
                 ) : (
-                  <Building2 size={32} aria-hidden="true" />
+                  <span className="brand-monogram" aria-hidden="true">
+                    {b.brandName.slice(0, 1)}
+                  </span>
                 )}
                 <p className="figma-eyebrow">{b.industry}</p>
                 <h2>
                   <Link href={"/brands/" + b.id}>{b.brandName}</Link>
                 </h2>
-                {b.isExample && (
-                  <span className="badge sponsor">브랜드 기획 예시</span>
-                )}
                 <p>{b.introduction.slice(0, 160)}</p>
                 <p className="muted">공개 캠페인 {b.campaignCount}개</p>
                 <Link className="discovery-text-link" href={"/brands/" + b.id}>

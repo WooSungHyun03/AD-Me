@@ -40,14 +40,14 @@ export default async function Creators({
           <ExploreTabs active="creators"/>
           <p className="figma-eyebrow">DISCOVER YOUR NEXT PARTNER</p>
           <h1>우리 브랜드다운 유튜버, 여기서</h1>
-          <p>공식 YouTube 데이터로 채널과 최근 공개 영상을 확인하세요.</p>
+          <p>공식 YouTube 데이터로 채널과 최근 공개 영상을 확인하세요</p>
           <ChannelSearch query={params.get("q") ?? ""} params={params} />
         </div>
       </section>
       <Suspense
         fallback={
           <section className="wrap discovery-results" aria-live="polite">
-            <p>공개 채널과 등록 프로필을 불러오는 중입니다.</p>
+            <p>공개 채널과 등록 프로필을 불러오는 중입니다</p>
           </section>
         }
       >
@@ -102,6 +102,11 @@ async function CreatorResults({ params }: { params: URLSearchParams }) {
     }
   }
   const channels = featured?.items ?? [];
+  // An empty directory with idle filters is noise: show it only with entries, a filter, or an error to recover.
+  const showRegistered =
+    registeredUnavailable ||
+    items.length > 0 ||
+    [...params.keys()].some((key) => key !== "q" && !key.startsWith("yt"));
   const firstQuery = new URLSearchParams(params);
   firstQuery.delete("yt-cursor");
   const nextQuery = new URLSearchParams(firstQuery);
@@ -111,10 +116,12 @@ async function CreatorResults({ params }: { params: URLSearchParams }) {
       <section className="wrap discovery-results figma-directory-results">
         <div className="section-heading">
           <h2>공개 YouTube 채널</h2>
-          <Link className="discovery-text-link" href="#registered-creators">
-            등록 프로필 보기
+          <Link className="button outline" href="/settings/youtube">
+            내 채널 등록하기
           </Link>
         </div>
+        {/* D070: the labelled HOT ad slot stays apart from organic results; each render records one impression. */}
+        {showHot && <PromotionSlot />}
         <div className="figma-discovery-layout">
           <aside aria-label="공개 채널 필터">
             <details open className="figma-discovery-filters">
@@ -129,13 +136,13 @@ async function CreatorResults({ params }: { params: URLSearchParams }) {
             {!featured ? (
               <p className="notice" role="alert">
                 공개 채널을 불러오지 못했습니다. 연결 또는 검색 조건을
-                확인해주세요.
+                확인해주세요
               </p>
             ) : channels.length ? (
               <YoutubeChannelCards channels={channels} />
             ) : (
               <p className="empty">
-                검색 조건과 일치하는 공개 채널이 없습니다.
+                검색 조건과 일치하는 공개 채널이 없습니다
               </p>
             )}
             {(params.has("yt-cursor") || featured?.nextCursor) && (
@@ -162,7 +169,7 @@ async function CreatorResults({ params }: { params: URLSearchParams }) {
               <h3>검색 조건만으로는 아쉽다면?</h3>
               <p>
                 상품 설명과 광고 목표를 적고, 조건에 맞는 후보와 추천 근거를
-                확인하세요.
+                확인하세요
               </p>
               <Link className="button primary" href="/recommendations">
                 AI 추천 알아보기
@@ -171,20 +178,20 @@ async function CreatorResults({ params }: { params: URLSearchParams }) {
           </div>
         </div>
       </section>
-      <section id="registered-creators" className="wrap discovery-registered">
-        <h2>AD Me 등록 프로필</h2>
-        {registeredUnavailable && (
-          <p className="notice" role="alert">
-            등록 프로필 연결을 준비 중입니다.
+      {showRegistered ? (
+        <section id="registered-creators" className="wrap discovery-registered">
+          <h2>AD Me 등록 크리에이터</h2>
+          {registeredUnavailable && (
+            <p className="notice" role="alert">
+              등록 프로필을 불러오지 못했습니다. 잠시 후 다시 시도해주세요
+            </p>
+          )}
+          <p>
+            <Link className="discovery-text-link" href="/creators/youtube">
+              소유권 확인 채널 검색
+            </Link>
           </p>
-        )}
-        <p>
-          <Link href="/creators/youtube">소유권 확인 채널 검색</Link>
-        </p>
-        {/* D070: labelled TEST ad slot apart from organic results; each render records one impression. */}
-        {showHot && <PromotionSlot />}
-        {
-          <Suspense fallback={<p role="status">검색을 준비하고 있습니다.</p>}>
+          <Suspense fallback={<p role="status">검색을 준비하고 있습니다</p>}>
             <Catalog
               items={items}
               initialSaved={initialSaved}
@@ -193,8 +200,19 @@ async function CreatorResults({ params }: { params: URLSearchParams }) {
               initialFilters={filters}
             />
           </Suspense>
-        }
-      </section>
+        </section>
+      ) : (
+        <section className="wrap creator-join">
+          <h2>유튜브 채널을 운영하고 있다면</h2>
+          <p>
+            구독자 수와 상관없이 채널을 등록하고 소유권을 인증하면, 인증 배지와
+            함께 광고주에게 소개돼요
+          </p>
+          <Link className="button primary" href="/settings/youtube">
+            크리에이터로 등록하기
+          </Link>
+        </section>
+      )}
     </>
   );
 }

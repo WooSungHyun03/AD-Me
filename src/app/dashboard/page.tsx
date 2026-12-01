@@ -1,4 +1,5 @@
 import { LiveMessages, ChatSafety } from "@/components/live-chat";
+import { jobsSchema } from "@/app/jobs/model";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { currentUser, supabase } from "@/lib/supabase";
@@ -46,6 +47,31 @@ const USAGE_STATUS: Record<string, string> = {
   release: "예약 반환",
   revoke: "회수",
 };
+async function readApplications(db: Awaited<ReturnType<typeof supabase>>) {
+  const { data } = await db
+    .from("private_campaign_applications")
+    .select("campaign_id,status")
+    .order("updated_at", { ascending: false });
+  if (!data?.length) return [];
+  const board = jobsSchema.safeParse(
+    (await db.rpc("marketplace_board")).data,
+  );
+  if (!board.success) return [];
+  return data.flatMap((row) => {
+    const campaign = board.data.find((c) => c.id === row.campaign_id);
+    return campaign
+      ? [
+          {
+            id: campaign.id,
+            title: campaign.brief.title,
+            brand: campaign.brand_name ?? "",
+            budget: campaign.brief.budget_krw,
+            status: row.status as string,
+          },
+        ]
+      : [];
+  });
+}
 export default async function Dashboard({
   searchParams,
 }: {
@@ -195,6 +221,10 @@ export default async function Dashboard({
     completed: "완료",
   };
   const creator = profile?.role === "creator";
+  const applications = creator ? await readApplications(db) : [];
+  // Creators only see the saved section once they have actually saved something.
+  const showSaved =
+    !creator || !!savedChannels?.length || !!savedProfiles?.length;
   const pendingCount =
     proposals?.filter((item) => item.status === "pending").length ?? 0;
   const inProgressCount =
@@ -236,21 +266,13 @@ export default async function Dashboard({
           </h1>
         </div>
         <div className="inline">
-          {showPrivateActivity && (
-            <Link className="button primary small" href="/dashboard/activity">
-              내 활동 공간
-            </Link>
-          )}
           {profile?.role === "creator" && (
             <Link className="button outline small" href="/ad-history/new">
               광고 이력 제출
             </Link>
           )}
           <Link className="button outline small" href="/reports">
-            자료 검토·내 입장
-          </Link>
-          <Link className="button outline small" href="/settings">
-            내 정보
+            신고·자료 요청
           </Link>
           {profile?.role === "brand" && (
             <Link className="button outline small" href="/brand/products">
@@ -290,7 +312,7 @@ export default async function Dashboard({
           data-testid="restriction"
         >
           <strong>
-            운영 검토로 새 제안·메시지 보내기가 일시 제한되었습니다.
+            운영 검토로 새 제안·메시지 보내기가 일시 제한되었습니다
           </strong>
           <p>
             사유: {r.reason} · 해제 예정{" "}
@@ -299,7 +321,7 @@ export default async function Dashboard({
             })}
           </p>
           {r.appeal ? (
-            <p>이의신청 접수됨 — 운영자가 검토 중입니다.</p>
+            <p>이의신청 접수됨 — 운영자가 검토 중입니다</p>
           ) : (
             <RestrictionAppeal restrictionId={r.id} />
           )}
@@ -308,12 +330,12 @@ export default async function Dashboard({
       <nav className="figma-workspace-nav" aria-label="업무 현황">
         <a href="#workspace-overview">전체 현황</a>
         <a href="#workspace-campaigns">
-          {creator ? "캠페인 탐색" : "내 캠페인"}
+          {creator ? "지원한 캠페인" : "내 캠페인"}
         </a>
         <a href="#workspace-collaboration">
           {creator ? "지원 내역·메시지" : "지원자 관리·메시지"}
         </a>
-        <a href="#workspace-saved">저장한 크리에이터</a>
+        {showSaved && <a href="#workspace-saved">저장한 크리에이터</a>}
       </nav>
       <ul className="figma-workspace-metrics" id="workspace-overview">
         {metrics.map(({ label, value }) => (
@@ -324,7 +346,7 @@ export default async function Dashboard({
         ))}
       </ul>
       <div className="section-heading" id="workspace-campaigns">
-        <h2>내 캠페인</h2>
+        <h2>{creator ? "지원한 캠페인" : "내 캠페인"}</h2>
         {profile?.role === "brand" && (
           <Link href="/campaigns/new" className="button primary">
             캠페인 만들기 ↗
@@ -336,7 +358,25 @@ export default async function Dashboard({
           </Link>
         )}
       </div>
-      {campaigns?.length ? (
+      {creator && applications.length > 0 ? (
+        applications.map((a) => (
+          <Link
+            href={`/dashboard/activity/${a.id}`}
+            className="result"
+            key={a.id}
+          >
+            <span>↗</span>
+            <div>
+              <h3>{a.title}</h3>
+              <p>
+                {a.brand} ·{" "}
+                {a.status === "submitted" ? "지원 완료" : "지원 취소"}
+              </p>
+            </div>
+            <span>{a.budget.toLocaleString("ko-KR")}원</span>
+          </Link>
+        ))
+      ) : campaigns?.length ? (
         campaigns.map((c) => (
           <Link href={`/campaigns/${c.id}`} className="result" key={c.id}>
             <span>↗</span>
@@ -352,10 +392,9 @@ export default async function Dashboard({
         ))
       ) : (
         <p className="notice">
-          등록한 캠페인이 없습니다.{" "}
-          {profile?.role === "creator"
-            ? "공개 캠페인을 찾아 지원해보세요."
-            : "첫 캠페인의 브리프를 작성해보세요."}
+          {creator
+            ? "아직 지원한 캠페인이 없습니다. 모집 중인 캠페인을 찾아보세요"
+            : "아직 등록한 캠페인이 없습니다. 첫 캠페인을 만들어보세요"}
         </p>
       )}
       {teamCampaigns.length ? (
@@ -417,7 +456,7 @@ export default async function Dashboard({
       </nav>
       <p style={{ fontSize: 12, color: "var(--muted)" }}>
         상태 변경 기록과 제출된 결과물만 집계합니다. 노출·전환·매출은 추정하지
-        않습니다.
+        않습니다
       </p>
       {shown.length ? (
         shown.map((p) => (
@@ -507,7 +546,7 @@ export default async function Dashboard({
               p.brand_id === user.id ? p.creator_user_id : p.brand_id,
             ) ? (
               <p className="muted">
-                차단한 상대입니다. 설정에서 해제할 수 있습니다.
+                차단한 상대입니다. 설정에서 해제할 수 있습니다
               </p>
             ) : (
               <BlockButton proposalId={p.id} />
@@ -517,10 +556,12 @@ export default async function Dashboard({
       ) : (
         <div className="empty">
           {stage
-            ? `${STAGES[stage].label} 단계의 협업이 없습니다.`
-            : "아직 협업 제안이 없습니다."}
+            ? `${STAGES[stage].label} 단계의 협업이 없습니다`
+            : "아직 협업 제안이 없습니다"}
         </div>
       )}
+      {showSaved && (
+        <>
       <h2 id="workspace-saved" style={{ marginTop: 45 }}>
         저장한 크리에이터
       </h2>
@@ -532,10 +573,10 @@ export default async function Dashboard({
       </div>
       <div className="saved-creator-grid" data-testid="saved-creators">
         {(!savedLists || !savedProfiles) && (
-          <p role="alert">저장한 크리에이터를 불러오지 못했습니다.</p>
+          <p role="alert">저장한 크리에이터를 불러오지 못했습니다</p>
         )}
         {!savedChannels ? (
-          <p role="alert">저장한 YouTube 채널을 불러오지 못했습니다.</p>
+          <p role="alert">저장한 YouTube 채널을 불러오지 못했습니다</p>
         ) : null}
         {savedChannels?.map(({ channel_id, channel }) => (
           <SavedYoutubeCard
@@ -565,12 +606,13 @@ export default async function Dashboard({
             </div>
           )}
       </div>
+        </>
+      )}
       {(isDemoMode() || showPrivateActivity) && (
         <>
           <h2 style={{ marginTop: 45 }}>이용권·결제 내역</h2>
           <p className="notice">
-            시연 결제 기록입니다. Toss TEST 환경에서 처리되며 실제 요금은
-            청구되지 않습니다.
+            학교 프로젝트 시연 서비스라 실제 요금은 청구되지 않아요
           </p>
           {!!impressions?.length && (
             <div
@@ -578,10 +620,10 @@ export default async function Dashboard({
               style={{ marginBottom: 16 }}
               data-testid="hot-history"
             >
-              <strong>HOT 광고 노출 이력 (TEST)</strong>
+              <strong>HOT 광고 노출 이력</strong>
               <p style={{ fontSize: 13 }}>
                 내 프로필의 광고 슬롯 노출 횟수(서버 렌더 기준, 일별)입니다.
-                일반 검색·추천 순위에는 반영되지 않습니다.
+                일반 검색·추천 순위에는 반영되지 않습니다
               </p>
               {impressions.map((r) => {
                 const e = r.entitlements as unknown as {
@@ -641,11 +683,11 @@ export default async function Dashboard({
                 ))}
               </tbody>
             </table>
-            {!orders?.length && <p className="empty">결제 내역이 없습니다.</p>}
+            {!orders?.length && <p className="empty">결제 내역이 없습니다</p>}
           </div>
           <h3>최근 이용 내역</h3>
           {usageError ? (
-            <p role="alert">이용 내역을 불러오지 못했습니다.</p>
+            <p role="alert">이용 내역을 불러오지 못했습니다</p>
           ) : usage?.length ? (
             <ul className="pass-usage">
               {usage.map((row) => {

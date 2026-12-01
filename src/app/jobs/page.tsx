@@ -1,6 +1,5 @@
-import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, ClipboardList } from "lucide-react";
+import { ClipboardList } from "lucide-react";
 import { configured, supabase } from "@/lib/supabase";
 import {
   campaignDirectoryPage,
@@ -9,8 +8,7 @@ import {
   directoryURL,
 } from "@/lib/marketplace-directory";
 import { ExploreTabs } from "@/components/explore-tabs";
-import { campaignCover } from "@/lib/campaign-showcase";
-import { jobAccepting, jobDeadline, jobExpiry } from "./model";
+import { CampaignCards } from "@/components/campaign-cards";
 export const metadata = { title: "캠페인", alternates: { canonical: "/jobs" } };
 export default async function CampaignBoard({
   searchParams,
@@ -35,7 +33,7 @@ export default async function CampaignBoard({
     data = campaignDirectoryPage.parse(result.data);
   } catch {
     error =
-      "캠페인을 불러오지 못했습니다. 검색 조건을 확인하거나 다시 시도해주세요.";
+      "캠페인을 불러오지 못했습니다. 검색 조건을 확인하거나 다시 시도해주세요";
   }
   const query = (key: string) => params.get(key) ?? "";
   return (
@@ -134,13 +132,6 @@ export default async function CampaignBoard({
           <p className="directory-result-count" role="status">
             전체 데이터 기준 {data!.total.toLocaleString("ko-KR")}개 캠페인
           </p>
-          {data!.items.length > 0 &&
-            data!.items.length === data!.total &&
-            data!.items.every((row) => row.is_example || row.is_demo) && (
-              <p className="notice" role="note">
-                현재 실제 모집 중인 캠페인은 없습니다. 아래 기획 예시에서 캠페인 구성과 협업 조건을 살펴볼 수 있습니다.
-              </p>
-            )}
           {!data!.items.length ? (
             <div className="marketplace-empty">
               <ClipboardList aria-hidden="true" />
@@ -150,72 +141,7 @@ export default async function CampaignBoard({
               </Link>
             </div>
           ) : (
-            <ul className="campaign-gallery">
-              {data!.items.map((row) => (
-                <li className="campaign-gallery-card" key={row.id}>
-                  <Link
-                    className="campaign-gallery-image"
-                    href={"/jobs/" + row.id}
-                    aria-label={row.brief.title + " 상세 보기"}
-                  >
-                    {campaignCover(row.image_key) ? (
-                      <Image
-                        src={campaignCover(row.image_key)!}
-                        alt=""
-                        width={640}
-                        height={400}
-                      />
-                    ) : (
-                      <div className="campaign-cover-empty">
-                        <ClipboardList size={48} aria-hidden="true" />
-                        <span>{row.brief.category}</span>
-                      </div>
-                    )}
-                    <span className="campaign-status">
-                      {row.is_example || row.is_demo
-                        ? "기획 예시 · 모집 종료"
-                        : jobAccepting(row)
-                          ? "모집 중"
-                          : row.status === "draft"
-                            ? "작성 중"
-                            : "모집 종료"}
-                    </span>
-                  </Link>
-                  <div className="campaign-gallery-content">
-                    <p className="campaign-category">
-                      {row.brief.category} · {row.brief.format}
-                    </p>
-                    <h2>
-                      <Link href={"/jobs/" + row.id}>{row.brief.title}</Link>
-                    </h2>
-                    <p>{row.brief.product}</p>
-                    {row.brand_id && (
-                      <Link
-                        className="discovery-text-link"
-                        href={"/brands/" + row.brand_id}
-                      >
-                        {row.brand_name}
-                      </Link>
-                    )}
-                    {jobDeadline(row) && (
-                      <p>{jobExpiry(jobDeadline(row)!)} 마감</p>
-                    )}
-                    {row.capacity != null && <p>선정 {row.capacity}명</p>}
-                    <div className="campaign-gallery-footer">
-                      <span>
-                        광고 예산
-                        <strong>
-                          {row.brief.budget_krw.toLocaleString("ko-KR")}원
-                        </strong>
-                      </span>
-                      <Link className="button outline" href={"/jobs/" + row.id}>
-                        상세 보기 <ArrowUpRight size={16} aria-hidden="true" />
-                      </Link>
-                    </div>
-                  </div>
-                </li>
-              ))}
-            </ul>
+            <CampaignCards rows={data!.items} />
           )}
           {(params.has("cursor") || data!.nextCursor) && (
             <nav

@@ -21,18 +21,25 @@ export const campaignStorySchema = z.strictObject({
 });
 export function campaignCover(key: unknown) {
   const parsed = campaignImageKey.safeParse(key);
-  return parsed.success ? `/campaigns/stock/${parsed.data}.webp` : null;
+  if (!parsed.success) return null;
+  // Replaced photos get a new file name so image caches cannot serve the old one.
+  const replaced = ["fashion", "food", "home", "fitness"].includes(parsed.data);
+  return `/campaigns/stock/${parsed.data}${replaced ? "-2" : ""}.webp`;
 }
 
-const photoCredits: Record<z.infer<typeof campaignImageKey>, { author: string; href: string }> = {
-  beauty: { author: "ibnu ihza", href: "https://unsplash.com/photos/cosmetic-serums-and-gels-on-a-soft-background-Sj1I3y550VA" },
-  fashion: { author: "Haberdoedas", href: "https://unsplash.com/photos/clothes-hanging-on-a-rack-outside-a-shop-q0EhG0u07z8" },
-  food: { author: "Cosmin Ursea", href: "https://unsplash.com/photos/a-bowl-of-granola-with-strawberries-and-yogurt-4i756gs8rWE" },
-  tech: { author: "Mert Kahveci", href: "https://unsplash.com/photos/a-desk-with-a-laptop-keyboard-monitor-and-other-items-on-it-RFOI1WoTbKU" },
-  fitness: { author: "Palak Pitroda", href: "https://unsplash.com/photos/modern-gym-with-treadmills-and-exercise-equipment-M60S0E3XuM8" },
-  travel: { author: "Marissa Grootes", href: "https://unsplash.com/photos/open-suitcase-with-travel-essentials-and-hat-TVllFyGaLEA" },
-  home: { author: "Sou Jest", href: "https://unsplash.com/photos/a-potted-plant-sits-on-a-table-by-a-window-YeM1Kkxo50o" },
-  education: { author: "Fiona Murray-deGraaff", href: "https://unsplash.com/photos/a-notepad-sitting-on-top-of-a-laptop-computer-next-to-a-keyboard-91fyuCdgtsM" },
+const openLicense = { label: "CC0 퍼블릭 도메인" };
+const photoCredits: Record<
+  z.infer<typeof campaignImageKey>,
+  { author: string; href: string; label?: string }
+> = {
+  beauty: { author: "Unsplash · ibnu ihza", href: "https://unsplash.com/photos/cosmetic-serums-and-gels-on-a-soft-background-Sj1I3y550VA" },
+  fashion: { author: "rawpixel", href: "https://www.rawpixel.com/image/3302726/free-photo-image-handbag-accessory-apparel", ...openLicense },
+  food: { author: "rawpixel", href: "https://www.rawpixel.com/image/5911411/image-public-domain-plant-fruit", ...openLicense },
+  tech: { author: "Unsplash · Mert Kahveci", href: "https://unsplash.com/photos/a-desk-with-a-laptop-keyboard-monitor-and-other-items-on-it-RFOI1WoTbKU" },
+  fitness: { author: "rawpixel", href: "https://www.rawpixel.com/image/9657877/image-face-people-public-domain", ...openLicense },
+  travel: { author: "Unsplash · Marissa Grootes", href: "https://unsplash.com/photos/open-suitcase-with-travel-essentials-and-hat-TVllFyGaLEA" },
+  home: { author: "StockSnap · Chuttersnap", href: "https://stocksnap.io/photo/book-table-Z33HMFDOF9", ...openLicense },
+  education: { author: "Unsplash · Fiona Murray-deGraaff", href: "https://unsplash.com/photos/a-notepad-sitting-on-top-of-a-laptop-computer-next-to-a-keyboard-91fyuCdgtsM" },
 };
 
 export function campaignPhotoCredit(key: unknown) {

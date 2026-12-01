@@ -4,13 +4,112 @@
   "downloadedAt": "2026-11-30",
   "use": "Optimized local WebP files for campaign reference imagery only. They are labeled as reference images and do not represent the named products or brands.",
   "assets": [
-    { "file": "public/campaigns/stock/beauty.webp", "author": "ibnu ihza", "profile": "https://unsplash.com/@mahendra_10", "photo": "https://unsplash.com/photos/cosmetic-serums-and-gels-on-a-soft-background-Sj1I3y550VA", "imageId": "photo-1748543668643-1ada33167539" },
-    { "file": "public/campaigns/stock/fashion.webp", "author": "Haberdoedas", "profile": "https://unsplash.com/@haberdoedas", "photo": "https://unsplash.com/photos/clothes-hanging-on-a-rack-outside-a-shop-q0EhG0u07z8", "imageId": "photo-1775740396839-3215c82aa9fd" },
-    { "file": "public/campaigns/stock/food.webp", "author": "Cosmin Ursea", "profile": "https://unsplash.com/@cosminursea", "photo": "https://unsplash.com/photos/a-bowl-of-granola-with-strawberries-and-yogurt-4i756gs8rWE", "imageId": "photo-1639389756203-d1ae1b3c21ef" },
-    { "file": "public/campaigns/stock/tech.webp", "author": "Mert Kahveci", "profile": "https://unsplash.com/@mertkahveci", "photo": "https://unsplash.com/photos/a-desk-with-a-laptop-keyboard-monitor-and-other-items-on-it-RFOI1WoTbKU", "imageId": "photo-1673794864967-00cc64cb8ce4" },
-    { "file": "public/campaigns/stock/fitness.webp", "author": "Palak Pitroda", "profile": "https://unsplash.com/@palak_pitroda", "photo": "https://unsplash.com/photos/modern-gym-with-treadmills-and-exercise-equipment-M60S0E3XuM8", "imageId": "photo-1775993167571-cd1ff4cadada" },
-    { "file": "public/campaigns/stock/travel.webp", "author": "Marissa Grootes", "profile": "https://unsplash.com/@marissacristina", "photo": "https://unsplash.com/photos/open-suitcase-with-travel-essentials-and-hat-TVllFyGaLEA", "imageId": "photo-1502301197179-65228ab57f78" },
-    { "file": "public/campaigns/stock/home.webp", "author": "Sou Jest", "profile": "https://unsplash.com/@soujest", "photo": "https://unsplash.com/photos/a-potted-plant-sits-on-a-table-by-a-window-YeM1Kkxo50o", "imageId": "photo-1776090324105-1bebe96e81f4" },
-    { "file": "public/campaigns/stock/education.webp", "author": "Fiona Murray-deGraaff", "profile": "https://unsplash.com/@fionamurrayphoto", "photo": "https://unsplash.com/photos/a-notepad-sitting-on-top-of-a-laptop-computer-next-to-a-keyboard-91fyuCdgtsM", "imageId": "photo-1683921045461-b8dc5ad37740" }
-  ]
+    {
+      "file": "public/campaigns/stock/beauty.webp",
+      "author": "ibnu ihza",
+      "profile": "https://unsplash.com/@mahendra_10",
+      "photo": "https://unsplash.com/photos/cosmetic-serums-and-gels-on-a-soft-background-Sj1I3y550VA",
+      "imageId": "photo-1748543668643-1ada33167539"
+    },
+    {
+      "file": "public/campaigns/stock/tech.webp",
+      "author": "Mert Kahveci",
+      "profile": "https://unsplash.com/@mertkahveci",
+      "photo": "https://unsplash.com/photos/a-desk-with-a-laptop-keyboard-monitor-and-other-items-on-it-RFOI1WoTbKU",
+      "imageId": "photo-1673794864967-00cc64cb8ce4"
+    },
+    {
+      "file": "public/campaigns/stock/travel.webp",
+      "author": "Marissa Grootes",
+      "profile": "https://unsplash.com/@marissacristina",
+      "photo": "https://unsplash.com/photos/open-suitcase-with-travel-essentials-and-hat-TVllFyGaLEA",
+      "imageId": "photo-1502301197179-65228ab57f78"
+    },
+    {
+      "file": "public/campaigns/stock/education.webp",
+      "author": "Fiona Murray-deGraaff",
+      "profile": "https://unsplash.com/@fionamurrayphoto",
+      "photo": "https://unsplash.com/photos/a-notepad-sitting-on-top-of-a-laptop-computer-next-to-a-keyboard-91fyuCdgtsM",
+      "imageId": "photo-1683921045461-b8dc5ad37740"
+    }
+  ],
+  "openLicenseAssets": {
+    "downloadedAt": "2026-12-01",
+    "license": "CC0 1.0 / Public Domain Mark (via Openverse)",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "assets": [
+      {
+        "file": "public/photos/hero-creator.webp",
+        "title": "Recording Studio",
+        "author": "Kristin Hardwick",
+        "source": "stocksnap",
+        "license": "cc0",
+        "page": "https://stocksnap.io/photo/recording-studio-RWVETLWYA7",
+        "original": "https://cdn.stocksnap.io/img-thumbs/960w/RWVETLWYA7.jpg"
+      },
+      {
+        "file": "public/photos/auth-studio.webp",
+        "title": "Free recording microphone image",
+        "author": null,
+        "source": "rawpixel",
+        "license": "cc0",
+        "page": "https://www.rawpixel.com/image/5904919/photo-image-light-public-domain-shape",
+        "original": "https://images.rawpixel.com/editor_1024/czNmcy1wcml2YXRlL3Jhd3BpeGVsX2ltYWdlcy93ZWJzaXRlX2NvbnRlbnQvbHIvcHg4NDY4NTItaW1hZ2Uta3d2dXg4dDAuanBn.jpg"
+      },
+      {
+        "file": "public/photos/creator-filming.webp",
+        "title": null,
+        "author": null,
+        "source": "rawpixel",
+        "license": "cc0",
+        "page": "https://www.rawpixel.com/image/6049617/free-public-domain-cc0-photo",
+        "original": "https://images.rawpixel.com/editor_1024/czNmcy1wcml2YXRlL3Jhd3BpeGVsX2ltYWdlcy93ZWJzaXRlX2NvbnRlbnQvbHIvZnJzcG9ydF9maWxtX2F0aGxldGljc19jYW1lcmEtaW1hZ2Uta3ljZmRqcGYuanBn.jpg"
+      },
+      {
+        "file": "public/photos/brand-desk.webp",
+        "title": "Laptop Typing",
+        "author": "Kristin Hardwick",
+        "source": "stocksnap",
+        "license": "cc0",
+        "page": "https://stocksnap.io/photo/laptop-typing-XJMBMTYYN2",
+        "original": "https://cdn.stocksnap.io/img-thumbs/960w/XJMBMTYYN2.jpg"
+      },
+      {
+        "file": "public/campaigns/stock/fashion-2.webp",
+        "title": "Suwanee, United States",
+        "author": null,
+        "source": "rawpixel",
+        "license": "cc0",
+        "page": "https://www.rawpixel.com/image/3302726/free-photo-image-handbag-accessory-apparel",
+        "original": "https://images.rawpixel.com/editor_1024/cHJpdmF0ZS9sci9pbWFnZXMvd2Vic2l0ZS8yMDIyLTA2L3Vwd2s2MTc3NzI0NS13aWtpbWVkaWEtaW1hZ2Uta293cWpjbTIuanBn.jpg"
+      },
+      {
+        "file": "public/campaigns/stock/food-2.webp",
+        "title": "Free granola fruit bowl closeup",
+        "author": null,
+        "source": "rawpixel",
+        "license": "cc0",
+        "page": "https://www.rawpixel.com/image/5911411/image-public-domain-plant-fruit",
+        "original": "https://images.rawpixel.com/editor_1024/cHJpdmF0ZS9zdGF0aWMvaW1hZ2Uvd2Vic2l0ZS8yMDIyLTA0L2xyL3B4MTM2NTQ0Ni1pbWFnZS1rd3Z2eWZ4OC5qcGc.jpg"
+      },
+      {
+        "file": "public/campaigns/stock/home-2.webp",
+        "title": "Book Table",
+        "author": "Chuttersnap",
+        "source": "stocksnap",
+        "license": "cc0",
+        "page": "https://stocksnap.io/photo/book-table-Z33HMFDOF9",
+        "original": "https://cdn.stocksnap.io/img-thumbs/960w/Z33HMFDOF9.jpg"
+      },
+      {
+        "file": "public/campaigns/stock/fitness-2.webp",
+        "title": "Fitness programming Greenville Aquatics &",
+        "author": null,
+        "source": "rawpixel",
+        "license": "cc0",
+        "page": "https://www.rawpixel.com/image/9657877/image-face-people-public-domain",
+        "original": "https://images.rawpixel.com/editor_1024/cHJpdmF0ZS9sci9pbWFnZXMvd2Vic2l0ZS8yMDIyLTExL2ZsNDk0ODg2Mzc2MzgtaW1hZ2UuanBn.jpg"
+      }
+    ]
+  }
 }
