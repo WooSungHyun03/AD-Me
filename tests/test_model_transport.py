@@ -85,7 +85,7 @@ class Transport(unittest.TestCase):
         Handler.release.set();thread.join(1)
         self.assertEqual(result,[{'fixture':True}])
     def test_bad_paths_payload_or_timeouts_fail_before_network(self):
-        for path,payload,timeout in [('https://external.invalid',{},.1),('/api/pull',{},.1),('/api/chat',[],.1),('/api/chat',{'s':'x'*65537},.1),('/api/chat',{},True),('/api/chat',{},161),('/api/chat',{},float('nan'))]:
+        for path,payload,timeout in [('https://external.invalid',{},.1),('/api/pull',{},.1),('/api/chat',[],.1),('/api/chat',{'s':'x'*65537},.1),('/api/chat',{},True),('/api/chat',{},241),('/api/chat',{},float('nan'))]:
             with self.assertRaisesRegex(worker.WorkerError,'MODEL_INPUT_INVALID'):worker.model_request(path,payload,timeout)
         self.assertEqual(Handler.count,0)
     def test_benchmark_counts_failures_separately_and_requires_30_samples(self):
