@@ -851,8 +851,12 @@
     },
     "D085": {
       "owner": "DEV-B",
-      "status": "OPEN",
-      "evidence": [],
+      "status": "LOCAL_VERIFIED",
+      "evidence": [
+        "harness/evidence/D085/20261201/README.md",
+        "harness/evidence/D085/20261130/README.md",
+        "docs/handoff/release-20261129/RELEASE_PACKET.md"
+      ],
       "blocker": null
     },
     "D086": {
