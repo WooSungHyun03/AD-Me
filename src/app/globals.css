@@ -57,7 +57,7 @@ textarea:focus-visible {
   outline: 3px solid #6531c0;
   outline-offset: 4px;
 }
-header {
+:where(header.figma-nav) {
   height: 94px;
   display: flex;
   align-items: center;
@@ -66,7 +66,7 @@ header {
   border-bottom: 1px solid var(--line);
   gap: 24px;
 }
-header img {
+:where(header.figma-nav) img {
   object-fit: contain;
   width: 132px;
   height: auto;
@@ -638,18 +638,18 @@ footer span {
   }
 }
 @media (max-width: 760px) {
-  header {
+  :where(header.figma-nav) {
     height: auto;
     min-height: 80px;
     flex-wrap: wrap;
     padding: 15px 5%;
     gap: 12px;
   }
-  header img {
+  :where(header.figma-nav) img {
     width: 105px;
     height: auto;
   }
-  header nav {
+  :where(header.figma-nav) nav {
     order: 3;
     width: 100%;
     justify-content: space-between;
@@ -657,7 +657,7 @@ footer span {
     gap: 10px;
     padding: 12px 0 2px;
   }
-  header > .button {
+  :where(header.figma-nav) > .button {
     font-size: 12px;
     padding: 8px 12px;
   }
