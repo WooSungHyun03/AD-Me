@@ -15,6 +15,8 @@ export default defineConfig({
   testDir: "./tests/e2e",
   globalSetup: "./tests/support/e2e-auth-budget.ts",
   timeout: 90000,
+  // CI serves with `next dev`: first compiles routinely exceed the 5 s default on mobile runs.
+  expect: { timeout: process.env.CI ? 15000 : 5000 },
   fullyParallel: false,
   workers: 1,
   reporter: [["list"], ["html", { open: "never" }]],
