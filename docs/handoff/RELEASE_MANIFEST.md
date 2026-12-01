@@ -308,3 +308,4 @@ These rows complete the source inventory; they do not assert any hosted applicat
 
 | `20261201130000` | expand | `20261201130000_creator_affinity_ai_ideas.sql` | Adds an llm_enabled-gated creator_affinity job with allowlisted server-built tags, source-version idempotency, owner-only results, per-user enqueue/poll quotas, bounded local_llm provider budget and strict output validation. No external provider data is added. |
 | `20261201140000` | expand | `20261201140000_brand_recommendation_ai_rerank.sql` | Adds owner-scoped, llm_enabled-gated brand recommendation rerank jobs with public-fact inputs, candidate hard-gate enforcement, quotas, source-version idempotency and validated model result reads. |
+| `20261201150000` | expand | `20261201150000_unlimited_local_ai.sql` | Removes the per-user daily caps and the shared 30/day local_llm budget for local model jobs. YouTube API limits unchanged. Rollback by restoring the quota lines in a forward fix. |

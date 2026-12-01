@@ -285,33 +285,25 @@ try {
     },
   );
   await check(
-    "provider budget reservation precedes concurrent worker leases and a retry is charged again",
+    "local model jobs are leased and retried without a daily budget",
     async () => {
-      sql(`delete from adme_ops.jobs; delete from adme_ops.rate_windows where scope='provider_day';
-      select adme_ops.take_quota('provider_day','local_llm',30,86400,29);
-      insert into adme_ops.jobs(kind,owner_id,input) values
-      ('marketing_draft','${accounts.brand.id}','Local fictional budget draft one'),('marketing_draft','${accounts.other.id}','Local fictional budget draft two');`);
-      const claims = await Promise.all(
-        Array.from({ length: 6 }, () =>
-          worker.rpc("ops_worker_claim", { p_token: token }),
-        ),
-      );
-      assert.ok(claims.every((r) => !r.error));
-      const leased = claims.filter((r) => r.data);
-      assert.equal(leased.length, 1);
-      const job = leased[0].data;
+      sql(`delete from adme_ops.jobs; delete from adme_ops.rate_windows where scope in ('provider_day','draft_day');
+      insert into adme_ops.jobs(kind,owner_id,input) select 'marketing_draft','${accounts.brand.id}','Local fictional draft '||g from generate_series(1,12)g;`);
+      const first = await worker.rpc("ops_worker_claim", { p_token: token });
+      assert.equal(first.error, null);
+      assert.ok(first.data);
       assert.equal(
         sql(
-          "select used from adme_ops.rate_windows where scope='provider_day' and subject='local_llm';",
+          "select count(*) from adme_ops.rate_windows where (scope='provider_day' and subject='local_llm') or scope='draft_day';",
         ),
-        "30",
+        "0",
       );
       assert.equal(
         (
           await worker.rpc("ops_worker_finish", {
             p_token: token,
-            p_id: job.id,
-            p_lease: job.lease,
+            p_id: first.data.id,
+            p_lease: first.data.lease,
             p_result: null,
             p_error: "UPSTREAM_UNAVAILABLE",
             p_elapsed: 1,
@@ -319,27 +311,10 @@ try {
         ).data,
         true,
       );
-      sql(`update adme_ops.jobs set available_at=now() where id='${job.id}';`);
-      assert.equal(
-        (await worker.rpc("ops_worker_claim", { p_token: token })).data,
-        null,
-      );
-      assert.equal(
-        sql(`select attempts from adme_ops.jobs where id='${job.id}';`),
-        "1",
-      );
-      sql(
-        "delete from adme_ops.rate_windows where scope='provider_day'; update adme_ops.jobs set available_at=now();",
-      );
-      const retry = await worker.rpc("ops_worker_claim", { p_token: token });
-      assert.equal(retry.error, null);
-      assert.ok(retry.data);
-      assert.equal(
-        sql(
-          "select used from adme_ops.rate_windows where scope='provider_day' and subject='local_llm';",
-        ),
-        "1",
-      );
+      sql(`update adme_ops.jobs set available_at=now() where id='${first.data.id}';`);
+      const next = await worker.rpc("ops_worker_claim", { p_token: token });
+      assert.equal(next.error, null);
+      assert.ok(next.data);
     },
   );
   await check(
