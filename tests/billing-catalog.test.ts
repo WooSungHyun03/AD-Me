@@ -21,10 +21,20 @@ describe("TEST product display contract", () => {
       ),
       "utf8",
     );
+    const conversationPass = readFileSync(
+      new URL(
+        "../supabase/migrations/20261201100000_open_showcases_and_conversation_pass.sql",
+        import.meta.url,
+      ),
+      "utf8",
+    );
     const seed =
       (sql.match(/insert into products values([^;]+);/)?.[1] ?? "") +
       (marketplace.match(
         /insert into public.products[^;]+values([^;]+);/,
+      )?.[1] ?? "") +
+      (conversationPass.match(
+        /insert into public.products[^;]+?values([^;]+?) on conflict/,
       )?.[1] ?? "");
     const entries = [
       ...seed.matchAll(/\('([^']+)','([^']+)',(\d+),'([^']+)',(\d+),(\d+)\)/g),
@@ -64,7 +74,7 @@ describe("TEST product display contract", () => {
     expect(page).toContain('export const dynamic = "force-dynamic"');
     expect(freeFeatures.join(" ")).toContain("YouTube");
   });
-  it("offers only connected TEST benefits and states that new chats and replies are free", () => {
+  it("offers only connected benefits with a stated free conversation allowance", () => {
     for (const sku of ["brand_pro", "agency", "ai_credits"])
       expect(canPurchaseTestProduct(sku)).toBe(false);
     for (const sku of [
@@ -72,12 +82,23 @@ describe("TEST product display contract", () => {
       "job_post",
       "job_application",
       "creator_hot",
+      "chat_pass",
     ])
       expect(canPurchaseTestProduct(sku)).toBe(true);
     expect(canPurchaseTestProduct("contact_100")).toBe(false);
     expect(freeFeatures.join(" ")).toContain(
-      "신규 대화와 기존 채팅방 답장 무료",
+      "30일마다 새 대화 20건 · 답장은 항상 무료",
     );
+    expect(
+      testProductTerms({
+        sku: "chat_pass",
+        name: "대화 이용권",
+        amount: 29000,
+        role: "brand",
+        days: 30,
+        credits: 100,
+      }),
+    ).toBe("새 대화 100건 / 29,000원 · 30일");
     expect(
       testProductTerms({
         sku: "job_post",

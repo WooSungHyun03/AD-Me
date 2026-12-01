@@ -10,27 +10,49 @@ import {
 } from "@/lib/billing";
 
 type TestCatalog = { key: string; products: TestProduct[] } | null;
+type SaleSku = "chat_pass" | "search_run" | "job_post" | "job_application" | "creator_hot";
 
-const plannedOffers = [
+const audiences: {
+  role: "brand" | "creator";
+  title: string;
+  lead: string;
+  skus: SaleSku[];
+}[] = [
   {
-    sku: "creator_hot",
-    name: "크리에이터 HOT",
-    detail: "별도 스폰서 영역에 표시되며 일반 검색 순위에 영향이 없습니다.",
-    included: "30일 노출 이용권",
+    role: "brand",
+    title: "광고주 이용권",
+    lead: "필요한 만큼만 구매하고, 30일 동안 사용하세요",
+    skus: ["chat_pass", "job_post", "search_run"],
   },
   {
-    sku: "search_run",
-    name: "고급 검색권",
-    detail: "구독 없이 광고 조건에 맞는 후보를 탐색하는 데 사용합니다.",
-    included: "검색 1회 · 30일",
+    role: "creator",
+    title: "크리에이터 이용권",
+    lead: "채널 인증을 마치면 구매할 수 있어요",
+    skus: ["creator_hot", "job_application"],
   },
-  {
-    sku: "job_post",
-    name: "캠페인 게시권",
-    detail: "구독 없이 캠페인 1건을 공개 모집할 때 사용합니다.",
-    included: "게시 1회 · 30일",
+];
+const benefits: Record<SaleSku, { unit: string; points: string[] }> = {
+  chat_pass: {
+    unit: "새 대화 100건 · 30일",
+    points: ["크리에이터에게 새 협업 대화 열기", "답장과 기존 대화는 차감 없음", "중복 제안은 차감하지 않음"],
   },
-] as const;
+  job_post: {
+    unit: "게시 1회 · 30일",
+    points: ["캠페인 1건을 30일간 공개 모집", "초안 작성과 수정은 무료", "지원자 검토와 메시지 포함"],
+  },
+  search_run: {
+    unit: "조건 검색 1회 · 30일",
+    points: ["인증 크리에이터를 세부 조건으로 검색", "같은 조건 다시 보기는 무료", "결과가 없으면 차감하지 않음"],
+  },
+  creator_hot: {
+    unit: "30일 노출",
+    points: ["크리에이터 탐색 상단 HOT 영역 노출", "프로필에 HOT 배지 표시", "일반 검색·AI 추천 순위에는 영향 없음"],
+  },
+  job_application: {
+    unit: "지원 1회 · 30일",
+    points: ["인증 채널로 유료 게시 캠페인에 지원", "같은 지원의 재시도는 차감 없음", "지원 상태를 워크스페이스에서 확인"],
+  },
+};
 
 export function PricingPlans({
   test,
@@ -39,18 +61,21 @@ export function PricingPlans({
   test: TestCatalog;
   catalog?: Pick<TestProduct, "sku" | "amount">[];
 }) {
-  const prices = new Map(catalog.map(({ sku, amount }) => [sku, amount]));
+  const selling = test && test.products.length > 0 ? test : null;
+  const amounts = new Map(
+    (selling?.products ?? catalog).map(({ sku, amount }) => [sku, amount]),
+  );
   return (
     <>
       <section className="pricing-hero">
         <div className="wrap pricing-intro">
           <div>
             <h1>협업에 필요한 만큼</h1>
-            <p>크리에이터 탐색과 캠페인 초안은 무료로 시작하세요.</p>
             <p>
-              새 대화 시작과 기존 채팅방의 답장에는 이용권이 필요하지 않습니다.
-              별도의 채팅 이용권을 판매하지 않습니다.
+              탐색과 AI 추천, 캠페인 초안은 무료예요. 더 많은 대화와 노출이
+              필요할 때만 이용권을 더하세요
             </p>
+            <p>모든 이용권은 30일 동안 유효하며 자동으로 갱신되지 않습니다</p>
           </div>
           <div className="pricing-free">
             <div>
@@ -70,122 +95,68 @@ export function PricingPlans({
           </div>
         </div>
       </section>
-      {test && test.products.length > 0 ? (
-        <section
-          className="wrap pricing-catalog"
-          aria-labelledby="pricing-catalog-title"
-        >
-          <h2 id="pricing-catalog-title">검색·게시·지원 이용권</h2>
-          <p className="pricing-mode">
-            Toss TEST 결제를 이용하며 실제 요금은 청구되지 않습니다.
-          </p>
-          {(
-            [
-              { role: "brand", title: "광고사를 위한 상품" },
-              { role: "creator", title: "인플루언서를 위한 상품" },
-            ] as const
-          ).map((group) => (
-            <section key={group.role} className="pricing-role-group">
-              <h2>{group.title}</h2>
-              <div className="pricing-grid">
-                {test.products
-                  .filter((product) => product.role === group.role)
-                  .map((product) => (
-                    <article
-                      key={product.sku}
-                      id={product.sku}
-                      className="pricing-product"
-                      data-testid={`pricing-${product.sku}`}
-                    >
-                      <div>
-                        <h3>{productName(product.sku)}</h3>
-                        <p className="pricing-amount">
-                          {product.amount.toLocaleString("ko-KR")}
-                          <small>원</small>
-                        </p>
-                        <p className="pricing-term">
-                          {testProductTerms(product)}
-                        </p>
-                      </div>
+      <section className="wrap pricing-catalog" aria-label="이용권">
+        {audiences.map((group) => (
+          <section key={group.role} className="pricing-role-group">
+            <h2>{group.title}</h2>
+            <p>{group.lead}</p>
+            <div className="pricing-grid">
+              {group.skus.map((sku) => {
+                const amount = amounts.get(sku);
+                if (!amount) return null;
+                const product = selling?.products.find((p) => p.sku === sku);
+                return (
+                  <article
+                    key={sku}
+                    id={sku}
+                    className="pricing-product"
+                    data-testid={`pricing-${sku}`}
+                  >
+                    <div>
+                      <h3>{productName(sku)}</h3>
+                      <p className="pricing-amount">
+                        {amount.toLocaleString("ko-KR")}
+                        <small>원</small>
+                      </p>
+                      <p className="pricing-term">
+                        {product ? testProductTerms(product) : benefits[sku].unit}
+                      </p>
+                    </div>
+                    <ul className="pricing-benefits">
+                      {benefits[sku].points.map((point) => (
+                        <li key={point}>
+                          <Check aria-hidden="true" size={16} /> {point}
+                        </li>
+                      ))}
+                    </ul>
+                    {selling && product ? (
                       <div className="pricing-product-action">
                         <p>{testProductDescriptions[product.sku]}</p>
                         <Checkout
                           sku={product.sku}
-                          clientKey={test.key}
+                          clientKey={selling.key}
                           displayedAmount={product.amount}
                         />
                       </div>
-                    </article>
-                  ))}
-              </div>
-            </section>
-          ))}
-        </section>
-      ) : (
-        <section
-          className="wrap pricing-catalog"
-          aria-labelledby="pricing-available"
-        >
-          <h2 id="pricing-available">지금 이용할 수 있는 기능</h2>
-          <div className="figma-actions">
-            <Link className="button outline" href="/creators">
-              크리에이터 탐색
-            </Link>
-            <Link className="button outline" href="/campaigns/new">
-              캠페인 초안 작성
-            </Link>
-          </div>
-          {prices.size > 0 && (
-            <>
-              <h2>유료 이용권 출시 예정가</h2>
-              <p className="pricing-mode">
-                현재 판매를 준비 중입니다. 공개 탐색과 기본 기능은 무료이며
-                크리에이터의 캠페인 지원에는 수수료를 받지 않습니다.
-              </p>
-              {(
-                [
-                  { role: "brand", title: "광고사를 위한 상품" },
-                  { role: "creator", title: "인플루언서를 위한 상품" },
-                ] as const
-              ).map((group) => (
-                <section key={group.role} className="pricing-role-group">
-                  <h2>{group.title}</h2>
-                  <div className="pricing-grid">
-                    {plannedOffers
-                      .filter(
-                        (offer) =>
-                          (offer.sku === "creator_hot"
-                            ? "creator"
-                            : "brand") === group.role,
-                      )
-                      .map((offer) => {
-                        const amount = prices.get(offer.sku);
-                        if (!amount) return null;
-                        return (
-                          <article className="pricing-product" key={offer.sku}>
-                            <div>
-                              <h3>{offer.name}</h3>
-                              <p className="pricing-amount">
-                                {amount.toLocaleString("ko-KR")}
-                                <small>원</small>
-                              </p>
-                              <p className="pricing-term">{offer.included}</p>
-                            </div>
-                            <p>{offer.detail}</p>
-                          </article>
-                        );
-                      })}
-                  </div>
-                </section>
-              ))}
-              <p>
-                이용권은 구매 시점부터 30일 동안 유효하며 자동 갱신되지
-                않습니다. 취소·환불 조건은 판매를 열기 전에 안내합니다.
-              </p>
-            </>
-          )}
-        </section>
-      )}
+                    ) : (
+                      <Link
+                        className="button outline"
+                        href="/login?next=/pricing"
+                      >
+                        로그인하고 구매하기
+                      </Link>
+                    )}
+                  </article>
+                );
+              })}
+            </div>
+          </section>
+        ))}
+        <p className="pricing-mode">
+          AD Me는 학교 프로젝트 시연 서비스라 결제를 진행해도 실제 요금은
+          청구되지 않습니다
+        </p>
+      </section>
     </>
   );
 }

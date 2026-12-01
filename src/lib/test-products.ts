@@ -43,13 +43,13 @@ export async function getTestProducts() {
   };
 }
 
-// The product table stays closed to anonymous users while checkout is disabled.
+// The product table stays closed to anonymous users until they sign in.
 // The pricing page needs only the display amount, never an authenticated order.
 export async function getPublicPrices() {
   const db = serverAdmin();
   if (!db) return [];
   const skus = testSkus.filter(
-    (sku) => canPurchaseTestProduct(sku) && sku !== "job_application",
+    (sku) => canPurchaseTestProduct(sku),
   );
   const { data, error } = await db
     .from("products")

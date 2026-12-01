@@ -17,7 +17,7 @@ try{
  assert.equal(sql('select adme_ops.seed_campaign_showcases()'),'8');
  const result=await anon.rpc('campaign_directory_page',{p_filters:{},p_limit:50});assert.equal(result.error,null);
  const examples=result.data.items.filter(x=>x.is_example);assert.equal(examples.length,8);assert.equal(new Set(examples.map(x=>x.brief.title)).size,8);assert.equal(new Set(examples.map(x=>x.image_key)).size,8);assert.equal(new Set(examples.map(x=>x.brand_id)).size,8);
- for(const row of examples){assert.equal(row.is_demo,true);assert.equal(row.accepting,false);assert.equal(row.status,'closed');for(const k of ['requirements','guide','deliverables','timeline'])assert.ok(row.story[k].length>=3);assert.ok(row.story.application.includes('本')||row.story.application.includes('본인'));assert.equal(Object.hasOwn(row,'owner_id'),false);}
+ for(const row of examples){assert.equal(row.is_demo,true);assert.equal(row.accepting,true);assert.equal(row.status,'published');assert.ok(Date.parse(row.recruit_until)>Date.now());for(const k of ['requirements','guide','deliverables','timeline'])assert.ok(row.story[k].length>=3);assert.ok(row.story.application.includes('지원 내역'));assert.ok(!JSON.stringify([row.story,row.brand_name]).match(/· 시연|시연 설명|가상|예시/));assert.equal(Object.hasOwn(row,'owner_id'),false);}
  const brands=await anon.rpc('brand_directory_page',{p_filters:{},p_limit:50});assert.equal(brands.error,null);assert.equal(brands.data.items.filter(x=>x.isExample).length,8);for(const row of examples)assert.ok(brands.data.items.some(b=>b.id===row.brand_id&&b.brandName===row.brand_name&&b.products.includes(row.brief.product)));
  const historical=sql(`select id from public.campaigns where owner_id='${users[0]}' and id not in(select campaign_id from adme_ops.campaign_showcases)limit 1`);
  const one=await anon.rpc('marketplace_board',{p_id:historical});assert.equal(one.error,null);assert.equal(one.data[0].id,historical,'retained legacy detail ID');
@@ -31,7 +31,7 @@ try{
  assert.equal(sql(`select md5(string_agg(id::text||brief::text||status,','order by id))from public.campaigns where owner_id in('${users.slice(0,8).join("','")}')`),originals,'all original records are immutable');
  assert.ok((await anon.schema('adme_ops').from('campaign_showcases').select('*')).error,'private editorial storage is not an API table');
  assert.ok((await anon.rpc('seed_campaign_showcases')).error,'no client seeding function');
- console.log('PASS 16 originals retained; 8 distinct curated campaigns/advertisers/images; complete brief; closed/demo gates; historical detail; unverified advertiser hidden publicly; owner access retained; no private seed/table access');
+ console.log('PASS 16 originals retained; 8 distinct curated campaigns/advertisers/images; complete brief; open-until-deadline/demo gates; historical detail; unverified advertiser hidden publicly; owner access retained; no private seed/table access');
 }finally{
  for(const id of users){sql(`delete from public.campaigns where owner_id='${id}';delete from public.brand_profiles where owner_id='${id}';`);assert.equal((await admin.auth.admin.deleteUser(id)).error,null);}
 }
