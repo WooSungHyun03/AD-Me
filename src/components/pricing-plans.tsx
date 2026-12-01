@@ -146,12 +146,7 @@ export function PricingPlans({
                     ) : sku === "creator_hot" && !verifiedCreator ? (
                       <Link className="button outline" href="/settings/youtube?required=creator_hot">YouTube 채널 인증하기</Link>
                     ) : (
-                      <Link
-                        className="button outline"
-                        href="/login?next=/pricing"
-                      >
-                        로그인하고 구매하기
-                      </Link>
+                      <p className="pricing-closed">지금은 결제 없이 이용할 수 있어요</p>
                     )}
                   </article>
                 );
@@ -159,7 +154,7 @@ export function PricingPlans({
             </div>
           </section>
         ))}
-        <p className="pricing-mode">실제 금액은 청구되지 않습니다</p>
+        <p className="pricing-mode">{selling ? "실제 금액은 청구되지 않습니다" : "이용권 결제는 아직 열지 않았어요. 지금은 횟수 제한 없이 이용할 수 있고 요금은 청구되지 않습니다"}</p>
       </section>
     </>
   );
