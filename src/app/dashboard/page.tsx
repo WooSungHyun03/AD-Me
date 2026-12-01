@@ -1,6 +1,7 @@
 import { LiveMessages, ChatSafety } from "@/components/live-chat";
 import { jobsSchema } from "@/app/jobs/model";
 import Link from "next/link";
+import { ChatUnreadBadge } from "@/components/chat-unread-badge";
 import { redirect } from "next/navigation";
 import { currentUser, supabase } from "@/lib/supabase";
 import { privateActivityAllowed } from "@/lib/private-activity";
@@ -329,6 +330,7 @@ export default async function Dashboard({
       ))}
       <nav className="figma-workspace-nav" aria-label="업무 현황">
         <a href="#workspace-overview">전체 현황</a>
+        <ChatUnreadBadge />
         <a href="#workspace-campaigns">
           {creator ? "지원한 캠페인" : "내 캠페인"}
         </a>

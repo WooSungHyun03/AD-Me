@@ -17,6 +17,7 @@ import {
 } from "../model";
 import { CampaignTermsSummary } from "@/components/campaign-terms-summary";
 import { CampaignShowcaseDetail } from "@/components/campaign-showcase-detail";
+import { StartChatButton } from "@/components/start-chat-button";
 
 export default async function JobPage({
   params,
@@ -43,7 +44,7 @@ export default async function JobPage({
   if (row.is_example)
     return (
       <section className="figma-width figma-campaign-detail">
-        <CampaignShowcaseDetail campaign={row} />
+        <CampaignShowcaseDetail campaign={row} signedIn={Boolean(c)} canChat={!row.owned} />
       </section>
     );
   if (row.is_marketplace === false) redirect("/campaigns/" + id.data);
@@ -136,6 +137,7 @@ export default async function JobPage({
               <JobForm kind="close" id={row.id} />
             </section>
           )}
+          {(!row.owned || !c) && <StartChatButton context="campaign" target={row.id} signedIn={Boolean(c)} />}
           {row.applied ? (
             <p>
               <Link href="/dashboard#workspace-collaboration">

@@ -4,13 +4,18 @@ import type { z } from "zod";
 import type { jobsSchema } from "@/app/jobs/model";
 import { campaignCover, campaignPhotoCredit } from "@/lib/campaign-showcase";
 import { jobAccepting, jobDeadline, jobExpiry } from "@/app/jobs/model";
+import { StartChatButton } from "@/components/start-chat-button";
 
 export function CampaignShowcaseDetail({
   campaign,
   children,
+  signedIn = true,
+  canChat = true,
 }: {
   campaign: z.infer<typeof jobsSchema>[number];
   children?: React.ReactNode;
+  signedIn?: boolean;
+  canChat?: boolean;
 }) {
   const b = campaign.brief,
     story = campaign.story,
@@ -95,6 +100,7 @@ export function CampaignShowcaseDetail({
           <strong>{b.budget_krw.toLocaleString("ko-KR")}원</strong>
           <p>{b.format}</p>
           {deadline && <p>{jobExpiry(deadline)} 지원 마감 (한국 시간)</p>}
+          {canChat && <div className="campaign-example-action"><StartChatButton context="campaign" target={campaign.id} signedIn={signedIn} /></div>}
           {open ? (
             (children ?? (
               <div className="campaign-example-action">

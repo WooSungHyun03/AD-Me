@@ -24,6 +24,7 @@ node tests/local-marketplace-directory.mjs
 node tests/local-campaign-showcases.mjs
 node tests/local-supported-products.mjs
 node tests/local-conversation-pass.mjs
+node tests/local-direct-chat.mjs
 node tests/local-collaboration-capabilities.mjs
 status=0
 ADME_E2E_ISOLATED_YOUTUBE=1 ADME_FEATURE_INGESTION=on ADME_FEATURE_LLM=on ADME_FEATURE_TEST_BILLING=on \

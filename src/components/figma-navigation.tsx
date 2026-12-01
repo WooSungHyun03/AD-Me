@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation";
 import { Menu, UserRound } from "lucide-react";
 import { createBrowserClient } from "@supabase/ssr";
 import { NotificationBadge } from "./notifications";
+import { ChatUnreadBadge } from "./chat-unread-badge";
 
 const pages = [
   { href: "/creators", label: "크리에이터 탐색" },
@@ -83,6 +84,7 @@ export function FigmaNavigation({
             {label}
           </Link>
         ))}
+        {user && <ChatUnreadBadge />}
       </nav>
       <div className="figma-nav-tools">
         {user && (
@@ -125,6 +127,7 @@ export function FigmaNavigation({
               {label}
             </Link>
           ))}
+          {user && <ChatUnreadBadge />}
           {user ? (
             <>
               <Link className="button outline" href="/settings">

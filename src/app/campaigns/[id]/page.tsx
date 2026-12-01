@@ -18,6 +18,7 @@ import { RemoveItem, ShortlistButton } from "@/components/lists";
 import { ChecklistEditor, ReviewForm } from "@/components/selection-review";
 import { MatchFeedback } from "@/components/match-feedback";
 import { SHOWN, type Verdict } from "@/lib/matching-eval";
+import { StartChatButton } from "@/components/start-chat-button";
 
 // D061: brand-private selection review state per candidate, addressed by public reference.
 type ReviewCandidate = {
@@ -411,6 +412,7 @@ export default async function Campaign({
               kind={ownerId === user?.id ? "proposal" : "application"}
             />
           ) : null}
+          {(!user || user.id !== ownerId) && <StartChatButton context="campaign" target={id} signedIn={Boolean(user)} />}
         </div>
       </div>
     </section>
