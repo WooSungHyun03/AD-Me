@@ -24,7 +24,7 @@ test("compare: private note, link share without notes, CSV, revoke", async ({
   const notes = page.getByTestId("private-notes");
   await notes.getByLabel(/서하린 비공개 메모/).fill(secret);
   await notes.getByRole("button", { name: "메모 저장" }).first().click();
-  await expect(notes.getByText("저장했습니다.")).toBeVisible();
+  await expect(notes.getByText("저장했습니다")).toBeVisible();
   await page.getByLabel("비교 제목").fill(title);
   await page.getByLabel("공유 범위").selectOption("link");
   await page.getByRole("button", { name: "비교 저장" }).click();
@@ -64,11 +64,11 @@ test("compare: private note, link share without notes, CSV, revoke", async ({
   ).toContainText("나만 보기");
   await anon.goto(shareHref!);
   await expect(
-    anon.getByText("공유가 꺼졌거나 없는 링크입니다."),
+    anon.getByText("공유가 꺼졌거나 없는 링크입니다"),
   ).toBeVisible();
   // Clean up the note (wait for the save so no test data is left behind).
   const notesBox = page.getByTestId("private-notes");
   await notesBox.getByLabel(/서하린 비공개 메모/).fill("");
   await notesBox.getByRole("button", { name: "메모 저장" }).first().click();
-  await expect(notesBox.getByText("저장했습니다.")).toBeVisible();
+  await expect(notesBox.getByText("저장했습니다")).toBeVisible();
 });

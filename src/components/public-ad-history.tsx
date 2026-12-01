@@ -15,7 +15,7 @@ export async function PublicAdHistory({ creatorId }: { creatorId: string }) {
     );
   const page = adPageSchema.safeParse(data);
   if (error || !page.success)
-    return <p className="notice">제출 광고 이력을 불러오지 못했습니다.</p>;
+    return <p className="notice">제출 광고 이력을 불러오지 못했습니다</p>;
   const { data: role } = await db.rpc("my_role");
   let labels: string[] = [];
   if (role === "brand") {

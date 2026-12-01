@@ -47,7 +47,7 @@ export default async function Deliverables({
       <h1 className="page-title">결과물 제출·검토</h1>
       {error || !result.success || result.data.proposalId !== id ? (
         <p className="notice">
-          결과물을 불러오지 못했습니다. 잠시 후 다시 확인해주세요.
+          결과물을 불러오지 못했습니다. 잠시 후 다시 확인해주세요
         </p>
       ) : (
         <>

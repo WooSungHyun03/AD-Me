@@ -17,7 +17,7 @@ export function PaymentConfirm({
   return (
     <div>
       <p>
-        결제 결과를 확인하면 체험 이용권이 활성화됩니다. 실제 청구는 없습니다.
+        결제 결과를 확인하면 체험 이용권이 활성화됩니다. 실제 청구는 없습니다
       </p>
       <Button
         disabled={pending || confirmed}
@@ -32,7 +32,7 @@ export function PaymentConfirm({
             setConfirmed(result.state === "confirmed");
             setState(result.message);
           } catch {
-            setState("네트워크 오류입니다. 다시 시도해주세요.");
+            setState("네트워크 오류입니다. 다시 시도해주세요");
           } finally {
             setPending(false);
           }

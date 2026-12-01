@@ -40,9 +40,9 @@ export function AdminReview({
               if (res.ok) {
                 router.refresh();
                 onChanged?.();
-              } else setMessage("처리 권한이 없거나 실패했습니다.");
+              } else setMessage("처리 권한이 없거나 실패했습니다");
             } catch {
-              setMessage("네트워크 오류입니다. 다시 시도해주세요.");
+              setMessage("네트워크 오류입니다. 다시 시도해주세요");
             } finally {
               setPending(false);
             }

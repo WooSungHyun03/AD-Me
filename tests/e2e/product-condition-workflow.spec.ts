@@ -173,7 +173,7 @@ test("owned product proposal requires explicit selection and confirmation before
     );
     await page.getByRole("button", { name: "이 제안 사용 안 함" }).click();
     await expect(
-      page.getByText("이 제안은 사용하지 않기로 했습니다.", { exact: false }),
+      page.getByText("이 제안은 사용하지 않기로 했습니다", { exact: false }),
     ).toBeVisible();
     await expect(
       page.getByRole("form", { name: "유튜버 추천 조건" }),

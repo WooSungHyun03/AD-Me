@@ -195,13 +195,13 @@ it("requires explicit own block state and a bounded private report reason", asyn
       await REPORT(
         request("/api/messages/report", {
           messageId: key,
-          reason: "비공개 검토를 요청하는 가상 사유입니다.",
+          reason: "비공개 검토를 요청하는 가상 사유입니다",
         }),
       )
     ).status,
   ).toBe(200);
   expect(state.rpc).toHaveBeenLastCalledWith("conversation_report", {
     p_message: key,
-    p_reason: "비공개 검토를 요청하는 가상 사유입니다.",
+    p_reason: "비공개 검토를 요청하는 가상 사유입니다",
   });
 });

@@ -185,7 +185,7 @@ export async function AdminOperations({
         </div>
       </div>
       <p style={{ fontSize: 13 }}>
-        신고·정정 요청 검토는 위 운영 검색(D057/D060 큐)에서 처리합니다.
+        신고·정정 요청 검토는 위 운영 검색(D057/D060 큐)에서 처리합니다
       </p>
       <h2>연락 제한 (기한부)</h2>
       {restrictions?.length ? (
@@ -209,7 +209,7 @@ export async function AdminOperations({
           </article>
         ))
       ) : (
-        <p className="empty">적용 중인 연락 제한이 없습니다.</p>
+        <p className="empty">적용 중인 연락 제한이 없습니다</p>
       )}
       <h2>프로필 소유 확인 요청</h2>
       {claims?.map((cl) => (
@@ -221,13 +221,13 @@ export async function AdminOperations({
           </p>
           <p style={{ fontSize: 13 }}>
             청구 대상 채널의 소개란에서 ADME 확인 코드를 직접 확인해 입력한 뒤
-            승인하세요. 서버는 해시만 비교하며 코드 원문을 저장하지 않습니다.
+            승인하세요. 서버는 해시만 비교하며 코드 원문을 저장하지 않습니다
           </p>
           <ClaimReview claimId={cl.id} />
         </article>
       ))}
       {!claims?.length && (
-        <p className="empty">대기 중인 소유 확인 요청이 없습니다.</p>
+        <p className="empty">대기 중인 소유 확인 요청이 없습니다</p>
       )}
       <h2>프로필 공개·데이터 관리</h2>
       <details>
@@ -278,7 +278,7 @@ export async function AdminOperations({
       <p style={{ fontSize: 12, color: "var(--muted)" }}>
         TEST 결제 전용입니다. 만료·차감은 DB 서버 시각으로 판정하며 무료 베타
         권한과 무관합니다. 크레딧은 예약→확정/해제로만 차감되고 원장에
-        기록됩니다.
+        기록됩니다
       </p>
       {passes?.length ? (
         passes.map((p) => (
@@ -310,7 +310,7 @@ export async function AdminOperations({
       ) : (
         <p>
           활성화된 이용권이 없습니다. 미결제 주문에 권한을 수동 부여하지
-          않습니다.
+          않습니다
         </p>
       )}
       <details style={{ margin: "16px 0 32px" }}>
@@ -347,7 +347,7 @@ export async function AdminOperations({
           {p.sku} · {p.amount.toLocaleString()}원 · {p.status}
         </p>
       ))}
-      {!payments?.length && <p>결제 내역이 없습니다.</p>}
+      {!payments?.length && <p>결제 내역이 없습니다</p>}
       <h2 style={{ marginTop: 40 }}>운영 지표</h2>
       <nav
         className="inline"
@@ -397,7 +397,7 @@ export async function AdminOperations({
             (KST, 조회 시점 기준 최근 {metrics.period.days}일). 제외: 테스트
             계정 {metrics.excluded.test_accounts}개(예약 테스트 도메인 이메일 —
             example.com·.test 등), DEMO 캠페인 {metrics.excluded.demo_campaigns}
-            개와 그에 연결된 활동. 개인 식별 정보 없이 건수만 집계합니다.
+            개와 그에 연결된 활동. 개인 식별 정보 없이 건수만 집계합니다
           </p>
           {metrics.errors.top.length > 0 && (
             <p style={{ fontSize: 13 }} data-testid="error-top">
@@ -409,10 +409,10 @@ export async function AdminOperations({
           )}
         </>
       ) : (
-        <p>지표를 불러오지 못했습니다.</p>
+        <p>지표를 불러오지 못했습니다</p>
       )}
       <h2 style={{ marginTop: 40 }}>문의 처리</h2>
-      {!inquiries?.length && <p>처리할 문의가 없습니다.</p>}
+      {!inquiries?.length && <p>처리할 문의가 없습니다</p>}
       {inquiries?.map((q) => (
         <article
           key={q.id}
@@ -459,7 +459,7 @@ export async function AdminOperations({
       <p style={{ fontSize: 12, color: "var(--muted)" }}>
         가명 처리된 집계만 표시합니다. 이메일·검색어·메시지 원문은 수집하지
         않으며, 이벤트는 {EVENT_RETENTION_DAYS}일 뒤 삭제됩니다. 수집 거부한
-        사용자는 제외됩니다.
+        사용자는 제외됩니다
       </p>
       <h2 style={{ marginTop: 40 }}>추천 피드백 (오프라인 평가)</h2>
       <p style={{ fontSize: 13 }} data-testid="feedback-eval">
@@ -479,7 +479,7 @@ export async function AdminOperations({
       </p>
       <p style={{ fontSize: 12, color: "var(--muted)" }}>
         캠페인 단위로 학습/평가를 나눠 같은 브리프가 양쪽에 섞이지 않습니다.
-        &lsquo;적합&rsquo; 클릭 수는 모델 성능의 증거가 아닙니다.
+        &lsquo;적합&rsquo; 클릭 수는 모델 성능의 증거가 아닙니다
       </p>
       <h2 style={{ marginTop: 40 }}>알림 메일 outbox</h2>
       <p style={{ fontSize: 13 }} data-testid="outbox">
@@ -490,12 +490,12 @@ export async function AdminOperations({
         <strong>
           {configuredSender()
             ? "발송 공급자 연결됨"
-            : "발송 공급자 미설정 — 실제 메일은 발송되지 않습니다."}
+            : "발송 공급자 미설정 — 실제 메일은 발송되지 않습니다"}
         </strong>
       </p>
       <p style={{ fontSize: 12, color: "var(--muted)" }}>
         회원가입 확인·비밀번호 재설정 메일은 Supabase Auth SMTP 설정으로 별도
-        발송되며 이 outbox와 무관합니다.
+        발송되며 이 outbox와 무관합니다
       </p>
       <h2 style={{ marginTop: 40 }}>서비스 상태</h2>
       <p style={{ fontSize: 13 }} data-testid="health-status">
@@ -516,12 +516,12 @@ export async function AdminOperations({
       ))}
       <p style={{ fontSize: 12, color: "var(--muted)" }}>
         한도는 무료 요금제 참고값입니다. 실제 한도는 각 서비스 콘솔에서
-        확인하세요.
+        확인하세요
       </p>
       <h2 style={{ marginTop: 40 }}>데이터 보존·삭제</h2>
       <p style={{ fontSize: 13 }}>
         삭제 표시(tombstone) {tombstones ?? 0}건 · 백업을 복구한 뒤에는 반드시
-        &lsquo;복구 후 삭제 재적용&rsquo;을 실행하세요.
+        &lsquo;복구 후 삭제 재적용&rsquo;을 실행하세요
       </p>
       <RetentionControls />
       {runs?.map((r) => (
@@ -537,7 +537,7 @@ export async function AdminOperations({
           건
         </p>
       ))}
-      {!runs?.length && <p className="empty">보존 작업 기록이 없습니다.</p>}
+      {!runs?.length && <p className="empty">보존 작업 기록이 없습니다</p>}
       <h2 style={{ marginTop: 40 }}>최근 감사 기록</h2>
       {audit?.map((a) => (
         <p key={a.id} style={{ fontSize: 13 }}>

@@ -12,16 +12,16 @@ export function decodeConversationCursor(
 ) {
   if (!value) return null;
   if (value.length > 512 || !/^[A-Za-z0-9_-]+$/.test(value))
-    fail("메시지 위치를 확인해주세요.", 422);
+    fail("메시지 위치를 확인해주세요", 422);
   let input: unknown;
   try {
     input = JSON.parse(Buffer.from(value, "base64url").toString("utf8"));
   } catch {
-    fail("메시지 위치를 확인해주세요.", 422);
+    fail("메시지 위치를 확인해주세요", 422);
   }
   const result = cursorSchema.safeParse(input);
   if (!result.success || result.data.proposalId !== proposalId)
-    fail("메시지 위치를 확인해주세요.", 422);
+    fail("메시지 위치를 확인해주세요", 422);
   return result.data;
 }
 const dbPageSchema = z.strictObject({
@@ -33,7 +33,7 @@ const dbPageSchema = z.strictObject({
 });
 export function projectConversationPage(input: unknown, proposalId: string) {
   const parsed = dbPageSchema.safeParse(input);
-  if (!parsed.success) fail("메시지 응답을 확인하지 못했습니다.", 503);
+  if (!parsed.success) fail("메시지 응답을 확인하지 못했습니다", 503);
   const { nextCursor, ...rest } = parsed.data;
   return {
     ...rest,

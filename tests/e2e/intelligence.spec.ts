@@ -81,7 +81,7 @@ test(
       const queued = await page.request.post("/api/intelligence", {
         data: {
           brief:
-            "무향 선크림을 소개하는 YouTube 영상. 효능을 단정하지 말고 손에 바르는 장면을 포함해주세요.",
+            "무향 선크림을 소개하는 YouTube 영상. 효능을 단정하지 말고 손에 바르는 장면을 포함해주세요",
         },
       });
       expect(queued.status()).toBe(202);
@@ -133,7 +133,7 @@ test("unverified YouTube candidates remain private and creators can unlink a cla
       .fill("Google for Developers");
     await page.getByRole("button", { name: "검색", exact: true }).click();
     await expect(
-      page.getByText("공개된 채널 중 검색 조건과 일치하는 채널이 없습니다."),
+      page.getByText("공개된 채널 중 검색 조건과 일치하는 채널이 없습니다"),
     ).toBeVisible();
     await login(page, "creator", fixture ?? accounts.creator);
     await page.goto("/settings/youtube");
@@ -158,7 +158,7 @@ test("unverified YouTube candidates remain private and creators can unlink a cla
         async () => {
           await page.reload();
           return page
-            .getByText("채널 설명에서 인증 문자열을 확인하지 못했습니다.", {
+            .getByText("채널 설명에서 인증 문자열을 확인하지 못했습니다", {
               exact: true,
             })
             .count();

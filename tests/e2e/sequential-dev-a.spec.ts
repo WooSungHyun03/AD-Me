@@ -17,7 +17,7 @@ test("D048 compatibility HTTP keeps all four manual templates labeled and create
         kind,
         input:
           kind === "summary"
-            ? { text: "가상 원문입니다. 확인 후 사용합니다." }
+            ? { text: "가상 원문입니다. 확인 후 사용합니다" }
             : {
                 product: "가상 제품",
                 audience: "성인 고객",

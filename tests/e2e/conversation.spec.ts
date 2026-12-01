@@ -38,14 +38,14 @@ test("participants exchange ordered messages over Realtime and recover history a
   });
   const path = `/collaborations/${room}/messages`;
   const text = [
-    "시연 일정 확인 부탁드립니다.",
-    "일정 확인했습니다. 진행하겠습니다.",
+    "시연 일정 확인 부탁드립니다",
+    "일정 확인했습니다. 진행하겠습니다",
   ];
   try {
     sql(`insert into public.campaigns(id,owner_id,brief)
       select '${campaign}','${brandAccount.id}',brief from public.campaigns limit 1;
       insert into public.proposals(id,campaign_id,creator_id,brand_id,creator_user_id,kind,brief,status)
-      values('${room}','${campaign}','${creatorProfile.id}','${brandAccount.id}','${creatorAccount.id}','proposal','가상 협업 대화 요청입니다.','accepted');`);
+      values('${room}','${campaign}','${creatorProfile.id}','${brandAccount.id}','${creatorAccount.id}','proposal','가상 협업 대화 요청입니다','accepted');`);
     const creatorPage = await creatorContext.newPage();
     await login(brandPage, brandAccount);
     await login(creatorPage, creatorAccount);
@@ -187,7 +187,7 @@ test("conversation loads one room lazily, pages history, retries lost acknowledg
     await report.getByText("메시지 신고", { exact: true }).click();
     await report
       .getByLabel("메시지 신고 사유")
-      .fill("가상 메시지의 비공개 검토 요청입니다.");
+      .fill("가상 메시지의 비공개 검토 요청입니다");
     await report.getByRole("button", { name: "메시지 신고 접수" }).click();
     await expect(report.getByRole("status")).toContainText("접수되었습니다");
     await roomPanel

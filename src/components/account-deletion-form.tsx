@@ -32,10 +32,10 @@ export function AccountDeletionForm({ enabled }: { enabled: boolean }) {
       }),
       data = await r.json();
     if (!r.ok)
-      throw Error(data.error?.message ?? "접수 상태를 확인하지 못했습니다.");
+      throw Error(data.error?.message ?? "접수 상태를 확인하지 못했습니다");
     const parsed = stateSchema.parse(data);
     if (parsed.id !== receipt.current?.id)
-      throw Error("접수 정보를 확인하지 못했습니다.");
+      throw Error("접수 정보를 확인하지 못했습니다");
     setState(parsed);
   }
   async function progress() {
@@ -44,7 +44,7 @@ export function AccountDeletionForm({ enabled }: { enabled: boolean }) {
     try {
       await call("/process", receipt.current);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "다시 확인해주세요.");
+      setError(e instanceof Error ? e.message : "다시 확인해주세요");
     } finally {
       setPending(false);
     }
@@ -59,13 +59,13 @@ export function AccountDeletionForm({ enabled }: { enabled: boolean }) {
       <h2>계정 삭제 요청</h2>
       <p>
         회원탈퇴를 요청하면 서비스 접근이 제한되고 공개 프로필과 파일이 비공개로
-        전환됩니다. 영구 삭제는 보존 여부와 필요한 기간을 확인한 후 진행합니다.
+        전환됩니다. 영구 삭제는 보존 여부와 필요한 기간을 확인한 후 진행합니다
       </p>
       {!enabled && !state ? (
         <p>
           온라인 삭제 요청은 운영 검토 중입니다.{" "}
           <a href="mailto:2242798@donga.ac.kr">운영자에게 권리 요청 접수</a>를
-          이용해주세요.
+          이용해주세요
         </p>
       ) : null}
       {enabled && !state ? (
@@ -101,7 +101,7 @@ export function AccountDeletionForm({ enabled }: { enabled: boolean }) {
                 setError(
                   e instanceof Error
                     ? e.message
-                    : "접수 결과를 확인하지 못했습니다. 같은 요청으로 다시 시도해주세요.",
+                    : "접수 결과를 확인하지 못했습니다. 같은 요청으로 다시 시도해주세요",
                 );
               }
             } finally {
@@ -141,7 +141,7 @@ export function AccountDeletionForm({ enabled }: { enabled: boolean }) {
           <label className="inline">
             <input type="checkbox" required />
             접수 즉시 서비스 접근이 제한되고 영구 파기는 보존 검토 후 처리됨을
-            확인했습니다.
+            확인했습니다
           </label>
           <button className="button outline" disabled={pending}>
             {pending ? "접수 중…" : "재인증 후 삭제 요청 접수"}
@@ -152,12 +152,12 @@ export function AccountDeletionForm({ enabled }: { enabled: boolean }) {
         <div>
           <p role="status">
             {state.state === "waiting_retention"
-              ? "접근 제한·파일 격리를 확인했습니다. 보존 정책 검토 대기이며 계정·파일 영구 파기는 완료되지 않았습니다."
+              ? "접근 제한·파일 격리를 확인했습니다. 보존 정책 검토 대기이며 계정·파일 영구 파기는 완료되지 않았습니다"
               : state.state === "waiting_review"
-                ? "저장 항목의 추가 운영 검토가 필요합니다. 영구 파기는 대기 중입니다."
+                ? "저장 항목의 추가 운영 검토가 필요합니다. 영구 파기는 대기 중입니다"
                 : state.state === "erased"
-                  ? "승인된 범위의 처리 완료 기록입니다."
-                  : "삭제 요청이 접수되었습니다. 로그인 제한과 파일 격리 상태를 확인해주세요."}
+                  ? "승인된 범위의 처리 완료 기록입니다"
+                  : "삭제 요청이 접수되었습니다. 로그인 제한과 파일 격리 상태를 확인해주세요"}
           </p>
           <p>접수 번호: {state.id}</p>
           <p>
@@ -167,7 +167,7 @@ export function AccountDeletionForm({ enabled }: { enabled: boolean }) {
           <p>
             이 화면을 닫아도 DB 접수 기록은 유지됩니다. 상태 확인 비밀값은
             주소·로그에 넣지 않으며 이 화면 메모리에만 보관합니다. 화면을 잃으면
-            운영자에게 접수 번호로 문의해주세요.
+            운영자에게 접수 번호로 문의해주세요
           </p>
           <button
             className="button outline"
@@ -190,7 +190,7 @@ export function AccountDeletionForm({ enabled }: { enabled: boolean }) {
               try {
                 await call("/status", receipt.current);
               } catch {
-                setError("접수 상태를 확인하지 못했습니다.");
+                setError("접수 상태를 확인하지 못했습니다");
               } finally {
                 setPending(false);
               }

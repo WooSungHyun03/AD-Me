@@ -112,7 +112,7 @@ assert.ok(
     await creator.from("reports").insert({
       reporter_id: a.creator.id,
       creator_id: "creator-001",
-      reason: "직접 삽입 시도입니다. 거부되어야 합니다.",
+      reason: "직접 삽입 시도입니다. 거부되어야 합니다",
       source_url: "https://example.com/x",
     })
   ).error,
@@ -136,7 +136,7 @@ assert.equal(
 const { data: rr, error: re } = await reporter.rpc("submit_report", {
   p_kind: "correction",
   p_creator: "creator-001",
-  p_reason: "QA 정정 검토 테스트입니다. 가상 데이터 검증.",
+  p_reason: "QA 정정 검토 테스트입니다. 가상 데이터 검증",
   p_source_url: "https://example.com/qa-source",
 });
 assert.equal(re, null);

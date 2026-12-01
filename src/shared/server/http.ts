@@ -26,7 +26,7 @@ export const MAX_API_JSON_BYTES = 1024 * 1024;
 async function boundedBody(request: Request, maxBytes = MAX_API_JSON_BYTES) {
   const announced = request.headers.get("content-length");
   if (announced && /^\d+$/.test(announced) && Number(announced) > maxBytes)
-    fail("요청 본문이 너무 큽니다.", 413);
+    fail("요청 본문이 너무 큽니다", 413);
   if (!request.body) return new Uint8Array(0);
   const reader = request.body.getReader();
   const chunks: Uint8Array[] = [];
@@ -38,13 +38,13 @@ async function boundedBody(request: Request, maxBytes = MAX_API_JSON_BYTES) {
       size += part.value.byteLength;
       if (size > maxBytes) {
         void reader.cancel().catch(() => {});
-        fail("요청 본문이 너무 큽니다.", 413);
+        fail("요청 본문이 너무 큽니다", 413);
       }
       chunks.push(part.value);
     }
   } catch (error) {
     if (error instanceof ApiFailure) throw error;
-    fail("요청 본문을 읽을 수 없습니다.", 400);
+    fail("요청 본문을 읽을 수 없습니다", 400);
   } finally {
     reader.releaseLock();
   }
@@ -126,7 +126,7 @@ export function apiRoute(
         request.method !== "HEAD" &&
         !safeOrigin(request)
       )
-        fail("허용되지 않은 요청입니다.", 403);
+        fail("허용되지 않은 요청입니다", 403);
       const response = await handler(request, requestId);
       const headers = new Headers(response.headers);
       headers.set("X-Request-Id", requestId);
@@ -142,7 +142,7 @@ export function apiRoute(
       const message =
         error instanceof ApiFailure
           ? error.message
-          : "요청을 처리하지 못했습니다. 잠시 후 다시 시도해주세요.";
+          : "요청을 처리하지 못했습니다. 잠시 후 다시 시도해주세요";
       if (status >= 500)
         logApiFailure(operation, code, requestId, performance.now() - started);
       return Response.json(
@@ -242,7 +242,7 @@ export function failDatabase(
 
 export async function context(strict = false) {
   if (!configured()) {
-    if (strict) fail("계정 서비스 연결을 준비 중입니다.", 503);
+    if (strict) fail("계정 서비스 연결을 준비 중입니다", 503);
     return null;
   }
   const db = await supabase();
@@ -251,11 +251,11 @@ export async function context(strict = false) {
     error: authError,
   } = await db.auth.getUser();
   if (strict && authError) {
-    if (authError.status === 429) fail("잠시 후 다시 시도해주세요.", 429);
+    if (authError.status === 429) fail("잠시 후 다시 시도해주세요", 429);
     const invalidSession =
       authError.name === "AuthSessionMissingError" ||
       [400, 401, 403, 404].includes(authError.status ?? 0);
-    if (!invalidSession) fail("인증 서버에 연결할 수 없습니다.", 503);
+    if (!invalidSession) fail("인증 서버에 연결할 수 없습니다", 503);
     return null;
   }
   if (!user) return null;
@@ -264,8 +264,8 @@ export async function context(strict = false) {
     .select("role,name")
     .eq("id", user.id)
     .maybeSingle();
-  if (strict && error) failDatabase(error, "계정 정보를 불러오지 못했습니다.");
-  if (strict && !profile) fail("계정 정보에 접근할 수 없습니다.", 403);
+  if (strict && error) failDatabase(error, "계정 정보를 불러오지 못했습니다");
+  if (strict && !profile) fail("계정 정보에 접근할 수 없습니다", 403);
   if (error || !profile) return null;
   return {
     db,
@@ -277,30 +277,30 @@ export async function context(strict = false) {
 
 export async function requireContext() {
   const result = await context(true);
-  if (!result) fail("로그인이 필요합니다.", 401);
+  if (!result) fail("로그인이 필요합니다", 401);
   return result;
 }
 
 export function requireTestBilling() {
   const { features } = getConfig();
   if (features.testBilling === "off")
-    fail("현재 환경에서 TEST 결제를 제공하지 않습니다.", 404);
+    fail("현재 결제를 이용할 수 없습니다", 404);
   if (features.testBilling !== "enabled")
-    fail("TEST 결제 연결을 준비 중입니다.", 503);
+    fail("결제 연결을 준비 중입니다", 503);
 }
 
 export async function requireDatabaseTestBilling(
   db: Awaited<ReturnType<typeof supabase>>,
 ) {
   const { data, error } = await db.rpc("test_billing_available");
-  if (error) failDatabase(error, "결제 제공 상태를 확인하지 못했습니다.");
-  if (data !== true) fail("현재 환경에서 TEST 결제를 제공하지 않습니다.", 404);
+  if (error) failDatabase(error, "결제 제공 상태를 확인하지 못했습니다");
+  if (data !== true) fail("현재 결제를 이용할 수 없습니다", 404);
 }
 
 export function requireFeature(feature: "ingestion" | "llm") {
   const state = getConfig().features[feature];
-  if (state === "off") fail("현재 제공하지 않는 기능입니다.", 404);
-  if (state !== "enabled") fail("서비스 연결을 준비 중입니다.", 503);
+  if (state === "off") fail("현재 제공하지 않는 기능입니다", 404);
+  if (state !== "enabled") fail("서비스 연결을 준비 중입니다", 503);
 }
 
 export function safeOrigin(req: Request) {

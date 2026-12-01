@@ -20,7 +20,7 @@ export function FeeSimulator() {
       <p style={{ fontSize: 13 }}>
         AD Me는 현재 협업 대금을 받거나 정산하지 않으며 수수료를 부과하지
         않습니다. 아래 결과는 입력한 가정값의 단순 계산이며, 저장·집계되지 않고
-        실제 청구·미수금·매출이 아닙니다.
+        실제 청구·미수금·매출이 아닙니다
       </p>
       <div className="form-grid">
         <label className="field">

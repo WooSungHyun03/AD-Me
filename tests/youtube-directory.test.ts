@@ -68,6 +68,6 @@ it("fails closed on unavailable or malformed RPC responses", async () => {
   ]) {
     await expect(
       readYoutubeDirectory({ rpc: async () => result }, new URLSearchParams()),
-    ).rejects.toThrow("공개 채널을 불러오지 못했습니다.");
+    ).rejects.toThrow("공개 채널을 불러오지 못했습니다");
   }
 });

@@ -26,7 +26,7 @@ export async function createDiscoveryFixture() {
     brand = localClient(undefined, localJwt(a.brand.id)),
     oldLabels = (await brand.rpc("my_ad_competitors")).data;
   const lit = (v) => JSON.stringify(v).replaceAll("'", "''");
-  sql(`insert into auth.users(id,raw_user_meta_data)values('${actor}','{"role":"creator","name":"가상 P1 관측"}');insert into public.creators(id,owner_id,published,profile)values('${creator}','${actor}',true,'${lit({ ...base, name, bio: "가상 UI 검증 자료입니다.", is_demo: true, owner_consent: true })}');
+  sql(`insert into auth.users(id,raw_user_meta_data)values('${actor}','{"role":"creator","name":"가상 P1 관측"}');insert into public.creators(id,owner_id,published,profile)values('${creator}','${actor}',true,'${lit({ ...base, name, bio: "가상 UI 검증 자료입니다", is_demo: true, owner_consent: true })}');
  insert into adme_creator.identities(id,creator_id,provider,external_id,display_name,canonical_url,observed_at,source_type,policy_version,claim_status,owner_consent,publication_status)select '${identity}',id,'approved_web','fictional-${identity}','가상 관측 기록','https://example.test/fictional-observation',now(),'synthetic_demo','${policy}','claimed',true,'published'from adme_creator.records where legacy_creator_id='${creator}';
  insert into adme_creator.publication_policies(provider,policy_version,enabled,permission_ref,ttl_seconds,metric_units,derived_allowed)values('approved_web','${policy}',true,'FICTIONAL LOCAL UI ONLY',3600,'{"views":"count","engagement_rate":"percent"}',true);
  insert into adme_creator.metric_observations(identity_id,name,value,unit,observed_at,source_url,policy_version,kind)values('${identity}','views',0,'count',now()-interval'2 hours','https://example.test/fictional-observation','${policy}','original'),('${identity}','views',null,'count',now()-interval'1 hour','https://example.test/fictional-observation','${policy}','original'),('${identity}','views',10,'count',now()-interval'5 minutes','https://example.test/fictional-observation','${policy}','original');
@@ -79,7 +79,7 @@ export async function createDiscoveryFixture() {
         p_verdict: "approved",
         p_classification: "ad_evidence",
         p_note: "FICTIONAL PRIVATE UI NOTE",
-        p_summary: "가상 제출 자료의 광고 근거 검토 요약입니다.",
+        p_summary: "가상 제출 자료의 광고 근거 검토 요약입니다",
         p_publish: true,
       });
       if (d.error) throw Error("Fixture decision failed: " + d.error.message);

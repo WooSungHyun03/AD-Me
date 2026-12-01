@@ -88,7 +88,7 @@ async function proposal(
     p_campaign: camp,
     p_creator: c.cid,
     p_kind: "proposal",
-    p_brief: "D062 UI 검증용 제안입니다.",
+    p_brief: "D062 UI 검증용 제안입니다",
   });
   expect(made.error).toBeNull();
   return made.data as string;
@@ -123,7 +123,7 @@ test("block from collaboration, brand cannot message, unblock in settings", asyn
     });
     return [r.status, (await r.json()).error?.message];
   }, pid);
-  expect(res).toEqual([403, "이 상대와는 더 이상 연락할 수 없습니다."]);
+  expect(res).toEqual([403, "이 상대와는 더 이상 연락할 수 없습니다"]);
   await bc.close();
   await page.goto("/settings");
   const row = page
@@ -146,7 +146,7 @@ test("admin temporary restriction, creator appeal, admin lift", async ({
     await b.db.rpc("submit_report", {
       p_kind: "impersonation",
       p_creator: c.cid,
-      p_reason: "다른 크리에이터를 사칭하고 있습니다.",
+      p_reason: "다른 크리에이터를 사칭하고 있습니다",
       p_source_url: "https://example.com/real-channel",
     })
   ).data[0].id as string;
@@ -163,21 +163,21 @@ test("admin temporary restriction, creator appeal, admin lift", async ({
   const item = ap.getByTestId("admin-record").filter({ hasText: reportId });
   await item.getByLabel(/연락 제한 사유/).fill(why);
   await item.getByRole("button", { name: "7일 연락 제한" }).click();
-  await expect(item.getByText("7일 연락 제한을 적용했습니다.")).toBeVisible();
+  await expect(item.getByText("7일 연락 제한을 적용했습니다")).toBeVisible();
 
   await login(page, c.email, c.password);
   const notice = page.getByTestId("restriction");
   await expect(notice).toContainText(why);
   await notice
     .getByLabel("이의신청 사유")
-    .fill("공식 채널 링크로 본인임을 증명할 수 있습니다.");
+    .fill("공식 채널 링크로 본인임을 증명할 수 있습니다");
   await notice.getByRole("button", { name: "이의신청하기" }).click();
   await expect(notice).toContainText("이의신청 접수됨");
 
   await ap.reload();
   const r = ap.getByTestId("admin-restriction").filter({ hasText: why });
   await expect(r).toContainText(
-    "공식 채널 링크로 본인임을 증명할 수 있습니다.",
+    "공식 채널 링크로 본인임을 증명할 수 있습니다",
   );
   await r.getByRole("button", { name: "제한 해제" }).click();
   await expect(

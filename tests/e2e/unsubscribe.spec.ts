@@ -53,7 +53,7 @@ test("unsubscribe: GET is inert, button and one-click POST turn mail off, bad to
     expect((await prefs()).marketing_email).toBe(true); // opening the link alone does nothing
     await page.getByRole("button", { name: "수신 거부" }).click();
     await expect(page.getByRole("status")).toHaveText(
-      "마케팅 메일 수신을 껐습니다.",
+      "마케팅 메일 수신을 껐습니다",
     );
     expect((await prefs()).marketing_email).toBe(false);
 
@@ -79,7 +79,7 @@ test("unsubscribe: GET is inert, button and one-click POST turn mail off, bad to
     await expect(page.getByRole("status")).toContainText("잘못되었거나 만료된");
     await page.goto("/unsubscribe");
     await expect(
-      page.getByText("수신거부 링크가 올바르지 않습니다."),
+      page.getByText("수신거부 링크가 올바르지 않습니다"),
     ).toBeVisible();
   } finally {
     await svc.from("profiles").update(before).eq("id", accounts.creator.id);

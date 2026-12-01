@@ -28,37 +28,22 @@ test("eight distinct campaign concepts have complete honest public details and p
     expect(sql("select adme_ops.seed_campaign_showcases()")).toBe("8");
     await page.goto("/jobs");
     const cards = page.locator(".campaign-gallery-card");
-    const examples = cards.filter({ hasText: "기획 예시 · 모집 종료" });
+    // Curated showcases are open recruitment until their December deadline.
+    const showcaseTitles = sql(
+      "select string_agg(brief->>'title', '|') from adme_ops.campaign_showcases",
+    ).split("|");
+    const examples = cards.filter({ hasText: new RegExp(showcaseTitles.join("|").replace(/\+/g, "\\+")) });
     // CI also contains independent published campaign fixtures. Assert this
     // showcase subset, not the total marketplace count.
     await expect(examples).toHaveCount(8);
-    await expect(page.getByText("기획 예시 · 모집 종료")).toHaveCount(8);
+    await expect(examples.filter({ hasText: "모집 중" })).toHaveCount(8);
     await expect(
       page.getByText("CAMPAIGN DIRECTORY", { exact: true }),
     ).toBeVisible();
-    await expect(
-      page.getByText("OPEN FOR COLLABORATION", { exact: true }),
-    ).toHaveCount(0);
-    const noOpenCampaignsNotice = page.getByText(
-      "현재 실제 모집 중인 캠페인은 없습니다. 아래 기획 예시에서 캠페인 구성과 협업 조건을 살펴볼 수 있습니다.",
-      { exact: true },
-    );
-    const resultSummary = await page
-      .getByRole("status")
-      .filter({ hasText: "개 캠페인" })
-      .innerText();
-    const total = Number(resultSummary.match(/기준\s+(\d+)개/)?.[1]);
-    expect(Number.isFinite(total)).toBe(true);
-    const allVisibleRowsAreExamples =
-      (await cards.count()) === total && (await examples.count()) === total;
-    if (allVisibleRowsAreExamples) {
-      await expect(noOpenCampaignsNotice).toBeVisible();
-    } else {
-      await expect(noOpenCampaignsNotice).toHaveCount(0);
-    }
+    await expect(examples.filter({ hasText: /기획 예시|시연|가상 광고/ })).toHaveCount(0);
     await expect(examples.first()).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
-    expect(new Set(await examples.locator("h2").allTextContents()).size).toBe(8);
+    expect(new Set(await examples.locator(".campaign-card-title").allTextContents()).size).toBe(8);
     expect(
       new Set(
         await examples
@@ -91,9 +76,10 @@ test("eight distinct campaign concepts have complete honest public details and p
         page.getByRole("heading", { name, exact: true }),
       ).toBeVisible();
     await expect(
-      page.getByText("실제 모집·계약·지급은 진행하지 않습니다.", {
-        exact: false,
-      }),
+      page.getByRole("complementary", { name: "캠페인 모집 조건" }),
+    ).toContainText("모집 중");
+    await expect(
+      page.getByRole("link", { name: "로그인하고 지원하기" }),
     ).toBeVisible();
     const publicPath = new URL(page.url()).pathname;
     await page.screenshot({
@@ -113,14 +99,14 @@ test("eight distinct campaign concepts have complete honest public details and p
     await expect(page).toHaveURL(/dashboard\/activity\//);
     await page
       .getByLabel("지원 메시지", { exact: true })
-      .fill("본인 계정에만 저장하는 가상의 기획 제안입니다.");
+      .fill("본인 계정에만 저장하는 가상의 기획 제안입니다");
     await page
       .getByRole("button", { name: "지원서 제출", exact: true })
       .click();
     await expect(page.getByRole("status")).toContainText("지원 완료");
     await page.reload();
     await expect(page.getByLabel("지원 메시지", { exact: true })).toHaveValue(
-      "본인 계정에만 저장하는 가상의 기획 제안입니다.",
+      "본인 계정에만 저장하는 가상의 기획 제안입니다",
     );
     await page.getByRole("button", { name: "지원 취소", exact: true }).click();
     await expect(

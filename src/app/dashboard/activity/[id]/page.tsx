@@ -22,7 +22,7 @@ export default async function PrivateCampaign({
   const db = await supabase();
   const { data, error } = await db.rpc("marketplace_board", { p_id: id.data });
   const rows = jobsSchema.safeParse(data);
-  if (error || !rows.success) throw Error("캠페인을 불러오지 못했습니다.");
+  if (error || !rows.success) throw Error("캠페인을 불러오지 못했습니다");
   const campaign = rows.data.find(
     (row) => row.id === id.data && row.is_example,
   );
@@ -32,7 +32,7 @@ export default async function PrivateCampaign({
     .select("pitch,status")
     .eq("campaign_id", campaign.id)
     .maybeSingle();
-  if (applicationError) throw Error("지원 정보를 불러오지 못했습니다.");
+  if (applicationError) throw Error("지원 정보를 불러오지 못했습니다");
   return (
     <section className="figma-width figma-campaign-detail private-activity">
       <CampaignShowcaseDetail campaign={campaign}>

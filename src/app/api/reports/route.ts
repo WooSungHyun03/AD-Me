@@ -45,12 +45,12 @@ const evidenceSchema = issuePayloadSchema.extend({
 
 export const POST = apiRoute("reports.post", async (req) => {
   const c = await requireContext();
-  const body = await parseBody(req, z.unknown(), "요청 내용을 확인해주세요.");
+  const body = await parseBody(req, z.unknown(), "요청 내용을 확인해주세요");
   if (body && typeof body === "object" && "kind" in body) {
     const r = parseInput(
       requestSchema,
       body,
-      "요청 유형, 10자 이상의 사유, HTTPS 출처를 확인해주세요.",
+      "요청 유형, 10자 이상의 사유, HTTPS 출처를 확인해주세요",
     );
     // Rate limit, duplicates, appeal window and owner verification all run in submit_report.
     const { data, error } = await c.db.rpc("submit_report", {
@@ -62,9 +62,9 @@ export const POST = apiRoute("reports.post", async (req) => {
     });
     const known = error && reportError(error.message);
     if (known) fail(known, 409);
-    if (error) failDatabase(error, "요청을 접수하지 못했습니다.");
+    if (error) failDatabase(error, "요청을 접수하지 못했습니다");
     const result = requestResultSchema.safeParse(data);
-    if (!result.success) fail("접수 응답을 확인하지 못했습니다.", 503);
+    if (!result.success) fail("접수 응답을 확인하지 못했습니다", 503);
     const [row] = result.data;
     return NextResponse.json(
       { ok: true, id: row.id, ticketNo: row.ticket_no, dueAt: row.due_at },
@@ -74,7 +74,7 @@ export const POST = apiRoute("reports.post", async (req) => {
   const p = parseInput(
     evidenceSchema,
     body,
-    "10자 이상의 사유와 HTTPS 출처를 입력해주세요.",
+    "10자 이상의 사유와 HTTPS 출처를 입력해주세요",
   );
   const { data, error } = await c.db.rpc("review_submit", {
     p_kind: "issue",
@@ -86,7 +86,7 @@ export const POST = apiRoute("reports.post", async (req) => {
       evidenceKind: p.evidenceKind,
     },
   });
-  if (error) failDatabase(error, "신고를 저장하지 못했습니다.");
+  if (error) failDatabase(error, "신고를 저장하지 못했습니다");
   requireReviewResult(data);
   return NextResponse.json(
     { ok: true, id: data },

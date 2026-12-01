@@ -43,7 +43,7 @@ test("public discovery, filters, comparison, history, drafts and responsive layo
   await expect(page.getByTestId("creator-card")).toHaveCount(1);
   await page.getByLabel("크리에이터 검색").fill("결과없는이름");
   await expect(
-    page.getByText("조건에 맞는 크리에이터가 없습니다."),
+    page.getByText("조건에 맞는 크리에이터가 없습니다"),
   ).toBeVisible();
   // CI provisions an isolated directory; hosted smoke tests use the real channel name.
   await page.goto("/creators");
@@ -75,13 +75,13 @@ test("public discovery, filters, comparison, history, drafts and responsive layo
     page.getByRole("heading", { name: "고급 검색권", exact: true }),
   ).toBeVisible();
   // This E2E runs in the isolated test_demo mode with its local TEST key.
-  // The four checkout actions should be available there; production without a
+  // The five checkout actions should be available there; production without a
   // provider key is covered separately and must not expose a dead checkout.
   await expect(
     page.getByRole("button", { name: "이용권 구매하기" }),
-  ).toHaveCount(4);
+  ).toHaveCount(5);
   await expect(
-    page.getByText("Toss TEST 결제를 이용하며 실제 요금은 청구되지 않습니다."),
+    page.getByText("실제 요금은 청구되지 않습니다"),
   ).toBeVisible();
   expect(
     await page.evaluate(
@@ -146,7 +146,7 @@ test("two-role real DB golden path, permissions, persistence, delivery, billing 
     .selectOption({ label: name });
   await page
     .getByLabel("협업 제안 메시지")
-    .fill("QA 검증용 비건 토너 협업을 제안합니다. 일정을 확인해주세요.");
+    .fill("QA 검증용 비건 토너 협업을 제안합니다. 일정을 확인해주세요");
   await page.getByRole("button", { name: "협업 제안 전송" }).click();
   // Scoped: the page also has one status region per recommendation-rating form (D046).
   await expect(
@@ -155,7 +155,7 @@ test("two-role real DB golden path, permissions, persistence, delivery, billing 
   await cp.goto("/dashboard");
   const deal = cp
     .locator("article")
-    .filter({ hasText: "QA 검증용 비건 토너 협업을 제안합니다." })
+    .filter({ hasText: "QA 검증용 비건 토너 협업을 제안합니다" })
     .first();
   await deal.getByRole("button", { name: "수락", exact: true }).click();
   await expect(deal.getByText("협업 진행", { exact: true })).toBeVisible();
@@ -261,9 +261,9 @@ test("two-role real DB golden path, permissions, persistence, delivery, billing 
   await expect(page.getByTestId("active-submission")).toContainText(liveBody);
   await page
     .getByLabel("검토 의견·승인 근거")
-    .fill("QA 결과물과 광고 표시를 확인하고 승인합니다.");
+    .fill("QA 결과물과 광고 표시를 확인하고 승인합니다");
   await page
-    .getByLabel("현재 제출본의 광고 표시를 확인했습니다.", { exact: true })
+    .getByLabel("현재 제출본의 광고 표시를 확인했습니다", { exact: true })
     .check();
   await page.getByRole("button", { name: "현재 버전 검토 승인" }).click();
   await expect(page.getByText("완료", { exact: true })).toBeVisible();
@@ -335,11 +335,11 @@ test("public application, shortlist persistence, account settings and administra
     await cp.goto(`/campaigns/${id}`);
     await cp
       .getByLabel("지원 메시지", { exact: true })
-      .fill(`QA 지원 신청 ${unique} 테스트입니다.`);
+      .fill(`QA 지원 신청 ${unique} 테스트입니다`);
     await cp.getByRole("button", { name: "캠페인 지원", exact: true }).click();
     await expect(cp.getByRole("status")).toContainText("전송되었습니다");
     const proposalId = sql(
-      `select id from public.proposals where campaign_id='${id}' and brief='QA 지원 신청 ${unique} 테스트입니다.' order by created_at desc limit 1;`,
+      `select id from public.proposals where campaign_id='${id}' and brief='QA 지원 신청 ${unique} 테스트입니다' order by created_at desc limit 1;`,
     );
     expect(proposalId).toMatch(/^[0-9a-f-]{36}$/);
     await page.goto("/dashboard");

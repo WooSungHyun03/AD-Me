@@ -33,9 +33,9 @@ export function MatchFeedback({
             body: JSON.stringify({ campaignId, creatorId, verdict, reason }),
           });
           const d = await res.json();
-          setMessage(res.ok ? "평가를 저장했습니다." : d.error?.message);
+          setMessage(res.ok ? "평가를 저장했습니다" : d.error?.message);
         } catch {
-          setMessage("네트워크 오류입니다.");
+          setMessage("네트워크 오류입니다");
         }
       }}
     >

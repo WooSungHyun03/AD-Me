@@ -30,11 +30,11 @@ export function ProductConditionWorkbench({
     async (response: Response) => {
       const value = await response.json();
       if (!response.ok)
-        throw Error(value.error?.message || "조건을 불러오지 못했습니다.");
+        throw Error(value.error?.message || "조건을 불러오지 못했습니다");
       if (value === null) return null;
       const page = productConditionPageSchema.parse(value);
       if (page.productId !== productId)
-        throw Error("상품 응답을 확인하지 못했습니다.");
+        throw Error("상품 응답을 확인하지 못했습니다");
       return page;
     },
     [productId],
@@ -52,7 +52,7 @@ export function ProductConditionWorkbench({
         if (value?.decision !== "pending") setSelected([]);
       } catch {
         setError(
-          "현재 상태를 확인하지 못했습니다. 다시 불러오거나 수동 추천을 사용해주세요.",
+          "현재 상태를 확인하지 못했습니다. 다시 불러오거나 수동 추천을 사용해주세요",
         );
       }
     },
@@ -76,7 +76,7 @@ export function ProductConditionWorkbench({
       .catch(() => {
         if (!cancelled) {
           setError(
-            "저장된 조건을 불러오지 못했습니다. 수동 추천은 계속 사용할 수 있습니다.",
+            "저장된 조건을 불러오지 못했습니다. 수동 추천은 계속 사용할 수 있습니다",
           );
           setLoaded(true);
         }
@@ -116,11 +116,11 @@ export function ProductConditionWorkbench({
       });
       const value = await response.json();
       if (!response.ok)
-        throw Error(value.error?.message || "요청을 접수하지 못했습니다.");
+        throw Error(value.error?.message || "요청을 접수하지 못했습니다");
       const receipt = z.strictObject({ id: z.uuid() }).safeParse(value);
       if (!receipt.success)
         throw Error(
-          "접수 결과를 확인하지 못했습니다. 같은 입력으로 다시 시도해주세요.",
+          "접수 결과를 확인하지 못했습니다. 같은 입력으로 다시 시도해주세요",
         );
       polls.current = 0;
       setSelected([]);
@@ -130,7 +130,7 @@ export function ProductConditionWorkbench({
       setError(
         e instanceof Error && !(e instanceof TypeError)
           ? e.message
-          : "전송 결과를 확인하지 못했습니다. 같은 입력으로 다시 시도해주세요.",
+          : "전송 결과를 확인하지 못했습니다. 같은 입력으로 다시 시도해주세요",
       );
     } finally {
       setPending(false);
@@ -171,7 +171,7 @@ export function ProductConditionWorkbench({
       setData(await decode(response));
     } catch {
       setError(
-        "처리 결과를 확인하지 못했습니다. 상태를 다시 불러오거나 같은 선택으로 재시도해주세요.",
+        "처리 결과를 확인하지 못했습니다. 상태를 다시 불러오거나 같은 선택으로 재시도해주세요",
       );
     } finally {
       setPending(false);
@@ -199,7 +199,7 @@ export function ProductConditionWorkbench({
         </label>
         <p>
           조건 추출 요청은 본인 상품만 사용하며, 제안된 내용을 자동으로 검색에
-          적용하지 않습니다.
+          적용하지 않습니다
         </p>
         <button
           className="button primary"
@@ -235,13 +235,13 @@ export function ProductConditionWorkbench({
               {
                 queued: "조건 추출 대기 중",
                 running: "조건 추출 중",
-                done: "검토할 조건이 준비됐습니다.",
+                done: "검토할 조건이 준비됐습니다",
                 failed:
-                  "조건 추출을 마치지 못했습니다. 수동 추천을 이용하거나 새 요청을 준비해주세요.",
+                  "조건 추출을 마치지 못했습니다. 수동 추천을 이용하거나 새 요청을 준비해주세요",
                 stale:
-                  "상품·정책이 변경되었습니다. 이전 조건을 적용할 수 없습니다.",
+                  "상품·정책이 변경되었습니다. 이전 조건을 적용할 수 없습니다",
                 disabled:
-                  "조건 추출을 준비 중입니다. 수동 추천을 이용해주세요.",
+                  "조건 추출을 준비 중입니다. 수동 추천을 이용해주세요",
               }[data.status]
             }
           </p>
@@ -263,11 +263,11 @@ export function ProductConditionWorkbench({
                 <h3>근거를 확인하고 적용할 조건을 직접 선택하세요</h3>
                 <p>
                   분야와 형식은 각각 하나만 선택할 수 있습니다. 예산은 직접
-                  입력합니다.
+                  입력합니다
                 </p>
                 {!data.output.suggestions.length && (
                   <p>
-                    원문에서 확인할 조건이 없습니다. 수동 추천을 이용해주세요.
+                    원문에서 확인할 조건이 없습니다. 수동 추천을 이용해주세요
                   </p>
                 )}
                 {data.output.suggestions.map((row, index) => (
@@ -303,7 +303,7 @@ export function ProductConditionWorkbench({
               </>
             )}
           {data.decision === "dismissed" && (
-            <p>이 제안은 사용하지 않기로 했습니다. 추천에 적용하지 않습니다.</p>
+            <p>이 제안은 사용하지 않기로 했습니다. 추천에 적용하지 않습니다</p>
           )}
         </div>
       )}
@@ -312,7 +312,7 @@ export function ProductConditionWorkbench({
           <h2>확인한 조건으로 추천 준비</h2>
           <p>
             예산과 조건을 확인한 뒤 직접 검색을 실행하세요. 조건을 수정하면 수동
-            입력으로 전환합니다.
+            입력으로 전환합니다
           </p>
           <RecommendationBrief
             key={`${data.id}:${data.revision}`}

@@ -33,17 +33,17 @@ export function CancelOrder({ orderId }: { orderId: string }) {
             });
             const d = await res.json().catch(() => ({}));
             setMessage(
-              res.ok ? "" : (d.error?.message ?? "취소하지 못했습니다."),
+              res.ok ? "" : (d.error?.message ?? "취소하지 못했습니다"),
             );
             if (res.ok) router.refresh();
           } catch {
-            setMessage("네트워크 오류입니다. 같은 요청으로 다시 시도해주세요.");
+            setMessage("네트워크 오류입니다. 같은 요청으로 다시 시도해주세요");
           } finally {
             setBusy(false);
           }
         }}
       >
-        TEST 취소
+        결제 취소
       </Button>
       {message && (
         <span role="alert" className="error">

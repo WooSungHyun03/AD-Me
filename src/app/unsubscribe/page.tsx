@@ -12,12 +12,12 @@ export default async function Page({
       <p>
         버튼을 누르면 이 메일 종류(서비스 알림 또는 마케팅)의 수신이 꺼집니다.
         회원가입 확인·비밀번호 재설정 같은 계정 보안 메일은 계속 발송될 수
-        있습니다.
+        있습니다
       </p>
       {t ? (
         <Unsubscribe token={t} />
       ) : (
-        <p className="notice">수신거부 링크가 올바르지 않습니다.</p>
+        <p className="notice">수신거부 링크가 올바르지 않습니다</p>
       )}
     </section>
   );

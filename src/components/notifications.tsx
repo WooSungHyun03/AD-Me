@@ -151,7 +151,7 @@ export function MarkAllRead({ upto }: { upto: number }) {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ upto }),
           }).catch(() => null);
-          if (!res?.ok) return setError("읽음 처리에 실패했습니다.");
+          if (!res?.ok) return setError("읽음 처리에 실패했습니다");
           window.dispatchEvent(new Event(REFRESH));
           router.refresh();
         }}

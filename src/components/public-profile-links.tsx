@@ -81,7 +81,7 @@ export function PublicProfileLinks({
           공유 링크 복사
         </button>
       </div>
-      {copied && <p role="status">공유 링크를 복사했습니다.</p>}
+      {copied && <p role="status">공유 링크를 복사했습니다</p>}
       {share && (
         <label className="field">
           공유 링크{" "}
@@ -96,8 +96,8 @@ export function PublicProfileLinks({
         <>
           <p role="status">
             {videoError
-              ? "플레이어 연결을 확인하지 못했습니다. 원본에서 확인하거나 다시 연결해주세요."
-              : "공식 플레이어 연결을 요청했습니다. 재생 제한·네트워크 오류가 있으면 원본에서 확인해주세요."}{" "}
+              ? "플레이어 연결을 확인하지 못했습니다. 원본에서 확인하거나 다시 연결해주세요"
+              : "공식 플레이어 연결을 요청했습니다. 재생 제한·네트워크 오류가 있으면 원본에서 확인해주세요"}{" "}
             <a href={social.href} target="_blank" rel="noopener noreferrer">
               YouTube 원본에서 보기 ↗
             </a>

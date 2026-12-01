@@ -254,7 +254,7 @@ try {
         p_campaign: campaign,
         p_creator: creatorId,
         p_kind: "proposal",
-        p_brief: "가상 QA 협업 요청 검증입니다.",
+        p_brief: "가상 QA 협업 요청 검증입니다",
       };
       const pair = await Promise.all([
         brand.rpc("create_creator_proposal", args),
@@ -443,7 +443,7 @@ try {
             p_campaign: campaign,
             p_creator: creatorId,
             p_kind: "proposal",
-            p_brief: "가상 잠금 우회 거부 검사입니다.",
+            p_brief: "가상 잠금 우회 거부 검사입니다",
           })
         ).error?.code,
         "23514",

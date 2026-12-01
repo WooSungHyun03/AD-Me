@@ -9,7 +9,7 @@ export const GET = apiRoute("navigation.get", async () => {
     .select("name")
     .eq("id", context.user.id)
     .maybeSingle();
-  if (error) failDatabase(error, "계정 정보를 불러오지 못했습니다.");
+  if (error) failDatabase(error, "계정 정보를 불러오지 못했습니다");
   return NextResponse.json({
     id: context.user.id,
     name: data?.name ?? context.user.email ?? "내 계정",

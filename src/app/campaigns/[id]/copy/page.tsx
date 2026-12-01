@@ -36,7 +36,7 @@ export default async function CopyCampaign({
       <p className="notice">
         브리프 조건만 복사했습니다. 참여자·메시지·메모·첨부 파일은 복사하지
         않습니다. 일정과 사용 범위를 다시 확인하고 저장해주세요. 저장 전에는 새
-        캠페인이 생성되지 않습니다.
+        캠페인이 생성되지 않습니다
       </p>
       <CampaignForm initial={initial} />
     </section>

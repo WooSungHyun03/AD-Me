@@ -32,13 +32,13 @@ export function RemoveSavedCreator({
               !response.ok &&
               !(
                 response.status === 404 &&
-                result.error?.message === "삭제할 항목이 없습니다."
+                result.error?.message === "삭제할 항목이 없습니다"
               )
             )
-              throw Error("저장을 해제하지 못했습니다. 다시 시도해주세요.");
+              throw Error("저장을 해제하지 못했습니다. 다시 시도해주세요");
             router.refresh();
           } catch (e) {
-            setError(e instanceof Error ? e.message : "연결을 확인해주세요.");
+            setError(e instanceof Error ? e.message : "연결을 확인해주세요");
           } finally {
             setBusy(false);
           }

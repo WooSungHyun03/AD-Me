@@ -160,7 +160,7 @@ export default async function Campaign({
               </time>
             </p>
           )}
-          {closed && <p>모집이 마감되었습니다.</p>}
+          {closed && <p>모집이 마감되었습니다</p>}
           {ownerId === user?.id && !isDemo && (
             <div className="actions">
               <Link
@@ -196,7 +196,7 @@ export default async function Campaign({
                 캠페인 일정 다운로드
               </a>
               <br />내 캘린더에 가져올 수 있습니다. 다운로드한 일정은 자동
-              갱신되지 않습니다.
+              갱신되지 않습니다
             </p>
           )}
           <h3>타깃 고객</h3>
@@ -222,13 +222,13 @@ export default async function Campaign({
                 브랜드 내부 검토용입니다. 크리에이터·다른 브랜드·공개 프로필에
                 표시되지 않으며 평판 정보로 쓰이지 않습니다.{" "}
                 {review.items.length
-                  ? "체크 항목이 있으면 모든 항목 확인과 승인 후에만 지원자를 선정(수락)할 수 있습니다."
-                  : "체크 항목을 추가하면 선정 전 승인이 필수가 됩니다."}
+                  ? "체크 항목이 있으면 모든 항목 확인과 승인 후에만 지원자를 선정(수락)할 수 있습니다"
+                  : "체크 항목을 추가하면 선정 전 승인이 필수가 됩니다"}
               </p>
               <ChecklistEditor items={review.items} />
               {!review.candidates.length && (
                 <p className="empty">
-                  지원자나 캠페인 후보가 생기면 여기에서 검토합니다.
+                  지원자나 캠페인 후보가 생기면 여기에서 검토합니다
                 </p>
               )}
               {review.candidates.map((x) => (
@@ -251,11 +251,11 @@ export default async function Campaign({
             {brief.policy?.category === "hard" ? "필수" : "선호"} · 예산{" "}
             {brief.policy?.budget === "hard" ? "필수" : "선호"} · 정보 없음 시{" "}
             {brief.policy?.unknown === "exclude" ? "제외" : "보류"}. 협업 불가·
-            플랫폼 불일치 크리에이터는 점수 계산 전에 제외됩니다.
+            플랫폼 불일치 크리에이터는 점수 계산 전에 제외됩니다
           </p>
           <p>
             태그와 예산을 바탕으로 계산한 설명 가능한 추천입니다. HOT 유료
-            노출과 독립적입니다.
+            노출과 독립적입니다
           </p>
           {configured() && ownerId === user?.id && (
             <p>
@@ -303,13 +303,13 @@ export default async function Campaign({
                 ))
               ) : (
                 <p className="empty">
-                  아래 추천에서 &lsquo;후보에 담기&rsquo;로 후보를 모으세요.
+                  아래 추천에서 &lsquo;후보에 담기&rsquo;로 후보를 모으세요
                 </p>
               )}
             </div>
           )}
           {results.length === 0 && (
-            <p className="empty">캠페인에 추천할 등록 프로필이 없습니다.</p>
+            <p className="empty">캠페인에 추천할 등록 프로필이 없습니다</p>
           )}
           {results.map((r, i) => (
             <div key={r.creatorId} className="result">
@@ -383,7 +383,7 @@ export default async function Campaign({
           {isDemo ? (
             <div className="notice">
               가상 캠페인입니다. 실제 제안·지원은 로그인 후 본인 캠페인과 실제
-              등록된 크리에이터 계정으로 진행하세요.
+              등록된 크리에이터 계정으로 진행하세요
             </div>
           ) : !closed ? (
             <ProposalForm

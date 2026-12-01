@@ -91,7 +91,7 @@ export function AuthForm({
           </label>
           <p>
             프로필·SNS 링크 공개는 가입과 별개의 선택이며 설정에서 철회할 수
-            있습니다. 필수 확인은 미리 선택하지 않습니다.
+            있습니다. 필수 확인은 미리 선택하지 않습니다
           </p>
         </fieldset>
       )}
@@ -117,7 +117,7 @@ export function AuthForm({
       {mode === "signup" && (
         <p style={{ fontSize: 12 }}>
           관리자 권한은 운영자가 별도 부여합니다. 이메일 인증이 끝나기 전에는
-          계정을 사용할 수 없습니다.
+          계정을 사용할 수 없습니다
         </p>
       )}
     </form>

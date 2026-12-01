@@ -27,7 +27,7 @@ export default async function BriefFiles({
         <CampaignBriefFiles campaignId={parsedId.data} initial={page.data} />
       ) : (
         <p className="notice" role="alert">
-          첨부 이력을 불러오지 못했습니다. 잠시 후 다시 확인해주세요.
+          첨부 이력을 불러오지 못했습니다. 잠시 후 다시 확인해주세요
         </p>
       )}
     </section>

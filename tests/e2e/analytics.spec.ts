@@ -17,7 +17,7 @@ test("analytics: opt-out toggle persists after reload", async ({ page }) => {
   for (const on of [true, false]) {
     await box.setChecked(on);
     await page.getByRole("button", { name: "계정 정보 저장" }).click();
-    await expect(page.getByText("계정 이름을 저장했습니다.")).toBeVisible();
+    await expect(page.getByText("계정 이름을 저장했습니다")).toBeVisible();
     await page.reload();
     await expect(page.getByLabel(/이용 통계/)).toBeChecked({ checked: on });
   }

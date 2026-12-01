@@ -184,7 +184,7 @@ test("P0 own consent history, lost acknowledgement retry, optional withdrawal an
       .getByRole("button", { name: "프로필 저장", exact: true })
       .click();
     await expect(
-      page.getByText("프로필을 저장했습니다.", { exact: true }),
+      page.getByText("프로필을 저장했습니다", { exact: true }),
     ).toBeVisible();
     expect(
       sql(

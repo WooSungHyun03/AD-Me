@@ -200,7 +200,7 @@ test("legacy campaigns show missing structured terms and can be upgraded without
     await page.goto(`/campaigns/${id}`);
     await expect(
       page.getByText(
-        "이전 버전 캠페인 · 기간·제공 조건·산출물이 구조화되어 있지 않습니다.",
+        "이전 버전 캠페인 · 기간·제공 조건·산출물이 구조화되어 있지 않습니다",
         { exact: true },
       ),
     ).toBeVisible();

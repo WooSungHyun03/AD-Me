@@ -38,7 +38,7 @@ it("reports connection and request-budget failures without query work", async ()
   expect((await GET(request())).status).toBe(503);
   fixture.configured = true;
   fixture.budget.mockResolvedValue(
-    "요청이 많습니다. 잠시 후 다시 시도해주세요.",
+    "요청이 많습니다. 잠시 후 다시 시도해주세요",
   );
   expect((await GET(request())).status).toBe(429);
   expect(fixture.rpc).not.toHaveBeenCalled();

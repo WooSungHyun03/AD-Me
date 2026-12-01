@@ -8,36 +8,36 @@ import { campaignSchema } from "@/lib/schemas";
 
 function message(error: { message: string; code: string }) {
   if (error.code === "PT409" && error.message === "RECRUITMENT_NOT_OPEN")
-    return "현재 모집 기간 또는 모집 인원을 확인해주세요.";
+    return "현재 모집 기간 또는 모집 인원을 확인해주세요";
   if (error.message === "MARKETPLACE_CREDIT_REQUIRED")
-    return "사용 가능한 이용권이 없습니다.";
+    return "사용 가능한 이용권이 없습니다";
   if (error.code === "PT429")
-    return "요청 횟수를 초과했습니다. 잠시 후 다시 시도해주세요.";
+    return "요청 횟수를 초과했습니다. 잠시 후 다시 시도해주세요";
   if (error.code === "42501")
-    return "이 작업의 권한 또는 YouTube 소유권 인증을 확인해주세요.";
-  return "지금은 요청을 완료할 수 없습니다. 캠페인 상태 및 입력 내용을 확인해주세요.";
+    return "이 작업의 권한 또는 YouTube 소유권 인증을 확인해주세요";
+  return "지금은 요청을 완료할 수 없습니다. 캠페인 상태 및 입력 내용을 확인해주세요";
 }
 
 export async function saveProduct(_: string, form: FormData) {
   const session = await context();
-  if (session?.role !== "brand") return "브랜드 계정으로 로그인해주세요.";
+  if (session?.role !== "brand") return "브랜드 계정으로 로그인해주세요";
   const input = z
     .object({
       name: z.string().trim().min(2).max(100),
       description: z.string().trim().min(5).max(1200),
     })
     .safeParse(Object.fromEntries(form));
-  if (!input.success) return "상품 이름과 설명을 확인해주세요.";
+  if (!input.success) return "상품 이름과 설명을 확인해주세요";
   const { error } = await session.db.from("brand_products").insert(input.data);
   if (error) return message(error);
   revalidatePath("/brand/products");
   revalidatePath("/jobs/new");
-  return "상품을 등록했습니다. 캠페인 작성을 이어가세요.";
+  return "상품을 등록했습니다. 캠페인 작성을 이어가세요";
 }
 
 export async function saveJob(_: string, form: FormData) {
   const session = await context();
-  if (session?.role !== "brand") return "브랜드 계정으로 로그인해주세요.";
+  if (session?.role !== "brand") return "브랜드 계정으로 로그인해주세요";
   const product = z.uuid().safeParse(form.get("productId"));
   const brief = campaignSchema.safeParse({
     ...Object.fromEntries(form),
@@ -51,20 +51,20 @@ export async function saveJob(_: string, form: FormData) {
     budget_krw: Number(form.get("budget_krw")),
   });
   if (!product.success || !brief.success)
-    return "필수 항목, 분야, 광고 형식, 예산을 확인해주세요.";
+    return "필수 항목, 분야, 광고 형식, 예산을 확인해주세요";
   const { error, data } = await session.db.rpc("marketplace_create", {
     p_product: product.data,
     p_brief: brief.data,
   });
   if (error || !data)
-    return error ? message(error) : "캠페인 초안을 저장하지 못했습니다.";
+    return error ? message(error) : "캠페인 초안을 저장하지 못했습니다";
   revalidatePath("/jobs");
   redirect("/jobs/" + data);
 }
 
 export async function jobAction(_: string, form: FormData) {
   const session = await context();
-  if (!session) return "로그인해주세요.";
+  if (!session) return "로그인해주세요";
   const data = z
     .object({
       action: z.enum(["publish", "close", "apply"]),
@@ -72,7 +72,7 @@ export async function jobAction(_: string, form: FormData) {
       pitch: z.string().trim().max(2000).optional(),
     })
     .safeParse(Object.fromEntries(form));
-  if (!data.success) return "입력 항목을 확인해주세요.";
+  if (!data.success) return "입력 항목을 확인해주세요";
   const { error } = await session.db.rpc("marketplace_action", {
     p_action: data.data.action,
     p_campaign: data.data.job,
@@ -83,7 +83,7 @@ export async function jobAction(_: string, form: FormData) {
   revalidatePath("/jobs/" + data.data.job);
   if (data.data.action !== "close")
     redirect(`/jobs/${data.data.job}?completed=${data.data.action}`);
-  return "캠페인을 마감했습니다.";
+  return "캠페인을 마감했습니다";
 }
 
 export type SearchState = {
@@ -96,7 +96,7 @@ export async function searchCreators(
 ): Promise<SearchState> {
   const session = await context();
   if (session?.role !== "brand")
-    return { message: "브랜드 계정으로 로그인해주세요." };
+    return { message: "브랜드 계정으로 로그인해주세요" };
   const params = z
     .object({
       query: z.string().trim().max(120),
@@ -107,7 +107,7 @@ export async function searchCreators(
     })
     .safeParse(Object.fromEntries(form));
   if (!params.success || params.data.min > params.data.max)
-    return { message: "검색 범위를 확인해주세요." };
+    return { message: "검색 범위를 확인해주세요" };
   const p = params.data;
   const { error, data } = await session.db.rpc("marketplace_search", {
     p_query: p.query,
@@ -121,11 +121,11 @@ export async function searchCreators(
     .array(z.object({ id: z.string(), reason: z.string() }))
     .safeParse(data);
   if (!candidates.success)
-    return { message: "검색 결과에 연결하지 못했습니다." };
+    return { message: "검색 결과에 연결하지 못했습니다" };
   return {
     candidates: candidates.data,
     message: candidates.data.length
-      ? "추천 후보를 찾았습니다."
-      : "조건에 맞는 공개 채널이 없습니다. 이용권은 차감되지 않았습니다.",
+      ? "추천 후보를 찾았습니다"
+      : "조건에 맞는 공개 채널이 없습니다. 이용권은 차감되지 않았습니다",
   };
 }

@@ -16,7 +16,7 @@ export async function confirmTestPayment(
   if (!parsed.success)
     return {
       state: "rejected",
-      message: "결제 인증 정보가 올바르지 않습니다. 원래 주문을 확인해주세요.",
+      message: "결제 인증 정보가 올바르지 않습니다. 원래 주문을 확인해주세요",
     };
   try {
     const res = await request("/api/billing/confirm", {
@@ -30,24 +30,24 @@ export async function confirmTestPayment(
     if (res.ok && confirmationResult.safeParse(body).success)
       return {
         state: "confirmed",
-        message: "체험 결제가 확인되었습니다. 실제로 청구되지 않았습니다.",
+        message: "체험 결제가 확인되었습니다. 실제로 청구되지 않았습니다",
       };
     if (res.ok || res.status === 429 || res.status >= 500)
       return {
         state: "retry",
         message:
-          "승인 상태가 아직 확인되지 않았습니다. 새 주문을 만들지 말고 같은 주문으로 다시 확인해주세요.",
+          "승인 상태가 아직 확인되지 않았습니다. 새 주문을 만들지 말고 같은 주문으로 다시 확인해주세요",
       };
     return {
       state: "rejected",
       message:
-        "결제 승인 정보를 확인하지 못했습니다. 원래 주문을 확인해 주세요.",
+        "결제 승인 정보를 확인하지 못했습니다. 원래 주문을 확인해 주세요",
     };
   } catch {
     return {
       state: "retry",
       message:
-        "연결이 중단되었습니다. 새 주문을 만들지 말고 같은 주문으로 다시 확인해주세요.",
+        "연결이 중단되었습니다. 새 주문을 만들지 말고 같은 주문으로 다시 확인해주세요",
     };
   }
 }

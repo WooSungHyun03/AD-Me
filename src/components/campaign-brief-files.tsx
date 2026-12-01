@@ -27,7 +27,7 @@ export function CampaignBriefFiles({
     const response = await fetch(endpoint, { cache: "no-store" });
     const data = await response.json();
     if (!response.ok)
-      throw Error(data.error?.message ?? "첨부 이력을 불러오지 못했습니다.");
+      throw Error(data.error?.message ?? "첨부 이력을 불러오지 못했습니다");
     setPage(briefFilesPage.parse(data));
   }
   async function run(action: () => Promise<void>) {
@@ -40,10 +40,10 @@ export function CampaignBriefFiles({
     } catch (error) {
       setMessage(
         error instanceof TypeError || error instanceof SyntaxError
-          ? "전송 결과를 확인하지 못했습니다. 같은 요청으로 다시 시도해주세요."
+          ? "전송 결과를 확인하지 못했습니다. 같은 요청으로 다시 시도해주세요"
           : error instanceof Error
             ? error.message
-            : "요청 결과를 확인하지 못했습니다. 같은 요청으로 다시 시도해주세요.",
+            : "요청 결과를 확인하지 못했습니다. 같은 요청으로 다시 시도해주세요",
       );
     } finally {
       busy.current = false;
@@ -67,14 +67,14 @@ export function CampaignBriefFiles({
     const data = await response.json();
     if (!response.ok) {
       await load().catch(() => {});
-      throw Error(data.error?.message ?? "변경하지 못했습니다.");
+      throw Error(data.error?.message ?? "변경하지 못했습니다");
     }
     await load();
     changeKey.current = null;
     setMessage(
       action === "restore"
-        ? "이전 파일을 새 활성 버전으로 복원했습니다."
-        : "활성 첨부를 해제했습니다. 이전 이력은 보존 기간 동안 유지됩니다.",
+        ? "이전 파일을 새 활성 버전으로 복원했습니다"
+        : "활성 첨부를 해제했습니다. 이전 이력은 보존 기간 동안 유지됩니다",
     );
   }
   return (
@@ -82,12 +82,12 @@ export function CampaignBriefFiles({
       <p>
         현재 버전 {page.revision} · 첨부를 바꾸어도 이전 파일은 승인된 보존 기간
         동안 이력에서 확인할 수 있습니다. 파일은 이 캠페인의 소유자만 열 수
-        있습니다.
+        있습니다
       </p>
-      <p>브리프 파일은 계정 전체에서 최대 20개까지 보관할 수 있습니다.</p>
+      <p>브리프 파일은 계정 전체에서 최대 20개까지 보관할 수 있습니다</p>
       {!page.enabled && (
         <p className="notice" role="status">
-          첨부 파일 기능을 준비 중입니다.
+          첨부 파일 기능을 준비 중입니다
         </p>
       )}
       {page.enabled && (
@@ -107,13 +107,13 @@ export function CampaignBriefFiles({
               if (!response.ok) {
                 await load().catch(() => {});
                 throw Error(
-                  data.error?.message ?? "첨부를 저장하지 못했습니다.",
+                  data.error?.message ?? "첨부를 저장하지 못했습니다",
                 );
               }
               await load();
               uploadKey.current = null;
               form.reset();
-              setMessage("새 첨부 버전을 저장했습니다.");
+              setMessage("새 첨부 버전을 저장했습니다");
             });
           }}
         >
@@ -132,7 +132,7 @@ export function CampaignBriefFiles({
           </label>
           <label>
             <input type="checkbox" name="rights" required disabled={pending} />{" "}
-            직접 만들었거나 사용할 권리가 있는 파일입니다.
+            직접 만들었거나 사용할 권리가 있는 파일입니다
           </label>
           <button className="button primary" disabled={pending}>
             새 첨부 버전 저장
@@ -149,11 +149,11 @@ export function CampaignBriefFiles({
         </button>
       )}
       <p role="status" aria-live="polite">
-        {pending ? "처리 중입니다." : message}
+        {pending ? "처리 중입니다" : message}
       </p>
       <h2>저장된 첨부 파일</h2>
       {!page.files.length && (
-        <p className="empty">아직 저장된 첨부 파일이 없습니다.</p>
+        <p className="empty">아직 저장된 첨부 파일이 없습니다</p>
       )}
       {page.files.map((file, index) => (
         <article
@@ -184,7 +184,7 @@ export function CampaignBriefFiles({
                     const data = await response.json();
                     if (!response.ok)
                       throw Error(
-                        data.error?.message ?? "파일을 열지 못했습니다.",
+                        data.error?.message ?? "파일을 열지 못했습니다",
                       );
                     window.location.assign(data.url);
                   })
@@ -226,12 +226,12 @@ export function CampaignBriefFiles({
           ))}
         </ol>
       ) : (
-        <p>변경 이력이 없습니다.</p>
+        <p>변경 이력이 없습니다</p>
       )}
       {page.revision > page.history.length && (
         <p>
           최근 20개 변경을 표시합니다. 보존 기간 내 모든 첨부 파일은 위 목록에서
-          확인할 수 있습니다.
+          확인할 수 있습니다
         </p>
       )}
     </div>

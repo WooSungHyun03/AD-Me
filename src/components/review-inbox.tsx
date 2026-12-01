@@ -21,7 +21,7 @@ export async function ReviewInbox({
   return (
     <>
       {!page.items.length && (
-        <p className="notice">확인할 검토 자료가 없습니다.</p>
+        <p className="notice">확인할 검토 자료가 없습니다</p>
       )}
       {page.items.map((item) => (
         <article
@@ -57,7 +57,7 @@ export async function ReviewInbox({
           </a>
           <p>
             제출 자료는 확인된 사실과 구분합니다. 검토 결과를 위험 점수로
-            환산하지 않습니다.
+            환산하지 않습니다
           </p>
           <details>
             <summary>제출·정정 이력 ({item.history.length})</summary>

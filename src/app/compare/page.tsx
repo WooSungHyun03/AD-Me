@@ -46,21 +46,21 @@ export default async function Compare({
     <section className="wrap">
       <span className="eyebrow">Side by side</span>
       <h1 className="page-title">
-        {sharedTitle ?? "감각은 나란히, 결정은 명확히."}
+        {sharedTitle ?? "감각은 나란히, 결정은 명확히"}
       </h1>
       {p.share ? (
         <p className="notice" role="note">
           공유된 비교입니다. 공개 프로필 정보만 보이며, 작성자의 비공개 메모와
-          캠페인 정보는 포함되지 않습니다.
+          캠페인 정보는 포함되지 않습니다
         </p>
       ) : (
         <p>
           2~3명의 공개 프로필을 비교합니다. 값, 출처·근거, 기준 시점을 구분하고
-          비어 있는 값은 결측으로 표시합니다.
+          비어 있는 값은 결측으로 표시합니다
         </p>
       )}
       {p.share && !list.length && (
-        <div className="empty">공유가 꺼졌거나 없는 링크입니다.</div>
+        <div className="empty">공유가 꺼졌거나 없는 링크입니다</div>
       )}
       {list.length ? (
         <>
@@ -110,7 +110,7 @@ export default async function Compare({
       ) : (
         !p.share && (
           <div className="empty">
-            탐색 화면에서 비교할 후보를 2~3명 선택해주세요.
+            탐색 화면에서 비교할 후보를 2~3명 선택해주세요
           </div>
         )
       )}
@@ -118,7 +118,7 @@ export default async function Compare({
         <>
           <h2 style={{ marginTop: 40 }}>내 비공개 메모</h2>
           <p style={{ fontSize: 13 }}>
-            나만 볼 수 있습니다. 제안 메시지나 공유 링크에 포함되지 않습니다.
+            나만 볼 수 있습니다. 제안 메시지나 공유 링크에 포함되지 않습니다
           </p>
           <div data-testid="private-notes">
             {list.map((c) => (

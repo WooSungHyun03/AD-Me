@@ -21,10 +21,10 @@ test("canonical campaign draft and historical TEST posting keep product ownershi
     await page.getByLabel("상품 이름").fill(name);
     await page
       .getByLabel("상품 설명")
-      .fill("격리 QA에서 등록한 가상 광고 상품입니다.");
+      .fill("격리 QA에서 등록한 가상 광고 상품입니다");
     await page.getByRole("button", { name: "상품 등록", exact: true }).click();
     await expect(
-      page.getByRole("status").filter({ hasText: "상품을 등록했습니다." }),
+      page.getByRole("status").filter({ hasText: "상품을 등록했습니다" }),
     ).toBeVisible();
     await page.getByRole("link", { name: "캠페인 초안 만들기" }).click();
     await expect(page).toHaveURL(/\/campaigns\/new$/);
@@ -62,7 +62,7 @@ test("canonical campaign draft and historical TEST posting keep product ownershi
     await expect(
       page
         .getByRole("status")
-        .filter({ hasText: "사용 가능한 이용권이 없습니다." }),
+        .filter({ hasText: "사용 가능한 이용권이 없습니다" }),
     ).toBeVisible();
     const [first, second] = await Promise.all(
       [1, 2].map(() =>

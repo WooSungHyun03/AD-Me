@@ -73,7 +73,7 @@ test("YouTube campaign defaults and an unverified application conflict are visib
   try {
     const applicant = await creator.newPage();
     await login(applicant, "creator", fixtureCreator);
-    const pitch = name + " 지원합니다.";
+    const pitch = name + " 지원합니다";
     await applicant.goto("/campaigns/" + id);
     await applicant.getByLabel("지원 메시지", { exact: true }).fill(pitch);
     await applicant

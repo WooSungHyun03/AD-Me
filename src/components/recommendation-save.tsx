@@ -29,7 +29,7 @@ export function RecommendationSave({
       });
       if (!res.ok) {
         setMessage(
-          "저장하지 못했습니다. 잠시 후 같은 요청으로 다시 시도해주세요.",
+          "저장하지 못했습니다. 잠시 후 같은 요청으로 다시 시도해주세요",
         );
         return;
       }
@@ -38,7 +38,7 @@ export function RecommendationSave({
       router.refresh();
     } catch {
       setMessage(
-        "전송 결과를 확인하지 못했습니다. 같은 요청으로 다시 시도해주세요.",
+        "전송 결과를 확인하지 못했습니다. 같은 요청으로 다시 시도해주세요",
       );
     } finally {
       busy.current = false;

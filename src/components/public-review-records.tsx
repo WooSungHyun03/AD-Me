@@ -8,7 +8,7 @@ export async function PublicReviewRecords({
 }) {
   if (!configured())
     return (
-      <p>공개 검토 자료가 없습니다. 자료 부족은 안전성을 보증하지 않습니다.</p>
+      <p>공개 검토 자료가 없습니다. 자료 부족은 안전성을 보증하지 않습니다</p>
     );
   const db = await supabase(),
     { data, error } = await db.rpc("public_review_records", {
@@ -17,13 +17,13 @@ export async function PublicReviewRecords({
     });
   const parsed = z.array(publicReviewSchema).max(50).safeParse(data);
   if (error || !parsed.success)
-    return <p className="notice">공개 검토 자료를 불러오지 못했습니다.</p>;
+    return <p className="notice">공개 검토 자료를 불러오지 못했습니다</p>;
   return (
     <>
       {!parsed.data.length && (
         <p>
           공개 검토 자료가 없습니다. 자료 부족은 안전성을 보증하지 않습니다.
-          미확인 주장을 자동 생성하지 않습니다.
+          미확인 주장을 자동 생성하지 않습니다
         </p>
       )}
       {parsed.data.map((r) => (
@@ -67,7 +67,7 @@ export async function PublicReviewRecords({
         </div>
       ))}
       <p className="muted">
-        검토 자료를 자동 위험 점수나 추천 제외 조건으로 사용하지 않습니다.
+        검토 자료를 자동 위험 점수나 추천 제외 조건으로 사용하지 않습니다
       </p>
     </>
   );

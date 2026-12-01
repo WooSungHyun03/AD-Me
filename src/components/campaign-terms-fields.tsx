@@ -26,7 +26,7 @@ export function CampaignTermsFields({ initial }: { initial?: CampaignTerms }) {
       <h2>일정·제공 조건·산출물</h2>
       <p>
         시각은 대한민국 표준시(KST)로 입력합니다. 기간과 공개 모집 상태는 별도로
-        관리합니다.
+        관리합니다
       </p>
       {(
         [
@@ -75,7 +75,7 @@ export function CampaignTermsFields({ initial }: { initial?: CampaignTerms }) {
           </select>
         </label>
         {mode === "unknown" && (
-          <p>보상 조건이 미정으로 표시됩니다. 금액 0원과 구분해 기록합니다.</p>
+          <p>보상 조건이 미정으로 표시됩니다. 금액 0원과 구분해 기록합니다</p>
         )}
         {["cash", "mixed"].includes(mode) && (
           <div className="form-grid">

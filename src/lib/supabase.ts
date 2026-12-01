@@ -5,7 +5,7 @@ import { getConfig } from "./config";
 export const configured = () => Boolean(getConfig().supabase);
 export async function supabase() {
   const config = getConfig().supabase;
-  if (!config) throw new Error("Supabase 연결이 준비되지 않았습니다.");
+  if (!config) throw new Error("Supabase 연결이 준비되지 않았습니다");
   const jar = await cookies();
   return createServerClient(config.url, config.key, {
     cookies: {

@@ -23,7 +23,7 @@ it("reports the contact quota as a retryable 429 without leaking database detail
         campaignId: "ad000000-0000-4000-8000-000000000301",
         creatorId: "user-creator",
         kind: "application",
-        brief: "가상 제품 리뷰 지원입니다.",
+        brief: "가상 제품 리뷰 지원입니다",
       }),
     }),
   );

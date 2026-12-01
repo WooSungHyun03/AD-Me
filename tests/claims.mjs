@@ -66,7 +66,7 @@ try {
     owner_id: a.brand.id, status: "published",
     brief: { title: "청구 검증", product: "p", category: "뷰티", format: "숏폼", goal: "검증 목표", target_audience: "검증 대상", vibes: ["청아함"], budget_krw: 100000 },
   }).select("id").single();
-  assert.ok((await brand.from("proposals").insert({ campaign_id: camp.id, creator_id: collected, brand_id: a.brand.id, creator_user_id: A.id, kind: "proposal", brief: "청구 전 제안 시도 검증입니다." })).error);
+  assert.ok((await brand.from("proposals").insert({ campaign_id: camp.id, creator_id: collected, brand_id: a.brand.id, creator_user_id: A.id, kind: "proposal", brief: "청구 전 제안 시도 검증입니다" })).error);
 
   // Expired claim cannot be approved.
   await svc.from("creator_claims").update({ expires_at: new Date(Date.now() - 1000).toISOString() }).eq("id", first.data[0].claim_id);

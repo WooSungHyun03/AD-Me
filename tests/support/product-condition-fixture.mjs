@@ -2,7 +2,7 @@
 import { createHash } from "node:crypto";
 export const fictionalProductSource = {
   name: "가상 음식 상품",
-  description: "음식 분야의 제품 리뷰를 자연스러움 분위기로 소개합니다.",
+  description: "음식 분야의 제품 리뷰를 자연스러움 분위기로 소개합니다",
   audience: "가상 성인 고객",
 };
 export function syntheticProductOutput(

@@ -91,10 +91,10 @@ export function ProfileForm({ initial = {} }: { initial?: Profile }) {
           const d = await res.json();
           if (res.ok) intent.current = null;
           setMessage(
-            res.ok ? "프로필을 저장했습니다." : d.error?.message || "저장 실패",
+            res.ok ? "프로필을 저장했습니다" : d.error?.message || "저장 실패",
           );
         } catch {
-          setMessage("네트워크 연결을 확인해주세요.");
+          setMessage("네트워크 연결을 확인해주세요");
         } finally {
           setPending(false);
         }
@@ -121,7 +121,7 @@ export function ProfileForm({ initial = {} }: { initial?: Profile }) {
       </label>
       <p className="notice">
         공개 소개에는 개인 이메일·전화번호·주민등록번호를 넣지 마세요.
-        건강·정치·종교 등 민감 특성이나 얼굴 인식을 지표로 수집하지 않습니다.
+        건강·정치·종교 등 민감 특성이나 얼굴 인식을 지표로 수집하지 않습니다
       </p>
       <label className="field">
         대표 SNS 링크
@@ -150,7 +150,7 @@ export function ProfileForm({ initial = {} }: { initial?: Profile }) {
           checked={ownerConsent}
           onChange={(e) => setOwnerConsent(e.target.checked)}
         />
-        입력한 링크·콘텐츠의 권리가 있으며 공개에 동의합니다.
+        입력한 링크·콘텐츠의 권리가 있으며 공개에 동의합니다
       </label>
       {GROUPS.map(([name, legend, options]) => (
         <fieldset key={name} className="field">
@@ -235,13 +235,13 @@ export function ProfileForm({ initial = {} }: { initial?: Profile }) {
       </label>
       <div className="notice">
         <p className="publication-policy">
-          공개 선택과 저장 결과를 정책 {policyDocument.version}에 기록합니다.{" "}
+          공개 선택과 저장 결과는 안내에 따라 기록됩니다.{" "}
           <Link href="/privacy">처리 안내</Link> ·{" "}
           <Link href="/terms">이용약관</Link>. 공개하지 않아도 계정을 사용할 수
-          있으며, 비공개 저장은 계정·파일 전체 삭제와 다릅니다.
+          있으며, 비공개 저장은 계정·파일 전체 삭제와 다릅니다
         </p>
         본인 등록 정보로 표시됩니다. 외부 SNS 팔로워·참여율은 검증된 데이터 연결
-        전까지 미확보로 처리합니다.
+        전까지 미확보로 처리합니다
       </div>
       <Button disabled={pending}>{pending ? "저장 중…" : "프로필 저장"}</Button>
       <button
@@ -250,14 +250,14 @@ export function ProfileForm({ initial = {} }: { initial?: Profile }) {
         onClick={async () => {
           if (
             !window.confirm(
-              "공개 프로필 정보를 삭제하시겠습니까? 기존 협업 기록은 유지됩니다. 이후 다시 등록할 수 있습니다.",
+              "공개 프로필 정보를 삭제하시겠습니까? 기존 협업 기록은 유지됩니다. 이후 다시 등록할 수 있습니다",
             )
           )
             return;
           const res = await fetch("/api/profile", { method: "DELETE" });
           const d = await res.json();
           setMessage(
-            res.ok ? "프로필을 삭제했습니다." : d.error?.message || "삭제 실패",
+            res.ok ? "프로필을 삭제했습니다" : d.error?.message || "삭제 실패",
           );
         }}
       >

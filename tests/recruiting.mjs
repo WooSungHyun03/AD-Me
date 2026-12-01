@@ -95,7 +95,7 @@ const apply = (c, campaign) =>
       brand_id: a.brand.id,
       creator_user_id: c.uid,
       kind: "application",
-      brief: "D043 지원 메시지입니다.",
+      brief: "D043 지원 메시지입니다",
     })
     .select("id")
     .single();

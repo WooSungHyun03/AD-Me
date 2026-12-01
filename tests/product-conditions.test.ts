@@ -5,7 +5,7 @@ import { validateProductConditionProposal } from "@/lib/product-conditions";
 const hash = "a".repeat(64);
 const source = {
   name: "가상 음식 제품",
-  description: "음식 분야의 제품 리뷰를 기획합니다.",
+  description: "음식 분야의 제품 리뷰를 기획합니다",
 };
 const proposal = {
   sourceVersion: hash,

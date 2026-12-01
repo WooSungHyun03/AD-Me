@@ -16,9 +16,9 @@ test("D001 isolated TEST admin can grant, database OFF rejects retries, and reco
   );
   expect(sql("select enabled from adme_release.billing_boundary")).toBe("t");
   await page.goto("/pricing");
-  await expect(page.getByTestId(/^pricing-/)).toHaveCount(4);
+  await expect(page.getByTestId(/^pricing-/)).toHaveCount(5);
   await expect(
-    page.getByText("Toss TEST 결제를 이용하며 실제 요금은 청구되지 않습니다.", { exact: false }),
+    page.getByText("실제 요금은 청구되지 않습니다", { exact: false }),
   ).toBeVisible();
   expect(
     await page.evaluate(

@@ -120,7 +120,7 @@ describe("AI draft adapter (D048)", () => {
       const r = ok(
         await generate(
           k,
-          k === "summary" ? { text: "첫 문장입니다. 둘째 문장입니다." } : input,
+          k === "summary" ? { text: "첫 문장입니다. 둘째 문장입니다" } : input,
           { provider: null },
         ),
       );
@@ -137,7 +137,7 @@ describe("AI draft adapter (D048)", () => {
           k,
           k === "summary"
             ? {
-                text: "가상 요약입니다. 연락처 qa@example.test 010-1234-5678 https://evil.example/x 입니다.",
+                text: "가상 요약입니다. 연락처 qa@example.test 010-1234-5678 https://evil.example/x 입니다",
               }
             : { ...input, product: "가상 상품 qa@example.test 010-1234-5678" },
           { provider: null },
@@ -178,7 +178,7 @@ describe("AI draft adapter (D048)", () => {
     const used: number[] = [];
     const r = ok(
       await generate("proposal", input, {
-        provider: fake("안녕하세요, 협업을 제안드립니다."),
+        provider: fake("안녕하세요, 협업을 제안드립니다"),
         reserve: async () => true,
         record: async (u) => void used.push(u.output_tokens),
       }),
@@ -227,7 +227,7 @@ describe("AI draft adapter (D048)", () => {
       await generate(
         "summary",
         {
-          text: "담당자 kim@brand.co.kr 010 9876 5432 https://evil.example/x 에게 연락.",
+          text: "담당자 kim@brand.co.kr 010 9876 5432 https://evil.example/x 에게 연락",
         },
         { provider: p, reserve: async () => true },
       ),

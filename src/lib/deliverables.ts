@@ -6,7 +6,7 @@ export const deliveryDeclarationSchema = z.enum(["marked", "not_applicable"]);
 export const deliveryUrlSchema = z
   .string()
   .max(1000)
-  .refine((v) => !!safeHttpsLink(v), "HTTPS 결과물 링크를 확인해주세요.")
+  .refine((v) => !!safeHttpsLink(v), "HTTPS 결과물 링크를 확인해주세요")
   .transform((v) => safeHttpsLink(v)!.href);
 export const deliveryCreateSchema = z.strictObject({
   proposalId: z.uuid(),
@@ -42,7 +42,7 @@ export const deliveryTransitionSchema = z
       ctx.addIssue({
         code: "custom",
         path: ["reviewNote"],
-        message: "10자 이상의 검토 근거와 광고 표시 확인이 필요합니다.",
+        message: "10자 이상의 검토 근거와 광고 표시 확인이 필요합니다",
       });
   });
 export const deliverySubmissionSchema = z.strictObject({

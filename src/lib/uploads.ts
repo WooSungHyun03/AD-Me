@@ -17,14 +17,14 @@ const MIME_EXT: Record<string, string> = {
   "application/pdf": "pdf",
 };
 export const uploadErrors: Record<string, string> = {
-  empty: "빈 파일은 올릴 수 없습니다.",
-  too_large: "파일은 5MB 이하만 올릴 수 있습니다.",
-  bad_extension: "PNG·JPG·WEBP·PDF 파일만 올릴 수 있습니다.",
-  bad_content: "파일 내용이 허용된 이미지·PDF 형식이 아닙니다.",
-  mismatch: "파일 확장자·형식이 실제 내용과 다릅니다.",
-  active_pdf: "스크립트·첨부 파일이 들어 있는 PDF는 올릴 수 없습니다.",
-  rights: "업로드할 권리가 있는 파일인지 확인해주세요.",
-  quota: `파일은 계정당 ${MAX_FILES}개까지 보관할 수 있습니다.`,
+  empty: "빈 파일은 올릴 수 없습니다",
+  too_large: "파일은 5MB 이하만 올릴 수 있습니다",
+  bad_extension: "PNG·JPG·WEBP·PDF 파일만 올릴 수 있습니다",
+  bad_content: "파일 내용이 허용된 이미지·PDF 형식이 아닙니다",
+  mismatch: "파일 확장자·형식이 실제 내용과 다릅니다",
+  active_pdf: "스크립트·첨부 파일이 들어 있는 PDF는 올릴 수 없습니다",
+  rights: "업로드할 권리가 있는 파일인지 확인해주세요",
+  quota: `파일은 계정당 ${MAX_FILES}개까지 보관할 수 있습니다`,
 };
 // Real type from magic bytes; anything else (HTML, SVG, scripts, executables, archives) is refused.
 export function sniff(b: Uint8Array): string | null {

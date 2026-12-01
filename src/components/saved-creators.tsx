@@ -50,7 +50,7 @@ export function SavedYoutubeCard({
         </>
       ) : (
         <p className="muted">
-          현재 공개되지 않거나 데이터 갱신이 필요한 채널입니다.
+          현재 공개되지 않거나 데이터 갱신이 필요한 채널입니다
         </p>
       )}
       <SaveYoutubeChannel id={id} saved removeLabel />

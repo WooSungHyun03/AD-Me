@@ -8,11 +8,11 @@ import { cancelMessage } from "@/lib/billing";
 import { reportError } from "@/lib/observability";
 // D068: forwards to the Edge Function, which alone holds the Toss TEST secret. No paymentKey is accepted here.
 async function handlePOST(req: Request) {
-  if (!safeOrigin(req)) return fail("허용되지 않은 요청입니다.", 403);
+  if (!safeOrigin(req)) return fail("허용되지 않은 요청입니다", 403);
   if (!isDemoMode() && !(await privateActivityAllowed()))
-    return fail("무료 베타에서는 결제·유료 이용권을 제공하지 않습니다.", 403);
+    return fail("지금은 결제와 유료 이용권을 제공하지 않습니다", 403);
   const c = await context();
-  if (!c) return fail("로그인이 필요합니다.", 401);
+  if (!c) return fail("로그인이 필요합니다", 401);
   const p = z
     .object({
       orderId: z.uuid(),
@@ -24,7 +24,7 @@ async function handlePOST(req: Request) {
   const {
     data: { session },
   } = await c.db.auth.getSession();
-  if (!session) return fail("다시 로그인해주세요.", 401);
+  if (!session) return fail("다시 로그인해주세요", 401);
   // fail() throws: keep it outside the try so a specific provider/function error is not
   // swallowed by the network-failure catch and rewritten as "provider_retry".
   let res: Response;

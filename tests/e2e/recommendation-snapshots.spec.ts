@@ -34,7 +34,7 @@ test("saved recommendations preserve lost-ack retries, source changes, explicit 
       .getByRole("link", { name: "추천 저장·이전 결과 확인 ↗" })
       .click();
     await expect(
-      page.getByText("아직 저장한 추천이 없습니다.", { exact: false }),
+      page.getByText("아직 저장한 추천이 없습니다", { exact: false }),
     ).toBeVisible();
     let drop = true;
     await page.route("**/api/recommendations", async (route) => {
@@ -82,7 +82,7 @@ test("saved recommendations preserve lost-ack retries, source changes, explicit 
     );
     await page.reload();
     await expect(
-      page.getByText("캠페인 입력 또는 공개 프로필 데이터가 변경되었습니다.", {
+      page.getByText("캠페인 입력 또는 공개 프로필 데이터가 변경되었습니다", {
         exact: false,
       }),
     ).toBeVisible();
@@ -100,7 +100,7 @@ test("saved recommendations preserve lost-ack retries, source changes, explicit 
     await expect(page).toHaveURL(new RegExp(`snapshot=${first}`));
     await expect(record.locator(".score")).toHaveText("100점");
     await expect(
-      page.getByText("선택한 과거 결과입니다.", { exact: false }),
+      page.getByText("선택한 과거 결과입니다", { exact: false }),
     ).toBeVisible();
     sql(
       `update public.creators set published=false where id='${actor.creatorId}';`,

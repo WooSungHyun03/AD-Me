@@ -10,7 +10,7 @@ import {
 import { readPublicCreatorCatalog } from "./creator-catalog-read";
 export async function publicCreators(): Promise<PublicCatalogCreator[]> {
   if (!configured() && getConfig().serviceMode === "free_beta")
-    throw Error("실제 크리에이터 데이터 연결이 필요합니다.");
+    throw Error("실제 크리에이터 데이터 연결이 필요합니다");
   if (!configured())
     return creators
       .map((profile) =>
@@ -36,7 +36,7 @@ export async function publicCreator(
     );
   const db = await supabase(),
     { data, error } = await db.rpc("creator_public_one", { p_ref: reference });
-  if (error) throw Error("프로필을 불러오지 못했습니다.");
+  if (error) throw Error("프로필을 불러오지 못했습니다");
   if (data === null) return null;
   const creator = publicCatalogCreatorSchema.parse(data);
   return creator.is_demo && getConfig().serviceMode !== "test_demo"

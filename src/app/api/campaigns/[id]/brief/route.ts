@@ -19,24 +19,24 @@ import {
 type Ctx = RouteContext<"/api/campaigns/[id]/brief">;
 async function owner(ctx: Ctx) {
   const c = await requireContext();
-  if (c.role !== "brand") fail("브랜드 계정에서 사용할 수 있습니다.", 403);
+  if (c.role !== "brand") fail("브랜드 계정에서 사용할 수 있습니다", 403);
   const id = parseInput(
     z.uuid(),
     (await ctx.params).id,
-    "캠페인을 확인해주세요.",
+    "캠페인을 확인해주세요",
   );
   const result = await c.db.rpc("campaign_brief_page", { p_campaign: id });
   if (result.error)
-    failDatabase(result.error, "첨부 이력을 불러오지 못했습니다.");
+    failDatabase(result.error, "첨부 이력을 불러오지 못했습니다");
   const parsed = briefFilesPage.safeParse(result.data);
-  if (!parsed.success) fail("첨부 이력을 확인하지 못했습니다.", 503);
+  if (!parsed.success) fail("첨부 이력을 확인하지 못했습니다", 503);
   return { c, id, page: parsed.data };
 }
 const receipt = (data: unknown) => {
   const parsed = briefFileReceipt.safeParse(data);
   if (!parsed.success)
     fail(
-      "저장 결과를 확인하지 못했습니다. 같은 요청으로 다시 시도해주세요.",
+      "저장 결과를 확인하지 못했습니다. 같은 요청으로 다시 시도해주세요",
       503,
     );
   return Response.json(parsed.data, {
@@ -58,12 +58,12 @@ export const PATCH = compatibleApiRoute(
     const change = await parseBody(
       req,
       briefFileChange,
-      "첨부와 현재 버전을 확인해주세요.",
+      "첨부와 현재 버전을 확인해주세요",
     );
     if (change.action === "restore" && !page.enabled)
-      fail("첨부 파일 기능을 준비 중입니다.", 503);
+      fail("첨부 파일 기능을 준비 중입니다", 503);
     const admin = storageAdmin();
-    if (!admin) fail("파일 저장 연결을 준비 중입니다.", 503);
+    if (!admin) fail("파일 저장 연결을 준비 중입니다", 503);
     const result = await admin.rpc("campaign_brief_change", {
       p_actor: c.user.id,
       p_campaign: id,
@@ -76,7 +76,7 @@ export const PATCH = compatibleApiRoute(
     if (result.error)
       failDatabase(
         result.error,
-        "변경하지 못했습니다. 현재 이력을 확인해주세요.",
+        "변경하지 못했습니다. 현재 이력을 확인해주세요",
       );
     return receipt(result.data);
   },
@@ -85,7 +85,7 @@ export const POST = compatibleApiRoute(
   "campaign.brief.upload",
   async (req, ctx: Ctx) => {
     const { c, id, page } = await owner(ctx);
-    if (!page.enabled) fail("첨부 파일 기능을 준비 중입니다.", 503);
+    if (!page.enabled) fail("첨부 파일 기능을 준비 중입니다", 503);
     const form = await req.formData().catch(() => null);
     const input = parseInput(
       z.strictObject({
@@ -102,18 +102,18 @@ export const POST = compatibleApiRoute(
         expectedVersion: form?.get("expectedVersion"),
         rights: form?.get("rights"),
       },
-      "파일 권리 확인과 현재 버전을 확인해주세요.",
+      "파일 권리 확인과 현재 버전을 확인해주세요",
     );
     const file = form?.get("file");
     if (!(file instanceof File) || !file.size)
-      fail("파일을 선택해주세요.", 422);
+      fail("파일을 선택해주세요", 422);
     if (file.size > BRIEF_MAX_BYTES)
-      fail("파일은 4MB 이하만 올릴 수 있습니다.", 413);
+      fail("파일은 4MB 이하만 올릴 수 있습니다", 413);
     const bytes = new Uint8Array(await file.arrayBuffer());
     const checked = inspectFile(bytes, file.name, file.type);
     if ("error" in checked)
       fail(
-        "파일의 형식과 내용을 확인해주세요. PNG·JPG·WEBP·PDF만 지원합니다.",
+        "파일의 형식과 내용을 확인해주세요. PNG·JPG·WEBP·PDF만 지원합니다",
         415,
       );
     const path = `${id}/${input.clientKey}.${checked.ext}`;
@@ -136,16 +136,16 @@ export const POST = compatibleApiRoute(
     if (retry.error)
       failDatabase(
         retry.error,
-        "같은 요청의 파일이 변경되었습니다. 현재 이력을 확인해주세요.",
+        "같은 요청의 파일이 변경되었습니다. 현재 이력을 확인해주세요",
       );
     if (retry.data) return receipt(retry.data);
     if (input.expectedVersion !== page.revision)
       fail(
-        "첨부 버전이 변경되었습니다. 이력을 확인하고 다시 시도해주세요.",
+        "첨부 버전이 변경되었습니다. 이력을 확인하고 다시 시도해주세요",
         409,
       );
     const admin = storageAdmin();
-    if (!admin) fail("파일 저장 연결을 준비 중입니다.", 503);
+    if (!admin) fail("파일 저장 연결을 준비 중입니다", 503);
     let createdObject = false;
     const stored = await admin.storage
       .from(BRIEF_BUCKET)
@@ -163,7 +163,7 @@ export const POST = compatibleApiRoute(
           .digest("hex") !== hash
       )
         fail(
-          "파일 전송 결과를 확인하지 못했습니다. 같은 파일로 다시 시도해주세요.",
+          "파일 전송 결과를 확인하지 못했습니다. 같은 파일로 다시 시도해주세요",
           409,
         );
     } else createdObject = true;
@@ -184,7 +184,7 @@ export const POST = compatibleApiRoute(
         await admin.storage.from(BRIEF_BUCKET).remove([path]);
       failDatabase(
         result.error,
-        "파일을 활성화하지 못했습니다. 이력을 확인하고 같은 요청으로 다시 시도해주세요.",
+        "파일을 활성화하지 못했습니다. 이력을 확인하고 같은 요청으로 다시 시도해주세요",
       );
     }
     return receipt(result.data);

@@ -46,11 +46,6 @@ export default async function Brand({
         )}
         <p className="figma-eyebrow">{b.industry}</p>
         <h1 className="page-title">{b.brandName}</h1>
-        {b.isExample && (
-          <p className="notice">
-            브랜드 소개와 협업 조건을 살펴보는 기획 예시입니다. 현재 모집을 진행하지 않습니다.
-          </p>
-        )}
         <p className="brand-introduction">
           {b.introduction || "공개된 브랜드 소개가 없습니다"}
         </p>

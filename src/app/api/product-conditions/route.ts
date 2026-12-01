@@ -17,7 +17,7 @@ const response = (value: unknown, status = 200) =>
   });
 async function brand() {
   const c = await requireContext();
-  if (c.role !== "brand") fail("브랜드 계정에서 이용해주세요.", 403);
+  if (c.role !== "brand") fail("브랜드 계정에서 이용해주세요", 403);
   return c;
 }
 export const POST = apiRoute("product-conditions.create", async (req) => {
@@ -30,7 +30,7 @@ export const POST = apiRoute("product-conditions.create", async (req) => {
       audience: z.string().trim().min(2).max(160),
       clientKey: z.uuid(),
     }),
-    "상품과 타깃을 확인해주세요.",
+    "상품과 타깃을 확인해주세요",
   );
   const { data, error } = await c.db.rpc("product_conditions_create", {
     p_product: p.productId,
@@ -40,24 +40,24 @@ export const POST = apiRoute("product-conditions.create", async (req) => {
   if (error)
     failDatabase(
       error,
-      "조건 추출을 접수하지 못했습니다. 수동 추천은 계속 사용할 수 있습니다.",
+      "조건 추출을 접수하지 못했습니다. 수동 추천은 계속 사용할 수 있습니다",
     );
   if (!z.uuid().safeParse(data).success)
-    fail("조건 추출 응답을 확인하지 못했습니다.", 503);
+    fail("조건 추출 응답을 확인하지 못했습니다", 503);
   return response({ id: data }, 202);
 });
 export const GET = apiRoute("product-conditions.get", async (req) => {
   const c = await brand(),
     q = new URL(req.url).searchParams;
   if ([...q.keys()].some((key) => q.getAll(key).length !== 1))
-    fail("조회 항목을 확인해주세요.", 422);
+    fail("조회 항목을 확인해주세요", 422);
   const p = parseInput(
     z.union([
       z.strictObject({ id: z.uuid() }),
       z.strictObject({ productId: z.uuid() }),
     ]),
     Object.fromEntries(q),
-    "조회 항목을 확인해주세요.",
+    "조회 항목을 확인해주세요",
   );
   return response(await readProductConditionPage(c.db, p));
 });
@@ -75,7 +75,7 @@ export const PATCH = apiRoute("product-conditions.decide", async (req) => {
           .max(8)
           .refine((v) => new Set(v).size === v.length),
       }),
-      "확인할 조건을 선택해주세요.",
+      "확인할 조건을 선택해주세요",
     );
   const { error } = await c.db.rpc("product_conditions_decide", {
     p_id: p.id,
@@ -87,7 +87,7 @@ export const PATCH = apiRoute("product-conditions.decide", async (req) => {
   if (error)
     failDatabase(
       error,
-      "조건 상태가 바뀌었거나 확인할 수 없습니다. 다시 불러와 주세요.",
+      "조건 상태가 바뀌었거나 확인할 수 없습니다. 다시 불러와 주세요",
     );
   return response(await readProductConditionPage(c.db, { id: p.id }));
 });

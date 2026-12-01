@@ -129,7 +129,7 @@ const made = await brand.rpc("create_creator_proposal", {
   p_campaign: campaign,
   p_creator: cid,
   p_kind: "proposal",
-  p_brief: "D052 알림 검증용 제안입니다.",
+  p_brief: "D052 알림 검증용 제안입니다",
 });
 assert.equal(made.error, null);
 const pid = made.data;

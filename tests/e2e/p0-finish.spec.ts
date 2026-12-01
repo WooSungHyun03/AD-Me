@@ -125,7 +125,7 @@ test("P0 private image and logo flow uses real Auth/Storage, retries once and de
     await page.getByLabel("업종", { exact: true }).fill("가상 검증");
     await page
       .getByLabel("브랜드 소개", { exact: true })
-      .fill("가상 데이터만 사용하는 로고 검증입니다.");
+      .fill("가상 데이터만 사용하는 로고 검증입니다");
     await page.getByLabel("브랜드 로고 파일").setInputFiles({
       name: "fictional-logo.png",
       mimeType: "image/png",
@@ -133,14 +133,14 @@ test("P0 private image and logo flow uses real Auth/Storage, retries once and de
     });
     await page.getByRole("button", { name: "로고 이미지 업로드" }).click();
     await expect(
-      page.getByText("로고를 확인했습니다.", { exact: false }),
+      page.getByText("로고를 확인했습니다", { exact: false }),
     ).toBeVisible();
     await page.getByLabel("브랜드 소개 공개", { exact: true }).check();
     await page
       .getByRole("button", { name: "브랜드 정보 저장", exact: true })
       .click();
     await expect(
-      page.getByText("브랜드와 담당자 정보를 저장했습니다."),
+      page.getByText("브랜드와 담당자 정보를 저장했습니다"),
     ).toBeVisible();
     const brandId = sql(
       `select id from public.brand_profiles where owner_id='${brand.id}';`,
@@ -178,12 +178,12 @@ test("P0 private image and logo flow uses real Auth/Storage, retries once and de
       .getByRole("button", { name: "이미지 보내기", exact: true })
       .click();
     await expect(
-      panel.getByText("전송 결과를 확인하지 못했습니다.", { exact: false }),
+      panel.getByText("전송 결과를 확인하지 못했습니다", { exact: false }),
     ).toBeVisible();
     await panel
       .getByRole("button", { name: "이미지 보내기", exact: true })
       .click();
-    await expect(panel.getByText("이미지 메시지를 보냈습니다.")).toBeVisible();
+    await expect(panel.getByText("이미지 메시지를 보냈습니다")).toBeVisible();
     expect(
       sql(
         `select count(*) from adme_upload.files where proposal_id='${room}' and message_id is not null;`,
@@ -208,7 +208,7 @@ test("P0 private image and logo flow uses real Auth/Storage, retries once and de
       .getByRole("button", { name: "브랜드 정보 저장", exact: true })
       .click();
     await expect(
-      page.getByText("브랜드와 담당자 정보를 저장했습니다."),
+      page.getByText("브랜드와 담당자 정보를 저장했습니다"),
     ).toBeVisible();
     expect(
       (await foreign.request.get(`/api/brands/${brandId}/logo`)).status(),

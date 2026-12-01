@@ -8,7 +8,7 @@ test("D033 unconfigured free service keeps directory usable without fictional re
     page.getByRole("heading", { name: "공개 YouTube 채널" }),
   ).toBeVisible();
   await expect(
-    page.getByText("공개 채널을 불러오지 못했습니다.", { exact: false }),
+    page.getByText("공개 채널을 불러오지 못했습니다", { exact: false }),
   ).toBeVisible();
   await expect(page.getByTestId("youtube-channel")).toHaveCount(0);
   await expect(page.getByTestId("creator-card")).toHaveCount(0);

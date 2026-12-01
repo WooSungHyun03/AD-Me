@@ -31,10 +31,10 @@ export function AccountForm({
             }),
           });
           const d = await res.json();
-          setMessage(res.ok ? "계정 이름을 저장했습니다." : d.error?.message);
+          setMessage(res.ok ? "계정 이름을 저장했습니다" : d.error?.message);
           if (res.ok) router.refresh();
         } catch {
-          setMessage("네트워크 오류입니다.");
+          setMessage("네트워크 오류입니다");
         } finally {
           setPending(false);
         }
@@ -90,7 +90,7 @@ export function PreferencesForm({
         const f = new FormData(e.currentTarget);
         const picked = f.getAll("interest").map(String);
         if (picked.length > 5)
-          return setMessage("관심 분야는 최대 5개까지 고를 수 있습니다.");
+          return setMessage("관심 분야는 최대 5개까지 고를 수 있습니다");
         try {
           const res = await fetch("/api/account", {
             method: "PUT",
@@ -102,10 +102,10 @@ export function PreferencesForm({
             }),
           });
           const d = await res.json();
-          setMessage(res.ok ? "알림 설정을 저장했습니다." : d.error?.message);
+          setMessage(res.ok ? "알림 설정을 저장했습니다" : d.error?.message);
           if (res.ok) router.refresh();
         } catch {
-          setMessage("네트워크 오류입니다.");
+          setMessage("네트워크 오류입니다");
         }
       }}
     >

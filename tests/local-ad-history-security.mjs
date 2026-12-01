@@ -60,7 +60,7 @@ const review = (id, version, extra = {}) =>
     p_verdict: "approved",
     p_classification: "ad_evidence",
     p_note: "FICTIONAL_PRIVATE_AD_REVIEW",
-    p_summary: "가상 자료에서 확인한 광고 근거의 요약입니다.",
+    p_summary: "가상 자료에서 확인한 광고 근거의 요약입니다",
     p_publish: true,
     ...extra,
   });
@@ -256,7 +256,7 @@ try {
         p_creator: creatorId,
         p_key: randomUUID(),
         p_payload: {
-          reason: "가상 공식 정정 자료에 대한 요청입니다.",
+          reason: "가상 공식 정정 자료에 대한 요청입니다",
           sourceUrl: "https://example.test/fictional-issue",
           evidenceKind: "correction",
         },

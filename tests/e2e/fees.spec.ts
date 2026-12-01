@@ -8,10 +8,10 @@ test("pricing separates advertiser and influencer products and omits the removed
     page.getByRole("heading", { name: "협업에 필요한 만큼", exact: true }),
   ).toBeVisible();
   await expect(
-    page.getByRole("heading", { name: "광고사를 위한 상품", exact: true }),
+    page.getByRole("heading", { name: "광고주 이용권", exact: true }),
   ).toBeVisible();
   await expect(
-    page.getByRole("heading", { name: "인플루언서를 위한 상품", exact: true }),
+    page.getByRole("heading", { name: "크리에이터 이용권", exact: true }),
   ).toBeVisible();
   await expect(page.getByTestId("fee-simulator")).toHaveCount(0);
   await expect(

@@ -88,7 +88,7 @@ const made = await brand.db.rpc("create_creator_proposal", {
   p_campaign: camp,
   p_creator: cid,
   p_kind: "proposal",
-  p_brief: "D062 연락 가드 검증용 제안입니다.",
+  p_brief: "D062 연락 가드 검증용 제안입니다",
 });
 assert.equal(made.error, null);
 const pid = made.data;
@@ -148,7 +148,7 @@ r = await brand.db.rpc("create_creator_proposal", {
   p_campaign: camp2?.id,
   p_creator: cid,
   p_kind: "proposal",
-  p_brief: "차단 상태에서 보내는 새 제안입니다.",
+  p_brief: "차단 상태에서 보내는 새 제안입니다",
 });
 check(
   "blocked counterpart cannot open a new proposal through the RPC",

@@ -13,7 +13,7 @@ export const POST = apiRoute("admin.intelligence.post", async (request) => {
   const data = await parseBody(
     request,
     opsCommand,
-    "입력한 값과 채널 주소를 확인해주세요.",
+    "입력한 값과 채널 주소를 확인해주세요",
   );
   if (
     data.action === "channel" ||
@@ -28,7 +28,7 @@ export const POST = apiRoute("admin.intelligence.post", async (request) => {
   if (error)
     failDatabase(
       error,
-      "작업을 저장하지 못했습니다. 권한·대상·요청 한도를 확인해주세요.",
+      "작업을 저장하지 못했습니다. 권한·대상·요청 한도를 확인해주세요",
     );
   return NextResponse.json({ ok: true });
 });

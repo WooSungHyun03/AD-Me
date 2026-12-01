@@ -31,13 +31,13 @@ export const GET = apiRoute("export.get", async (req) => {
   const params = new URL(req.url).searchParams;
   if (params.get("type") === "pipeline") {
     const stage = params.get("stage");
-    if (stage && !isStage(stage)) fail("잘못된 요청입니다.");
+    if (stage && !isStage(stage)) fail("잘못된 요청입니다");
     const { data: rows, error } = await c.db
       .from("proposals")
       .select("id,status,kind,brand_id,campaign_id,created_at")
       .or(`brand_id.eq.${c.user.id},creator_user_id.eq.${c.user.id}`)
       .order("created_at", { ascending: false });
-    if (error) failDatabase(error, "내보내기에 실패했습니다.");
+    if (error) failDatabase(error, "내보내기에 실패했습니다");
     const picked = inStage(rows ?? [], isStage(stage) ? stage : undefined);
     const ids = picked.map((p) => p.id);
     const [{ data: camps }, { data: events }, { data: files }] =
@@ -76,7 +76,7 @@ export const GET = apiRoute("export.get", async (req) => {
   }
   const listId = params.get("list");
   if (listId !== null && !z.uuid().safeParse(listId).success)
-    fail("잘못된 요청입니다.");
+    fail("잘못된 요청입니다");
   const people: z.infer<typeof dto>[] = [];
   let refs: string[] = [];
   if (!listId) {
@@ -85,7 +85,7 @@ export const GET = apiRoute("export.get", async (req) => {
     try {
       saved = await readMySavedCreatorCatalog(c.db);
     } catch {
-      failDatabase({ code: "UNAVAILABLE" }, "내보내기에 실패했습니다.");
+      failDatabase({ code: "UNAVAILABLE" }, "내보내기에 실패했습니다");
     }
     for (const row of saved) {
       const parsed = dto.safeParse({
@@ -102,10 +102,10 @@ export const GET = apiRoute("export.get", async (req) => {
   } else {
     const lists = await readSavedLists(c.db);
     if (!lists)
-      failDatabase({ code: "UNAVAILABLE" }, "내보내기에 실패했습니다.");
+      failDatabase({ code: "UNAVAILABLE" }, "내보내기에 실패했습니다");
     const list = lists.find((l) => l.id === listId);
     // Another account's list is indistinguishable from a missing one.
-    if (!list) fail("그룹을 찾을 수 없습니다.", 404);
+    if (!list) fail("그룹을 찾을 수 없습니다", 404);
     refs = list.items.filter((i) => i.visible).map((i) => i.ref);
   }
   for (let i = 0; i < refs.length; i += 25)

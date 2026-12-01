@@ -58,7 +58,7 @@ describe("API errors", () => {
   });
   it("preserves an expected denial after consuming an empty streamed POST body", async () => {
     const post = compatibleApiRoute("empty.post", () =>
-      fail("로그인이 필요합니다.", 401),
+      fail("로그인이 필요합니다", 401),
     );
     const req = new Request("https://preview.example/api/example", {
       method: "POST",
@@ -148,7 +148,7 @@ describe("API errors", () => {
     "bounds actual UTF-8 bytes (%s length)",
     async (mode) => {
       const post = apiRoute("bounded.post", async (req) =>
-        Response.json(await parseBody(req, z.string(), "잘못된 입력입니다.")),
+        Response.json(await parseBody(req, z.string(), "잘못된 입력입니다")),
       );
       const response = await post(
         request(
@@ -263,7 +263,7 @@ describe("API errors", () => {
   it("distinguishes unreadable JSON and invalid fields with correlatable IDs", async () => {
     const post = apiRoute("example.post", async (req) =>
       Response.json(
-        await parseBody(req, z.object({ id: z.uuid() }), "ID를 확인해주세요."),
+        await parseBody(req, z.object({ id: z.uuid() }), "ID를 확인해주세요"),
       ),
     );
     const malformed = await post(request("{"));
@@ -274,7 +274,7 @@ describe("API errors", () => {
     expect(invalid.status).toBe(422);
     expect(await invalid.json()).toEqual({
       error: {
-        message: "ID를 확인해주세요.",
+        message: "ID를 확인해주세요",
         code: "INVALID_INPUT",
         requestId: invalid.headers.get("X-Request-Id"),
       },
@@ -314,13 +314,13 @@ describe("API errors", () => {
       const log = vi.spyOn(console, "error").mockImplementation(() => {});
       const dbError = { code, message: "SELECT private_column; TOKEN_FIXTURE" };
       const post = apiRoute("example.post", () =>
-        failDatabase(dbError, "저장에 실패했습니다."),
+        failDatabase(dbError, "저장에 실패했습니다"),
       );
       const result = await post(request());
       expect(result.status).toBe(status);
       expect(await result.json()).toEqual({
         error: {
-          message: "저장에 실패했습니다.",
+          message: "저장에 실패했습니다",
           code: label,
           requestId: result.headers.get("X-Request-Id"),
         },

@@ -36,7 +36,7 @@ test("matching feedback: owner rates with reason, others blocked, admin sees hon
   await form.getByLabel("적합 여부").selectOption("unfit");
   await form.getByLabel("사유").selectOption("budget_mismatch");
   await form.getByRole("button", { name: "평가 저장" }).click();
-  await expect(form.getByText("평가를 저장했습니다.")).toBeVisible();
+  await expect(form.getByText("평가를 저장했습니다")).toBeVisible();
   await page.reload();
   await expect(
     page.getByRole("form", { name: /추천 평가$/ }).first(),

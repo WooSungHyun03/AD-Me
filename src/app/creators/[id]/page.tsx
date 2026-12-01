@@ -177,8 +177,8 @@ export default async function Detail({
             광고 형식: {c.formats.join(" · ")}
             <br />
             {!social && !portfolio
-              ? "등록된 포트폴리오와 SNS 원본 링크가 없습니다."
-              : "본인이 등록한 링크이며 플랫폼 소유권은 별도 검증되지 않았습니다."}
+              ? "등록된 포트폴리오와 SNS 원본 링크가 없습니다"
+              : "본인이 등록한 링크이며 플랫폼 소유권은 별도 검증되지 않았습니다"}
           </p>
           <PublicProfileLinks
             path={publicProfilePath(id, c.published)}
@@ -219,9 +219,9 @@ export default async function Detail({
             공개 프로필의 태그가 겹치는 정도로만 고르며, 분야(3) · 형식(2) ·
             분위기·플랫폼(1) 가중치 순으로 정렬합니다.{" "}
             {c.is_demo ? "기획 프로필끼리만" : "기획 프로필은 제외하고"}{" "}
-            보여주며, 팔로워·가격·인구통계는 기준에 쓰지 않습니다.
+            보여주며, 팔로워·가격·인구통계는 기준에 쓰지 않습니다
           </p>
-          {!similar.length && <p>겹치는 태그가 있는 공개 프로필이 없습니다.</p>}
+          {!similar.length && <p>겹치는 태그가 있는 공개 프로필이 없습니다</p>}
           <div data-testid="similar">
             {similar.map((r) => (
               <Link

@@ -9,7 +9,7 @@ async function call(url: string, method: string, body?: unknown) {
   });
   const d = await res.json().catch(() => ({}));
   if (!res.ok)
-    throw new Error(d.error?.message ?? "요청을 처리하지 못했습니다.");
+    throw new Error(d.error?.message ?? "요청을 처리하지 못했습니다");
   return d;
 }
 function useAction() {
@@ -22,7 +22,7 @@ function useAction() {
       setMessage(ok);
       router.refresh();
     } catch (e) {
-      setMessage(e instanceof Error ? e.message : "네트워크 오류입니다.");
+      setMessage(e instanceof Error ? e.message : "네트워크 오류입니다");
     }
   };
   return { message, run };
@@ -38,7 +38,7 @@ export function NewListForm() {
         const name = String(new FormData(f).get("name"));
         run(
           () => call("/api/lists", "POST", { name }).then(() => f.reset()),
-          "그룹을 만들었습니다.",
+          "그룹을 만들었습니다",
         );
       }}
     >
@@ -77,7 +77,7 @@ export function ListControls({
               const next = String(new FormData(e.currentTarget).get("name"));
               run(
                 () => call("/api/lists", "PATCH", { id, name: next }),
-                "이름을 바꿨습니다.",
+                "이름을 바꿨습니다",
               );
             }}
           >
@@ -154,7 +154,7 @@ export function AddToList({
         onClick={() =>
           run(
             () => call("/api/lists/items", "POST", { listId, creatorId }),
-            "그룹에 추가했습니다.",
+            "그룹에 추가했습니다",
           )
         }
       >
@@ -231,14 +231,14 @@ export function ImportCsv({ listId, name }: { listId: string; name: string }) {
       setResult(r);
       if (action === "commit") {
         setMessage(
-          `${r.summary.ok}명을 추가했습니다. 오류 ${r.summary.error}행은 추가하지 않았습니다.`,
+          `${r.summary.ok}명을 추가했습니다. 오류 ${r.summary.error}행은 추가하지 않았습니다`,
         );
         setCsv("");
         router.refresh();
       }
     } catch (e) {
       setResult(null);
-      setMessage(e instanceof Error ? e.message : "네트워크 오류입니다.");
+      setMessage(e instanceof Error ? e.message : "네트워크 오류입니다");
     }
   };
   return (
@@ -246,7 +246,7 @@ export function ImportCsv({ listId, name }: { listId: string; name: string }) {
       <summary>CSV로 후보 가져오기</summary>
       <p style={{ fontSize: 13 }}>
         내보낸 CSV나 <a href="/api/import">템플릿</a>의 ID·출처 열만 읽습니다.
-        최대 500행·100KB, UTF-8. 링크(URL)는 가져오거나 수집하지 않습니다.
+        최대 500행·100KB, UTF-8. 링크(URL)는 가져오거나 수집하지 않습니다
       </p>
       <label className="field">
         {name} CSV 파일
@@ -258,7 +258,7 @@ export function ImportCsv({ listId, name }: { listId: string; name: string }) {
             setResult(null);
             setMessage("");
             if (!f) return setCsv("");
-            if (f.size > 100_000) return setMessage("파일이 100KB를 넘습니다.");
+            if (f.size > 100_000) return setMessage("파일이 100KB를 넘습니다");
             setCsv(await f.text());
           }}
         />

@@ -35,7 +35,7 @@ export function AdTimeline({
     const current = more ? applied : filters,
       parsed = adFilterSchema.safeParse({ creatorId, ...current });
     if (!parsed.success) {
-      setError("기간과 검색 조건을 확인해주세요.");
+      setError("기간과 검색 조건을 확인해주세요");
       return;
     }
     const gen = ++generation.current;
@@ -58,7 +58,7 @@ export function AdTimeline({
       setApplied(current);
     } catch {
       if (gen === generation.current)
-        setError("광고 이력을 불러오지 못했습니다. 다시 검색해주세요.");
+        setError("광고 이력을 불러오지 못했습니다. 다시 검색해주세요");
     } finally {
       if (gen === generation.current) setPending(false);
     }
@@ -120,7 +120,7 @@ export function AdTimeline({
           <p>
             이 계정에서만 사용하는 이름 목록입니다. 공개 평판이나 팀 공유 자료로
             사용하지 않습니다. 브랜드 이름과 대소문자 없이 정확히 일치하면
-            표시합니다.
+            표시합니다
           </p>
           <form
             onSubmit={async (e) => {
@@ -133,7 +133,7 @@ export function AdTimeline({
                   .filter(Boolean),
               );
               if (!parsed.success) {
-                setSaved("이름은 2~100자, 최대 20개까지 입력해주세요.");
+                setSaved("이름은 2~100자, 최대 20개까지 입력해주세요");
                 return;
               }
               try {
@@ -144,10 +144,10 @@ export function AdTimeline({
                 });
                 if (!res.ok) throw Error();
                 setLabels(competitorSchema.parse(await res.json()).join("\n"));
-                setSaved("개인 경쟁사 목록을 저장했습니다.");
+                setSaved("개인 경쟁사 목록을 저장했습니다");
                 await load();
               } catch {
-                setSaved("목록을 저장하지 못했습니다. 다시 시도해주세요.");
+                setSaved("목록을 저장하지 못했습니다. 다시 시도해주세요");
               }
             }}
           >
@@ -175,7 +175,7 @@ export function AdTimeline({
       {!page.items.length && (
         <p>
           공개된 제출 광고 이력이 없습니다. 자료 미확보는 광고 경험이 없다는
-          뜻이 아닙니다.
+          뜻이 아닙니다
         </p>
       )}
       {page.items.map(({ record: r, competitor }) => (
@@ -212,7 +212,7 @@ export function AdTimeline({
             · 정책 {r.policyVersion}
           </p>
           <p className="muted">
-            플랫폼 소유권 인증이나 법적 표시 준수 보증이 아닙니다.
+            플랫폼 소유권 인증이나 법적 표시 준수 보증이 아닙니다
           </p>
         </article>
       ))}

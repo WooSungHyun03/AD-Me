@@ -10,10 +10,10 @@ export const POST = apiRoute("admin.search", async (req, requestId) => {
     p = await parseBody(
       req,
       supportInputSchema,
-      "검색 대상과 조회 사유를 확인해주세요.",
+      "검색 대상과 조회 사유를 확인해주세요",
     );
   if (!supportScopes[c.staffRole].includes(p.kind))
-    fail("해당 업무 범위의 권한이 필요합니다.", 403);
+    fail("해당 업무 범위의 권한이 필요합니다", 403);
   const { data, error } = await c.db.rpc("admin_support_search", {
     p_kind: p.kind,
     p_query: p.query,
@@ -22,10 +22,10 @@ export const POST = apiRoute("admin.search", async (req, requestId) => {
     p_reason: p.reason,
     p_request: requestId,
   });
-  if (error) failDatabase(error, "운영 검색을 수행하지 못했습니다.");
+  if (error) failDatabase(error, "운영 검색을 수행하지 못했습니다");
   const parsed = supportPageSchema.safeParse(data);
   if (!parsed.success || parsed.data.kind !== p.kind)
-    fail("검색 결과를 확인하지 못했습니다.", 503);
+    fail("검색 결과를 확인하지 못했습니다", 503);
   return Response.json(parsed.data, {
     headers: { "Cache-Control": "private, no-store" },
   });

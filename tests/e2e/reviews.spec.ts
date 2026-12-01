@@ -96,7 +96,7 @@ test("evidence review preserves private allegations and position, rejects stale 
     await submitted.getByText("제출 내용 정정", { exact: true }).click();
     await submitted
       .getByLabel("정정 내용")
-      .fill(marker + " 정정된 가상 내용입니다.");
+      .fill(marker + " 정정된 가상 내용입니다");
     await submitted.getByRole("button", { name: "새 버전 제출" }).click();
     await expect(
       submitted.getByText("버전 2", { exact: true }).first(),
@@ -107,7 +107,7 @@ test("evidence review preserves private allegations and position, rejects stale 
       admin,
       id,
       "confirmed_fact",
-      "가상 출처에서 확인한 공개 자료 요약입니다.",
+      "가상 출처에서 확인한 공개 자료 요약입니다",
     );
     await login(owner, fixture);
     await owner.goto("/reports");
@@ -135,8 +135,8 @@ test("evidence review preserves private allegations and position, rejects stale 
         expectedVersion: 3,
         verdict: "approved",
         classification: "confirmed_fact",
-        note: "가상 출처 자료를 확인한 검토 근거입니다.",
-        summary: "가상 출처에서 확인한 공개 자료 요약입니다.",
+        note: "가상 출처 자료를 확인한 검토 근거입니다",
+        summary: "가상 출처에서 확인한 공개 자료 요약입니다",
         publish: true,
       },
     });
@@ -149,7 +149,7 @@ test("evidence review preserves private allegations and position, rejects stale 
       admin,
       id,
       "confirmed_fact",
-      "가상 출처에서 확인한 공개 자료 요약입니다.",
+      "가상 출처에서 확인한 공개 자료 요약입니다",
     );
     await panel(admin, id)
       .getByRole("button", { name: "검토 판정 저장" })
@@ -261,8 +261,8 @@ test("owner ad history submission, review and correction keep brand mentions pri
         expectedVersion: 1,
         verdict: "approved",
         classification: "ad_evidence",
-        note: "가상 광고 근거 자료 검토입니다.",
-        summary: "가상 광고 근거를 확인한 운영 검토입니다.",
+        note: "가상 광고 근거 자료 검토입니다",
+        summary: "가상 광고 근거를 확인한 운영 검토입니다",
         publish: true,
       },
     });
@@ -275,7 +275,7 @@ test("owner ad history submission, review and correction keep brand mentions pri
       admin,
       id,
       "ad_evidence",
-      "가상 광고 근거를 확인한 운영 검토입니다.",
+      "가상 광고 근거를 확인한 운영 검토입니다",
     );
     await panel(admin, id)
       .getByRole("button", { name: "검토 판정 저장" })
@@ -307,8 +307,8 @@ test("owner ad history submission, review and correction keep brand mentions pri
         expectedVersion: 1,
         verdict: "approved",
         classification: "ad_evidence",
-        note: "가상 구버전 승인 요청입니다.",
-        summary: "구버전 승인으로 새 내용을 확정하지 않습니다.",
+        note: "가상 구버전 승인 요청입니다",
+        summary: "구버전 승인으로 새 내용을 확정하지 않습니다",
         publish: true,
       },
     });
@@ -318,7 +318,7 @@ test("owner ad history submission, review and correction keep brand mentions pri
       admin,
       id,
       "ad_evidence",
-      "정정된 가상 광고 근거를 확인한 운영 검토입니다.",
+      "정정된 가상 광고 근거를 확인한 운영 검토입니다",
     );
     await panel(admin, id)
       .getByRole("button", { name: "검토 판정 저장" })

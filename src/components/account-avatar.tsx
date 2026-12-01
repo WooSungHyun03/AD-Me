@@ -48,7 +48,7 @@ export function AccountAvatar({ initial }: { initial: string | null }) {
                 setId(null);
                 router.refresh();
               } catch {
-                setError("이미지를 해제하지 못했습니다. 다시 시도해주세요.");
+                setError("이미지를 해제하지 못했습니다. 다시 시도해주세요");
               } finally {
                 setPending(false);
               }

@@ -11,7 +11,7 @@ const kstDateTime = z
     if (roundTrip !== local) {
       context.addIssue({
         code: "custom",
-        message: "올바른 대한민국 표준시를 입력해주세요.",
+        message: "올바른 대한민국 표준시를 입력해주세요",
       });
       return z.NEVER;
     }
@@ -25,7 +25,7 @@ const utcMinute = z
       !value.startsWith("0000-") &&
       Number.isFinite(Date.parse(value)) &&
       new Date(value).toISOString() === value,
-    "올바른 UTC 시각을 입력해주세요.",
+    "올바른 UTC 시각을 입력해주세요",
   );
 const krw = z.number().int().min(0).max(100_000_000);
 const cashRange = z
@@ -33,7 +33,7 @@ const cashRange = z
   .strict()
   .refine((v) => v.minimumKrw <= v.maximumKrw, {
     path: ["maximumKrw"],
-    message: "최대 단가는 최소 단가 이상이어야 합니다.",
+    message: "최대 단가는 최소 단가 이상이어야 합니다",
   });
 const declaredCompensation = z
   .object({
@@ -49,7 +49,7 @@ const declaredCompensation = z
   })
   .strict()
   .refine((v) => Boolean(v.cash || v.product), {
-    message: "현금 또는 제품 제공을 입력해주세요.",
+    message: "현금 또는 제품 제공을 입력해주세요",
   });
 const deliverable = z
   .object({
@@ -66,7 +66,7 @@ function termsSchema(time: z.ZodType<string>) {
     .strict()
     .refine((v) => v.start < v.end, {
       path: ["end"],
-      message: "종료는 시작보다 늦어야 합니다.",
+      message: "종료는 시작보다 늦어야 합니다",
     });
   return z
     .object({
@@ -87,7 +87,7 @@ function termsSchema(time: z.ZodType<string>) {
         v.production.start <= v.posting.start,
       {
         path: ["posting"],
-        message: "모집·제작·게시의 시작일 순서를 확인해주세요.",
+        message: "모집·제작·게시의 시작일 순서를 확인해주세요",
       },
     );
 }

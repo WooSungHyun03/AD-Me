@@ -29,7 +29,7 @@ export async function normalizePrivateImage(
   purpose: "brand_logo" | "message_image" | "profile_avatar",
 ) {
   if (!bytes.length || bytes.length > imageByteLimit)
-    throw Error("이미지는 4MB 이하여야 합니다.");
+    throw Error("이미지는 4MB 이하여야 합니다");
   const b = Buffer.from(bytes);
   const png = b
     .subarray(0, 8)
@@ -38,7 +38,7 @@ export async function normalizePrivateImage(
   const webp =
     b.subarray(0, 4).toString() === "RIFF" &&
     b.subarray(8, 12).toString() === "WEBP";
-  if (!png && !jpeg && !webp) throw Error("지원하지 않는 이미지 형식입니다.");
+  if (!png && !jpeg && !webp) throw Error("지원하지 않는 이미지 형식입니다");
   const image = sharp(bytes, {
       limitInputPixels: 16777216,
       animated: false,
@@ -49,7 +49,7 @@ export async function normalizePrivateImage(
     !["jpeg", "png", "webp"].includes(metadata.format ?? "") ||
     (metadata.pages ?? 1) > 1
   )
-    throw Error("정지 PNG·JPEG·WebP 이미지만 지원합니다.");
+    throw Error("정지 PNG·JPEG·WebP 이미지만 지원합니다");
   const maximum = purpose === "message_image" ? 1000 : 512;
   const buffer = await image
     .rotate()
@@ -62,6 +62,6 @@ export async function normalizePrivateImage(
     .png()
     .toBuffer();
   if (buffer.length > imageByteLimit)
-    throw Error("변환한 이미지가 너무 큽니다.");
+    throw Error("변환한 이미지가 너무 큽니다");
   return { buffer, hash: createHash("sha256").update(buffer).digest("hex") };
 }

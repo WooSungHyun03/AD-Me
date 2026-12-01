@@ -64,7 +64,7 @@ export function DealControls({
                 else router.refresh();
               } catch {
                 setError(
-                  "처리 결과를 확인하지 못했습니다. 같은 동작으로 다시 시도하거나 최신 상태를 확인해주세요.",
+                  "처리 결과를 확인하지 못했습니다. 같은 동작으로 다시 시도하거나 최신 상태를 확인해주세요",
                 );
               } finally {
                 sending.current = false;
@@ -130,11 +130,11 @@ export function MessageForm({
             retry.current = null;
             if (onSent) onSent();
             else router.refresh();
-            setMessage("저장되었습니다.");
+            setMessage("저장되었습니다");
           } else setMessage(d.error?.message || "저장 실패");
         } catch {
           setMessage(
-            "전송 결과를 확인하지 못했습니다. 같은 내용으로 다시 시도하면 중복 저장되지 않습니다.",
+            "전송 결과를 확인하지 못했습니다. 같은 내용으로 다시 시도하면 중복 저장되지 않습니다",
           );
         } finally {
           sending.current = false;
@@ -207,7 +207,7 @@ export function ReadButton({
       >
         {pending ? "처리 중…" : `안 읽은 메시지 ${unread}개 · 읽음으로 표시`}
       </button>
-      {failed && <p role="alert">읽음 상태를 저장하지 못했습니다.</p>}
+      {failed && <p role="alert">읽음 상태를 저장하지 못했습니다</p>}
     </>
   );
 }

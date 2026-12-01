@@ -83,7 +83,7 @@ export async function recommendCreators(
   if (!parsed.success)
     return {
       error:
-        "상품과 타깃을 입력하고, 콘텐츠 분야와 1만~1억 원의 예산을 확인해 주세요.",
+        "상품과 타깃을 입력하고, 콘텐츠 분야와 1만~1억 원의 예산을 확인해 주세요",
     };
   const { product, audience, category, budget, preference, format } =
     parsed.data;
@@ -106,11 +106,11 @@ export async function recommendCreators(
         sourceVersion: form.get("conditionSourceVersion"),
       });
     if (!reference.success)
-      return { error: "확인한 상품 조건을 다시 불러와 주세요." };
+      return { error: "확인한 상품 조건을 다시 불러와 주세요" };
     try {
       const actor = await context();
       if (!actor || actor.role !== "brand")
-        return { error: "본인 브랜드 계정에서 조건을 확인해주세요." };
+        return { error: "본인 브랜드 계정에서 조건을 확인해주세요" };
       confirmedSource = await confirmedProductConditionContext(
         actor.db,
         reference.data,
@@ -119,7 +119,7 @@ export async function recommendCreators(
     } catch {
       return {
         error:
-          "상품이나 확인한 조건이 변경됐습니다. 다시 확인하거나 수동으로 추천을 실행해주세요.",
+          "상품이나 확인한 조건이 변경됐습니다. 다시 확인하거나 수동으로 추천을 실행해주세요",
       };
     }
   }
@@ -144,7 +144,7 @@ export async function recommendCreators(
     })(),
   ]);
   if (!profiles && !publicDirectory)
-    return { error: "후보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요." };
+    return { error: "후보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요" };
   const categories = category.split("·");
   const tags = [...new Set(preference.split(/[,\s]+/).filter(Boolean))].slice(
     0,

@@ -7,7 +7,7 @@ import { promotionSlots } from "@/lib/promotions";
   return NextResponse.json(
     {
       enabled: isDemoMode(),
-      label: "TEST 광고",
+      label: "HOT 광고",
       slots: await promotionSlots(false),
     },
     { headers: { "Cache-Control": "no-store" } },

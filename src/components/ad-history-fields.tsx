@@ -140,7 +140,7 @@ export function AdHistoryFields({
           required
           defaultChecked={false}
         />{" "}
-        이 자료를 제출할 권한이 있으며, 확인한 내용을 사실대로 작성했습니다.
+        이 자료를 제출할 권한이 있으며, 확인한 내용을 사실대로 작성했습니다
       </label>
     </>
   );

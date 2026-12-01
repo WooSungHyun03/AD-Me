@@ -11,7 +11,7 @@ async function post(url: string, body?: unknown) {
   });
   if (!res.ok) {
     const d = await res.json().catch(() => ({}));
-    throw new Error(d.error?.message ?? "요청을 처리하지 못했습니다.");
+    throw new Error(d.error?.message ?? "요청을 처리하지 못했습니다");
   }
   return res;
 }
@@ -38,12 +38,12 @@ export function PrivacyExport() {
       a.click();
       URL.revokeObjectURL(url);
       setState({
-        ok: "내 데이터 파일을 내려받았습니다. 내보내기 링크는 한 번만 쓸 수 있습니다.",
+        ok: "내 데이터 파일을 내려받았습니다. 내보내기 링크는 한 번만 쓸 수 있습니다",
       });
       router.refresh();
     } catch (e) {
       setState({
-        error: e instanceof Error ? e.message : "네트워크 오류입니다.",
+        error: e instanceof Error ? e.message : "네트워크 오류입니다",
       });
     } finally {
       setPending(false);

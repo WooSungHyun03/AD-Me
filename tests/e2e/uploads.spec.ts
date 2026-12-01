@@ -42,7 +42,7 @@ test("private portfolio upload, download, isolation and delete", async ({
   await page.goto("/settings");
   const file = page.getByLabel("파일 선택");
   const rights = page.getByLabel(
-    "직접 만들었거나 사용할 권리가 있는 파일입니다.",
+    "직접 만들었거나 사용할 권리가 있는 파일입니다",
   );
   const submit = page.getByRole("button", { name: "파일 올리기" });
   // Disguised HTML with an image extension.
@@ -71,7 +71,7 @@ test("private portfolio upload, download, isolation and delete", async ({
     buffer: PNG,
   });
   await submit.click();
-  await expect(page.getByText("파일을 올렸습니다.")).toBeVisible();
+  await expect(page.getByText("파일을 올렸습니다")).toBeVisible();
   const item = page
     .getByTestId("upload-item")
     .filter({ hasText: "포트폴리오.png" });
@@ -131,7 +131,7 @@ test("private portfolio upload, download, isolation and delete", async ({
 
   // Owner deletes; the file disappears and its link can no longer be issued.
   await item.getByRole("button", { name: "삭제" }).click();
-  await expect(page.getByText("파일을 삭제했습니다.")).toBeVisible();
+  await expect(page.getByText("파일을 삭제했습니다")).toBeVisible();
   await expect(page.getByTestId("upload-item")).toHaveCount(0);
   expect(
     await page.evaluate(

@@ -84,7 +84,7 @@ for (const db of [brand, creator, anon]) {
         p_user: null,
         p_email: "a@b.kr",
         p_category: "usage",
-        p_message: "직접 호출 시도입니다.",
+        p_message: "직접 호출 시도입니다",
       })
     ).error,
   );
@@ -92,7 +92,7 @@ for (const db of [brand, creator, anon]) {
     (
       await db.from("inquiries").insert({
         category: "usage",
-        message: "직접 insert 시도입니다.",
+        message: "직접 insert 시도입니다",
         reply_email: "a@b.kr",
       })
     ).error,
@@ -137,20 +137,20 @@ try {
     p_user: real.id,
     p_email: "",
     p_category: "usage",
-    p_message: "실계정의 이용 문의입니다.",
+    p_message: "실계정의 이용 문의입니다",
   });
   assert.equal(q1.error, null);
   await svc.rpc("submit_inquiry", {
     p_user: fake.id,
     p_email: "",
     p_category: "usage",
-    p_message: "테스트 계정의 문의입니다.",
+    p_message: "테스트 계정의 문의입니다",
   });
   await svc.rpc("submit_inquiry", {
     p_user: null,
     p_email: `anon-${stamp}@foo.test`,
     p_category: "other",
-    p_message: "테스트 도메인 비회원 문의.",
+    p_message: "테스트 도메인 비회원 문의",
   });
   assert.ok(
     (
@@ -158,7 +158,7 @@ try {
         p_user: null,
         p_email: null,
         p_category: "usage",
-        p_message: "답변 이메일 없는 비회원.",
+        p_message: "답변 이메일 없는 비회원",
       })
     ).error,
     "anon needs reply email",
@@ -168,7 +168,7 @@ try {
       p_user: fake.id,
       p_email: "",
       p_category: "usage",
-      p_message: `한도 확인용 문의 ${i}번입니다.`,
+      p_message: `한도 확인용 문의 ${i}번입니다`,
     });
   assert.match(
     (
@@ -176,7 +176,7 @@ try {
         p_user: fake.id,
         p_email: "",
         p_category: "usage",
-        p_message: "여섯 번째 문의입니다.",
+        p_message: "여섯 번째 문의입니다",
       })
     ).error?.message ?? "",
     /rate_limited/,
@@ -246,7 +246,7 @@ try {
     (
       await admin.rpc("answer_inquiry", {
         p_id: qid,
-        p_answer: "도움말 화면을 참고하세요.",
+        p_answer: "도움말 화면을 참고하세요",
         p_close: false,
       })
     ).error,
@@ -256,7 +256,7 @@ try {
   assert.equal(
     (await realDb.from("inquiries").select("answer").eq("id", qid)).data[0]
       .answer,
-    "도움말 화면을 참고하세요.",
+    "도움말 화면을 참고하세요",
   );
   for (const db of [brand, creator, anon])
     assert.deepEqual(

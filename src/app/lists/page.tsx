@@ -20,12 +20,12 @@ export default async function Lists() {
       <h1 className="page-title">후보 그룹</h1>
       <p>
         즐겨찾기(♡)는 기본 목록에 담깁니다. 그룹과 캠페인 후보 목록은 본인만 볼
-        수 있습니다.
+        수 있습니다
       </p>
       <NewListForm />
       {!lists && (
         <p className="notice" role="alert">
-          후보 그룹을 불러오지 못했습니다. 잠시 후 새로고침해주세요.
+          후보 그룹을 불러오지 못했습니다. 잠시 후 새로고침해주세요
         </p>
       )}
       {lists?.map((l) => (
@@ -68,7 +68,7 @@ export default async function Lists() {
               </div>
             ))
           ) : (
-            <p className="empty">아직 담긴 크리에이터가 없습니다.</p>
+            <p className="empty">아직 담긴 크리에이터가 없습니다</p>
           )}
           <ImportCsv listId={l.id} name={l.name} />
         </article>

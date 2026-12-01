@@ -61,7 +61,7 @@ test("csv import: preview, partial commit, export round-trip, other account bloc
   await panel.getByRole("button", { name: "미리보기" }).click();
   await panel.getByRole("button", { name: "확인 후 추가" }).click();
   await expect(panel.getByRole("status").last()).toContainText(
-    "1명을 추가했습니다. 오류 4행은 추가하지 않았습니다.",
+    "1명을 추가했습니다. 오류 4행은 추가하지 않았습니다",
   );
   await expect(
     page.getByTestId("saved-list").filter({ hasText: groupName }),

@@ -14,7 +14,7 @@ test("manual recommendation remains reachable at the current and historical home
     await form.getByRole("button", { name: "조건에 맞는 유튜버 찾기" }).click();
     await expect(
       page.getByRole("alert").filter({
-        hasText: "후보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.",
+        hasText: "후보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요",
       }),
     ).toBeVisible();
     await expect(

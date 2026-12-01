@@ -130,7 +130,7 @@ psql(
 const req = await B.db.rpc("submit_report", {
   p_kind: "deletion",
   p_creator: cid,
-  p_reason: "본인 동의 없이 수집된 프로필이라 삭제를 요청합니다.",
+  p_reason: "본인 동의 없이 수집된 프로필이라 삭제를 요청합니다",
   p_source_url: null,
   p_parent: null,
 });
@@ -140,7 +140,7 @@ assert.equal(
     await admin.rpc("review_report", {
       p_id: req.data[0].id,
       p_status: "resolved",
-      p_response: "삭제했습니다.",
+      p_response: "삭제했습니다",
       p_hide: null,
     })
   ).error,
@@ -354,7 +354,7 @@ assert.ok(
 const camp = psql(`select id from campaigns limit 1`);
 const pid =
   psql(`insert into proposals(campaign_id, creator_id, creator_user_id, brand_id, kind, status, brief, created_at, updated_at)
-  values ('${camp}', '${oid}', '${C.uid}', '${B.uid}', 'proposal', 'completed', '오래된 협업 제안 원문입니다.', now() - interval '4 years', now() - interval '4 years') returning id`).split(
+  values ('${camp}', '${oid}', '${C.uid}', '${B.uid}', 'proposal', 'completed', '오래된 협업 제안 원문입니다', now() - interval '4 years', now() - interval '4 years') returning id`).split(
     "\n",
   )[0];
 psql(

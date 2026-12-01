@@ -28,7 +28,7 @@ export default async function YoutubeCreators({
       </Link>
       <p>
         소유권을 확인하고 공개에 동의한 AD Me 크리에이터를 검색합니다. 구독자
-        수는 YouTube API에서 제공한 값입니다.
+        수는 YouTube API에서 제공한 값입니다
       </p>
       <form method="get" className="form ops-form">
         <label>
@@ -38,10 +38,10 @@ export default async function YoutubeCreators({
         <button className="button outline">검색</button>
       </form>
       {!response || response.error ? (
-        <p role="alert">채널 목록에 연결하지 못했습니다.</p>
+        <p role="alert">채널 목록에 연결하지 못했습니다</p>
       ) : profiles.length === 0 ? (
         <p className="empty">
-          공개된 채널 중 검색 조건과 일치하는 채널이 없습니다.
+          공개된 채널 중 검색 조건과 일치하는 채널이 없습니다
         </p>
       ) : (
         <ul>

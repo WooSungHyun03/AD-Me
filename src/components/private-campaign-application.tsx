@@ -26,12 +26,12 @@ export function PrivateCampaignApplication({
       });
       if (!res.ok)
         throw Error(
-          "지원 내용을 저장하지 못했습니다. 잠시 후 다시 시도해주세요.",
+          "지원 내용을 저장하지 못했습니다. 잠시 후 다시 시도해주세요",
         );
       setStatus(next);
       router.refresh();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "다시 시도해주세요.");
+      setError(e instanceof Error ? e.message : "다시 시도해주세요");
     } finally {
       setPending(false);
     }
@@ -44,7 +44,7 @@ export function PrivateCampaignApplication({
         void save("submitted");
       }}
     >
-      <h2>시연 지원</h2>
+      <h2>캠페인 지원</h2>
       <div className="field">
         <label htmlFor={pitchId}>지원 메시지</label>
         <textarea
@@ -60,7 +60,7 @@ export function PrivateCampaignApplication({
       </div>
       {status === "submitted" ? (
         <>
-          <p role="status">지원 완료 · 제출한 지원 내용이 저장되었습니다.</p>
+          <p role="status">지원 완료 · 제출한 지원 내용이 저장되었습니다</p>
           <button
             className="button outline"
             type="button"
@@ -74,8 +74,8 @@ export function PrivateCampaignApplication({
         <>
           <p>
             {status === "cancelled"
-              ? "지원을 취소했습니다. 다시 지원할 수 있습니다."
-              : "콘텐츠 기획과 협업 제안을 작성해주세요."}
+              ? "지원을 취소했습니다. 다시 지원할 수 있습니다"
+              : "콘텐츠 기획과 협업 제안을 작성해주세요"}
           </p>
           <button className="button primary" disabled={pending}>
             {pending ? "저장 중…" : "지원서 제출"}

@@ -10,7 +10,7 @@ export default async function BrandProducts() {
     <section className="wrap">
       <h1 className="page-title">광고 상품</h1>
       {c.role !== "brand" ? (
-        <p>브랜드 계정으로 이용할 수 있습니다.</p>
+        <p>브랜드 계정으로 이용할 수 있습니다</p>
       ) : (
         <ProductList db={c.db} />
       )}
@@ -32,12 +32,12 @@ async function ProductList({
     <>
       <p>
         캠페인 초안에 연결할 상품을 등록하세요. 이 목록은 내 브랜드 계정에서만 볼
-        수 있습니다.
+        수 있습니다
       </p>
       <ProductForm />
       <h2>등록 상품</h2>
       {error ? (
-        <p role="alert">상품을 불러오지 못했습니다.</p>
+        <p role="alert">상품을 불러오지 못했습니다</p>
       ) : data.length ? (
         data.map((row) => (
           <article className="ops-row" key={row.id}>
@@ -52,7 +52,7 @@ async function ProductList({
           </article>
         ))
       ) : (
-        <p className="empty">등록한 상품이 없습니다.</p>
+        <p className="empty">등록한 상품이 없습니다</p>
       )}
       <Link className="button outline" href="/campaigns/new">
         캠페인 초안 만들기

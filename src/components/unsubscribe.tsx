@@ -16,11 +16,11 @@ export function Unsubscribe({ token }: { token: string }) {
             const d = await res.json();
             setMessage(
               res.ok
-                ? `${d.purpose === "marketing" ? "마케팅" : "서비스 알림"} 메일 수신을 껐습니다.`
+                ? `${d.purpose === "marketing" ? "마케팅" : "서비스 알림"} 메일 수신을 껐습니다`
                 : d.error?.message,
             );
           } catch {
-            setMessage("네트워크 오류입니다.");
+            setMessage("네트워크 오류입니다");
           }
         }}
       >

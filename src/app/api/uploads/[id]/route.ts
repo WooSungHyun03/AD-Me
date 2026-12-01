@@ -9,17 +9,17 @@ import { BUCKET, SIGNED_URL_SECONDS, storageAdmin } from "@/lib/uploads";
   req: Request,
   ctx: RouteContext<"/api/uploads/[id]">,
 ) {
-  if (!safeOrigin(req)) return fail("허용되지 않은 요청입니다.", 403);
+  if (!safeOrigin(req)) return fail("허용되지 않은 요청입니다", 403);
   const c = await context();
-  if (!c) return fail("로그인이 필요합니다.", 401);
+  if (!c) return fail("로그인이 필요합니다", 401);
   const id = z.uuid().safeParse((await ctx.params).id);
-  if (!id.success) return fail("파일을 찾을 수 없습니다.", 404);
+  if (!id.success) return fail("파일을 찾을 수 없습니다", 404);
   const { data: row } = await c.db
     .from("uploads")
     .select("path,original_name")
     .eq("id", id.data)
     .maybeSingle();
-  if (!row) return fail("파일을 찾을 수 없습니다.", 404);
+  if (!row) return fail("파일을 찾을 수 없습니다", 404);
   const { data, error } = await c.db.storage
     .from(BUCKET)
     .createSignedUrl(row.path, SIGNED_URL_SECONDS, {
@@ -28,7 +28,7 @@ import { BUCKET, SIGNED_URL_SECONDS, storageAdmin } from "@/lib/uploads";
         ? row.original_name
         : `file-${id.data.slice(0, 8)}.${row.path.split(".").pop()}`,
     });
-  if (error) return fail("파일을 찾을 수 없습니다.", 404);
+  if (error) return fail("파일을 찾을 수 없습니다", 404);
   return NextResponse.json(
     { url: data.signedUrl, expiresIn: SIGNED_URL_SECONDS },
     { headers: { "Cache-Control": "no-store" } },
@@ -38,18 +38,18 @@ import { BUCKET, SIGNED_URL_SECONDS, storageAdmin } from "@/lib/uploads";
   req: Request,
   ctx: RouteContext<"/api/uploads/[id]">,
 ) {
-  if (!safeOrigin(req)) return fail("허용되지 않은 요청입니다.", 403);
+  if (!safeOrigin(req)) return fail("허용되지 않은 요청입니다", 403);
   const c = await context();
-  if (!c) return fail("로그인이 필요합니다.", 401);
+  if (!c) return fail("로그인이 필요합니다", 401);
   const id = z.uuid().safeParse((await ctx.params).id);
-  if (!id.success) return fail("파일을 찾을 수 없습니다.", 404);
+  if (!id.success) return fail("파일을 찾을 수 없습니다", 404);
   const { data: row } = await c.db
     .from("uploads")
     .select("path")
     .eq("id", id.data)
     .maybeSingle();
   const { error } = await c.db.rpc("delete_upload", { p_id: id.data });
-  if (error || !row) return fail("파일을 찾을 수 없습니다.", 404);
+  if (error || !row) return fail("파일을 찾을 수 없습니다", 404);
   // Best effort now; the sweep job removes it later if this fails.
   const admin = storageAdmin();
   await admin?.storage.from(BUCKET).remove([row.path]);

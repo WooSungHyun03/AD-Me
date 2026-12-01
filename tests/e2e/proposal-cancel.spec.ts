@@ -58,7 +58,7 @@ test("creator cancels a pending application; history is shown to both sides", as
   await cp.goto(`/campaigns/${id}`);
   await cp
     .getByLabel("지원 메시지", { exact: true })
-    .fill(`QA 취소 지원 ${unique} 메시지입니다.`);
+    .fill(`QA 취소 지원 ${unique} 메시지입니다`);
   await cp.getByRole("button", { name: "캠페인 지원", exact: true }).click();
   await expect(cp.getByRole("status")).toContainText("전송되었습니다");
   await cp.goto("/dashboard");

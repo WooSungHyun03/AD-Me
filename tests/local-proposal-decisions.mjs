@@ -8,7 +8,7 @@ async function application() {
   const r = await f.creators[0].db.rpc("marketplace_action", {
     p_action: "apply",
     p_campaign: campaign.id,
-    p_pitch: "가상 상태 전이 검증 지원 메시지입니다.",
+    p_pitch: "가상 상태 전이 검증 지원 메시지입니다",
   });
   assert.equal(r.error, null);
   return r.data.id;
@@ -88,7 +88,7 @@ try {
     p_campaign: campaign.id,
     p_creator: f.creators[0].creatorId,
     p_kind: "proposal",
-    p_brief: "가상 브랜드의 협업 제안 내용입니다.",
+    p_brief: "가상 브랜드의 협업 제안 내용입니다",
   });
   assert.equal(sent.error, null);
   assert.equal(

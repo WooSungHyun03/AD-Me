@@ -81,7 +81,7 @@ test("unread badge updates live in two tabs; read cursor persists after re-login
   await cp.goto(`/campaigns/${id}`);
   await cp
     .getByLabel("지원 메시지", { exact: true })
-    .fill(`QA 알림 지원 ${unique} 메시지입니다.`);
+    .fill(`QA 알림 지원 ${unique} 메시지입니다`);
   await cp.getByRole("button", { name: "캠페인 지원", exact: true }).click();
   await expect(cp.getByRole("status")).toContainText("전송되었습니다");
 
@@ -175,7 +175,7 @@ test("polling fallback updates the badge when realtime is blocked", async ({
       kind: "application",
       campaignId: id,
       creatorId: `user-${accounts.creator.id}`,
-      brief: `QA 폴링 지원 ${unique} 메시지입니다.`,
+      brief: `QA 폴링 지원 ${unique} 메시지입니다`,
     },
   });
   expect(pr.ok()).toBe(true);

@@ -53,7 +53,7 @@ test("retention controls: non-admin refused, admin runs job and re-apply", async
   await page.goto("/admin");
   const before = await page.getByTestId("retention-run").count();
   await page.getByRole("button", { name: "보존 작업 실행" }).click();
-  await expect(page.getByText("보존 작업을 실행했습니다.")).toBeVisible();
+  await expect(page.getByText("보존 작업을 실행했습니다")).toBeVisible();
   await expect(page.getByTestId("retention-run")).toHaveCount(
     Math.min(before + 1, 5),
   );
@@ -66,7 +66,7 @@ test("retention controls: non-admin refused, admin runs job and re-apply", async
     ).ok(),
   ).toBe(true);
   await page.getByRole("button", { name: "복구 후 삭제 재적용" }).click();
-  await expect(page.getByText("삭제 표시를 다시 적용했습니다.")).toBeVisible();
+  await expect(page.getByText("삭제 표시를 다시 적용했습니다")).toBeVisible();
   expect(
     (
       await page.request.post("/api/admin/retention", {

@@ -22,10 +22,10 @@ export function ClaimButton({ creatorId }: { creatorId: string }) {
             setResult(
               res.ok
                 ? d
-                : { error: d.error?.message ?? "청구하지 못했습니다." },
+                : { error: d.error?.message ?? "청구하지 못했습니다" },
             );
           } catch {
-            setResult({ error: "네트워크 오류입니다." });
+            setResult({ error: "네트워크 오류입니다" });
           }
         }}
       >
@@ -41,7 +41,7 @@ export function ClaimButton({ creatorId }: { creatorId: string }) {
           확인 코드 <strong>{result.code}</strong>를 해당 채널 소개란에 잠시
           추가해주세요. 운영자가 확인 후 연결합니다. 코드는 지금 한 번만
           표시되며 {new Date(result.expiresAt!).toLocaleString("ko-KR")}까지
-          유효합니다.
+          유효합니다
         </p>
       )}
     </div>
@@ -62,7 +62,7 @@ export function ClaimReview({ claimId }: { claimId: string }) {
       setMessage(res.ok ? `처리: ${d.status}` : d.error?.message);
       if (res.ok) router.refresh();
     } catch {
-      setMessage("네트워크 오류입니다.");
+      setMessage("네트워크 오류입니다");
     }
   };
   return (

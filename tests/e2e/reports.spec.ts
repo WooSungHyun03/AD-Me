@@ -44,7 +44,7 @@ test("private request → admin answer → requester status and appeal", async (
   await page.getByLabel("요청 유형").selectOption("correction");
   await page
     .getByLabel("요청 사유")
-    .fill("가상 프로필의 분야 표기가 실제 소개와 달라 정정을 요청합니다.");
+    .fill("가상 프로필의 분야 표기가 실제 소개와 달라 정정을 요청합니다");
   await page
     .getByLabel("확인 가능한 출처 URL")
     .fill("https://example.com/qa-correction");
@@ -79,7 +79,7 @@ test("private request → admin answer → requester status and appeal", async (
   );
   await item
     .getByLabel("신고 검토 사유")
-    .fill("확인 후 분야 표기를 정정했습니다.");
+    .fill("확인 후 분야 표기를 정정했습니다");
   await item.getByRole("button", { name: "검토 완료" }).click();
   await expect(item).toContainText("resolved");
 
@@ -87,12 +87,12 @@ test("private request → admin answer → requester status and appeal", async (
   await expect(
     mine.getByText("처리 완료", { exact: true }).first(),
   ).toBeVisible();
-  await expect(mine).toContainText("확인 후 분야 표기를 정정했습니다.");
+  await expect(mine).toContainText("확인 후 분야 표기를 정정했습니다");
   await expect(mine.locator("li")).toHaveCount(2);
   await mine.getByRole("link", { name: "재심 요청" }).click();
   await page
     .getByLabel("재심 사유")
-    .fill("정정 범위가 일부 누락되어 재심을 요청합니다.");
+    .fill("정정 범위가 일부 누락되어 재심을 요청합니다");
   await page.getByRole("button", { name: "비공개로 요청하기" }).click();
   await expect(page.getByRole("status")).toContainText("접수번호");
   await page.goto("/reports");

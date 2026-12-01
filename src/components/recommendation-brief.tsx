@@ -77,7 +77,7 @@ export function RecommendationBrief({
             />
             <p className="notice brief-wide">
               직접 확인한 상품 조건입니다. 아래 추천 실행 전까지
-              검색·공개·이용권 차감은 발생하지 않습니다.
+              검색·공개·이용권 차감은 발생하지 않습니다
             </p>
           </>
         )}
@@ -206,7 +206,7 @@ export function RecommendationBrief({
             </p>
           )}
           {result.incomplete && (
-            <p role="status">일부 후보 자료를 불러오지 못했습니다.</p>
+            <p role="status">일부 후보 자료를 불러오지 못했습니다</p>
           )}
           <h3>등록 크리에이터</h3>
           {result.registered?.length ? (
@@ -230,21 +230,21 @@ export function RecommendationBrief({
                   </p>
                   <p>
                     데이터 충족률 {r.coverage}% · 조건 점수는 협업 성과의 예측이
-                    아닙니다.
+                    아닙니다
                   </p>
                   <p>확인할 항목 {r.missing.join(" · ")}</p>
                 </li>
               ))}
             </ul>
           ) : (
-            <p>분야와 예산이 확인된 협업 가능 프로필을 찾지 못했습니다.</p>
+            <p>분야와 예산이 확인된 협업 가능 프로필을 찾지 못했습니다</p>
           )}
           {result.channels?.length ? (
             <>
               <h3>같은 주제의 공개 YouTube 채널</h3>
               <p>
                 YouTube가 제공한 주제 분류 기준입니다. 공개 채널의 오디언스,
-                견적, 협업 가능 여부는 미확인입니다.
+                견적, 협업 가능 여부는 미확인입니다
               </p>
               <ul className="brief-registered">
                 {result.channels.map((channel) => (
@@ -268,7 +268,7 @@ export function RecommendationBrief({
               </ul>
             </>
           ) : (
-            <p>같은 주제로 분류된 공개 채널이 없습니다.</p>
+            <p>같은 주제로 분류된 공개 채널이 없습니다</p>
           )}
           <Link className="discovery-text-link" href="/creators">
             전체 크리에이터 탐색

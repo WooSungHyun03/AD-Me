@@ -134,8 +134,8 @@ export function Catalog({
     if (!res.ok) {
       setError(
         res.status === 401
-          ? "즐겨찾기는 로그인 후 계정에 저장됩니다."
-          : "저장하지 못했습니다. 잠시 후 다시 시도해주세요.",
+          ? "즐겨찾기는 로그인 후 계정에 저장됩니다"
+          : "저장하지 못했습니다. 잠시 후 다시 시도해주세요",
       );
       return;
     }
@@ -198,7 +198,7 @@ export function Catalog({
         <aside className="filters catalog-filters" aria-label="크리에이터 필터">
           <p className="catalog-filter-help">
             같은 항목은 하나라도 일치하면 포함하고, 서로 다른 항목은 모두
-            일치해야 합니다. 항목별 최대 8개를 선택할 수 있습니다.
+            일치해야 합니다. 항목별 최대 8개를 선택할 수 있습니다
           </p>
           <div data-testid="metric-filter-availability">
             <label className="field">
@@ -219,8 +219,8 @@ export function Catalog({
             </label>
             <p className="catalog-filter-help">
               {remote && remoteState.page.metrics?.engagement.available
-                ? `승인된 자료 ${remoteState.page.metrics.engagement.profiles}개 프로필 · 표본 2개 이상, 갱신 기한 내 비 YouTube 자료 중 하나가 조건을 충족해야 합니다. 미확보 값은 0%가 아닙니다.`
-                : "승인된 참여율 자료가 없어 필터를 제공하지 않습니다. YouTube 파생 참여율은 제외합니다."}
+                ? `승인된 자료 ${remoteState.page.metrics.engagement.profiles}개 프로필 · 표본 2개 이상, 갱신 기한 내 비 YouTube 자료 중 하나가 조건을 충족해야 합니다. 미확보 값은 0%가 아닙니다`
+                : "승인된 참여율 자료가 없어 필터를 제공하지 않습니다. YouTube 파생 참여율은 제외합니다"}
             </p>
             {filters.minEngagement && (
               <button
@@ -231,7 +231,7 @@ export function Catalog({
               </button>
             )}
             <p className="catalog-filter-help">
-              연령·성별 필터는 수집하지 않아 제공하지 않습니다.
+              연령·성별 필터는 수집하지 않아 제공하지 않습니다
             </p>
             {!!remoteState.page.metrics?.engagement.definitions.length && (
               <details>
@@ -243,7 +243,7 @@ export function Catalog({
                 ))}
                 <p>
                   최대 20개 산식을 표시합니다. 상세 관측 기간·표본·출처는
-                  프로필에서 확인해주세요.
+                  프로필에서 확인해주세요
                 </p>
               </details>
             )}
@@ -305,7 +305,7 @@ export function Catalog({
           </div>
           <p className="catalog-filter-help">
             예산은 견적 범위와 겹치는 후보를 찾습니다. 팔로워 조건을 사용하면
-            팔로워 수가 공개되지 않은 프로필은 제외합니다.
+            팔로워 수가 공개되지 않은 프로필은 제외합니다
           </p>
           <label>
             <input
@@ -323,7 +323,7 @@ export function Catalog({
           <p style={{ fontSize: 13 }} role="status" data-testid="catalog-count">
             {/* Invalid filters never search, so they must not wait for a load or show a stale total. */}
             {remote && !invalid && !remoteState.loaded ? (
-              "검색 결과를 확인하고 있습니다."
+              "검색 결과를 확인하고 있습니다"
             ) : (
               <>
                 <strong style={{ color: "#111312" }}>
@@ -420,7 +420,7 @@ export function Catalog({
               </article>
             ))}
           </div>
-          {loading && <p role="status">검색 결과를 불러오고 있습니다.</p>}
+          {loading && <p role="status">검색 결과를 불러오고 있습니다</p>}
           {remote &&
             remoteState.page.nextCursor &&
             !invalid &&
@@ -436,7 +436,7 @@ export function Catalog({
             )}
           {!list.length && !loading && !searchError && (
             <div className="empty">
-              조건에 맞는 크리에이터가 없습니다. 필터를 조정해주세요.
+              조건에 맞는 크리에이터가 없습니다. 필터를 조정해주세요
             </div>
           )}
           {selected.length > 0 && (

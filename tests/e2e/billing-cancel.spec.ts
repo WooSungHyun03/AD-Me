@@ -79,8 +79,8 @@ test("TEST cancel is offered on paid orders and fails safely without provider ke
     expect(bad.status()).toBe(400);
 
     await row.getByLabel("취소 사유").fill("테스트 취소");
-    await row.getByRole("button", { name: "TEST 취소" }).click();
-    await expect(row.getByRole("alert")).toContainText(/Edge Function|시크릿 키/, { timeout: 30_000 });
+    await row.getByRole("button", { name: "결제 취소" }).click();
+    await expect(row.getByRole("alert")).toContainText(/결제 취소 서버|결제 취소 연결/, { timeout: 30_000 });
     expect(sql(`select status from orders where id = '${order}'`)).toBe("paid");
     expect(
       sql(

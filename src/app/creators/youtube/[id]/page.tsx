@@ -143,7 +143,7 @@ export default async function YoutubeChannel({
     return (
       <section className="wrap">
         <h1 className="page-title">채널 정보를 불러오지 못했습니다</h1>
-        <p role="alert">잠시 후 다시 시도해 주세요.</p>
+        <p role="alert">잠시 후 다시 시도해 주세요</p>
         <Link className="button outline" href="/creators">
           채널 목록
         </Link>
@@ -291,7 +291,7 @@ export default async function YoutubeChannel({
         </div>
         {stale && (
           <p className="notice" role="status">
-            갱신이 지연되어 마지막으로 수집한 값을 표시합니다.
+            갱신이 지연되어 마지막으로 수집한 값을 표시합니다
           </p>
         )}
         <dl className="youtube-metrics">
@@ -326,7 +326,7 @@ export default async function YoutubeChannel({
           <div>
             <h3>채널 소개</h3>
             <p className="youtube-description">
-              {metadata?.description || "채널 소개 정보가 없습니다."}
+              {metadata?.description || "채널 소개 정보가 없습니다"}
             </p>
           </div>
           <dl>
@@ -355,7 +355,7 @@ export default async function YoutubeChannel({
             ))}
           </ul>
         ) : (
-          <p>제공된 주제 분류가 없습니다.</p>
+          <p>제공된 주제 분류가 없습니다</p>
         )}
         <h3>YouTube 채널 소개 해시태그</h3>
         {sourceHashtags.length ? (
@@ -367,7 +367,7 @@ export default async function YoutubeChannel({
             ))}
           </ul>
         ) : (
-          <p>채널 소개에 공개된 해시태그가 없습니다.</p>
+          <p>채널 소개에 공개된 해시태그가 없습니다</p>
         )}
         <h3>크리에이터 등록 태그</h3>
         {owner?.vibes?.length ? (
@@ -379,7 +379,7 @@ export default async function YoutubeChannel({
             ))}
           </ul>
         ) : (
-          <p>채널 소유자가 공개한 태그가 없습니다.</p>
+          <p>채널 소유자가 공개한 태그가 없습니다</p>
         )}
       </section>
       <section className="youtube-section" id="videos">
@@ -410,12 +410,12 @@ export default async function YoutubeChannel({
         </p>
         <p className="video-window-note">
           조회수와 좋아요는 공개 영상의 원본 수치입니다. 평균 조회수와 기간
-          증가량은 분석 가능한 출처가 연결된 경우에 제공됩니다.
+          증가량은 분석 가능한 출처가 연결된 경우에 제공됩니다
         </p>
         {visibleVideos.length ? (
           <VideoList videos={visibleVideos.slice(0, recentLimit)} />
         ) : (
-          <p>선택한 범위의 공개 영상 정보가 없습니다.</p>
+          <p>선택한 범위의 공개 영상 정보가 없습니다</p>
         )}
         {visibleVideos.length > recentLimit && (
           <details className="youtube-more">
@@ -435,7 +435,7 @@ export default async function YoutubeChannel({
         {creatorId ? (
           <PublicAdHistory creatorId={creatorId} />
         ) : (
-          <p>공개 출처로 확인된 광고 이력이 없습니다.</p>
+          <p>공개 출처로 확인된 광고 이력이 없습니다</p>
         )}
         <div className="youtube-overview-details">
           <div>
@@ -465,7 +465,7 @@ export default async function YoutubeChannel({
           <div>
             <h3>업무 연락처</h3>
             {contact?.error ? (
-              <p role="alert">연락처를 불러오지 못했습니다.</p>
+              <p role="alert">연락처를 불러오지 못했습니다</p>
             ) : contact?.data ? (
               <ul className="youtube-topic-list">
                 {contact.data.email && (
@@ -484,9 +484,9 @@ export default async function YoutubeChannel({
                 )}
               </ul>
             ) : (
-              <p>공개된 업무 연락처가 없습니다.</p>
+              <p>공개된 업무 연락처가 없습니다</p>
             )}
-            {creatorId && <p>협업이 수락되면 AD Me에서 채팅할 수 있습니다.</p>}
+            {creatorId && <p>협업이 수락되면 AD Me에서 채팅할 수 있습니다</p>}
           </div>
         </div>
       </section>

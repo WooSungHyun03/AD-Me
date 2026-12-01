@@ -113,7 +113,7 @@ const createRequest = async (db, campaign, creator, kind, brief) => {
   return { ...r, data: r.data ? { id: r.data } : null };
 };
 const propose = (b, c, camp) =>
-  createRequest(b.db, camp, c.cid, "proposal", "D062 안전 검증용 제안입니다.");
+  createRequest(b.db, camp, c.cid, "proposal", "D062 안전 검증용 제안입니다");
 const say = (u, pid, body = "안녕하세요") =>
   u.db
     .from("messages")
@@ -254,7 +254,7 @@ for (let i = 0; i < 11; i++) {
   const camp = await campaign(popular);
   assert.equal(
     (
-      await createRequest(C6.db, camp, C6.cid, "application", "인기 캠페인 지원 검증입니다.")
+      await createRequest(C6.db, camp, C6.cid, "application", "인기 캠페인 지원 검증입니다")
     ).error,
     null,
     `application to popular brand ${i}`,
@@ -267,7 +267,7 @@ const camps = [];
 for (let i = 0; i < 21; i++)
   camps.push([owners[i % 3], await campaign(owners[i % 3])]);
 const apply = ([, camp]) =>
-  createRequest(C5.db, camp, C5.cid, "application", "D062 지원 속도 제한 검증입니다.");
+  createRequest(C5.db, camp, C5.cid, "application", "D062 지원 속도 제한 검증입니다");
 for (let i = 0; i < 20; i++)
   assert.equal((await apply(camps[i])).error, null, `application ${i}`);
 assert.match(err(await apply(camps[20])), /rate_limited/);
@@ -281,7 +281,7 @@ for (let i = 0; i < 5; i++) {
       await r.db.rpc("submit_report", {
         p_kind: i % 2 ? "impersonation" : "report",
         p_creator: T.cid,
-        p_reason: "D062 누적 신고 검증용 사유입니다.",
+        p_reason: "D062 누적 신고 검증용 사유입니다",
         p_source_url: "https://example.com/d062",
       })
     ).error,
@@ -310,7 +310,7 @@ const rep = (
   await B.db.rpc("submit_report", {
     p_kind: "impersonation",
     p_creator: C.cid,
-    p_reason: "다른 크리에이터를 사칭하는 것으로 보입니다.",
+    p_reason: "다른 크리에이터를 사칭하는 것으로 보입니다",
     p_source_url: "https://example.com/real",
   })
 ).data[0];
@@ -340,7 +340,7 @@ const demoRep = (
   await B.db.rpc("submit_report", {
     p_kind: "report",
     p_creator: "creator-020",
-    p_reason: "수집 프로필 제한 불가 검증입니다.",
+    p_reason: "수집 프로필 제한 불가 검증입니다",
     p_source_url: "https://example.com/x",
   })
 ).data[0];
@@ -383,7 +383,7 @@ const Bx = await user("brand");
 const campX = await campaign(Bx);
 assert.match(
   err(
-    await createRequest(C.db, campX, C.cid, "application", "제한 중 지원 시도입니다."),
+    await createRequest(C.db, campX, C.cid, "application", "제한 중 지원 시도입니다"),
   ),
   /contact_restricted/,
 );
@@ -411,7 +411,7 @@ assert.match(
   err(
     await B.db.rpc("appeal_restriction", {
       p_id: rid,
-      p_text: "제3자가 대신 이의신청합니다.",
+      p_text: "제3자가 대신 이의신청합니다",
     }),
   ),
   /appeal_closed/,
@@ -420,7 +420,7 @@ assert.equal(
   (
     await C.db.rpc("appeal_restriction", {
       p_id: rid,
-      p_text: "본인 채널 링크로 본인임을 증명할 수 있습니다.",
+      p_text: "본인 채널 링크로 본인임을 증명할 수 있습니다",
     })
   ).data,
   "appealed",
@@ -429,7 +429,7 @@ assert.match(
   err(
     await C.db.rpc("appeal_restriction", {
       p_id: rid,
-      p_text: "두 번째 이의신청을 시도합니다.",
+      p_text: "두 번째 이의신청을 시도합니다",
     }),
   ),
   /appeal_closed/,

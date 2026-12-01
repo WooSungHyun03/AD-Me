@@ -18,7 +18,7 @@ const STATUS_LABEL = {
 } as const;
 
 const LOST =
-  "처리 결과를 확인하지 못했습니다. 같은 내용으로 다시 시도하면 중복 없이 처리됩니다.";
+  "처리 결과를 확인하지 못했습니다. 같은 내용으로 다시 시도하면 중복 없이 처리됩니다";
 const kst = (iso: string) =>
   new Date(iso).toLocaleString("ko-KR", {
     timeZone: "Asia/Seoul",
@@ -38,14 +38,14 @@ async function post(body: unknown) {
     throw Error(LOST);
   }
   const data = await r.json().catch(() => null);
-  if (!r.ok) throw Error(data?.error?.message ?? "요청을 처리하지 못했습니다.");
+  if (!r.ok) throw Error(data?.error?.message ?? "요청을 처리하지 못했습니다");
   return data;
 }
 async function fetchTeams() {
   const r = await fetch("/api/teams", { cache: "no-store" });
   const data = await r.json().catch(() => null);
   if (!r.ok)
-    throw Error(data?.error?.message ?? "팀 정보를 불러오지 못했습니다.");
+    throw Error(data?.error?.message ?? "팀 정보를 불러오지 못했습니다");
   return {
     teams: teamPageSchema.parse(data.teams),
     campaigns: ownCampaignsSchema.parse(data.campaigns),
@@ -90,7 +90,7 @@ export function TeamPanel() {
       .catch((e) => {
         if (!cancelled)
           setError(
-            e instanceof Error ? e.message : "팀 정보를 불러오지 못했습니다.",
+            e instanceof Error ? e.message : "팀 정보를 불러오지 못했습니다",
           );
       });
     return () => {
@@ -107,7 +107,7 @@ export function TeamPanel() {
       setTeams(value.teams);
       setOwn(value.campaigns);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "요청을 처리하지 못했습니다.");
+      setError(e instanceof Error ? e.message : "요청을 처리하지 못했습니다");
     } finally {
       setPending(false);
     }
@@ -125,7 +125,7 @@ export function TeamPanel() {
         에이전시·브랜드 담당자를 무료 팀으로 묶습니다. 초대 링크는 입력한
         이메일로 로그인한 계정만 24시간 안에 한 번 사용할 수 있고, 메일은
         자동으로 보내지 않습니다. 내 캠페인을 팀에 공유하면 팀원이 브리프를 함께
-        수정할 수 있고, 삭제와 제안·대화는 작성자 계정에 남습니다.
+        수정할 수 있고, 삭제와 제안·대화는 작성자 계정에 남습니다
       </p>
       {error && (
         <p role="alert" className="error">
@@ -174,8 +174,8 @@ export function TeamPanel() {
                         });
                         setNotice(
                           m.self
-                            ? `${team.name} 팀에서 나갔습니다.`
-                            : `${m.name} 님을 팀에서 내보냈습니다.`,
+                            ? `${team.name} 팀에서 나갔습니다`
+                            : `${m.name} 님을 팀에서 내보냈습니다`,
                         );
                       })
                     }
@@ -198,7 +198,7 @@ export function TeamPanel() {
                           role,
                         });
                         setNotice(
-                          `${m.name} 님의 역할을 ${TEAM_ROLE_LABEL[role]}(으)로 바꿨습니다.`,
+                          `${m.name} 님의 역할을 ${TEAM_ROLE_LABEL[role]}(으)로 바꿨습니다`,
                         );
                       })
                     }
@@ -249,7 +249,7 @@ export function TeamPanel() {
                             teamId: null,
                           });
                           setNotice(
-                            `${campaign.title} 캠페인 공유를 해제했습니다.`,
+                            `${campaign.title} 캠페인 공유를 해제했습니다`,
                           );
                         })
                       }
@@ -261,7 +261,7 @@ export function TeamPanel() {
               ))}
             </ul>
           ) : (
-            <p className="muted">아직 공유된 캠페인이 없습니다.</p>
+            <p className="muted">아직 공유된 캠페인이 없습니다</p>
           )}
           {own.some((campaign) => !campaign.teamId) ? (
             <form
@@ -279,7 +279,7 @@ export function TeamPanel() {
                 void run(async () => {
                   await post({ action: "link", campaignId, teamId: team.id });
                   setNotice(
-                    `${title} 캠페인을 ${team.name} 팀에 공유했습니다.`,
+                    `${title} 캠페인을 ${team.name} 팀에 공유했습니다`,
                   );
                 });
               }}
@@ -329,7 +329,7 @@ export function TeamPanel() {
                       url: `${location.origin}/team/join#${result.token}`,
                     });
                     setNotice(
-                      "초대 링크를 만들었습니다. 초대할 분에게 직접 전달해주세요.",
+                      "초대 링크를 만들었습니다. 초대할 분에게 직접 전달해주세요",
                     );
                   });
                 }}
@@ -396,7 +396,7 @@ export function TeamPanel() {
                               inviteId: i.id,
                             });
                             if (link?.email === i.email) setLink(null);
-                            setNotice(`${i.email} 초대를 철회했습니다.`);
+                            setNotice(`${i.email} 초대를 철회했습니다`);
                           })
                         }
                       >
@@ -423,7 +423,7 @@ export function TeamPanel() {
               await post({ action: "create", name, key: createKey.key(name) });
               createKey.done();
               formElement.reset();
-              setNotice(`${name} 팀을 만들었습니다.`);
+              setNotice(`${name} 팀을 만들었습니다`);
             });
           }}
         >

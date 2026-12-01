@@ -4,7 +4,7 @@ test("D005 keyless free mode reports missing data and never substitutes bundled 
 }, info) => {
   await page.goto("/creators");
   await expect(
-    page.getByText("등록 프로필 연결을 준비 중입니다.", { exact: true }),
+    page.getByText("등록 프로필을 불러오지 못했습니다. 잠시 후 다시 시도해주세요", { exact: true }),
   ).toBeVisible();
   await expect(
     page.getByText("가상 프로필 · DEMO", { exact: true }),
@@ -16,7 +16,7 @@ test("D005 keyless free mode reports missing data and never substitutes bundled 
   expect((await page.request.get("/api/creators")).status()).toBe(503);
   await page.goto("/campaigns");
   await expect(
-    page.getByText("현재 공개 모집 중인 캠페인이 없습니다.", { exact: true }),
+    page.getByText("현재 공개 모집 중인 캠페인이 없습니다", { exact: true }),
   ).toBeVisible();
   await expect(
     page.getByText("가상 캠페인 · DEMO", { exact: true }),

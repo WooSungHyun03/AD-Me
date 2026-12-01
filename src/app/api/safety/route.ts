@@ -13,12 +13,12 @@ const body = z.discriminatedUnion("action", [
 ]);
 // Block (from a shared collaboration), unblock (own list), appeal own contact restriction.
  async function handlePOST(req: Request) {
-  if (!safeOrigin(req)) return fail("허용되지 않은 요청입니다.", 403);
+  if (!safeOrigin(req)) return fail("허용되지 않은 요청입니다", 403);
   const c = await context();
-  if (!c) return fail("로그인이 필요합니다.", 401);
+  if (!c) return fail("로그인이 필요합니다", 401);
   const p = body.safeParse(await req.json().catch(() => null));
   if (!p.success)
-    return fail("입력을 확인해주세요. 이의신청 사유는 10자 이상입니다.");
+    return fail("입력을 확인해주세요. 이의신청 사유는 10자 이상입니다");
   const d = p.data;
   const { error } =
     d.action === "block"
@@ -32,8 +32,8 @@ const body = z.discriminatedUnion("action", [
   if (error)
     return fail(
       error.message.includes("appeal_closed")
-        ? "이미 이의신청했거나 종료된 제한입니다."
-        : "요청을 처리할 수 없습니다.",
+        ? "이미 이의신청했거나 종료된 제한입니다"
+        : "요청을 처리할 수 없습니다",
       error.message.includes("appeal_closed") ? 409 : 403,
     );
   return NextResponse.json({ ok: true });

@@ -14,7 +14,7 @@ const body = {
   campaignId: id,
   creatorId: "legacy-creator",
   kind: "proposal",
-  brief: "기존 ID로 협업을 제안합니다.",
+  brief: "기존 ID로 협업을 제안합니다",
 };
 const req = (data = body) =>
   new Request("https://app.example/api/proposals", {
@@ -74,6 +74,6 @@ it("returns a safe conflict for the central application window gate", async () =
   const response = await POST(req({ ...body, kind: "application" }));
   expect(response.status).toBe(409);
   expect((await response.json()).error.message).toBe(
-    "현재 모집 기간 또는 모집 인원을 확인해주세요.",
+    "현재 모집 기간 또는 모집 인원을 확인해주세요",
   );
 });

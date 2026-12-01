@@ -10,7 +10,7 @@ import type { z } from "zod";
 async function readSavedSearches(signal?: AbortSignal) {
   const r = await fetch("/api/saved-searches", { signal, cache: "no-store" }),
     data = await r.json();
-  if (!r.ok) throw Error(data.error?.message || "목록을 불러오지 못했습니다.");
+  if (!r.ok) throw Error(data.error?.message || "목록을 불러오지 못했습니다");
   return savedSearchList.parse(data);
 }
 export function SavedSearches({ filters }: { filters: CreatorFilters }) {
@@ -44,7 +44,7 @@ export function SavedSearches({ filters }: { filters: CreatorFilters }) {
         }),
         d = await r.json();
       if (!r.ok)
-        throw Error(d.error?.message || "저장 검색을 변경하지 못했습니다.");
+        throw Error(d.error?.message || "저장 검색을 변경하지 못했습니다");
       await reload();
     } catch (e) {
       setError(e instanceof Error ? e.message : "네트워크 오류");
@@ -58,7 +58,7 @@ export function SavedSearches({ filters }: { filters: CreatorFilters }) {
         계정당 최대 20개입니다. 새 후보 알림을 켠 검색은 15분마다 다시 확인해,
         켠 뒤 새로 조건에 맞게 된 크리에이터가 있으면 알림함에 알려드립니다.
         이미 맞던 크리에이터는 알리지 않으며 이메일 알림은 아직 제공하지
-        않습니다.
+        않습니다
       </p>
       <form
         onSubmit={(e) => {
@@ -103,7 +103,7 @@ export function SavedSearches({ filters }: { filters: CreatorFilters }) {
       >
         목록 새로고침
       </button>
-      {!items.length && <p>저장된 검색 조건이 없습니다.</p>}
+      {!items.length && <p>저장된 검색 조건이 없습니다</p>}
       <ul>
         {items.map((item) => (
           <li key={item.id}>

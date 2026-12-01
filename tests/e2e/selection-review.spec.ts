@@ -99,7 +99,7 @@ test("selection review: checklist + approval required before accepting; memo sta
     const { id } = await made.json();
     const pid =
       sql(`insert into proposals(campaign_id, creator_id, brand_id, creator_user_id, kind, status, brief)
-      values ('${id}', '${cid}', '${uid}', '${accounts.creator.id}', 'application', 'pending', '선정 검토 E2E 지원서입니다.') returning id`).split(
+      values ('${id}', '${cid}', '${uid}', '${accounts.creator.id}', 'application', 'pending', '선정 검토 E2E 지원서입니다') returning id`).split(
         "\n",
       )[0];
 
@@ -130,7 +130,7 @@ test("selection review: checklist + approval required before accepting; memo sta
     await form.getByRole("checkbox", { name: "광고 표기 이력 확인" }).check();
     await form.getByRole("button", { name: "선정 승인" }).click();
     await expect(form.getByRole("status")).toHaveText(
-      "승인했습니다. 이제 선정할 수 있습니다.",
+      "승인했습니다. 이제 선정할 수 있습니다",
     );
     await page.reload();
     await expect(

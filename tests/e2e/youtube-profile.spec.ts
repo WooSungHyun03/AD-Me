@@ -103,7 +103,7 @@ for (const channel of channels) {
       await expect(more.getByRole("link")).toHaveCount(18);
     }
     await expect(page.locator("#collaboration")).toContainText(
-      "공개된 업무 연락처가 없습니다.",
+      "공개된 업무 연락처가 없습니다",
     );
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),

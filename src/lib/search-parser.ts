@@ -32,7 +32,7 @@ export function proposeSearch(
   scope: "youtube" | "legacy" = "youtube",
 ): SearchProposal {
   if (!text.trim() || text.length > 500 || /[\u0000-\u001f\u007f]/.test(text))
-    throw Error("검색 문장을 1~500자로 입력해주세요.");
+    throw Error("검색 문장을 1~500자로 입력해주세요");
   let remainder = text;
   const filters = emptyCreatorFilters(),
     evidence: string[] = [],
@@ -42,9 +42,9 @@ export function proposeSearch(
     /제외|빼고|빼줘|아님|아닌|아니고|말고|원하지|원치|금지|하지\s*않|또는|혹은|아니면/.test(
       text,
     )
-      ? "제외·부정·선택 조건은 자동으로 해석하지 않습니다. 아래 필터에서 직접 설정해주세요."
+      ? "제외·부정·선택 조건은 자동으로 해석하지 않습니다. 아래 필터에서 직접 설정해주세요"
       : scope === "youtube" && /인스타그램|instagram|틱톡|tiktok/i.test(text)
-        ? "현재 문장 검색은 YouTube만 지원합니다. 다른 플랫폼 조건은 적용하지 않습니다."
+        ? "현재 문장 검색은 YouTube만 지원합니다. 다른 플랫폼 조건은 적용하지 않습니다"
         : null;
   if (blocked)
     return {
@@ -105,7 +105,7 @@ export function proposeSearch(
   Object.assign(filters, bounds);
   const parsed = creatorFilterSchema.safeParse(filters);
   if (!parsed.success || warnings.length > 0) {
-    warnings.push("숫자 범위가 유효하지 않아 숫자 조건을 제외했습니다.");
+    warnings.push("숫자 범위가 유효하지 않아 숫자 조건을 제외했습니다");
     for (let i = evidence.length - 1; i >= 0; i--)
       if (/^(팔로워|예산)/.test(evidence[i])) evidence.splice(i, 1);
     filters.minFollowers =
@@ -117,7 +117,7 @@ export function proposeSearch(
   remainder = remainder.replace(/[ ,·]+/g, " ").trim();
   if (remainder)
     warnings.push(
-      "남은 문구는 필터로 적용되지 않습니다. 나이·성별·모호한 단위 등은 직접 확인해주세요.",
+      "남은 문구는 필터로 적용되지 않습니다. 나이·성별·모호한 단위 등은 직접 확인해주세요",
     );
   return {
     version: 2,

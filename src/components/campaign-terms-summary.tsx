@@ -13,18 +13,18 @@ export function CampaignTermsSummary({ terms }: { terms: unknown }) {
   if (terms === undefined)
     return (
       <p className="notice">
-        이전 버전 캠페인 · 기간·제공 조건·산출물이 구조화되어 있지 않습니다.
+        이전 버전 캠페인 · 기간·제공 조건·산출물이 구조화되어 있지 않습니다
       </p>
     );
   const parsed = campaignBriefTermsStorageSchema.safeParse(terms);
   if (!parsed.success)
-    return <p role="alert">상세 협업 조건을 불러오지 못했습니다.</p>;
+    return <p role="alert">상세 협업 조건을 불러오지 못했습니다</p>;
   const value = parsed.data,
     c = value.compensation;
   return (
     <section aria-label="기록된 협업 조건" style={{ overflowWrap: "anywhere" }}>
       <h2>협업 조건</h2>
-      <p>대한민국 표준시(KST) · 모집 상태는 별도로 관리됩니다.</p>
+      <p>대한민국 표준시(KST) · 모집 상태는 별도로 관리됩니다</p>
       <dl>
         {(
           [

@@ -23,13 +23,13 @@ export function PortfolioFiles({ files }: { files: UploadRow[] }) {
       const res = await fn();
       const d = await res.json().catch(() => ({}));
       if (!res.ok)
-        throw new Error(d.error?.message ?? "요청을 처리하지 못했습니다.");
+        throw new Error(d.error?.message ?? "요청을 처리하지 못했습니다");
       setMsg({ ok });
       router.refresh();
       return d;
     } catch (e) {
       setMsg({
-        error: e instanceof Error ? e.message : "네트워크 오류입니다.",
+        error: e instanceof Error ? e.message : "네트워크 오류입니다",
       });
     } finally {
       setPending(false);
@@ -40,7 +40,7 @@ export function PortfolioFiles({ files }: { files: UploadRow[] }) {
       <h2>포트폴리오 파일</h2>
       <p>
         PNG·JPG·WEBP·PDF, 5MB 이하, 최대 20개. 파일은 비공개로 보관되며 본인만
-        1분짜리 링크로 내려받을 수 있습니다.
+        1분짜리 링크로 내려받을 수 있습니다
       </p>
       <form
         className="form-stack"
@@ -53,7 +53,7 @@ export function PortfolioFiles({ files }: { files: UploadRow[] }) {
                 method: "POST",
                 body: new FormData(form),
               }),
-            "파일을 올렸습니다.",
+            "파일을 올렸습니다",
           );
           if (ok) form.reset();
         }}
@@ -69,7 +69,7 @@ export function PortfolioFiles({ files }: { files: UploadRow[] }) {
         </label>
         <label>
           <input name="rights" type="checkbox" required /> 직접 만들었거나
-          사용할 권리가 있는 파일입니다.
+          사용할 권리가 있는 파일입니다
         </label>
         <button className="button outline" disabled={pending}>
           {pending ? "처리 중…" : "파일 올리기"}
@@ -118,7 +118,7 @@ export function PortfolioFiles({ files }: { files: UploadRow[] }) {
                 onClick={() =>
                   call(
                     () => fetch(`/api/uploads/${f.id}`, { method: "DELETE" }),
-                    "파일을 삭제했습니다.",
+                    "파일을 삭제했습니다",
                   )
                 }
               >
@@ -128,7 +128,7 @@ export function PortfolioFiles({ files }: { files: UploadRow[] }) {
           ))}
         </ul>
       ) : (
-        <p>올린 파일이 없습니다.</p>
+        <p>올린 파일이 없습니다</p>
       )}
     </div>
   );

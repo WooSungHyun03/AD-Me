@@ -16,7 +16,7 @@ export const messageInputSchema = z
       ctx.addIssue({
         code: "custom",
         path: ["url"],
-        message: "안전한 HTTPS 링크가 필요합니다.",
+        message: "안전한 HTTPS 링크가 필요합니다",
       });
   });
 export const messageRowSchema = z.strictObject({

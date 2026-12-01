@@ -106,10 +106,10 @@ export function CampaignForm({
     } catch (e) {
       setError(
         e instanceof ZodError
-          ? "일정 순서·제공 조건·산출물 항목을 확인해주세요."
+          ? "일정 순서·제공 조건·산출물 항목을 확인해주세요"
           : e instanceof Error
             ? e.message
-            : "네트워크 오류입니다.",
+            : "네트워크 오류입니다",
       );
     } finally {
       setPending(false);
@@ -249,7 +249,7 @@ export function CampaignForm({
         <legend>추천 조건</legend>
         <p>
           필수 조건이 맞지 않는 후보는 제외합니다. 정보가 없는 후보는 아래
-          기준으로 처리합니다.
+          기준으로 처리합니다
         </p>
         <div className="form-grid">
           <label className="field">
@@ -288,7 +288,7 @@ export function CampaignForm({
         <div className="notice" style={{ marginTop: 24 }}>
           <p>
             이전 버전 캠페인입니다. 기존 정보를 유지하면서 상세 협업 조건을
-            추가할 수 있습니다.
+            추가할 수 있습니다
           </p>
           <label>
             <input

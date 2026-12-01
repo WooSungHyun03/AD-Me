@@ -51,7 +51,7 @@ print(json.dumps(result,ensure_ascii=False))`;
           lease,
           kind: "marketing_draft",
           input:
-            "가상 무향 제품의 YouTube 사용 장면 초안입니다. 효능과 계약을 지어내지 말고 광고 표기 확인을 안내해주세요.",
+            "가상 무향 제품의 YouTube 사용 장면 초안입니다. 효능과 계약을 지어내지 말고 광고 표기 확인을 안내해주세요",
         },
       }),
     }),

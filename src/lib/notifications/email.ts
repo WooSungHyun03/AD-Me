@@ -11,25 +11,25 @@ export const TEMPLATES: Record<string, Record<string, Template>> = {
   notification_status: {
     v1: {
       subject: "[AD Me] 협업 상태가 바뀌었습니다",
-      body: "진행 중인 협업의 상태가 변경되었습니다. 로그인 후 대시보드에서 확인하세요.",
+      body: "진행 중인 협업의 상태가 변경되었습니다. 로그인 후 대시보드에서 확인하세요",
     },
   },
   notification_message: {
     v1: {
       subject: "[AD Me] 새 메시지가 있습니다",
-      body: "협업 상대가 메시지를 보냈습니다. 내용은 로그인 후 대시보드에서 확인하세요.",
+      body: "협업 상대가 메시지를 보냈습니다. 내용은 로그인 후 대시보드에서 확인하세요",
     },
   },
   notification_deliverable: {
     v1: {
       subject: "[AD Me] 결과물이 제출되었습니다",
-      body: "협업 결과물이 제출되었습니다. 로그인 후 확인하세요.",
+      body: "협업 결과물이 제출되었습니다. 로그인 후 확인하세요",
     },
   },
   marketing: {
     v1: {
       subject: "[AD Me·광고] 새 소식",
-      body: "AD Me 새 기능과 캠페인 소식입니다. 이 메일은 마케팅 수신에 동의한 분께만 발송됩니다.",
+      body: "AD Me 새 기능과 캠페인 소식입니다. 이 메일은 마케팅 수신에 동의한 분께만 발송됩니다",
     },
   },
 };

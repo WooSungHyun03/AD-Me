@@ -47,7 +47,7 @@ test("YouTube natural filter proposal requires confirmation and refuses unsuppor
     /\d+명의 크리에이터/,
   );
   await expect(
-    page.getByText("검색 결과를 불러오고 있습니다.", { exact: true }),
+    page.getByText("검색 결과를 불러오고 있습니다", { exact: true }),
   ).toHaveCount(0);
   await page.screenshot({
     path: `output/playwright/search-proposal-scope-${info.project.name}.png`,

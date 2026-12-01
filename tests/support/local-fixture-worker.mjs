@@ -21,9 +21,9 @@ export async function finishLocalFixtureJob(kind) {
     const output =
       kind === "marketing_draft"
         ? {
-            concept: "격리 로컬 계약 검증용 광고 기획입니다.",
+            concept: "격리 로컬 계약 검증용 광고 기획입니다",
             outline: ["가상 사용 장면"],
-            proposal: "발송하지 않은 가상 협업 제안입니다.",
+            proposal: "발송하지 않은 가상 협업 제안입니다",
             model: "LOCAL CONTRACT FIXTURE (no provider)",
           }
         : { verified: false };

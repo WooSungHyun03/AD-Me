@@ -11,7 +11,7 @@ test("recovery entry points require a real email proof and preserve privacy head
   await expect(page.getByLabel("이메일", { exact: true })).toBeVisible();
   await page.goto("/reset-password");
   await expect(
-    page.getByText("로그인 상태만으로 비밀번호를 재설정할 수 없습니다.", {
+    page.getByText("로그인 상태만으로 비밀번호를 재설정할 수 없습니다", {
       exact: false,
     }),
   ).toBeVisible();

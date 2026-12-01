@@ -144,7 +144,7 @@ for (const db of [anon, brand, creator])
     "dataset admin-only",
   );
 sql(`insert into proposals(campaign_id, creator_id, brand_id, creator_user_id, kind, status, brief)
-     select '${camps[1]}', 'creator-002', '${a.brand.id}', '${a.creator.id}', 'proposal', 'accepted', '수락 라벨 검증용 제안입니다.'
+     select '${camps[1]}', 'creator-002', '${a.brand.id}', '${a.creator.id}', 'proposal', 'accepted', '수락 라벨 검증용 제안입니다'
      on conflict do nothing`);
 const { data, error } = await admin.rpc("matching_feedback_dataset");
 assert.equal(error, null);

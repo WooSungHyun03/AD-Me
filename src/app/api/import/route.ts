@@ -14,9 +14,9 @@ import { readSavedLists } from "@/lib/saved-lists";
 // D038: shortlist CSV import in two steps. "preview" validates and writes nothing; "commit" re-validates the
 // same file on the server and inserts only valid rows. Rows never trigger external fetches.
 async function handlePOST(req: Request) {
-  if (!safeOrigin(req)) return fail("허용되지 않은 요청입니다.", 403);
+  if (!safeOrigin(req)) return fail("허용되지 않은 요청입니다", 403);
   const c = await context();
-  if (!c) return fail("로그인이 필요합니다.", 401);
+  if (!c) return fail("로그인이 필요합니다", 401);
   const p = z
     .object({
       action: z.enum(["preview", "commit"]),
@@ -24,14 +24,14 @@ async function handlePOST(req: Request) {
       csv: z.string().max(IMPORT_LIMITS.bytes * 2),
     })
     .safeParse(await req.json().catch(() => null));
-  if (!p.success) return fail("잘못된 요청입니다.");
+  if (!p.success) return fail("잘못된 요청입니다");
   // RLS: only the caller's own lists are visible; another account's list is "not found".
   const { data: list } = await c.db
     .from("saved_lists")
     .select("id")
     .eq("id", p.data.listId)
     .maybeSingle();
-  if (!list) return fail("그룹을 찾을 수 없습니다.", 404);
+  if (!list) return fail("그룹을 찾을 수 없습니다", 404);
   const parsed = readImport(p.data.csv);
   if ("error" in parsed) return fail(parsed.error, 422);
   // D038: resolve rows through the public catalog DTO (brands cannot read public.creators
@@ -64,7 +64,7 @@ async function handlePOST(req: Request) {
         line: r.line,
         id: r.id,
         status: "error",
-        message: "공개된 AD Me 프로필이 아닙니다.",
+        message: "공개된 AD Me 프로필이 아닙니다",
       };
     // Public catalog rows are either fictional DEMO or owner-registered profiles.
     const actual = provenance(
@@ -83,7 +83,7 @@ async function handlePOST(req: Request) {
         line: r.line,
         id: r.id,
         status: "exists",
-        message: "이미 그룹에 있습니다.",
+        message: "이미 그룹에 있습니다",
       };
     return { line: r.line, id: r.id, status: "ok" };
   });
@@ -96,7 +96,7 @@ async function handlePOST(req: Request) {
     });
     if (error)
       return fail(
-        "가져오기를 저장하지 못했습니다. 아무 행도 추가되지 않았습니다.",
+        "가져오기를 저장하지 못했습니다. 아무 행도 추가되지 않았습니다",
         403,
       );
   }

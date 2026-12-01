@@ -55,16 +55,16 @@ test("free YouTube campaign from draft to private two-role conversation", async 
     const slug = randomUUID().slice(0, 8);
     const product = `QA 협업 상품 ${slug}`;
     const title = `QA 협업 캠페인 ${slug}`;
-    const application = `공식 채널에서 캠페인 ${slug} 제품을 리뷰하겠습니다.`;
+    const application = `공식 채널에서 캠페인 ${slug} 제품을 리뷰하겠습니다`;
 
     await login(brand, brandAccount);
     await brand.goto("/brand/products");
     await brand.getByLabel("상품 이름").fill(product);
     await brand
       .getByLabel("상품 설명")
-      .fill("격리 브라우저에서 제품 협업을 검증합니다.");
+      .fill("격리 브라우저에서 제품 협업을 검증합니다");
     await brand.getByRole("button", { name: "상품 등록", exact: true }).click();
-    await expect(brand.getByText("상품을 등록했습니다.")).toBeVisible();
+    await expect(brand.getByText("상품을 등록했습니다")).toBeVisible();
     await brand.getByRole("link", { name: "캠페인 초안 만들기" }).click();
     await expect(
       brand.locator("#registered-campaign-products option"),

@@ -19,7 +19,7 @@ test("D049 sender cancellation and recipient acceptance recover a lost response 
     const r = await f.creators[0].db.rpc("marketplace_action", {
       p_action: "apply",
       p_campaign: c.id,
-      p_pitch: "가상 협업 요청의 재시도를 검증합니다.",
+      p_pitch: "가상 협업 요청의 재시도를 검증합니다",
     });
     expect(r.error).toBeNull();
     return r.data.id;

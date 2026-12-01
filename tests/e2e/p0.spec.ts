@@ -29,7 +29,7 @@ test("brand CRUD preserves contact privacy and denies another account", async ({
   await page.getByLabel("업종", { exact: true }).fill("교육");
   await page
     .getByLabel("브랜드 소개", { exact: true })
-    .fill("실제 기업이 아닌 격리 로컬 검증용 자료입니다.");
+    .fill("실제 기업이 아닌 격리 로컬 검증용 자료입니다");
   await page.getByLabel("브랜드 소개 공개", { exact: true }).check();
   await page.getByLabel("담당자 이름", { exact: true }).fill("QA 담당자");
   await page
@@ -62,7 +62,7 @@ test("brand CRUD preserves contact privacy and denies another account", async ({
     id: brandId,
     brandName: "QA 가상 브랜드",
     industry: "교육",
-    introduction: "실제 기업이 아닌 격리 로컬 검증용 자료입니다.",
+    introduction: "실제 기업이 아닌 격리 로컬 검증용 자료입니다",
     logo: null,
   });
   const other = await browser.newContext();

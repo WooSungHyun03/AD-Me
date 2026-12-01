@@ -26,7 +26,7 @@ test("versioned delivery survives lost acknowledgement, requires a new revised v
     other = await otherContext.newPage();
   try {
     sql(`insert into public.campaigns(id,owner_id,brief) select '${campaign}','${accounts.brand.id}',brief from public.campaigns limit 1;
-   insert into public.proposals(id,campaign_id,creator_id,brand_id,creator_user_id,kind,brief,status) values('${room}','${campaign}','${actor.creatorId}','${accounts.brand.id}','${actor.id}','proposal','가상 결과물 version 회귀 검증입니다.','accepted');`);
+   insert into public.proposals(id,campaign_id,creator_id,brand_id,creator_user_id,kind,brief,status) values('${room}','${campaign}','${actor.creatorId}','${accounts.brand.id}','${actor.id}','proposal','가상 결과물 version 회귀 검증입니다','accepted');`);
     await login(creator, actor);
     await creator.goto(path);
     await expect(
@@ -34,7 +34,7 @@ test("versioned delivery survives lost acknowledgement, requires a new revised v
     ).toHaveCount(0);
     await creator
       .getByLabel("결과물 설명", { exact: true })
-      .fill("가상 결과물 최초 제출본입니다.");
+      .fill("가상 결과물 최초 제출본입니다");
     await creator
       .getByLabel("결과물 HTTPS 링크")
       .fill("https://example.test/fictional-version-one");
@@ -75,23 +75,23 @@ test("versioned delivery survives lost acknowledgement, requires a new revised v
     await page.goto(path);
     await page
       .getByLabel("검토 의견·승인 근거")
-      .fill("이전 버전에서 확인한 승인 검토 근거입니다.");
+      .fill("이전 버전에서 확인한 승인 검토 근거입니다");
     await page
-      .getByLabel("현재 제출본의 광고 표시를 확인했습니다.", { exact: true })
+      .getByLabel("현재 제출본의 광고 표시를 확인했습니다", { exact: true })
       .check();
     const secondTab = await page.context().newPage();
     await secondTab.goto(path);
     await secondTab
       .getByLabel("검토 의견·승인 근거")
-      .fill("가상 결과물의 설명을 보완해 새 버전으로 제출해주세요.");
+      .fill("가상 결과물의 설명을 보완해 새 버전으로 제출해주세요");
     await expect(secondTab.getByLabel("검토 의견·승인 근거")).toHaveValue(
-      "가상 결과물의 설명을 보완해 새 버전으로 제출해주세요.",
+      "가상 결과물의 설명을 보완해 새 버전으로 제출해주세요",
     );
     await secondTab
-      .getByLabel("현재 제출본의 광고 표시를 확인했습니다.", { exact: true })
+      .getByLabel("현재 제출본의 광고 표시를 확인했습니다", { exact: true })
       .check();
     await expect(secondTab.getByLabel("검토 의견·승인 근거")).toHaveValue(
-      "가상 결과물의 설명을 보완해 새 버전으로 제출해주세요.",
+      "가상 결과물의 설명을 보완해 새 버전으로 제출해주세요",
     );
     const pageErrors: string[] = [];
     secondTab.on("pageerror", (error) => pageErrors.push(error.message));
@@ -123,11 +123,11 @@ test("versioned delivery survives lost acknowledgement, requires a new revised v
       creator.getByRole("button", { name: "현재 버전 제출 완료" }),
     ).toHaveCount(0);
     await expect(
-      creator.getByText("수정 요청된 제출본입니다.", { exact: false }),
+      creator.getByText("수정 요청된 제출본입니다", { exact: false }),
     ).toBeVisible();
     await creator
       .getByLabel("결과물 설명", { exact: true })
-      .fill("가상 결과물의 수정된 두 번째 제출본입니다.");
+      .fill("가상 결과물의 수정된 두 번째 제출본입니다");
     await creator
       .getByLabel("결과물 HTTPS 링크")
       .fill("https://example.test/fictional-version-two");
@@ -150,7 +150,7 @@ test("versioned delivery survives lost acknowledgement, requires a new revised v
     await page.getByRole("button", { name: "최신 상태 새로고침" }).click();
     await expect(page.getByTestId("active-submission")).toContainText("버전 2");
     await expect(
-      page.getByLabel("현재 제출본의 광고 표시를 확인했습니다.", {
+      page.getByLabel("현재 제출본의 광고 표시를 확인했습니다", {
         exact: true,
       }),
     ).not.toBeChecked();
@@ -159,9 +159,9 @@ test("versioned delivery survives lost acknowledgement, requires a new revised v
     ).toBeDisabled();
     await page
       .getByLabel("검토 의견·승인 근거")
-      .fill("수정된 현재 버전의 결과물과 광고 표시를 확인했습니다.");
+      .fill("수정된 현재 버전의 결과물과 광고 표시를 확인했습니다");
     await page
-      .getByLabel("현재 제출본의 광고 표시를 확인했습니다.", { exact: true })
+      .getByLabel("현재 제출본의 광고 표시를 확인했습니다", { exact: true })
       .check();
     await page.getByRole("button", { name: "현재 버전 검토 승인" }).click();
     await expect(page.getByText("완료", { exact: true })).toBeVisible();

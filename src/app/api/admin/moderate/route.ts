@@ -20,7 +20,7 @@ export const POST = apiRoute("admin.moderate.post", async (req, requestId) => {
         reason: z.string().trim().min(5).max(500),
       }),
     ]),
-    "잘못된 요청입니다.",
+    "잘못된 요청입니다",
   );
   const { error } = await c.db.rpc("admin_moderate_entity", {
     p_kind: p.kind,
@@ -30,7 +30,7 @@ export const POST = apiRoute("admin.moderate.post", async (req, requestId) => {
     p_request: requestId,
   });
   if (error?.code === "P0001" && error.message === "forbidden")
-    fail("관리자 권한이 필요합니다.", 403);
-  if (error) failDatabase(error, "운영 상태를 변경하지 못했습니다.");
+    fail("관리자 권한이 필요합니다", 403);
+  if (error) failDatabase(error, "운영 상태를 변경하지 못했습니다");
   return NextResponse.json({ ok: true });
 });

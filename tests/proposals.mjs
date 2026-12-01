@@ -97,14 +97,14 @@ const propose = (c) =>
     p_campaign: campaign,
     p_creator: c.id,
     p_kind: "proposal",
-    p_brief: "D049 브랜드 제안 메시지입니다.",
+    p_brief: "D049 브랜드 제안 메시지입니다",
   });
 const apply = (c) =>
   viaRpc(c.db, {
     p_campaign: campaign,
     p_creator: c.id,
     p_kind: "application",
-    p_brief: "D049 크리에이터 지원 메시지입니다.",
+    p_brief: "D049 크리에이터 지원 메시지입니다",
   });
 const act = (db, id, action) =>
   db.rpc("transition_proposal", { p_id: id, p_action: action });

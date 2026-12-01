@@ -22,7 +22,7 @@ export default async function Reviews({
     <section className="wrap">
       <h1 className="page-title">근거 검토함</h1>
       <p>
-        원본 주장·당사자 입장·확인된 사실을 구분하고 현재 버전을 검토합니다.
+        원본 주장·당사자 입장·확인된 사실을 구분하고 현재 버전을 검토합니다
       </p>
       <Link href="/admin">운영 관리 ↗</Link>
       <ReviewInbox db={c.db} cursor={cursor} path="/admin/reviews" />

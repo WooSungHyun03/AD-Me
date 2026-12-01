@@ -26,16 +26,16 @@ export function InquiryForm({ signedIn }: { signedIn: boolean }) {
           });
           const d = await res.json();
           if (!res.ok)
-            return setMessage(d.error?.message ?? "접수하지 못했습니다.");
+            return setMessage(d.error?.message ?? "접수하지 못했습니다");
           form.reset();
           setMessage(
             signedIn
-              ? "접수했습니다. 답변은 이 페이지의 '내 문의'에 표시됩니다."
-              : "접수했습니다. 입력한 이메일로 운영자가 직접 답변합니다.",
+              ? "접수했습니다. 답변은 이 페이지의 '내 문의'에 표시됩니다"
+              : "접수했습니다. 입력한 이메일로 운영자가 직접 답변합니다",
           );
           router.refresh();
         } catch {
-          setMessage("네트워크 오류입니다.");
+          setMessage("네트워크 오류입니다");
         }
       }}
     >
@@ -73,7 +73,7 @@ export function InquiryForm({ signedIn }: { signedIn: boolean }) {
       )}
       <p style={{ fontSize: 12, color: "var(--muted)" }}>
         비밀번호·결제 정보·주민등록번호는 적지 마세요. 문의 내용은 답변과 운영
-        개선에만 사용합니다.
+        개선에만 사용합니다
       </p>
       <Button>문의 보내기</Button>
       <p role="status" style={{ fontSize: 13 }}>
@@ -95,10 +95,10 @@ export function AnswerInquiry({ id }: { id: string }) {
       });
       const d = await res.json();
       if (!res.ok)
-        return setMessage(d.error?.message ?? "처리하지 못했습니다.");
+        return setMessage(d.error?.message ?? "처리하지 못했습니다");
       router.refresh();
     } catch {
-      setMessage("네트워크 오류입니다.");
+      setMessage("네트워크 오류입니다");
     }
   };
   return (

@@ -43,7 +43,7 @@ export function TeamJoin() {
       const data = await r.json().catch(() => null);
       if (r.status === 401) return setState("login");
       if (!r.ok)
-        throw Error(data?.error?.message ?? "초대를 수락하지 못했습니다.");
+        throw Error(data?.error?.message ?? "초대를 수락하지 못했습니다");
       try {
         sessionStorage.removeItem(STORE);
       } catch {
@@ -53,10 +53,10 @@ export function TeamJoin() {
     } catch (e) {
       setError(
         e instanceof TypeError
-          ? "처리 결과를 확인하지 못했습니다. 다시 누르면 중복 없이 처리됩니다."
+          ? "처리 결과를 확인하지 못했습니다. 다시 누르면 중복 없이 처리됩니다"
           : e instanceof Error
             ? e.message
-            : "초대를 수락하지 못했습니다.",
+            : "초대를 수락하지 못했습니다",
       );
     } finally {
       setPending(false);
@@ -65,7 +65,7 @@ export function TeamJoin() {
   if (state === "missing")
     return (
       <p role="alert">
-        초대 링크가 올바르지 않습니다. 받은 링크 전체를 다시 열어주세요.
+        초대 링크가 올바르지 않습니다. 받은 링크 전체를 다시 열어주세요
       </p>
     );
   if (state === "done")
@@ -77,11 +77,11 @@ export function TeamJoin() {
     );
   return (
     <div className="form-stack" aria-busy={pending}>
-      <p>초대받은 이메일로 로그인한 브랜드 계정에서만 수락할 수 있습니다.</p>
+      <p>초대받은 이메일로 로그인한 브랜드 계정에서만 수락할 수 있습니다</p>
       {state === "login" ? (
         <p role="alert">
           먼저 <Link href="/login?next=/team/join">로그인</Link>한 뒤 이
-          페이지로 돌아오면 이어서 수락할 수 있습니다.
+          페이지로 돌아오면 이어서 수락할 수 있습니다
         </p>
       ) : null}
       {error && (

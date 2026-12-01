@@ -5,7 +5,7 @@ export function appUrl(env: Record<string, string | undefined> = process.env) {
     env.NEXT_PUBLIC_APP_URL ||
     (env.VERCEL_PROJECT_PRODUCTION_URL &&
       `https://${env.VERCEL_PROJECT_PRODUCTION_URL}`);
-  if (!raw) throw new Error("NEXT_PUBLIC_APP_URL 설정이 필요합니다.");
+  if (!raw) throw new Error("NEXT_PUBLIC_APP_URL 설정이 필요합니다");
   return new URL(raw).origin;
 }
 const allowedNext = [
@@ -34,7 +34,7 @@ export const recentSignIn = (
   Boolean(user?.last_sign_in_at) &&
   now - Date.parse(user!.last_sign_in_at!) < REAUTH_SECONDS * 1000;
 export const REAUTH_MESSAGE =
-  "보안을 위해 다시 로그인한 뒤 10분 안에 진행해주세요.";
+  "보안을 위해 다시 로그인한 뒤 10분 안에 진행해주세요";
 export const emailProofSchema = z.object({
   token_hash: z.string().regex(/^[A-Za-z0-9_-]{20,512}$/),
   type: z.enum(["email", "recovery", "email_change"]),
@@ -48,11 +48,11 @@ export const resetPasswordSchema = emailProofSchema
   })
   .refine((value) => value.password === value.confirm_password, {
     path: ["confirm_password"],
-    message: "비밀번호가 일치하지 않습니다.",
+    message: "비밀번호가 일치하지 않습니다",
   });
 
 export const signupEmailAcknowledgement =
-  "이 주소에서 이메일 인증이 필요하면 안내 메일을 보냅니다. 받은편지함과 스팸함을 확인해주세요.";
+  "이 주소에서 이메일 인증이 필요하면 안내 메일을 보냅니다. 받은편지함과 스팸함을 확인해주세요";
 
 export function isPrivateSignupResult(code: string | undefined) {
   return (
@@ -79,7 +79,7 @@ export function authSiteOrigin(value = process.env.NEXT_PUBLIC_APP_URL) {
         origin.protocol === "http:"
       ))
   ) {
-    throw new Error("인증 서비스 주소 설정을 확인해주세요.");
+    throw new Error("인증 서비스 주소 설정을 확인해주세요");
   }
   return origin.origin;
 }

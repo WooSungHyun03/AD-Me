@@ -11,10 +11,10 @@ export const GET = apiRoute("images.room", async (req) => {
     room = parseInput(
       z.uuid(),
       new URL(req.url).searchParams.get("proposalId"),
-      "대화방을 확인해주세요.",
+      "대화방을 확인해주세요",
     );
   const { data, error } = await c.db.rpc("image_room_files", { p_room: room });
-  if (error) failDatabase(error, "첨부 이력을 불러오지 못했습니다.");
+  if (error) failDatabase(error, "첨부 이력을 불러오지 못했습니다");
   const d = z
     .array(
       z.strictObject({
@@ -26,6 +26,6 @@ export const GET = apiRoute("images.room", async (req) => {
     )
     .max(20)
     .safeParse(data);
-  if (!d.success) fail("첨부 이력을 확인하지 못했습니다.", 503);
+  if (!d.success) fail("첨부 이력을 확인하지 못했습니다", 503);
   return Response.json(d.data, { headers: { "Cache-Control": "no-store" } });
 });

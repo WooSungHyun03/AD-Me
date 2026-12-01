@@ -20,10 +20,10 @@ export default async function Signup() {
   return (
     <FigmaAuthShell>
       <h1>처음 만나는 가능성</h1>
-      <p>브랜드 또는 크리에이터로 함께하세요.</p>
+      <p>브랜드 또는 크리에이터로 함께하세요</p>
       <p>
         만 19세 이상 이용할 수 있습니다. 연령·신원 검증을 위한 생년월일,
-        주민등록번호, 신분증은 받지 않습니다.
+        주민등록번호, 신분증은 받지 않습니다
       </p>
       {canSendMail && policy?.approved ? (
         <>
@@ -35,8 +35,8 @@ export default async function Signup() {
       ) : (
         <p role="status" className="notice">
           {canSendMail
-            ? "이용약관·개인정보 정책을 검토 중입니다. 승인된 정책이 준비되면 가입할 수 있습니다."
-            : "가입 메일 서비스 연결을 준비 중입니다."}
+            ? "이용약관·개인정보 정책을 검토 중입니다. 승인된 정책이 준비되면 가입할 수 있습니다"
+            : "가입 메일 서비스 연결을 준비 중입니다"}
         </p>
       )}
       <p style={{ marginTop: 24, fontSize: 13 }}>

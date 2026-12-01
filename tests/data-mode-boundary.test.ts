@@ -55,7 +55,7 @@ describe("D005 server public data boundary", () => {
       error: { message: "private backend detail" },
     });
     await expect(publicCreator("error")).rejects.toThrow(
-      "프로필을 불러오지 못했습니다.",
+      "프로필을 불러오지 못했습니다",
     );
   });
   it("explicit test_demo retains labeled fixtures and configured TEST data", async () => {
@@ -69,7 +69,7 @@ describe("D005 server public data boundary", () => {
     setup();
     mocks.configured.mockReturnValue(false);
     await expect(publicCreators()).rejects.toThrow(
-      "실제 크리에이터 데이터 연결이 필요합니다.",
+      "실제 크리에이터 데이터 연결이 필요합니다",
     );
     await expect(publicCreator("creator-001")).rejects.toThrow();
   });

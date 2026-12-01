@@ -30,7 +30,7 @@ export async function readProductConditionPage(
     byId ? "product_conditions_get" : "product_conditions_latest",
     byId ? { p_id: query.id } : { p_product: query.productId },
   );
-  if (error) failDatabase(error, "상품 추천 조건을 불러오지 못했습니다.");
+  if (error) failDatabase(error, "상품 추천 조건을 불러오지 못했습니다");
   if (data === null && !byId) return null;
   const parsed = productConditionPageSchema.safeParse(data);
   if (
@@ -42,7 +42,7 @@ export async function readProductConditionPage(
       parsed.data.output.modelSourceVersion !==
         modelProductSourceVersion(parsed.data.source))
   )
-    fail("상품 추천 조건 응답을 확인하지 못했습니다.", 503);
+    fail("상품 추천 조건 응답을 확인하지 못했습니다", 503);
   return parsed.data;
 }
 export async function confirmedProductConditionContext(

@@ -100,7 +100,7 @@ it("public schema omits private attestation and requires an explicit ad evidence
     isDemo: true,
     payload: visible,
     classification: "ad_evidence",
-    summary: "가상 출처에 대한 검토 요약입니다.",
+    summary: "가상 출처에 대한 검토 요약입니다",
     reviewedAt: "2026-11-20T00:00:00Z",
     policyVersion: "fixture-v1",
     response: null,

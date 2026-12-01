@@ -13,7 +13,7 @@ export default function Recommendations() {
       <p className="figma-eyebrow">AI 추천</p>
       <h1 className="page-title">어떤 브랜드 이야기를 전하고 싶나요?</h1>
       <p>
-        상품과 협업 조건을 알려주시면 맞는 유튜버와 추천 이유를 함께 보여드려요.
+        상품과 협업 조건을 알려주시면 맞는 유튜버와 추천 이유를 함께 보여드려요
       </p>
       <div className="figma-matching-layout">
         <RecommendationBrief />

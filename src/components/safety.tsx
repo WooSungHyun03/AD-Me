@@ -16,13 +16,13 @@ function useCall() {
       });
       const d = await res.json().catch(() => ({}));
       if (!res.ok)
-        throw new Error(d.error?.message ?? "요청을 처리하지 못했습니다.");
+        throw new Error(d.error?.message ?? "요청을 처리하지 못했습니다");
       setMsg({ ok });
       router.refresh();
       return true;
     } catch (e) {
       setMsg({
-        error: e instanceof Error ? e.message : "네트워크 오류입니다.",
+        error: e instanceof Error ? e.message : "네트워크 오류입니다",
       });
       return false;
     } finally {
@@ -56,7 +56,7 @@ export function BlockButton({ proposalId }: { proposalId: string }) {
             alignItems: "center",
           }}
         >
-          <span>진행 중인 요청이 닫히고 서로 연락할 수 없게 됩니다.</span>
+          <span>진행 중인 요청이 닫히고 서로 연락할 수 없게 됩니다</span>
           <button
             type="button"
             className="button outline small"
@@ -65,7 +65,7 @@ export function BlockButton({ proposalId }: { proposalId: string }) {
               call(
                 "/api/safety",
                 { action: "block", proposalId },
-                "상대를 차단했습니다.",
+                "상대를 차단했습니다",
               )
             }
           >
@@ -104,7 +104,7 @@ export function UnblockButton({ userId }: { userId: string }) {
           call(
             "/api/safety",
             { action: "unblock", userId },
-            "차단을 해제했습니다.",
+            "차단을 해제했습니다",
           )
         }
       >
@@ -129,7 +129,7 @@ export function RestrictionAppeal({
         call(
           "/api/safety",
           { action: "appeal", restrictionId, text },
-          "이의신청을 접수했습니다. 운영자가 검토합니다.",
+          "이의신청을 접수했습니다. 운영자가 검토합니다",
         );
       }}
     >
@@ -174,7 +174,7 @@ export function AdminRestrict({ reportId }: { reportId: string }) {
               call(
                 "/api/admin/restrict",
                 { action: "restrict", reportId, days, reason },
-                `${days}일 연락 제한을 적용했습니다.`,
+                `${days}일 연락 제한을 적용했습니다`,
               )
             }
           >
@@ -198,7 +198,7 @@ export function LiftRestriction({ restrictionId }: { restrictionId: string }) {
           call(
             "/api/admin/restrict",
             { action: "lift", restrictionId },
-            "제한을 해제했습니다.",
+            "제한을 해제했습니다",
           )
         }
       >
@@ -223,7 +223,7 @@ export function RetentionControls() {
             call(
               "/api/admin/retention",
               { action: "run" },
-              "보존 작업을 실행했습니다.",
+              "보존 작업을 실행했습니다",
             )
           }
         >
@@ -237,7 +237,7 @@ export function RetentionControls() {
             call(
               "/api/admin/retention",
               { action: "reapply" },
-              "삭제 표시를 다시 적용했습니다.",
+              "삭제 표시를 다시 적용했습니다",
             )
           }
         >

@@ -61,12 +61,12 @@ export function ReportForm({
           } else
             setMessage(
               res.ok
-                ? "검토 요청이 접수되었습니다. 관리자 검토 전에는 공개되지 않습니다."
-                : (data.error?.message ?? "접수하지 못했습니다."),
+                ? "검토 요청이 접수되었습니다. 관리자 검토 전에는 공개되지 않습니다"
+                : (data.error?.message ?? "접수하지 못했습니다"),
             );
         } catch {
           setMessage(
-            "전송 결과를 확인하지 못했습니다. 같은 내용으로 다시 시도해주세요.",
+            "전송 결과를 확인하지 못했습니다. 같은 내용으로 다시 시도해주세요",
           );
         } finally {
           sending.current = false;
@@ -117,14 +117,14 @@ export function ReportForm({
       {kind === "impersonation" && (
         <p className="notice">
           사칭 신고는 신고 수와 관계없이 운영자가 직접 확인한 뒤에만 조치합니다.
-          본인의 공식 채널 등 확인 가능한 출처를 적어주세요.
+          본인의 공식 채널 등 확인 가능한 출처를 적어주세요
         </p>
       )}
       {kind === "deletion" && (
         <p className="notice">
           프로필 소유 계정으로 요청하면 본인 확인이 자동으로 처리됩니다. 그
           외에는 관리자가 권리 관계를 확인합니다. 처리 기한은 접수 후
-          10일입니다.
+          10일입니다
         </p>
       )}
       <Button disabled={pending || Boolean(ticket)}>
@@ -139,7 +139,7 @@ export function ReportForm({
           <>
             접수번호 <strong>{ticket}</strong>. 요청은 공개되지 않으며{" "}
             <Link href="/reports">내 요청</Link>에서 처리 상태를 확인할 수
-            있습니다.
+            있습니다
           </>
         ) : (
           message

@@ -124,7 +124,7 @@ export function match(brief: Brief, c: MatchingCreator) {
     Number.isSafeInteger(brief.budget_krw) &&
     brief.budget_krw >= 0 &&
     brief.budget_krw <= 100_000_000;
-  if (!validBudget) throw Error("추천 예산을 확인해주세요.");
+  if (!validBudget) throw Error("추천 예산을 확인해주세요");
   // Invalid observations remain missing, never negative/NaN/free quotes.
   c = {
     ...c,

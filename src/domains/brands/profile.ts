@@ -20,7 +20,7 @@ export const brandAccountSchema = z
       Boolean(input.contactName && input.contactEmail),
     {
       path: ["contactVisibility"],
-      message: "협업 상대에게 공유할 담당자 이름과 이메일을 입력해주세요.",
+      message: "협업 상대에게 공유할 담당자 이름과 이메일을 입력해주세요",
     },
   );
 export type BrandAccount = z.infer<typeof brandAccountSchema>;

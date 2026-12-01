@@ -11,14 +11,14 @@ export const GET = apiRoute("brands.search", async (req) => {
       !["q", "industry", "sort", "id", "cursor"].includes(key) ||
       p.getAll(key).length !== 1
     )
-      fail("검색 조건을 확인해주세요.", 422);
+      fail("검색 조건을 확인해주세요", 422);
   let filters;
   try {
     filters = brandSearchInput(p);
   } catch {
-    fail("검색 조건을 확인해주세요.", 422);
+    fail("검색 조건을 확인해주세요", 422);
   }
-  if (!configured()) fail("광고주 검색 연결을 준비 중입니다.", 503);
+  if (!configured()) fail("광고주 검색 연결을 준비 중입니다", 503);
   const result = await (
     await supabase()
   ).rpc("brand_directory_page", {
@@ -26,8 +26,8 @@ export const GET = apiRoute("brands.search", async (req) => {
     p_cursor: p.get("cursor"),
     p_limit: 12,
   });
-  if (result.error) failDatabase(result.error, "광고주 검색에 실패했습니다.");
+  if (result.error) failDatabase(result.error, "광고주 검색에 실패했습니다");
   const data = brandDirectoryPage.safeParse(result.data);
-  if (!data.success) fail("광고주 검색 결과를 확인하지 못했습니다.", 503);
+  if (!data.success) fail("광고주 검색 결과를 확인하지 못했습니다", 503);
   return Response.json(data.data, { headers: { "Cache-Control": "no-store" } });
 });

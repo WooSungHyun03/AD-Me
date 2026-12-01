@@ -34,7 +34,7 @@ export default async function Edit({
     <section className="wrap">
       <span className="eyebrow">Refine your brief</span>
       <h1 className="page-title">다음 협업을 더 구체적으로</h1>
-      <p>공개 상태와 브리프를 변경할 수 있습니다. 제안 이력은 유지됩니다.</p>
+      <p>공개 상태와 브리프를 변경할 수 있습니다. 제안 이력은 유지됩니다</p>
       <CampaignForm
         id={id}
         initial={{

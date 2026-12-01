@@ -35,11 +35,11 @@ export function ProposalForm({
           const d = await res.json();
           setMessage(
             res.ok
-              ? "전송되었습니다. 워크스페이스에서 진행 상황을 확인하세요."
+              ? "전송되었습니다. 워크스페이스에서 진행 상황을 확인하세요"
               : d.error?.message || "전송 실패",
           );
         } catch {
-          setMessage("네트워크 연결을 확인해주세요.");
+          setMessage("네트워크 연결을 확인해주세요");
         } finally {
           setPending(false);
         }
@@ -71,7 +71,7 @@ export function ProposalForm({
           required
           minLength={10}
           maxLength={3000}
-          placeholder="제품과 협업 일정, 전달하고 싶은 이야기를 작성해주세요."
+          placeholder="제품과 협업 일정, 전달하고 싶은 이야기를 작성해주세요"
         />
       </label>
       <Button disabled={pending || !creators.length}>
@@ -84,7 +84,7 @@ export function ProposalForm({
       {!creators.length && (
         <p className="notice">
           연결된 실제 크리에이터 계정이 없습니다. 가상 프로필에 메시지를
-          발송하지 않습니다.
+          발송하지 않습니다
         </p>
       )}
       {message && <p role="status">{message}</p>}

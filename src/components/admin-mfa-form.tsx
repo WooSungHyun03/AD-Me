@@ -25,7 +25,7 @@ export function AdminMfaForm({
       });
       const data = await response.json();
       if (!response.ok)
-        throw new Error(data.error?.message || "인증을 처리하지 못했습니다.");
+        throw new Error(data.error?.message || "인증을 처리하지 못했습니다");
       if (data.factorId) {
         setFactorId(data.factorId);
         setSecret(data.secret);
@@ -36,7 +36,7 @@ export function AdminMfaForm({
       }
     } catch (error) {
       setMessage(
-        error instanceof Error ? error.message : "네트워크 오류입니다.",
+        error instanceof Error ? error.message : "네트워크 오류입니다",
       );
     } finally {
       setPending(false);
@@ -57,7 +57,7 @@ export function AdminMfaForm({
         <div className="notice">
           <p>
             인증 앱에 아래 등록 키를 직접 입력한 뒤 6자리 OTP를 확인해주세요.
-            등록 키는 비밀번호처럼 보관해주세요.
+            등록 키는 비밀번호처럼 보관해주세요
           </p>
           <code style={{ overflowWrap: "anywhere" }}>{secret}</code>
         </div>

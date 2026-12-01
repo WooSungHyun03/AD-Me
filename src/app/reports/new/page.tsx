@@ -20,7 +20,7 @@ export default async function Report({
       <h1 className="page-title">더 정확한 정보를 위해</h1>
       <p>
         정정·신고·삭제 요청은 비공개로 접수되며 요청한 본인만 처리 상태를 볼 수
-        있습니다. 다른 사람의 개인정보나 확인되지 않은 주장은 적지 말아주세요.
+        있습니다. 다른 사람의 개인정보나 확인되지 않은 주장은 적지 말아주세요
       </p>
       <ReportForm
         creatorId={p.creator ?? ""}

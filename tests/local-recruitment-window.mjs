@@ -6,7 +6,7 @@ const apply = (c, job) =>
   c.db.rpc("marketplace_action", {
     p_action: "apply",
     p_campaign: job.id,
-    p_pitch: "가상 채널에서 제품 리뷰를 제작하겠습니다.",
+    p_pitch: "가상 채널에서 제품 리뷰를 제작하겠습니다",
   });
 try {
   const future = await f.campaign("모집 예정", { window: f.terms(10, 20) });
@@ -32,7 +32,7 @@ try {
         p_campaign: legacy.id,
         p_creator: f.creators[0].creatorId,
         p_kind: "application",
-        p_brief: "기존 경로의 가상 지원 메시지입니다.",
+        p_brief: "기존 경로의 가상 지원 메시지입니다",
       });
     assert.equal((await legacyApply()).error?.code, "PT409");
     console.log(
@@ -84,7 +84,7 @@ try {
           await db.rpc("marketplace_action", {
             p_action: "apply",
             p_campaign: future.id,
-            p_pitch: "권한이 없는 가상 지원 요청입니다.",
+            p_pitch: "권한이 없는 가상 지원 요청입니다",
           })
         ).error,
       );
@@ -117,7 +117,7 @@ try {
       p_campaign: raw.id,
       p_creator: f.creators[0].creatorId,
       p_kind: "application",
-      p_brief: "가상 기존 캠페인의 지원 메시지입니다.",
+      p_brief: "가상 기존 캠페인의 지원 메시지입니다",
     });
     assert.equal(proposal.error, null);
     const hide = await f.brand.db

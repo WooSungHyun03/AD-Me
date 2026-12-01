@@ -207,7 +207,7 @@ test("dashboard shows default-list favourites by public reference", async ({
   const id = `user-${owner.id}`;
   const name = `저장 후보 ${randomUUID().slice(0, 6)}`;
   sql(
-    `insert into public.creators(id,owner_id,published,claim_status,profile) values('${id}','${owner.id}',true,'verified',jsonb_build_object('name','${name}','handle','saved-${owner.id.slice(0,8)}','bio','YouTube 콘텐츠를 제작하는 크리에이터입니다.','categories',jsonb_build_array('라이프스타일'),'vibes',jsonb_build_array('일상적'),'formats',jsonb_build_array('제품 리뷰'),'platforms',jsonb_build_array('youtube'),'price_min_krw',null,'price_max_krw',null,'followers',0,'is_available',null,'is_demo',false,'metrics_source','unavailable','owner_consent',true)) on conflict(id) do update set published=true,profile=excluded.profile;`,
+    `insert into public.creators(id,owner_id,published,claim_status,profile) values('${id}','${owner.id}',true,'verified',jsonb_build_object('name','${name}','handle','saved-${owner.id.slice(0,8)}','bio','YouTube 콘텐츠를 제작하는 크리에이터입니다','categories',jsonb_build_array('라이프스타일'),'vibes',jsonb_build_array('일상적'),'formats',jsonb_build_array('제품 리뷰'),'platforms',jsonb_build_array('youtube'),'price_min_krw',null,'price_max_krw',null,'followers',0,'is_available',null,'is_demo',false,'metrics_source','unavailable','owner_consent',true)) on conflict(id) do update set published=true,profile=excluded.profile;`,
   );
   expect(
     sql(

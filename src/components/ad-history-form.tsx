@@ -36,7 +36,7 @@ export function AdHistoryForm({ creatorId }: { creatorId: string }) {
           });
           const d = await res.json();
           if (!res.ok)
-            throw new Error(d.error?.message || "제출하지 못했습니다.");
+            throw new Error(d.error?.message || "제출하지 못했습니다");
           retry.current = null;
           router.push("/reports");
           router.refresh();
@@ -44,7 +44,7 @@ export function AdHistoryForm({ creatorId }: { creatorId: string }) {
           setMessage(
             error instanceof Error
               ? error.message
-              : "전송 결과를 확인하지 못했습니다. 같은 내용으로 다시 시도해주세요.",
+              : "전송 결과를 확인하지 못했습니다. 같은 내용으로 다시 시도해주세요",
           );
         } finally {
           busy.current = false;
@@ -55,7 +55,7 @@ export function AdHistoryForm({ creatorId }: { creatorId: string }) {
       <AdHistoryFields />
       <p>
         로고·콘텐츠를 복제하지 않습니다. 단순 언급이나 본인 진술만으로 확인된
-        광고로 공개하지 않습니다.
+        광고로 공개하지 않습니다
       </p>
       <button className="button primary" disabled={pending}>
         광고 이력 검토 요청

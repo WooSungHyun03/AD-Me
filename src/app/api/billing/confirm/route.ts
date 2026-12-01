@@ -19,13 +19,13 @@ import {
 export const POST = apiRoute("billing.confirm.post", async (req) => {
   if (!(await privateActivityAllowed())) requireTestBilling();
   const config = getConfig().supabase;
-  if (!config) fail("승인 서버 연결을 준비 중입니다.", 503);
+  if (!config) fail("승인 서버 연결을 준비 중입니다", 503);
   const c = await requireContext();
   await requireDatabaseTestBilling(c.db);
   const p = await parseBody(
     req,
     confirmationInput,
-    "결제 정보를 확인해주세요.",
+    "결제 정보를 확인해주세요",
   );
   const { data: o, error } = await c.db
     .from("orders")
@@ -33,19 +33,19 @@ export const POST = apiRoute("billing.confirm.post", async (req) => {
     .eq("id", p.orderId)
     .eq("owner_id", c.user.id)
     .maybeSingle();
-  if (error) failDatabase(error, "주문을 불러오지 못했습니다.");
-  if (!o) return fail("주문을 확인할 수 없습니다.", 403);
+  if (error) failDatabase(error, "주문을 불러오지 못했습니다");
+  if (!o) return fail("주문을 확인할 수 없습니다", 403);
   try {
     validateConfirmation(o, c.user.id, p.amount, p.paymentKey);
   } catch {
-    return fail("주문 정보가 일치하지 않습니다.", 409);
+    return fail("주문 정보가 일치하지 않습니다", 409);
   }
   const {
     data: { session },
   } = await c.db.auth.getSession();
-  if (!session) return fail("다시 로그인해주세요.", 401);
+  if (!session) return fail("다시 로그인해주세요", 401);
   const unavailable =
-    "승인 서버 응답을 확인하지 못했습니다. 같은 주문으로 다시 확인해주세요.";
+    "승인 서버 응답을 확인하지 못했습니다. 같은 주문으로 다시 확인해주세요";
   const res = await fetch(
     new URL("/functions/v1/payment-confirm", config.url),
     {
@@ -74,23 +74,23 @@ export const POST = apiRoute("billing.confirm.post", async (req) => {
         (typeof code === "string" && code.includes("시크릿 키")))
     )
       return fail(
-        "Toss TEST 시크릿 키가 연결되지 않아 승인할 수 없습니다. 이용권은 부여되지 않았습니다.",
+        "결제 승인 연결이 준비되지 않았습니다. 이용권은 부여되지 않았습니다",
         503,
       );
     switch (res.status) {
       case 400:
         return fail(
-          "Toss TEST 승인이 완료되지 않았습니다. 이용권은 부여되지 않았습니다. 주문 상태를 확인해주세요.",
+          "결제 승인이 완료되지 않았습니다. 이용권은 부여되지 않았습니다. 주문 상태를 확인해주세요",
           400,
         );
       case 401:
-        return fail("다시 로그인해주세요.", 401);
+        return fail("다시 로그인해주세요", 401);
       case 403:
-        return fail("주문을 확인할 수 없습니다.", 403);
+        return fail("주문을 확인할 수 없습니다", 403);
       case 409:
-        return fail("주문 정보가 일치하지 않습니다.", 409);
+        return fail("주문 정보가 일치하지 않습니다", 409);
       case 429:
-        return fail("잠시 후 같은 주문으로 다시 확인해주세요.", 429);
+        return fail("잠시 후 같은 주문으로 다시 확인해주세요", 429);
       default:
         return fail(unavailable, 503);
     }

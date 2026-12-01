@@ -9,7 +9,7 @@ async function send(url: string, method: string, body: unknown) {
   });
   const d = await res.json().catch(() => ({}));
   if (!res.ok)
-    throw new Error(d.error?.message ?? "요청을 처리하지 못했습니다.");
+    throw new Error(d.error?.message ?? "요청을 처리하지 못했습니다");
   return d;
 }
 // Private note: saved to the owner-only notes table, never into proposal messages or shared links.
@@ -33,10 +33,10 @@ export function NoteEditor({
             creatorId,
             body: new FormData(e.currentTarget).get("body"),
           });
-          setMessage("저장했습니다.");
+          setMessage("저장했습니다");
         } catch (err) {
           setMessage(
-            err instanceof Error ? err.message : "네트워크 오류입니다.",
+            err instanceof Error ? err.message : "네트워크 오류입니다",
           );
         }
       }}
@@ -65,11 +65,11 @@ export function SaveCompare({ ids }: { ids: string }) {
             title: f.get("title"),
             share: f.get("share"),
           });
-          setMessage("비교를 저장했습니다.");
+          setMessage("비교를 저장했습니다");
           router.refresh();
         } catch (err) {
           setMessage(
-            err instanceof Error ? err.message : "네트워크 오류입니다.",
+            err instanceof Error ? err.message : "네트워크 오류입니다",
           );
         }
       }}

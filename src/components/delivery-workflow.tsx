@@ -16,7 +16,7 @@ function DeclarationFields({ disabled }: { disabled: boolean }) {
       </label>
       <label>
         <input type="checkbox" name="confirmed" required disabled={disabled} /> 현재 제출본의 표시
-        상태를 직접 확인했습니다.
+        상태를 직접 확인했습니다
       </label>
     </>
   );
@@ -58,16 +58,16 @@ export function DeliveryWorkflow({ data }: { data: DeliveryPage }) {
       const body = await res.json();
       if (!res.ok)
         throw new DeliveryFailure(
-          body.error?.message || "처리하지 못했습니다.",
+          body.error?.message || "처리하지 못했습니다",
         );
       retry.current = null;
-      setMessage("저장되었습니다.");
+      setMessage("저장되었습니다");
       router.refresh();
     } catch (error) {
       setMessage(
         error instanceof DeliveryFailure
           ? error.message
-          : "전송 결과를 확인하지 못했습니다. 같은 내용으로 다시 시도해주세요.",
+          : "전송 결과를 확인하지 못했습니다. 같은 내용으로 다시 시도해주세요",
       );
     } finally {
       busy.current = false;
@@ -103,7 +103,7 @@ export function DeliveryWorkflow({ data }: { data: DeliveryPage }) {
       {data.legacyCompleted && (
         <p className="notice">
           이전 협업에서 완료된 기록입니다. 제출본별 광고 표시 확인과 검토 근거는
-          확보되지 않았습니다.
+          확보되지 않았습니다
         </p>
       )}
       {active ? (
@@ -119,20 +119,20 @@ export function DeliveryWorkflow({ data }: { data: DeliveryPage }) {
               현재 결과물 열기 ↗
             </a>
           ) : (
-            <p>확인할 수 있는 HTTPS 링크가 없습니다.</p>
+            <p>확인할 수 있는 HTTPS 링크가 없습니다</p>
           )}
           <p>
             {active.attestation
               ? `제출자 표시 확인: ${active.attestation.declaration === "marked" ? "표시 확인" : "해당 없음"}`
-              : "제출자의 광고 표시 확인이 필요합니다."}
+              : "제출자의 광고 표시 확인이 필요합니다"}
           </p>
         </article>
       ) : (
-        <p className="notice">아직 등록된 결과물이 없습니다.</p>
+        <p className="notice">아직 등록된 결과물이 없습니다</p>
       )}
       {data.needsNewVersion && (
         <p className="notice">
-          수정 요청된 제출본입니다. 새 버전을 등록한 뒤 다시 제출해주세요.
+          수정 요청된 제출본입니다. 새 버전을 등록한 뒤 다시 제출해주세요
         </p>
       )}
       {data.canCreate && (
@@ -254,7 +254,7 @@ export function DeliveryWorkflow({ data }: { data: DeliveryPage }) {
               onChange={(e) => setChecked(e.target.checked)}
               disabled={pending}
             />{" "}
-            현재 제출본의 광고 표시를 확인했습니다.
+            현재 제출본의 광고 표시를 확인했습니다
           </label>
           <div className="inline">
             <button
@@ -296,7 +296,7 @@ export function DeliveryWorkflow({ data }: { data: DeliveryPage }) {
       <h2>제출·검토 이력</h2>
       <p className="muted">
         등록한 링크와 설명을 버전별로 보존합니다. 외부 링크의 실제 내용은 변경될
-        수 있습니다.
+        수 있습니다
       </p>
       {data.items.map((s) => (
         <article

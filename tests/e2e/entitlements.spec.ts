@@ -84,7 +84,7 @@ test("admin manual grant needs a reason; member sees it; revoke removes it", asy
       .getByLabel("발급 사유 (필수, 감사 기록)")
       .fill(`E2E 보상 ${tag}`);
     await form.getByRole("button", { name: "TEST 이용권 발급" }).click();
-    await expect(form.getByRole("status")).toHaveText("발급했습니다.");
+    await expect(form.getByRole("status")).toHaveText("발급했습니다");
     const row = page
       .getByTestId("admin-entitlement")
       .filter({ hasText: `E2E 보상 ${tag}` });

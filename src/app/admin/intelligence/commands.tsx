@@ -40,12 +40,12 @@ export function Command({
       const data = await response.json();
       setMessage(
         response.ok
-          ? "저장했습니다."
-          : (data.error?.message ?? "요청에 실패했습니다."),
+          ? "저장했습니다"
+          : (data.error?.message ?? "요청에 실패했습니다"),
       );
       if (response.ok) router.refresh();
     } catch {
-      setMessage("연결을 확인한 뒤 다시 시도해주세요.");
+      setMessage("연결을 확인한 뒤 다시 시도해주세요");
     } finally {
       setPending(false);
     }
@@ -113,7 +113,7 @@ export function Command({
             </select>
           </label>
           <p>
-            초대는 7일 동안 유효합니다. 초대받은 운영자도 OTP 인증이 필요합니다.
+            초대는 7일 동안 유효합니다. 초대받은 운영자도 OTP 인증이 필요합니다
           </p>
         </>
       )}

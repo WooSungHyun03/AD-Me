@@ -26,7 +26,7 @@ test("consent: no pre-checked marketing; preferences persist and can be withdraw
   await expect(service).toBeChecked();
   const save = async () => {
     await form.getByRole("button", { name: "알림 설정 저장" }).click();
-    await expect(form.getByText("알림 설정을 저장했습니다.")).toBeVisible();
+    await expect(form.getByText("알림 설정을 저장했습니다")).toBeVisible();
     await page.reload();
   };
   await marketing.check();

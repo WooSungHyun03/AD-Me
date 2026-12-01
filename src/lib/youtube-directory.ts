@@ -19,7 +19,7 @@ export const youtubeDirectoryFilters = z.strictObject({
 });
 export function parseYoutubeDirectory(params: URLSearchParams) {
   for (const key of youtubeDirectoryKeys)
-    if (params.getAll(key).length > 1) throw Error("검색 조건을 확인해주세요.");
+    if (params.getAll(key).length > 1) throw Error("검색 조건을 확인해주세요");
   const filters = youtubeDirectoryFilters.parse({
     query: params.get("q") ?? "",
     topic: params.get("yt-topic") ?? "",
@@ -57,6 +57,6 @@ export async function readYoutubeDirectory(
     p_limit: 24,
   });
   const parsed = youtubeDirectoryPage.safeParse(data);
-  if (error || !parsed.success) throw Error("공개 채널을 불러오지 못했습니다.");
+  if (error || !parsed.success) throw Error("공개 채널을 불러오지 못했습니다");
   return parsed.data;
 }

@@ -88,14 +88,14 @@ export function ChatSafety({ id }: { id: string }) {
       setStatus(
         response.ok
           ? ({
-              block: "대화가 차단됐습니다.",
-              unblock: "내가 설정한 차단을 해제했습니다.",
-              report: "운영팀에 신고를 접수했습니다.",
-            }[action] ?? "저장했습니다.")
-          : "대화 권한과 신고 내용을 확인해주세요.",
+              block: "대화가 차단됐습니다",
+              unblock: "내가 설정한 차단을 해제했습니다",
+              report: "운영팀에 신고를 접수했습니다",
+            }[action] ?? "저장했습니다")
+          : "대화 권한과 신고 내용을 확인해주세요",
       );
     } catch {
-      setStatus("연결에 실패했습니다. 잠시 후 다시 시도해주세요.");
+      setStatus("연결에 실패했습니다. 잠시 후 다시 시도해주세요");
     } finally {
       setPending(false);
     }

@@ -16,7 +16,7 @@ export default async function Notifications() {
         <MarkAllRead upto={items[0]?.id ?? 0} />
       </div>
       {items.length === 0 ? (
-        <p className="muted">아직 받은 알림이 없습니다.</p>
+        <p className="muted">아직 받은 알림이 없습니다</p>
       ) : (
         <ul style={{ listStyle: "none", padding: 0 }}>
           {items.map((n) => (

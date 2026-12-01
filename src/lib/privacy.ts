@@ -73,7 +73,7 @@ export function sanitizeExport(raw: RawExport, uid: string) {
     format: "adme-personal-data-export/1",
     generated_at: new Date().toISOString(),
     notice:
-      "본인 계정의 데이터만 포함됩니다. 협업 상대방이 작성한 메시지·제안 내용과 식별자, 결제 키 등 보안 값은 제외했습니다.",
+      "본인 계정의 데이터만 포함됩니다. 협업 상대방이 작성한 메시지·제안 내용과 식별자, 결제 키 등 보안 값은 제외했습니다",
     ...raw,
     proposals,
     messages,

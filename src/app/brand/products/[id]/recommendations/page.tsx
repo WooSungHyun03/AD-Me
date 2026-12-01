@@ -30,7 +30,7 @@ export default async function ProductRecommendations({
       <h1 className="page-title">상품에서 추천 조건 찾기</h1>
       <p>
         내 상품에 명시된 분야·분위기·형식만 제안합니다. 실제 고객 특성이나
-        성과를 추론하지 않습니다.
+        성과를 추론하지 않습니다
       </p>
       <ProductConditionWorkbench productId={id} productName={data.name} />
     </section>

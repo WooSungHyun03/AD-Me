@@ -103,7 +103,7 @@ test("zero bounds, invalid ranges, empty results and rapid text changes stay exp
   );
   await expectResults(page, 0);
   await expect(
-    page.getByText("조건에 맞는 크리에이터가 없습니다.", { exact: false }),
+    page.getByText("조건에 맞는 크리에이터가 없습니다", { exact: false }),
   ).toBeVisible();
   await page.goto("/creators?maxPrice=0");
   await expect(page.getByLabel("최대 예산 (원)", { exact: true })).toHaveValue(
@@ -112,7 +112,7 @@ test("zero bounds, invalid ranges, empty results and rapid text changes stay exp
   await expectResults(page, 0);
   await page.goto("/creators?minPrice=500&maxPrice=0");
   await expect(page.getByTestId("filter-errors")).toContainText(
-    "최소 예산은 최대 예산 이하여야 합니다.",
+    "최소 예산은 최대 예산 이하여야 합니다",
   );
   await expectResults(page, 0);
   await page.getByRole("button", { name: "필터 초기화", exact: true }).click();

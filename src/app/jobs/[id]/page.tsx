@@ -32,7 +32,7 @@ export default async function JobPage({
   if (error || !result.success)
     return (
       <section className="wrap">
-        <p role="alert">캠페인을 불러오지 못했습니다.</p>
+        <p role="alert">캠페인을 불러오지 못했습니다</p>
       </section>
     );
   const row = result.data[0];
@@ -67,8 +67,8 @@ export default async function JobPage({
           </h2>
           <p>
             {publishedNow
-              ? "지원자는 워크스페이스에서 검토할 수 있어요."
-              : "브랜드가 지원서를 검토하면 워크스페이스에 상태가 표시됩니다."}
+              ? "지원자는 워크스페이스에서 검토할 수 있어요"
+              : "브랜드가 지원서를 검토하면 워크스페이스에 상태가 표시됩니다"}
           </p>
           <Link
             className="button outline"
@@ -84,11 +84,6 @@ export default async function JobPage({
             {b.product} · {b.category}
           </p>
           <h1 className="page-title">{b.title}</h1>
-          {row.is_example && (
-            <p className="notice">
-              {row.example_brand}의 협업 기획 예시입니다. 현재 지원을 받지 않습니다.
-            </p>
-          )}
           <p>YouTube · {b.format}</p>
           <p>대상 {b.target_audience}</p>
           <h2>광고 목표와 결과물</h2>
@@ -97,9 +92,7 @@ export default async function JobPage({
         </div>
         <aside className="figma-campaign-summary" aria-label="캠페인 조건">
           <p className="figma-eyebrow">
-            {row.is_example
-              ? "기획 예시 · 모집 종료"
-              : open
+            {open
                 ? "모집 중"
                 : row.status === "draft"
                   ? "작성 중"
@@ -120,7 +113,7 @@ export default async function JobPage({
               <h2>캠페인 게시</h2>
               <p>
                 공개 모집 기간은 30일입니다.
-                {requiresCredit && " 게시권 1장을 사용합니다."}
+                {requiresCredit && " 게시권 1장을 사용합니다"}
               </p>
               {requiresCredit && <Checkout sku="job_post" />}
               <JobForm
@@ -152,7 +145,7 @@ export default async function JobPage({
               <h2>캠페인 지원</h2>
               <p>
                 소유권이 인증된 YouTube 채널과 공개 협업 프로필이 필요합니다.
-                {requiresCredit && " 제출에 지원권 1장을 사용합니다."}
+                {requiresCredit && " 제출에 지원권 1장을 사용합니다"}
               </p>
               <Link href="/settings/youtube">채널 인증 상태 확인</Link>
               <JobForm

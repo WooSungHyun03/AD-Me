@@ -9,12 +9,12 @@ export default function ResendSignup() {
   return (
     <section className="auth">
       <h1>가입 확인 메일 다시 받기</h1>
-      <p>가입할 때 입력한 이메일을 사용해주세요.</p>
+      <p>가입할 때 입력한 이메일을 사용해주세요</p>
       {canSendMail ? (
         <EmailActionForm mode="resend" />
       ) : (
         <p role="status" className="notice">
-          가입 메일 서비스 연결을 준비 중입니다.
+          가입 메일 서비스 연결을 준비 중입니다
         </p>
       )}
       <p>

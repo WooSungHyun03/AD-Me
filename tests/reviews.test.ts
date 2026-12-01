@@ -30,7 +30,7 @@ vi.mock("@/lib/supabase", () => ({
 const id = "ad000000-0000-4000-8000-000000000901",
   key = "ad000000-0000-4000-8000-000000000902";
 const payload = {
-  reason: "가상 자료에 대한 검토 요청입니다.",
+  reason: "가상 자료에 대한 검토 요청입니다",
   sourceUrl: "https://example.org/fixture",
   evidenceKind: "source",
 };

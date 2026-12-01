@@ -15,7 +15,7 @@ export async function reserveRequestBudget(
   account?: string,
 ): Promise<string | null> {
   const config = getConfig().supabase;
-  if (!config) return "계정 서비스 연결을 준비 중입니다.";
+  if (!config) return "계정 서비스 연결을 준비 중입니다";
   // Browser E2E reuses a small set of disposable accounts for hundreds of
   // scenarios. The auth quota itself is exercised against the database in
   // tests/local-p0-privacy-security.mjs; bypass only when both the explicit QA flag and a
@@ -62,8 +62,8 @@ export async function reserveRequestBudget(
     : await db.rpc("auth_shared_budget", { p_action: action });
   const parsed = result.safeParse(data);
   if (error || !parsed.success)
-    return "요청 한도를 확인하지 못했습니다. 잠시 후 다시 시도해주세요.";
+    return "요청 한도를 확인하지 못했습니다. 잠시 후 다시 시도해주세요";
   return parsed.data.allowed
     ? null
-    : `요청이 많습니다. ${parsed.data.retryAfter}초 후 다시 시도해주세요.`;
+    : `요청이 많습니다. ${parsed.data.retryAfter}초 후 다시 시도해주세요`;
 }

@@ -76,7 +76,7 @@ const submit = (db, o) =>
   db.rpc("submit_report", {
     p_kind: o.kind,
     p_creator: o.creator ?? "",
-    p_reason: o.reason ?? "검토가 필요한 내용입니다. 확인 부탁드립니다.",
+    p_reason: o.reason ?? "검토가 필요한 내용입니다. 확인 부탁드립니다",
     p_source_url: o.url ?? null,
     p_parent: o.parent ?? null,
   });
@@ -157,7 +157,7 @@ assert.ok(
     await A.db.from("reports").insert({
       reporter_id: A.uid,
       creator_id: cid,
-      reason: "직접 삽입 시도입니다.",
+      reason: "직접 삽입 시도입니다",
       source_url: "https://e.com",
     })
   ).error,
@@ -168,7 +168,7 @@ const del = (
   await submit(A.db, {
     kind: "deletion",
     creator: cid,
-    reason: "제 채널이 동의 없이 수집되었습니다. 삭제해주세요.",
+    reason: "제 채널이 동의 없이 수집되었습니다. 삭제해주세요",
   })
 ).data[0];
 assert.match(del.ticket_no, /^ADR-\d{6}-\d{5}$/);
@@ -319,7 +319,7 @@ assert.equal(
       admin,
       del.id,
       "resolved",
-      "확인 결과 동의 없는 수집이라 삭제했습니다.",
+      "확인 결과 동의 없는 수집이라 삭제했습니다",
     )
   ).error,
   null,
@@ -402,7 +402,7 @@ assert.match(
 const ap = await submit(A.db, {
   kind: "appeal",
   parent: del.id,
-  reason: "처리 결과에 대해 다시 검토를 요청합니다.",
+  reason: "처리 결과에 대해 다시 검토를 요청합니다",
 });
 // A hit its daily limit above; appeals count too.
 assert.match(err(ap), /rate_limited/);
@@ -419,21 +419,21 @@ assert.match(
     await submit(C.db, {
       kind: "appeal",
       parent: r2.id,
-      reason: "결정 전 재심 요청입니다.",
+      reason: "결정 전 재심 요청입니다",
     }),
   ),
   /appeal_closed/,
   "no appeal before a decision",
 );
 assert.equal(
-  (await review(admin, r2.id, "dismissed", "확인 결과 문제가 없습니다.")).error,
+  (await review(admin, r2.id, "dismissed", "확인 결과 문제가 없습니다")).error,
   null,
 );
 const appeal = (
   await submit(C.db, {
     kind: "appeal",
     parent: r2.id,
-    reason: "근거를 보강해 재심을 요청합니다.",
+    reason: "근거를 보강해 재심을 요청합니다",
   })
 ).data[0];
 assert.match(
@@ -441,7 +441,7 @@ assert.match(
     await submit(C.db, {
       kind: "appeal",
       parent: r2.id,
-      reason: "두 번째 재심 요청입니다.",
+      reason: "두 번째 재심 요청입니다",
     }),
   ),
   /duplicate_open/,
@@ -451,7 +451,7 @@ assert.match(
     await submit(C.db, {
       kind: "appeal",
       parent: appeal.id,
-      reason: "재심의 재심 요청입니다.",
+      reason: "재심의 재심 요청입니다",
     }),
   ),
   /forbidden/,
@@ -487,7 +487,7 @@ assert.equal(
       second.db,
       appeal.id,
       "resolved",
-      "재심 결과 원 판단을 유지합니다.",
+      "재심 결과 원 판단을 유지합니다",
     )
   ).error,
   null,
@@ -521,7 +521,7 @@ const own = (
   await submit(O.db, {
     kind: "deletion",
     creator: oid,
-    reason: "제 프로필을 삭제하고 싶습니다. 처리 부탁드립니다.",
+    reason: "제 프로필을 삭제하고 싶습니다. 처리 부탁드립니다",
   })
 ).data[0];
 assert.equal(

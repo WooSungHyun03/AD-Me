@@ -84,7 +84,7 @@ export async function recruitmentFixture() {
       .from("brand_products")
       .insert({
         name: "가상 검증 상품",
-        description: "격리 모집 계약 검증 상품입니다.",
+        description: "격리 모집 계약 검증 상품입니다",
       })
       .select("id")
       .single();
