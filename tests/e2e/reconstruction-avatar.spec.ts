@@ -16,7 +16,7 @@ for (const role of ["brand", "creator"] as const)
       let fileId: string | undefined;
       try {
         await installSession(page, baseURL!, await localSession(a));
-        await page.goto("/settings");
+        await page.goto("/settings/account");
         const buffer = await sharp({
           create: {
             width: 160,

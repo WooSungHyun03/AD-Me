@@ -9,6 +9,7 @@ import { MetricHistory } from "@/components/metric-history";
 import { PublicReviewRecords } from "@/components/public-review-records";
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
+import "../../features.css";
 import { similarCreators } from "@/lib/catalog";
 import { publicCreators, publicCreator } from "@/lib/data";
 import { PublicProfileLinks } from "@/components/public-profile-links";
@@ -76,6 +77,8 @@ export default async function Detail({
           .map((l) => ({ id: l.id, name: l.name }))
       : [];
   const social = normalizeSocialLink(c.social_url);
+  let serviceBadge: {verified:boolean;hot:boolean}|undefined;
+  try { const db=await supabase(); const {data}=await db.rpc("creator_service_badges",{p_creator_refs:[c.seed_id]}); serviceBadge=data?.[c.seed_id]; } catch { /* Badge status is optional public metadata */ }
   const portfolio = safeHttpsLink(c.portfolio_url);
   // D032: similar profiles by shared public tags only (category 3 · format 2 · vibe/platform 1); demo and
   // real profiles never mix and followers/price are not used.
@@ -100,6 +103,7 @@ export default async function Detail({
             {c.name.slice(1)}
           </div>
           <p style={{ fontSize: 12, marginTop: 12 }}>{sourceLabel}</p>
+          <div className="tags">{serviceBadge?.verified&&<span className="badge creator-verified-badge">인증</span>}{serviceBadge?.hot&&<span className="badge creator-hot-badge">HOT</span>}</div>
           {collected ? (
             <div className="notice" style={{ fontSize: 13 }}>
               공개 채널 정보로 만든 프로필입니다. 채널 소유자가 확인되기 전에는

@@ -46,7 +46,7 @@ test("creator cancels a pending application; history is shown to both sides", as
   const cp = await cc.newPage();
   await login(cp, "creator");
   // Own setup: other specs delete the shared creator profile.
-  await cp.goto("/settings");
+  await cp.goto("/settings/creator");
   await cp
     .getByLabel("크리에이터 이름", { exact: true })
     .fill(`취소검증 ${unique}`);

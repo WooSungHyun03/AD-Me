@@ -26,6 +26,7 @@ function CandidateCard({
   const [pending, setPending] = useState(false);
   const [output, setOutput] = useState("");
   const [fallback, setFallback] = useState(false);
+  const [needsPass, setNeedsPass] = useState(false);
   async function requestIdea() {
     setPending(true);
     setFallback(false);
@@ -35,6 +36,10 @@ function CandidateCard({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ candidate: candidate.id }),
       });
+      if (queued.status === 402) {
+        setNeedsPass(true);
+        return;
+      }
       if (!queued.ok) throw new Error("unavailable");
       const { id } = (await queued.json()) as { id: string };
       for (let attempt = 0; attempt < 30; attempt++) {
@@ -110,6 +115,12 @@ function CandidateCard({
           <h3>AI 생성 제안</h3>
           <p>{output}</p>
         </section>
+      )}
+      {needsPass && (
+        <p role="status" className="affinity-note">
+          무료 체험 3회를 모두 사용했어요 ·{" "}
+          <a href="/pricing#creator_ai">AI 파트너 탐색권 보기</a>
+        </p>
       )}
       {fallback && (
         <p role="status" className="affinity-note">

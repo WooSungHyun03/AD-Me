@@ -5,11 +5,11 @@ import { isCi, localRuntime, localClient, sql } from "../support/local-qa.mjs";
 import { qaSignupConsent } from "../support/consent-fixture.mjs";
 import { localProof } from "../support/local-auth-mail";
 async function login(page: Page, email: string, password: string) {
-  await page.goto("/login?next=/settings");
+  await page.goto("/login?next=/settings/security");
   await page.getByLabel("이메일", { exact: true }).fill(email);
   await page.getByLabel("비밀번호", { exact: true }).fill(password);
   await page.getByRole("button", { name: "로그인", exact: true }).click();
-  await expect(page).toHaveURL(/\/settings$/);
+  await expect(page).toHaveURL(/\/settings\/security$/);
 }
 async function create(role: string) {
   const admin = localClient(localRuntime().SERVICE_ROLE_KEY),
@@ -74,7 +74,7 @@ test("D010 both roles change email only after current-session reauthentication a
             sameSite: "Lax" as const,
           })),
         );
-        await page.goto("/settings");
+        await page.goto("/settings/security");
         await page.getByLabel("새 이메일", { exact: true }).fill(next);
         await page
           .getByRole("button", { name: "이메일 변경 요청", exact: true })
@@ -124,7 +124,7 @@ test("D010 both roles change email only after current-session reauthentication a
       await page
         .getByRole("button", { name: "이메일 인증 완료하기", exact: true })
         .click();
-      await expect(page).toHaveURL(/\/settings$/);
+      await expect(page).toHaveURL(/\/settings\/security$/);
       expect(
         (await a.admin.auth.admin.getUserById(a.id)).data.user?.email,
       ).toBe(next);

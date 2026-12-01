@@ -23,8 +23,8 @@ export default async function YoutubeCreators({
     <section className="wrap">
       <Link href="/creators">크리에이터 탐색으로 돌아가기</Link>
       <h1 className="page-title">확인된 YouTube 채널</h1>
-      <Link className="button outline" href="/explore">
-        고급 조건 검색
+      <Link className="button outline" href="/recommendations">
+        AI 추천 받기
       </Link>
       <p>
         소유권을 확인하고 공개에 동의한 AD Me 크리에이터를 검색합니다. 구독자

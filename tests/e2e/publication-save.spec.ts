@@ -24,7 +24,7 @@ for (const role of ["creator", "brand"] as const)
       await page.getByLabel("비밀번호", { exact: true }).fill(password);
       await page.getByRole("button", { name: "로그인", exact: true }).click();
       await expect(page).toHaveURL(/dashboard/);
-      await page.goto("/settings");
+      await page.goto(role === "creator" ? "/settings/creator" : "/settings/advertiser");
       if (role === "creator") {
         await page
           .getByLabel("크리에이터 이름", { exact: true })
@@ -160,7 +160,7 @@ for (const role of ["creator", "brand"] as const)
       await Promise.all([
         page.waitForResponse(
           (r) =>
-            new URL(r.url()).pathname === "/settings" &&
+            new URL(r.url()).pathname === (role === "creator" ? "/settings/creator" : "/settings/advertiser") &&
             r.request().resourceType() === "document" &&
             r.status() === 200,
         ),
@@ -172,7 +172,7 @@ for (const role of ["creator", "brand"] as const)
       await expect(
         page.getByRole("heading", {
           level: 1,
-          name: "내 정보",
+          name: role === "creator" ? "인플루언서 설정" : "광고주 설정",
           exact: true,
         }),
       ).toBeVisible();

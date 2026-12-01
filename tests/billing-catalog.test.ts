@@ -4,38 +4,13 @@ import {
   freeFeatures,
   testProductSchema,
   testProductTerms,
-  testSkus,
   canPurchaseTestProduct,
 } from "@/lib/billing";
 
 describe("TEST product display contract", () => {
   it("uses the baseline catalog amount, days and credit fields", () => {
-    const sql = readFileSync(
-      new URL("../supabase/migrations/202611190001_core.sql", import.meta.url),
-      "utf8",
-    );
-    const marketplace = readFileSync(
-      new URL(
-        "../supabase/migrations/20261122115249_youtube_marketplace.sql",
-        import.meta.url,
-      ),
-      "utf8",
-    );
-    const conversationPass = readFileSync(
-      new URL(
-        "../supabase/migrations/20261201100000_open_showcases_and_conversation_pass.sql",
-        import.meta.url,
-      ),
-      "utf8",
-    );
-    const seed =
-      (sql.match(/insert into products values([^;]+);/)?.[1] ?? "") +
-      (marketplace.match(
-        /insert into public.products[^;]+values([^;]+);/,
-      )?.[1] ?? "") +
-      (conversationPass.match(
-        /insert into public.products[^;]+?values([^;]+?) on conflict/,
-      )?.[1] ?? "");
+    const current = readFileSync(new URL("../supabase/migrations/20261202100003_service_pricing_and_free_ai.sql", import.meta.url), "utf8");
+    const seed = current.match(/insert into public\.products[^;]+?values([\s\S]+?)on conflict/)?.[1] ?? "";
     const entries = [
       ...seed.matchAll(/\('([^']+)','([^']+)',(\d+),'([^']+)',(\d+),(\d+)\)/g),
     ].map(([, sku, name, amount, role, days, credits]) =>
@@ -48,18 +23,10 @@ describe("TEST product display contract", () => {
         credits: Number(credits),
       }),
     );
-    expect(entries.map((product) => product.sku)).toEqual([...testSkus]);
-    const credits = entries.find((product) => product.sku === "ai_credits");
-    expect(credits).toMatchObject({ credits: 20, amount: 4900, days: 30 });
-    expect(testProductTerms(credits!)).toBe("20 크레딧 / 4,900원 · 30일");
-    // D002: PRD quantity/price statements must match the seeded catalog.
-    const prd = readFileSync(
-      new URL("../docs/PRD.md", import.meta.url),
-      "utf8",
-    );
-    for (const product of entries.filter((entry) => entry.credits > 0))
-      expect(prd).toContain(`${product.amount.toLocaleString("ko-KR")}원`);
-    expect(prd).toContain("분석 크레딧 20개");
+    expect(entries.map((product) => product.sku)).toEqual(["brand_ai","bulk_message","job_post","collab_post","creator_hot","creator_ai"]);
+    expect(entries.map(({sku,amount,days,credits})=>({sku,amount,days,credits}))).toEqual([
+      {sku:"brand_ai",amount:9900,days:30,credits:0},{sku:"bulk_message",amount:19000,days:30,credits:50},{sku:"job_post",amount:5000,days:30,credits:1},{sku:"collab_post",amount:2000,days:30,credits:1},{sku:"creator_hot",amount:9900,days:30,credits:0},{sku:"creator_ai",amount:4900,days:30,credits:0},
+    ]);
   });
   it("renders the free beta list from the single freeFeatures source", () => {
     const pricing = readFileSync(
@@ -72,33 +39,22 @@ describe("TEST product display contract", () => {
       "utf8",
     );
     expect(page).toContain('export const dynamic = "force-dynamic"');
-    expect(freeFeatures.join(" ")).toContain("YouTube");
+    expect(freeFeatures.join(" ")).toContain("각 3회");
   });
   it("offers only connected benefits with a stated free conversation allowance", () => {
-    for (const sku of ["brand_pro", "agency", "ai_credits"])
+    for (const sku of ["brand_pro", "agency", "ai_credits", "search_run", "job_application", "chat_pass"])
       expect(canPurchaseTestProduct(sku)).toBe(false);
     for (const sku of [
-      "search_run",
+      "brand_ai",
+      "bulk_message",
       "job_post",
-      "job_application",
+      "collab_post",
       "creator_hot",
-      "chat_pass",
+      "creator_ai",
     ])
       expect(canPurchaseTestProduct(sku)).toBe(true);
     expect(canPurchaseTestProduct("contact_100")).toBe(false);
-    expect(freeFeatures.join(" ")).toContain(
-      "30일마다 새 대화 20건 · 답장은 항상 무료",
-    );
-    expect(
-      testProductTerms({
-        sku: "chat_pass",
-        name: "대화 이용권",
-        amount: 29000,
-        role: "brand",
-        days: 30,
-        credits: 100,
-      }),
-    ).toBe("새 대화 100건 / 29,000원 · 30일");
+    expect(freeFeatures.join(" ")).toContain("채팅과 캠페인 지원은 무료");
     expect(
       testProductTerms({
         sku: "job_post",

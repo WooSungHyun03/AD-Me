@@ -72,7 +72,7 @@ export function TeamJoin() {
     return (
       <p role="status">
         팀에 참여했습니다.{" "}
-        <Link href="/settings#team-heading">설정에서 팀 보기</Link>
+        <Link href="/settings/team">설정에서 팀 보기</Link>
       </p>
     );
   return (

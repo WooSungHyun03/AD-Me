@@ -35,8 +35,8 @@ test("light public surfaces and candidate entry points fit each viewport", async
     "/brand/products",
   );
   await expect(
-    page.getByRole("link", { name: "캠페인 둘러보기" }),
-  ).toHaveAttribute("href", "/jobs");
+    page.getByRole("link", { name: "서비스 둘러보기" }),
+  ).toHaveAttribute("href", "/creators");
 });
 
 test("public surfaces do not add unnecessary ambient motion", async ({

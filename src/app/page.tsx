@@ -79,8 +79,8 @@ export default async function Home() {
               <Link className="button primary" href="/recommendations">
                 추천 조건 입력 <ArrowDown size={16} aria-hidden="true" />
               </Link>
-              <Link className="button outline" href="/jobs">
-                캠페인 둘러보기 <ArrowUpRight size={16} aria-hidden="true" />
+              <Link className="button outline" href="/creators">
+                서비스 둘러보기 <ArrowUpRight size={16} aria-hidden="true" />
               </Link>
               <Link className="home-text-link" href="/creators">
                 채널 탐색
@@ -96,6 +96,24 @@ export default async function Home() {
             sizes="(max-width: 900px) 100vw, 620px"
             priority
           />
+        </div>
+      </section>
+
+      <section className="figma-width ia-services" aria-labelledby="ia-services-title">
+        <div className="ia-section-intro">
+          <p className="figma-eyebrow">AD ME WORKSPACE</p>
+          <h2 id="ia-services-title">광고와 크리에이터 협업을 한곳에서</h2>
+          <p>브랜드와 크리에이터가 필요한 파트너를 찾고, 캠페인과 대화를 이어갑니다</p>
+        </div>
+        <div className="ia-service-grid">
+          <article><span>01</span><h3>브랜드와 YouTube 크리에이터 매칭</h3><p>채널의 공개 정보와 상품 조건을 살펴보고 광고 파트너를 찾습니다</p><Link href="/creators">크리에이터 찾기 <ArrowUpRight size={16} /></Link></article>
+          <article><span>02</span><h3>캠페인 등록과 지원</h3><p>브랜드는 캠페인을 열고, 크리에이터는 나에게 맞는 협업에 지원합니다</p><Link href="/jobs">캠페인 둘러보기 <ArrowUpRight size={16} /></Link></article>
+          <article><span>03</span><h3>크리에이터 간 협업</h3><p>분야와 콘텐츠 방식이 잘 맞는 동료 크리에이터를 발견합니다</p><Link href="/creators/collab">협업 파트너 찾기 <ArrowUpRight size={16} /></Link></article>
+          <article><span>04</span><h3>AI 추천과 1:1 대화</h3><p>조건에 맞는 후보와 추천 이유를 확인하고, 등록된 회원과 대화합니다</p><Link href="/recommendations">AI 추천 시작하기 <ArrowUpRight size={16} /></Link></article>
+        </div>
+        <div className="ia-audience-links">
+          <article><p className="figma-eyebrow">FOR ADVERTISERS</p><h3>광고주를 위한 AD Me</h3><p>상품을 등록하고 크리에이터를 추천받거나, 캠페인을 열어 지원자를 만나세요</p><div className="figma-actions"><Link className="button primary" href="/recommendations">AI로 크리에이터 찾기</Link><Link className="button outline" href="/campaigns/new">캠페인 만들기</Link></div></article>
+          <article><p className="figma-eyebrow">FOR CREATORS</p><h3>크리에이터를 위한 AD Me</h3><p>브랜드 캠페인에 지원하고, 함께 콘텐츠를 만들 동료를 찾아보세요</p><div className="figma-actions"><Link className="button primary" href="/jobs">캠페인 찾기</Link><Link className="button outline" href="/creators/collab">크리에이터 협업</Link></div></article>
         </div>
       </section>
 

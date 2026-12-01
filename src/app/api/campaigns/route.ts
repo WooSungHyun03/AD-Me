@@ -1,3 +1,4 @@
+import { myAdvertiser } from "@/lib/advertiser";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import {
@@ -14,6 +15,11 @@ function failCampaignWrite(
   error: { code: string; message: string },
   fallback: string,
 ): never {
+  if (error.message === "MARKETPLACE_CREDIT_REQUIRED")
+    fail(
+      "이번 30일의 무료 캠페인 등록을 사용했습니다. 요금제에서 캠페인 등록권을 구매해주세요",
+      402,
+    );
   if (error.code === "P0001" && Object.hasOwn(recruitingErrors, error.message))
     fail(recruitingErrors[error.message], 422);
   return failDatabase(error, fallback);
@@ -27,6 +33,8 @@ export const POST = apiRoute("campaigns.post", async (req) => {
     campaignSchema,
     "캠페인 입력 항목을 확인해주세요",
   );
+  if (!(await myAdvertiser(c.db)).registered)
+    fail("캠페인을 작성하려면 먼저 광고주 정보를 등록해주세요", 409);
   const { data, error } = await c.db
     .from("campaigns")
     .insert({
@@ -51,6 +59,10 @@ export const PATCH = apiRoute("campaigns.patch", async (req) => {
     z.object({ id: z.uuid(), brief: campaignSchema }),
     "입력 항목을 확인해주세요",
   );
+  if (body.brief.status === "published") {
+    if (!(await myAdvertiser(c.db)).registered)
+      fail("캠페인을 공개하려면 먼저 광고주 정보를 등록해주세요", 409);
+  }
   const { data, error } = await c.db
     .from("campaigns")
     .update({

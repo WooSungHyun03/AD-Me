@@ -1,8 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { useActionState, useState } from "react";
-import { jobAction, saveJob, saveProduct, searchCreators } from "./actions";
+import { jobAction, saveJob, saveProduct } from "./actions";
 import { categories } from "@/lib/catalog";
 const formats = ["숏폼", "브랜디드 영상", "제품 리뷰", "언박싱", "라이브"];
 
@@ -153,11 +152,9 @@ export function JobDraftForm({
 export function JobForm({
   id,
   kind,
-  requiresCredit = false,
 }: {
   id: string;
   kind: "publish" | "close" | "apply";
-  requiresCredit?: boolean;
 }) {
   const [result, action, pending] = useActionState(jobAction, "");
   return (
@@ -180,9 +177,9 @@ export function JobForm({
         {pending
           ? "처리 중…"
           : {
-              publish: requiresCredit ? "게시권 1장으로 공개" : "캠페인 공개",
+              publish: "캠페인 공개",
               close: "캠페인 마감",
-              apply: requiresCredit ? "지원권 1장으로 제출" : "지원서 제출",
+              apply: "지원서 제출",
             }[kind]}
       </button>
       <p role="status">{result}</p>
@@ -190,69 +187,3 @@ export function JobForm({
   );
 }
 
-export function SearchForm() {
-  const [result, action, pending] = useActionState(searchCreators, {});
-  return (
-    <>
-      <form className="form ops-form" action={action}>
-        <label>
-          분야·해시태그·제작 형식
-          <input name="query" maxLength={120} placeholder="예: 뷰티" />
-        </label>
-        <label>
-          최소 구독자 수
-          <input
-            name="min"
-            type="number"
-            defaultValue={0}
-            min={0}
-            max={10000000000}
-            required
-          />
-        </label>
-        <label>
-          최대 구독자 수
-          <input
-            name="max"
-            type="number"
-            defaultValue={10000000000}
-            min={0}
-            max={10000000000}
-            required
-          />
-        </label>
-        <label>
-          최근 공개 영상
-          <select name="days">
-            <option value="0">전체</option>
-            <option value="30">30일 이내</option>
-            <option value="90">90일 이내</option>
-          </select>
-        </label>
-        <label>
-          희망 광고비 상한 (0원은 제한 없음)
-          <input
-            name="budget"
-            type="number"
-            defaultValue={0}
-            min={0}
-            max={100000000}
-            required
-          />
-        </label>
-        <button className="button primary" disabled={pending}>
-          {pending ? "검색 중…" : "검색권 1장으로 검색"}
-        </button>
-        <p role="status">{result.message}</p>
-      </form>
-      {result.candidates?.map((item, index) => (
-        <article className="ops-row" key={item.id}>
-          <Link href={"/creators/" + encodeURIComponent(item.id)}>
-            추천 후보 {index + 1} 프로필
-          </Link>
-          <p>{item.reason}</p>
-        </article>
-      ))}
-    </>
-  );
-}

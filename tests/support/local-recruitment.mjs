@@ -49,6 +49,8 @@ export async function recruitmentFixture() {
       sql(`insert into public.creators(id,owner_id,published,claim_status,profile)values('${creatorId}','${id}',true,'verified','${literal(profile)}');
     insert into adme_ops.channels(channel_id,title,review)values('${channel}','가상 모집 QA 채널','accepted');
     insert into adme_ops.channel_claims(channel_id,owner_id,verified_at,consent_at)values('${channel}','${id}',now(),now());`);
+    } else {
+      sql(`insert into public.brand_profiles(owner_id,brand_name,industry,introduction,published) values('${id}','달빛상점','교육','콘텐츠 협업을 위한 브랜드 프로필',true) on conflict(owner_id) do update set brand_name=excluded.brand_name,published=true;`);
     }
     return { ...credentials, id, db, creatorId };
   }
@@ -61,6 +63,8 @@ export async function recruitmentFixture() {
       sql(
         `delete from public.brand_products where owner_id=any(array[${people.map((id) => `'${id}'::uuid`).join(",")}]);`,
       );
+    if (people.length)
+      sql(`delete from public.brand_profiles where owner_id=any(array[${people.map((id) => `'${id}'::uuid`).join(",")}]);`);
     if (people.length)
       sql(
         `delete from adme_ops.channel_claims where owner_id=any(array[${people.map((id) => `'${id}'::uuid`).join(",")}]);delete from public.creators where owner_id=any(array[${people.map((id) => `'${id}'::uuid`).join(",")}]);delete from public.audit_log where actor_id=any(array[${people.map((id) => `'${id}'::uuid`).join(",")}]);`,
@@ -111,7 +115,7 @@ export async function recruitmentFixture() {
       };
     }
     /** @param {string} name
-     * @param {{window?: ReturnType<typeof terms>|null, capacity?: number|null, job?: boolean, deadline?: string|null, status?: string}} options
+     * @param {{window?: ReturnType<typeof terms>|null, capacity?: number|null, job?: boolean, deadline?: string|null, status?: string, viaBoard?: boolean}} options
      */
     async function campaign(
       name,
@@ -121,6 +125,7 @@ export async function recruitmentFixture() {
         job = true,
         deadline = null,
         status = "published",
+        viaBoard = false,
       } = {},
     ) {
       const brief = {
@@ -133,7 +138,7 @@ export async function recruitmentFixture() {
         budget_krw: 100000,
         target_audience: "성인 가상 QA",
         goal: "로컬 모집 경계 검증",
-        status,
+        status: status === "published" ? "draft" : status,
         ...(window ? { terms: window } : {}),
       };
       const made = await brand.db
@@ -141,7 +146,7 @@ export async function recruitmentFixture() {
         .insert({
           owner_id: brand.id,
           brief,
-          status,
+          status: status === "published" ? "draft" : status,
           recruit_until: deadline,
           capacity,
         })
@@ -154,6 +159,13 @@ export async function recruitmentFixture() {
         sql(
           `insert into adme_ops.job_posts(campaign_id,product_id,published_at,expires_at)values('${id}','${product.data.id}',now(),now()+interval'30 days')`,
         );
+      // Setup publishes directly; pricing tests pass viaBoard to exercise the charged path.
+      if (status === "published" && !viaBoard)
+        sql(`update public.campaigns set status='published' where id='${id}'`);
+      else if (status === "published") {
+        const published = await brand.db.rpc("marketplace_action", { p_action: "publish", p_campaign: id, p_pitch: "" });
+        assert.equal(published.error, null, published.error?.message);
+      }
       return { id, title: brief.title, brief };
     }
     return { brand, other, creators, campaign, terms, minute, suffix, cleanup };

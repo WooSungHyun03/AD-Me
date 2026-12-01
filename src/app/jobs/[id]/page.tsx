@@ -18,6 +18,7 @@ import {
 import { CampaignTermsSummary } from "@/components/campaign-terms-summary";
 import { CampaignShowcaseDetail } from "@/components/campaign-showcase-detail";
 import { StartChatButton } from "@/components/start-chat-button";
+import "../../features.css";
 
 export default async function JobPage({
   params,
@@ -56,6 +57,10 @@ export default async function JobPage({
   const { completed } = await searchParams;
   const publishedNow = completed === "publish" && row.owned && open;
   const appliedNow = completed === "apply" && row.applied;
+  const ownChannels = c?.role === "creator" ? await c.db.rpc("ops_own_channels") : { data: [] as unknown[] };
+  const applicantChannel = Array.isArray(ownChannels.data)
+    ? (ownChannels.data as { verified?: boolean; channel_name: string; avatar?: string; subscribers?: number; url: string }[]).find((channel) => channel.verified)
+    : undefined;
   return (
     <section className="figma-width figma-campaign-detail">
       <Link href="/jobs">캠페인 목록</Link>
@@ -85,6 +90,7 @@ export default async function JobPage({
           <p className="figma-eyebrow">
             {b.product} · {b.category}
           </p>
+          <p className="campaign-advertiser">광고사 · {row.brand_name ?? "광고주 정보 확인 필요"}</p>
           <h1 className="page-title">{b.title}</h1>
           <p>YouTube · {b.format}</p>
           <p>대상 {b.target_audience}</p>
@@ -116,14 +122,10 @@ export default async function JobPage({
               <h2>캠페인 게시</h2>
               <p>
                 공개 모집 기간은 30일입니다.
-                {requiresCredit && " 게시권 1장을 사용합니다"}
+                {requiresCredit && " 30일에 한 건은 무료이고, 추가 게시는 캠페인 등록권을 사용합니다"}
               </p>
               {requiresCredit && <Checkout sku="job_post" />}
-              <JobForm
-                kind="publish"
-                id={row.id}
-                requiresCredit={requiresCredit}
-              />
+              <JobForm kind="publish" id={row.id} />
             </section>
           )}
           {row.owned && row.status === "published" && (
@@ -148,16 +150,12 @@ export default async function JobPage({
             <section className="ops-section">
               <h2>캠페인 지원</h2>
               <p>
-                소유권이 인증된 YouTube 채널과 공개 협업 프로필이 필요합니다.
-                {requiresCredit && " 제출에 지원권 1장을 사용합니다"}
+                지원서에는 아래 YouTube 채널 프로필과 메시지가 전달됩니다.
+                캠페인 지원과 대화는 무료입니다
               </p>
               <Link href="/settings/youtube">채널 인증 상태 확인</Link>
-              <JobForm
-                kind="apply"
-                id={row.id}
-                requiresCredit={requiresCredit}
-              />
-              {requiresCredit && <Checkout sku="job_application" />}
+              {applicantChannel ? <article className="application-channel-preview"><p className="figma-eyebrow">지원에 포함되는 채널</p><strong>{applicantChannel.channel_name}</strong><p>{(applicantChannel.subscribers ?? 0).toLocaleString("ko-KR")}명 구독자</p><Link href={applicantChannel.url} target="_blank" rel="noreferrer">YouTube 채널 열기</Link></article> : <p role="alert">캠페인에 지원하려면 먼저 YouTube 채널을 등록하고 소유권을 확인해주세요 <Link href="/settings/youtube">채널 등록 및 인증</Link></p>}
+              {applicantChannel && <JobForm kind="apply" id={row.id} />}
             </section>
           ) : open && !c ? (
             <Link href="/login">로그인하고 지원하기</Link>

@@ -4,6 +4,7 @@ import {
   dropCreatorProfile,
   localAccounts,
   ensureCreatorProfile,
+  ensureVerifiedChannel,
   localRuntime,
   sql,
 } from "../support/local-qa.mjs";
@@ -36,6 +37,7 @@ test("YouTube campaign defaults and an unverified application conflict are visib
   const fixtureBrand = await localAccount("brand", "youtube-campaign-ui");
   const fixtureCreator = await localAccount("creator", "youtube-campaign-ui");
   const own = ensureCreatorProfile(fixtureCreator.id);
+  ensureVerifiedChannel(fixtureCreator.id);
   // Earlier specs may leave this shared account verified; the conflict below needs it unclaimed.
   const claim = sql(
     `select claim_status from public.creators where id='${own.id}';`,

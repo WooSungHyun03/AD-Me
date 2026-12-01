@@ -5,6 +5,7 @@ const db = vi.hoisted(() => ({
   role: "brand",
   insert: vi.fn(),
   update: vi.fn(),
+  from: vi.fn(),
 }));
 vi.mock("@/lib/api", async (original) => {
   const api = await original<typeof import("@/lib/api")>();
@@ -13,7 +14,10 @@ vi.mock("@/lib/api", async (original) => {
     requireContext: async () => ({
       role: db.role,
       user: { id: "owner" },
-      db: { from: () => ({ insert: db.insert, update: db.update }) },
+      db: {
+        from: db.from,
+        rpc: async () => ({ data: { brand_name: "QA 브랜드", published: true }, error: null }),
+      },
     }),
   };
 });
@@ -53,6 +57,7 @@ const request = (data: unknown) =>
 beforeEach(() => {
   vi.resetAllMocks();
   db.role = "brand";
+  db.from.mockReturnValue({ insert: db.insert, update: db.update });
   db.insert.mockReturnValue({
     select: () => ({ single: async () => ({ data: { id }, error: null }) }),
   });

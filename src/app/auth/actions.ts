@@ -85,7 +85,7 @@ export async function confirmEmail(
         message:
           "한쪽 이메일 확인이 끝났습니다. 다른 주소로 받은 이메일의 확인도 완료해주세요",
       };
-    redirect("/settings");
+    redirect("/settings/security");
   }
   redirect("/dashboard");
 }

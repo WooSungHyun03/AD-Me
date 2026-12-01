@@ -18,6 +18,7 @@ import {
   readFilteredCatalog,
   type FilteredCatalog,
 } from "@/lib/filtered-catalog";
+import "../features.css";
 export const metadata = {
   title: "크리에이터 탐색",
   alternates: { canonical: "/creators" },

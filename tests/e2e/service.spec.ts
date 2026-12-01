@@ -3,7 +3,7 @@ import { verifyAdminOtp } from "./support/admin";
 import { test, expect, type Page } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import { fillCampaignTerms } from "../support/campaign-terms-form";
-import { localAccounts, localRuntime, sql } from "../support/local-qa.mjs";
+import { ensureVerifiedChannel, localAccounts, localRuntime, sql } from "../support/local-qa.mjs";
 import { localAccount } from "../support/local-session";
 const accounts = localAccounts() as Record<
   string,
@@ -72,7 +72,7 @@ test("public discovery, filters, comparison, history, drafts and responsive layo
   await expect(page).toHaveURL(/\/creators$/);
   await page.goto("/pricing");
   await expect(
-    page.getByRole("heading", { name: "고급 검색권", exact: true }),
+    page.getByRole("heading", { name: "AI 크리에이터 탐색권", exact: true }),
   ).toBeVisible();
   // This E2E runs in the isolated test_demo mode with its local TEST key.
   // The five checkout actions should be available there; production without a
@@ -81,7 +81,7 @@ test("public discovery, filters, comparison, history, drafts and responsive layo
     page.getByRole("button", { name: "이용권 구매하기" }),
   ).toHaveCount(5);
   await expect(
-    page.getByText("실제 요금은 청구되지 않습니다"),
+    page.getByText("실제 금액은 청구되지 않습니다"),
   ).toBeVisible();
   expect(
     await page.evaluate(
@@ -103,7 +103,7 @@ test("two-role real DB golden path, permissions, persistence, delivery, billing 
   const creator = await browser.newContext();
   const cp = await creator.newPage();
   await login(cp, "creator");
-  await cp.goto("/settings");
+  await cp.goto("/settings/creator");
   await cp.getByLabel("크리에이터 이름", { exact: true }).fill(name);
   await cp
     .getByLabel("소개", { exact: true })
@@ -216,17 +216,17 @@ test("two-role real DB golden path, permissions, persistence, delivery, billing 
     ).status(),
   ).toBe(422);
   const order = await page.request.post("/api/billing/orders", {
-    data: { sku: "search_run", amount: 1 },
+    data: { sku: "job_post", amount: 1 },
   });
   expect(order.status()).toBe(200);
   const o = await order.json();
-  expect(o.amount).toBe(3000);
+  expect(o.amount).toBe(5000);
   const bad = await page.request.post("/api/billing/confirm", {
     data: { orderId: o.id, paymentKey: "fake", amount: 1 },
   });
   expect(bad.status()).toBe(409);
   const fake = await page.request.post("/api/billing/confirm", {
-    data: { orderId: o.id, paymentKey: "fake", amount: 3000 },
+    data: { orderId: o.id, paymentKey: "fake", amount: 5000 },
   });
   // Keyless local stack: 503 "secret missing"; with a TEST key, Toss refuses the fake key (400). No pass either way.
   expect([400, 503]).toContain(fake.status());
@@ -239,7 +239,7 @@ test("two-role real DB golden path, permissions, persistence, delivery, billing 
     ),
   ).toBe("0");
   const wrongRole = await cp.request.post("/api/billing/orders", {
-    data: { sku: "search_run" },
+    data: { sku: "job_post" },
   });
   // D004 error contract: a role/product mismatch is a permission failure (403), like proposals.
   expect(wrongRole.status()).toBe(403);
@@ -283,6 +283,7 @@ test("public application, shortlist persistence, account settings and administra
   localRuntime();
   const brand = await localAccount("brand", "service-ui");
   const creator = await localAccount("creator", "service-ui");
+  ensureVerifiedChannel(creator.id);
   const fixtureAccounts = { ...accounts, brand, creator };
   try {
     await login(page, "brand", brand);
@@ -315,7 +316,7 @@ test("public application, shortlist persistence, account settings and administra
     const cp = await cc.newPage();
     await login(cp, "creator", creator);
     const creatorName = "QA 협업 후보 " + unique;
-    await cp.goto("/settings");
+    await cp.goto("/settings/creator");
     await cp.getByLabel("크리에이터 이름", { exact: true }).fill(creatorName);
     await cp.getByLabel("프로필 공개", { exact: true }).check();
     await cp.getByRole("button", { name: "프로필 저장", exact: true }).click();
@@ -386,7 +387,7 @@ test("public application, shortlist persistence, account settings and administra
     const csv = await page.request.get("/api/export");
     expect(csv.status()).toBe(200);
     expect(await csv.text()).toContain(creatorName);
-    await page.goto("/settings");
+    await page.goto("/settings/account");
     await page
       .getByLabel("계정 표시 이름", { exact: true })
       .fill("QA 브랜드 설정");
@@ -431,7 +432,7 @@ test("public application, shortlist persistence, account settings and administra
     expect(
       (await page.request.delete(`/api/campaigns?id=${removeId}`)).status(),
     ).toBe(200);
-    await page.goto("/settings");
+    await page.goto("/settings/account");
     await page.getByRole("button", { name: "로그아웃", exact: true }).click();
     await expect(page).toHaveURL(/\/$/);
     await page.goto("/dashboard");

@@ -60,7 +60,7 @@ for (const role of ["brand", "creator"] as const)
       await page.getByLabel("비밀번호", { exact: true }).fill(password);
       await page.getByRole("button", { name: "로그인", exact: true }).click();
       await expect(page).toHaveURL(/dashboard/);
-      await page.goto("/settings");
+      await page.goto("/settings/privacy");
       const panel = page.locator(".panel").filter({
         has: page.getByRole("heading", {
           name: "계정 삭제 요청",

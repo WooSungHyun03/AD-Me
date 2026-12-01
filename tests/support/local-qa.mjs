@@ -193,3 +193,28 @@ export function dropCreatorProfile(own) {
     );
   else sql(`delete from public.creators where id='${own.id}';`);
 }
+
+// Applications carry the creator's verified channel, so fixture creators need one.
+export function ensureVerifiedChannel(ownerId, title = "가상 QA 채널") {
+  if (!/^[0-9a-f-]{36}$/.test(ownerId))
+    throw new Error("ensureVerifiedChannel needs a local account UUID");
+  const channel = "UC" + ownerId.replaceAll("-", "").slice(0, 22);
+  sql(`insert into adme_ops.channels(channel_id,title,review) values('${channel}','${title.replaceAll("'", "''")}','rejected') on conflict(channel_id) do nothing`);
+  sql(`insert into adme_ops.channel_claims(channel_id,owner_id,verified_at,consent_at)
+    select '${channel}','${ownerId}',now(),now() where not exists(select 1 from adme_ops.channel_claims where owner_id='${ownerId}' and verified_at is not null)`);
+  return channel;
+}
+
+// Publishing now requires a registered advertiser, and extra registrations need a pass.
+export function ensureAdvertiser(ownerId) {
+  if (!/^[0-9a-f-]{36}$/.test(ownerId))
+    throw new Error("ensureAdvertiser needs a local account UUID");
+  sql(`insert into public.brand_profiles(owner_id,brand_name,industry,introduction,published)
+    values('${ownerId}','QA 광고주 ${ownerId.slice(0, 8)}','교육','격리 검증용 광고주 소개입니다',true)
+    on conflict(owner_id) do nothing`);
+  sql(`with o as (insert into public.orders(owner_id,sku,amount,status,payment_key)
+      select '${ownerId}','job_post',5000,'paid','local-qa-'||gen_random_uuid()
+      where not exists(select 1 from public.entitlements where owner_id='${ownerId}' and sku='job_post') returning id)
+    insert into public.entitlements(owner_id,sku,order_id,expires_at,credits)
+    select '${ownerId}','job_post',id,now()+interval '30 days',500 from o`);
+}

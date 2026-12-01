@@ -1,4 +1,4 @@
-import { localAccounts, localTestEnv } from "../support/local-qa.mjs";
+import { ensureAdvertiser, localAccounts, localTestEnv } from "../support/local-qa.mjs";
 // D061: brand-private checklist + memo + manual approval gate before selecting an applicant.
 // A fresh brand per run so its checklist never gates other specs.
 import { qaSignupConsent } from "../support/consent-fixture.mjs";
@@ -59,6 +59,7 @@ test("selection review: checklist + approval required before accepting; memo sta
   });
   const uid = u.user!.id;
   sql(`update profiles set role = 'brand' where id = '${uid}'`);
+  ensureAdvertiser(uid);
   // Self-contained fixture: reuse the QA creator's own profile row, or create one (owner SQL, D073-safe)
   // so the spec passes when run alone; a row this spec created is removed afterwards.
   let cid = sql(

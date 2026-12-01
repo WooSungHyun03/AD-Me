@@ -24,7 +24,7 @@ test("brand CRUD preserves contact privacy and denies another account", async ({
   browser,
 }, info) => {
   await login(page, "brand");
-  await page.goto("/settings");
+  await page.goto("/settings/advertiser");
   await page.getByLabel("브랜드명", { exact: true }).fill("QA 가상 브랜드");
   await page.getByLabel("업종", { exact: true }).fill("교육");
   await page

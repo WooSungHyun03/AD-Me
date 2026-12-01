@@ -234,7 +234,7 @@ export function RecommendationBrief({
           <h2>{result.brief.product} 협업 후보</h2>
           <p className="badge">{aiState === "done" ? "AI 추천" : "조건 일치 추천"}</p>
           {aiState === "pending" && <p role="status">규칙으로 확인된 후보를 먼저 보여드리며 AI가 순서를 정리하고 있어요</p>}
-          {aiState === "failed" && <p role="status">AI 추천을 사용할 수 없어 조건 일치 추천을 표시해요{result.signedOut ? <> · <Link href="/login">로그인하면 AI 추천을 요청할 수 있어요</Link></> : ""}</p>}
+          {aiState === "failed" && <p role="status">AI 추천을 사용할 수 없어 조건 일치 추천을 표시해요{result.signedOut ? <> · <Link href="/login">로그인하면 AI 추천을 요청할 수 있어요</Link></> : result.needsPass ? <> · 무료 체험 3회를 모두 사용했어요 <Link href="/pricing#brand_ai">AI 크리에이터 탐색권 보기</Link></> : ""}</p>}
           <p>
             {result.brief.category} · 최대{" "}
             {result.brief.budget.toLocaleString("ko-KR")}원 · 타깃{" "}
@@ -277,6 +277,7 @@ export function RecommendationBrief({
                     아닙니다
                   </p>
                   <p>확인할 항목 {r.missing.join(" · ")}</p>
+                  {r.contactAvailable && r.status === "eligible" && <Link className="button outline small" href={`/dashboard/bulk-message?creator=${encodeURIComponent(r.id)}`}>일괄 발송 대상에 추가 ↗</Link>}
                 </li>
               ))}
             </ul>

@@ -25,8 +25,6 @@ export const POST = apiRoute("direct-threads.post", async (req) => {
   });
   if (error?.message === "blocked" || error?.message === "contact_restricted")
     fail("이 상대와는 더 이상 연락할 수 없습니다", 403);
-  if (error?.message === "MARKETPLACE_CREDIT_REQUIRED")
-    fail("대화 이용권이 필요합니다", 402);
   if (error?.message === "rate_limited") fail("잠시 후 다시 시도해주세요", 429);
   if (error) failDatabase(error, "채팅을 시작하지 못했습니다");
   if (!z.uuid().safeParse(data).success)

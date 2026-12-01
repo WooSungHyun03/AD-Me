@@ -37,6 +37,8 @@ export async function createCollab(form: FormData) {
     })
     .select("id")
     .single();
+  if (error?.message === "COLLAB_CREDIT_REQUIRED")
+    redirect("/collabs/new?need=collab_post");
   if (error) throw new Error("협업 모집을 저장하지 못했습니다");
   revalidatePath("/collabs");
   redirect(`/collabs/${data.id}`);

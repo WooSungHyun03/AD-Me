@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { createServerClient } from "@supabase/ssr";
 import type { Page } from "@playwright/test";
-import { localClient, localRuntime, sql } from "./local-qa.mjs";
+import { ensureAdvertiser, localClient, localRuntime, sql } from "./local-qa.mjs";
 import { qaSignupConsent } from "./consent-fixture.mjs";
 
 export async function localAccount(role: "brand" | "creator", prefix: string) {
@@ -16,6 +16,7 @@ export async function localAccount(role: "brand" | "creator", prefix: string) {
     user_metadata: { ...qaSignupConsent, role, name: "Local session QA" },
   });
   if (result.error) throw Error("Local account creation failed");
+  if (role === "brand") ensureAdvertiser(result.data.user!.id);
   return { ...credentials, id: result.data.user!.id, admin };
 }
 export async function localSession(account: {
@@ -71,8 +72,9 @@ export async function installSession(
 export async function loginLocal(
   page: Page,
   account: { email: string; password: string },
+  next = "/settings",
 ) {
-  await page.goto("/login?next=/settings&reauth=1");
+  await page.goto(`/login?next=${next}&reauth=1`);
   await page.getByLabel("이메일", { exact: true }).fill(account.email);
   await page.getByLabel("비밀번호", { exact: true }).fill(account.password);
   await page.getByRole("button", { name: "로그인", exact: true }).click();

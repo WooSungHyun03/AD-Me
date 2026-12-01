@@ -13,7 +13,7 @@ test("campaign and advertiser search preserve filters through server pagination 
     tag = "가상QA" + randomUUID().slice(0, 8);
   try {
     sql(
-      `insert into public.brand_profiles(owner_id,brand_name,industry,introduction,published)values('${a.id}','${tag} 브랜드','테크','독립 검색 검증용 가상 광고주입니다',true);insert into public.campaigns(owner_id,brief,status,is_demo)select '${a.id}',brief||jsonb_build_object('title','${tag} 캠페인 '||n,'product','${tag} 키보드','category','테크','budget_krw',200000),'published',false from generate_series(1,15)n cross join lateral(select brief from public.campaigns limit 1)c;`,
+      `insert into public.brand_profiles(owner_id,brand_name,industry,introduction,published)values('${a.id}','${tag} 브랜드','테크','독립 검색 검증용 가상 광고주입니다',true) on conflict(owner_id) do update set brand_name=excluded.brand_name,industry=excluded.industry,introduction=excluded.introduction,published=excluded.published;insert into public.campaigns(owner_id,brief,status,is_demo)select '${a.id}',brief||jsonb_build_object('title','${tag} 캠페인 '||n,'product','${tag} 키보드','category','테크','budget_krw',200000),'published',false from generate_series(1,15)n cross join lateral(select brief from public.campaigns limit 1)c;`,
     );
     await page.goto("/jobs");
     await page.getByLabel("캠페인 검색", { exact: true }).fill(tag);

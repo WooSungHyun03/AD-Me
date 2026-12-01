@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { currentUser, configured, supabase } from "@/lib/supabase";
+import "../features.css";
 export const metadata = { title: "채팅" };
 type Thread = {
   id: string;
@@ -18,30 +19,12 @@ export default async function Chats() {
     const { data } = await (await supabase()).rpc("direct_thread_list");
     if (Array.isArray(data)) threads = data as Thread[];
   }
-  return (
-    <section className="figma-width collab-page chat-list">
-      <p className="figma-eyebrow">MESSAGES</p>
-      <h1>채팅</h1>
-      {threads.length ? (
-        threads.map((t) => (
-          <Link
-            className="result chat-list-item"
-            key={t.id}
-            href={`/chats/${t.id}`}
-          >
-            <span>
-              {t.unread && (
-                <i className="chat-unread-dot" aria-label="읽지 않은 메시지" />
-              )}
-              <strong>{t.otherName}</strong> · {t.title}
-              <p>{t.lastMessage ?? "대화가 시작되었습니다"}</p>
-              <small>{new Date(t.lastMessageAt).toLocaleString("ko-KR")}</small>
-            </span>
-          </Link>
-        ))
-      ) : (
-        <p>아직 시작한 대화가 없습니다</p>
-      )}
-    </section>
-  );
+  return <section className="figma-width collab-page chat-shell chat-shell-list">
+    <aside className="chat-sidebar"><header><p className="figma-eyebrow">MESSAGES</p><h1>채팅</h1></header>
+      <nav aria-label="대화 목록">{threads.length ? threads.map((t) => <Link className="chat-list-item" key={t.id} href={`/chats/${t.id}`}>
+        <span className="chat-avatar" aria-hidden="true">{t.otherName.slice(0,1)}</span><span className="chat-list-copy"><strong>{t.otherName}</strong><small>{t.title}</small><p>{t.lastMessage ?? "대화가 시작되었습니다"}</p></span>
+        <span className="chat-list-meta">{t.unread && <i className="chat-unread-dot" aria-label="읽지 않은 메시지" />}<time>{new Intl.DateTimeFormat("ko-KR",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Seoul"}).format(new Date(t.lastMessageAt))}</time></span>
+      </Link>) : <p className="chat-empty">아직 시작한 대화가 없습니다</p>}</nav>
+    </aside><div className="chat-placeholder"><p>대화를 선택하면 메시지가 여기에 표시됩니다</p></div>
+  </section>;
 }

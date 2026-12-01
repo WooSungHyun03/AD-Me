@@ -19,7 +19,10 @@ export const GET = apiRoute("direct-threads.room.get", async (req) => {
   });
   if (error?.code === "42501") fail("대화를 찾을 수 없습니다", 404);
   if (error) failDatabase(error, "대화를 불러오지 못했습니다");
-  return NextResponse.json(data, { headers: { "Cache-Control": "no-store" } });
+  const messageIds = Array.isArray(data?.items) ? data.items.map((x: {id:string}) => x.id) : [];
+  const files = messageIds.length ? await c.db.from("conversation_files").select("id,message_id,original_name,mime,size_bytes").in("message_id", messageIds) : { data: [] };
+  const items = (data?.items ?? []).map((item: {id:string}) => ({ ...item, attachments: (files.data ?? []).filter((f: {message_id:string}) => f.message_id === item.id).map((f: {id:string;original_name:string;mime:string;size_bytes:number}) => ({id:f.id,name:f.original_name,mime:f.mime,size:f.size_bytes,url:`/api/direct-threads/${id}/files/${f.id}`})) }));
+  return NextResponse.json({ ...data, items }, { headers: { "Cache-Control": "no-store" } });
 });
 export const POST = apiRoute("direct-threads.room.post", async (req) => {
   const c = await requireContext(),
@@ -28,21 +31,26 @@ export const POST = apiRoute("direct-threads.room.post", async (req) => {
   const b = await parseBody(
     req,
     z.strictObject({
-      body: z.string().trim().min(1).max(3000),
+      body: z.string().trim().max(3000).optional(),
       clientKey: z.uuid().optional(),
+      attachmentIds: z.array(z.uuid()).max(5).default([]),
     }),
     "메시지를 확인해주세요",
   );
   const { data, error } = await c.db.rpc("direct_message_send", {
     p_thread: id,
     p_key: b.clientKey ?? randomUUID(),
-    p_body: b.body,
+    p_body: b.body || (b.attachmentIds.length ? "파일을 첨부했습니다" : ""),
   });
   if (error && /^(blocked|contact_restricted)$/.test(error.message))
     fail("이 상대와는 더 이상 연락할 수 없습니다", 403);
   if (error?.message === "rate_limited") fail("잠시 후 다시 보내주세요", 429);
   if (error?.code === "42501") fail("대화를 찾을 수 없습니다", 404);
   if (error) failDatabase(error, "메시지를 보내지 못했습니다");
+  if (b.attachmentIds.length) {
+    const attached = await c.db.rpc("direct_attach_files", { p_thread: id, p_message: data, p_files: b.attachmentIds });
+    if (attached.error) failDatabase(attached.error, "파일을 메시지에 첨부하지 못했습니다");
+  }
   return NextResponse.json(
     { id: data },
     { status: 201, headers: { "Cache-Control": "no-store" } },

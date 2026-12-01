@@ -44,7 +44,7 @@ test("campaign edit preserves hard policy; saved missing evidence is held and ex
       record.getByText("확인 전 보류", { exact: false }),
     ).toBeVisible();
     await expect(
-      record.getByText("가상 크리에이터 · DEMO", { exact: true }),
+      record.getByText("예시 프로필", { exact: true }),
     ).toBeVisible();
     await record.getByText("저장한 추천 근거 보기", { exact: true }).click();
     await expect(

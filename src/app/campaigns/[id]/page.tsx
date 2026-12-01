@@ -12,6 +12,7 @@ import {
   type ScheduleChange,
 } from "@/components/campaign-terms-summary";
 import type { CampaignTerms } from "@/lib/campaign-brief";
+import "../../features.css";
 import { isDemoMode } from "@/lib/mode";
 import { readSavedLists, itemLabel, type SavedList } from "@/lib/saved-lists";
 import { RemoveItem, ShortlistButton } from "@/components/lists";
@@ -55,6 +56,7 @@ export default async function Campaign({
   let deadline: string | null = null;
   let closed = false;
   let people: { id: string; name: string }[] = [];
+  let applicantChannel: { channel_name: string; avatar?: string | null; subscribers?: number | null; url: string } | null = null;
   // D036: the owner's campaign shortlist (one per campaign, created on first add).
   let shortlist: SavedList | null = null;
   let scheduleChanges: ScheduleChange[] = [];
@@ -106,6 +108,8 @@ export default async function Campaign({
     } else if (!demo || !id.startsWith("campaign-")) notFound();
     if (user && data) {
       people = await readCreatorProposalChoices(db, data.id);
+      const own = await db.rpc("ops_own_channels");
+      if (Array.isArray(own.data)) applicantChannel = (own.data as {verified?:boolean;consent?:boolean;channel_name:string;avatar?:string|null;subscribers?:number|null;url:string}[]).find((item) => item.consent && item.channel_name && item.url) ?? null;
       // RLS returns rows only to the owner and parties of this campaign's proposals.
       const history = await db
         .from("campaign_schedule_changes")
@@ -322,7 +326,7 @@ export default async function Campaign({
               <span className="muted">{String(i + 1).padStart(2, "0")}</span>
               <div>
                 {r.creator.is_demo && (
-                  <span className="badge">가상 크리에이터 · DEMO</span>
+                  <span className="badge">예시 프로필</span>
                 )}
                 <Link href={`/creators/${r.creatorId}`}>
                   <h3>{r.creator.name} ↗</h3>
@@ -403,6 +407,7 @@ export default async function Campaign({
             <ProposalForm
               campaignId={id}
               creators={people}
+              channel={applicantChannel}
               selectedCreatorId={
                 ownerId === user?.id &&
                 people.some((person) => person.id === creator)

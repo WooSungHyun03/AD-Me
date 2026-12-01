@@ -66,6 +66,7 @@ export type RecommendationState = {
   aiJobId?: string;
   aiUnavailable?: boolean;
   signedOut?: boolean;
+  needsPass?: boolean;
 };
 
 export async function recommendCreators(
@@ -226,6 +227,7 @@ export async function recommendCreators(
   let aiJobId: string | undefined;
   let aiUnavailable = false;
   let signedOut = false;
+  let needsPass = false;
   try {
     const actor = await context();
     if (!actor) signedOut = true;
@@ -242,7 +244,10 @@ export async function recommendCreators(
       });
       const jobId = z.uuid().safeParse(data);
       if (!error && jobId.success) aiJobId = jobId.data;
-      else aiUnavailable = true;
+      else {
+        aiUnavailable = true;
+        needsPass = error?.message === "AI_ENTITLEMENT_REQUIRED";
+      }
     }
   } catch {
     aiUnavailable = true;
@@ -262,6 +267,7 @@ export async function recommendCreators(
     ...(aiJobId ? { aiJobId } : {}),
     ...(aiUnavailable ? { aiUnavailable: true } : {}),
     ...(signedOut ? { signedOut: true } : {}),
+    ...(needsPass ? { needsPass: true } : {}),
     incomplete: !profiles || !publicDirectory || capabilityUnavailable,
   };
 }

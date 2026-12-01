@@ -21,11 +21,11 @@ test("D013 global logout denies refresh and same-browser tabs; expired credentia
       await installSession(page, baseURL!, first);
       await page.goto("/dashboard");
       const tab = await page.context().newPage();
-      await tab.goto("/settings");
+      await tab.goto("/settings/account");
       await expect(
-        tab.getByRole("heading", { name: "내 정보", exact: true }),
+        tab.getByRole("heading", { name: "계정", exact: true }),
       ).toBeVisible();
-      await page.goto("/settings");
+      await page.goto("/settings/account");
       await page.locator("#main").getByRole("button", { name: "로그아웃", exact: true }).click();
       await expect(page).toHaveURL(baseURL! + "/");
       expect(

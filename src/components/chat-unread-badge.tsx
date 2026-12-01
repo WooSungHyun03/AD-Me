@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-export function ChatUnreadBadge() {
+export function ChatUnreadBadge({ className }: { className?: string }) {
   const [count, setCount] = useState(0);
   useEffect(() => {
     let live = true;
@@ -23,7 +23,7 @@ export function ChatUnreadBadge() {
     };
   }, []);
   return (
-    <Link href="/chats">
+    <Link href="/chats" className={className}>
       채팅
       {count > 0 && (
         <span

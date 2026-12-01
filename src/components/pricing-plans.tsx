@@ -10,7 +10,7 @@ import {
 } from "@/lib/billing";
 
 type TestCatalog = { key: string; products: TestProduct[] } | null;
-type SaleSku = "chat_pass" | "search_run" | "job_post" | "job_application" | "creator_hot";
+type SaleSku = "brand_ai" | "bulk_message" | "job_post" | "collab_post" | "creator_hot" | "creator_ai";
 
 const audiences: {
   role: "brand" | "creator";
@@ -21,45 +21,51 @@ const audiences: {
   {
     role: "brand",
     title: "광고주 이용권",
-    lead: "필요한 만큼만 구매하고, 30일 동안 사용하세요",
-    skus: ["chat_pass", "job_post", "search_run"],
+    lead: "채널 탐색, 일괄 메시지, 캠페인 등록을 필요한 만큼 이용하세요",
+    skus: ["brand_ai", "bulk_message", "job_post"],
   },
   {
     role: "creator",
     title: "크리에이터 이용권",
-    lead: "채널 인증을 마치면 구매할 수 있어요",
-    skus: ["creator_hot", "job_application"],
+    lead: "협업 모집과 파트너 탐색을 한곳에서 관리하세요",
+    skus: ["collab_post", "creator_hot", "creator_ai"],
   },
 ];
 const benefits: Record<SaleSku, { unit: string; points: string[] }> = {
-  chat_pass: {
-    unit: "새 대화 100건 · 30일",
-    points: ["크리에이터에게 새 협업 대화 열기", "답장과 기존 대화는 차감 없음", "중복 제안은 차감하지 않음"],
+  brand_ai: {
+    unit: "무제한 · 30일",
+    points: ["등록된 크리에이터를 AI로 탐색", "첫 3회는 계정당 무료", "규칙 기반 추천은 계속 무료"],
+  },
+  bulk_message: {
+    unit: "수신자 50명 · 30일",
+    points: ["한 번에 최대 50명에게 발송", "실제 전달된 메시지만 건별 차감", "중복·차단·연락 불가 대상은 건너뜀"],
   },
   job_post: {
     unit: "게시 1회 · 30일",
-    points: ["캠페인 1건을 30일간 공개 모집", "초안 작성과 수정은 무료", "지원자 검토와 메시지 포함"],
+    points: ["캠페인 한 건 등록", "30일마다 한 건 무료", "초안 작성과 수정은 무료"],
   },
-  search_run: {
-    unit: "조건 검색 1회 · 30일",
-    points: ["인증 크리에이터를 세부 조건으로 검색", "같은 조건 다시 보기는 무료", "결과가 없으면 차감하지 않음"],
+  collab_post: {
+    unit: "모집 글 1건",
+    points: ["협업 모집 글 한 건 등록 또는 재개", "30일마다 한 건 무료", "지원 관리와 채팅은 무료"],
   },
   creator_hot: {
     unit: "30일 노출",
-    points: ["크리에이터 탐색 상단 HOT 영역 노출", "프로필에 HOT 배지 표시", "일반 검색·AI 추천 순위에는 영향 없음"],
+    points: ["탐색 카드와 프로필에 HOT 배지 표시", "30일 동안 노출", "구글 소유권 인증 채널만 구매 가능"],
   },
-  job_application: {
-    unit: "지원 1회 · 30일",
-    points: ["인증 채널로 유료 게시 캠페인에 지원", "같은 지원의 재시도는 차감 없음", "지원 상태를 워크스페이스에서 확인"],
+  creator_ai: {
+    unit: "무제한 · 30일",
+    points: ["등록된 파트너 후보를 AI로 탐색", "첫 3회는 계정당 무료", "규칙 기반 결과는 계속 무료"],
   },
 };
 
 export function PricingPlans({
   test,
   catalog = [],
+  verifiedCreator = false,
 }: {
   test: TestCatalog;
   catalog?: Pick<TestProduct, "sku" | "amount">[];
+  verifiedCreator?: boolean;
 }) {
   const selling = test && test.products.length > 0 ? test : null;
   const amounts = new Map(
@@ -72,10 +78,9 @@ export function PricingPlans({
           <div>
             <h1>협업에 필요한 만큼</h1>
             <p>
-              탐색과 AI 추천, 캠페인 초안은 무료예요. 더 많은 대화와 노출이
-              필요할 때만 이용권을 더하세요
+              AI 탐색은 각 3회 무료이며 캠페인과 협업 글은 30일마다 한 건 무료예요
             </p>
-            <p>모든 이용권은 30일 동안 유효하며 자동으로 갱신되지 않습니다</p>
+            <p>기간형 이용권은 30일 동안 유효하며 자동 갱신되지 않습니다</p>
           </div>
           <div className="pricing-free">
             <div>
@@ -132,12 +137,14 @@ export function PricingPlans({
                     {selling && product ? (
                       <div className="pricing-product-action">
                         <p>{testProductDescriptions[product.sku]}</p>
-                        <Checkout
+                        {sku === "creator_hot" && !verifiedCreator ? <Link className="button outline" href="/settings/youtube?required=creator_hot">YouTube 채널 인증하기</Link> : <Checkout
                           sku={product.sku}
                           clientKey={selling.key}
                           displayedAmount={product.amount}
-                        />
+                        />}
                       </div>
+                    ) : sku === "creator_hot" && !verifiedCreator ? (
+                      <Link className="button outline" href="/settings/youtube?required=creator_hot">YouTube 채널 인증하기</Link>
                     ) : (
                       <Link
                         className="button outline"
@@ -152,10 +159,7 @@ export function PricingPlans({
             </div>
           </section>
         ))}
-        <p className="pricing-mode">
-          AD Me는 학교 프로젝트 시연 서비스라 결제를 진행해도 실제 요금은
-          청구되지 않습니다
-        </p>
+        <p className="pricing-mode">실제 금액은 청구되지 않습니다</p>
       </section>
     </>
   );

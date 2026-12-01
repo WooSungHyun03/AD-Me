@@ -28,11 +28,6 @@ export const POST = apiRoute("proposals.post", async (req) => {
     p_brief: d.brief,
   });
   if (error?.code === "23505") fail("이미 지원하거나 제안했습니다", 409);
-  if (error?.message === "MARKETPLACE_CREDIT_REQUIRED")
-    fail(
-      "이번 30일의 무료 새 대화를 모두 사용했습니다. 요금제에서 대화 이용권을 구매해주세요",
-      402,
-    );
   if (error?.code === "PT409" && error.message === "RECRUITMENT_NOT_OPEN")
     fail("현재 모집 기간 또는 모집 인원을 확인해주세요", 409);
   if (error?.message === "rate_limited")
@@ -44,6 +39,10 @@ export const POST = apiRoute("proposals.post", async (req) => {
   if (error) failDatabase(error, "지원·제안을 저장하지 못했습니다");
   const id = z.uuid().safeParse(data);
   if (!id.success) fail("지원·제안 응답을 확인하지 못했습니다", 503);
+  if (d.kind === "application" && d.attachmentIds.length) {
+    const { error: fileError } = await c.db.rpc("application_attach_files", { p_proposal: id.data, p_files: d.attachmentIds });
+    if (fileError) failDatabase(fileError, "지원서 파일을 연결하지 못했습니다");
+  }
   return NextResponse.json({ id: id.data }, { status: 201 });
 });
 export const PATCH = apiRoute("proposals.patch", async (req) => {

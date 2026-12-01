@@ -28,7 +28,7 @@ test("changes the password after reauthentication and requires the new credentia
     await page.getByRole("button", { name: "로그인", exact: true }).click();
     await expect(page).toHaveURL(/dashboard/);
 
-    await page.goto("/settings");
+    await page.goto("/settings/security");
     const form = page.getByRole("region", { name: "비밀번호 변경" });
     await form
       .getByLabel("현재 비밀번호", { exact: true })

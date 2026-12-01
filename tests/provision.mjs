@@ -1,6 +1,7 @@
 import { qaSignupConsent } from "./support/consent-fixture.mjs";
 import { createClient } from "@supabase/supabase-js";
 import { randomUUID } from "node:crypto";
+import { ensureAdvertiser, ensureVerifiedChannel } from "./support/local-qa.mjs";
 import { readFileSync, writeFileSync } from "node:fs";
 const env = Object.fromEntries(
   readFileSync(".env.local", "utf8")
@@ -34,6 +35,8 @@ for (const role of ["brand", "creator", "other"]) {
   });
   if (error) throw new Error(error.message);
   accounts[role] = { email, password, id: data.user.id };
+  if (role !== "creator") ensureAdvertiser(data.user.id);
+  else ensureVerifiedChannel(data.user.id);
 }
 writeFileSync(".accounts.local.json", JSON.stringify(accounts), {
   mode: 0o600,

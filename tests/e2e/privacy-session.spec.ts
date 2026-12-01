@@ -19,7 +19,7 @@ test("D074 both roles reauthenticate current session then download own data once
       await ageLocalSession(stale);
       await localSession(a); // Another login updates account last_sign_in_at only.
       await installSession(page, baseURL!, stale);
-      await page.goto("/settings");
+      await page.goto("/settings/privacy");
       const button = page.getByRole("button", {
         name: "내 데이터 내보내기 (JSON)",
         exact: true,
@@ -31,8 +31,8 @@ test("D074 both roles reauthenticate current session then download own data once
       await page
         .getByRole("link", { name: "다시 로그인하기 →", exact: true })
         .click();
-      await loginLocal(page, a);
-      await expect(page).toHaveURL(/\/settings$/);
+      await loginLocal(page, a, "/settings/privacy");
+      await expect(page).toHaveURL(/\/\/[^/]+\/settings\/privacy$/);
       const download = page.waitForEvent("download");
       await button.click();
       const file = await download;

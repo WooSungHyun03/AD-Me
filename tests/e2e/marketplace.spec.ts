@@ -57,12 +57,16 @@ test("canonical campaign draft and historical TEST posting keep product ownershi
         p_brief: brief,
       });
     expect(old.error).toBeNull();
+    // Use up the monthly free publication and drop the fixture pass.
+    sql(
+      `delete from public.entitlements where owner_id='${a.id}';delete from public.orders where owner_id='${a.id}';insert into adme_release.free_service_uses(owner_id,sku,action_key) values('${a.id}','job_post','earlier-campaign') on conflict do nothing;`,
+    );
     await page.goto("/jobs/" + old.data);
-    await page.getByRole("button", { name: "게시권 1장으로 공개" }).click();
+    await page.getByRole("button", { name: "캠페인 공개", exact: true }).click();
     await expect(
       page
         .getByRole("status")
-        .filter({ hasText: "사용 가능한 이용권이 없습니다" }),
+        .filter({ hasText: "캠페인 등록권을 구매해주세요" }),
     ).toBeVisible();
     const [first, second] = await Promise.all(
       [1, 2].map(() =>
@@ -96,7 +100,7 @@ test("canonical campaign draft and historical TEST posting keep product ownershi
     }
   } finally {
     sql(
-      `delete from public.campaigns where owner_id='${a.id}';delete from public.brand_products where owner_id='${a.id}';delete from public.orders where owner_id='${a.id}';`,
+      `delete from public.campaigns where owner_id='${a.id}';delete from public.brand_products where owner_id='${a.id}';delete from public.entitlements where owner_id='${a.id}';delete from public.orders where owner_id='${a.id}';`,
     );
     await a.admin.auth.admin.deleteUser(a.id);
   }

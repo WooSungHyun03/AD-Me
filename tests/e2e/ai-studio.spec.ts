@@ -14,7 +14,7 @@ test("legacy studio routes lead to the active creator and campaign flows", async
   });
   await expect(navigation).toBeVisible();
   await expect(
-    navigation.getByRole("link", { name: "크리에이터 탐색" }),
+    navigation.getByRole("link", { name: "탐색" }),
   ).toHaveAttribute("href", "/creators");
   await expect(navigation).not.toContainText("AI 스튜디오");
   await page.goto("/tools/local");

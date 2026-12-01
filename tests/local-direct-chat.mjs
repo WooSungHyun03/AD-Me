@@ -1,4 +1,4 @@
-// Isolated participant, replay, block, showcase and combined allowance checks.
+// Isolated participant, replay, block, showcase and free-conversation checks.
 import assert from "node:assert/strict";
 import { recruitmentFixture } from "./support/local-recruitment.mjs";
 import { sql } from "./support/local-qa.mjs";
@@ -125,48 +125,21 @@ try {
     ).error,
     null,
   );
-  // Brands share the same free-window count across proposal and creator-context starts.
+  // Starting a conversation is free, even with billing on and many recent threads.
   billingBefore = sql("select enabled from adme_release.billing_boundary");
-  sql("select adme_release.set_test_billing(true,'local-direct-chat-pass')");
-  const passOwner = target,
-    publicCreatorRef = sql(
-      `select adme_creator.public_reference('${target.creatorId}')`,
-    );
+  sql("select adme_release.set_test_billing(true,'local-direct-chat-free')");
+  const publicCreatorRef = sql(
+    `select adme_creator.public_reference('${target.creatorId}')`,
+  );
   assert.ok(publicCreatorRef);
-  const previous = await f.campaign("prior proposal", { job: true });
-  const existing = await brand.db.rpc("create_creator_proposal", {
-    p_campaign: previous.id,
-    p_creator: passOwner.creatorId,
-    p_kind: "proposal",
-    p_brief: "기존 채널 협업을 제안합니다",
-  });
-  assert.equal(existing.error, null, existing.error?.message);
   sql(
-    `insert into adme_messaging.direct_threads(context,context_id,owner_id,requester_id,created_at) select 'creator','prior-'||g,'${passOwner.id}','${brand.id}',now()-interval'2 days' from generate_series(1,19)g`,
+    `insert into adme_messaging.direct_threads(context,context_id,owner_id,requester_id,created_at) select 'creator','prior-'||g,'${target.id}','${brand.id}',now()-interval'2 days' from generate_series(1,25)g`,
   );
   const call = await brand.db.rpc("direct_thread_start", {
     p_context: "creator",
     p_context_id: publicCreatorRef,
   });
-  assert.equal(
-    call.error?.message,
-    "MARKETPLACE_CREDIT_REQUIRED",
-    "brand proposal and direct creator threads share 20 free conversation limit",
-  );
-  sql(
-    `with o as(insert into public.orders(owner_id,sku,amount,status,payment_key) values('${brand.id}','chat_pass',29000,'paid','direct-chat-'||gen_random_uuid()) returning id) insert into public.entitlements(owner_id,sku,order_id,expires_at,credits) select '${brand.id}','chat_pass',id,now()+interval'30 days',2 from o`,
-  );
-  const charged = await brand.db.rpc("direct_thread_start", {
-    p_context: "creator",
-    p_context_id: publicCreatorRef,
-  });
-  assert.equal(charged.error, null, charged.error?.message);
-  assert.equal(
-    sql(
-      `select credits from public.entitlements where owner_id='${brand.id}' and sku='chat_pass'`,
-    ),
-    "1",
-  );
+  assert.equal(call.error, null, call.error?.message);
   assert.equal(
     (
       await brand.db.rpc("direct_thread_start", {
@@ -174,17 +147,15 @@ try {
         p_context_id: publicCreatorRef,
       })
     ).data,
-    charged.data,
+    call.data,
   );
   assert.equal(
-    sql(
-      `select credits from public.entitlements where owner_id='${brand.id}' and sku='chat_pass'`,
-    ),
-    "1",
-    "duplicate start does not charge twice",
+    sql(`select count(*) from adme_ops.credit_uses where owner_id='${brand.id}'`),
+    "0",
+    "conversations never consume a pass",
   );
   sql(
-    `select adme_release.set_test_billing(${billingBefore === "t"},'restore-direct-chat-pass')`,
+    `select adme_release.set_test_billing(${billingBefore === "t"},'restore-direct-chat-free')`,
   );
   billingBefore = null;
   const ownerDeleted = await owner.db
@@ -196,7 +167,7 @@ try {
   assert.equal(ownerDeleted.error, null, ownerDeleted.error?.message);
   collabId = null;
   console.log(
-    "PASS direct chat: participant reads/writes, idempotent start/send, block denial, open showcase and combined pass gate",
+    "PASS direct chat: participant reads/writes, idempotent start/send, block denial, open showcase and free conversation start",
   );
 } finally {
   if (collabId)

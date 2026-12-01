@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { randomBytes, randomUUID } from "node:crypto";
 import { qaSignupConsent } from "../support/consent-fixture.mjs";
-import { localClient, localRuntime } from "../support/local-qa.mjs";
+import { ensureAdvertiser, localClient, localRuntime, sql } from "../support/local-qa.mjs";
 
 const admin = () => localClient(localRuntime().SERVICE_ROLE_KEY);
 async function brand(name: string) {
@@ -14,6 +14,7 @@ async function brand(name: string) {
     user_metadata: { ...qaSignupConsent, role: "brand", name },
   });
   expect(r.error).toBeNull();
+  ensureAdvertiser(r.data.user!.id);
   return { id: r.data.user!.id, email, password, name };
 }
 async function login(page: Page, u: { email: string; password: string }) {
@@ -35,9 +36,10 @@ test("D071 free team: create, email-bound invite through sign-in, shared campaig
   });
   let campaignId = "";
   try {
-    await page.goto("/login?next=/settings");
+    await page.goto("/login?next=/settings/team");
     await login(page, lead);
-    await expect(page).toHaveURL(/\/settings$/);
+    await expect(page).toHaveURL(/\/\/[^/?]+\/settings\/team$/);
+    await page.goto("/settings/team");
     const panel = page.getByRole("region", { name: "팀", exact: true });
     await panel.getByLabel("새 팀 이름").fill("D071 에이전시");
     await panel.getByRole("button", { name: "팀 만들기" }).click();
@@ -104,7 +106,7 @@ test("D071 free team: create, email-bound invite through sign-in, shared campaig
     await expect(panel.getByRole("status")).toContainText(
       "D071 공유 캠페인 캠페인을 D071 에이전시 팀에 공유했습니다",
     );
-    await joiner.goto("/settings");
+    await joiner.goto("/settings/team");
     await joiner
       .getByRole("list", { name: "D071 에이전시 캠페인" })
       .getByRole("link", { name: "D071 공유 캠페인" })
@@ -157,7 +159,7 @@ test("D071 free team: create, email-bound invite through sign-in, shared campaig
       path: `output/playwright/d071-team-${info.project.name}.png`,
     });
 
-    await joiner.goto("/settings");
+    await joiner.goto("/settings/team");
     const mine = joiner.getByTestId("team");
     await expect(mine.getByRole("heading", { level: 3 })).toContainText(
       "내 역할 구성원",
@@ -175,6 +177,9 @@ test("D071 free team: create, email-bound invite through sign-in, shared campaig
       expect(
         (await admin().from("campaigns").delete().eq("id", campaignId)).error,
       ).toBeNull();
+    sql(
+      `delete from public.entitlements where owner_id in('${lead.id}','${staff.id}');delete from public.orders where owner_id in('${lead.id}','${staff.id}');delete from public.brand_profiles where owner_id in('${lead.id}','${staff.id}');`,
+    );
     for (const u of [lead, staff])
       expect((await admin().auth.admin.deleteUser(u.id)).error).toBeNull();
   }

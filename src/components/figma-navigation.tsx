@@ -10,12 +10,11 @@ import { NotificationBadge } from "./notifications";
 import { ChatUnreadBadge } from "./chat-unread-badge";
 
 const pages = [
-  { href: "/creators", label: "크리에이터 탐색" },
+  { href: "/creators", label: "탐색" },
   { href: "/recommendations", label: "AI 추천" },
-  { href: "/jobs", label: "캠페인" },
-  { href: "/brands", label: "광고주" },
   { href: "/pricing", label: "요금제" },
   { href: "/dashboard", label: "워크스페이스" },
+  { href: "/chats", label: "채팅" },
 ];
 
 type NavigationUser = { id: string; name: string; role: string; email: string };
@@ -79,7 +78,7 @@ export function FigmaNavigation({
         />
       </Link>
       <nav className="figma-nav-links" aria-label="메인 메뉴">
-        {pages.map(({ href, label }) => (
+        {pages.filter(({ href }) => !(user && href === "/chats")).map(({ href, label }) => (
           <Link key={href} href={href}>
             {label}
           </Link>
@@ -122,12 +121,12 @@ export function FigmaNavigation({
           탐색 <Menu size={20} aria-hidden="true" />
         </summary>
         <nav aria-label="모바일 전체 메뉴" onClick={closeMenu}>
-          {pages.map(({ href, label }) => (
+          {pages.filter(({ href }) => !(user && href === "/chats")).map(({ href, label }) => (
             <Link className="button outline" key={href} href={href}>
               {label}
             </Link>
           ))}
-          {user && <ChatUnreadBadge />}
+          {user && <ChatUnreadBadge className="button outline" />}
           {user ? (
             <>
               <Link className="button outline" href="/settings">

@@ -18,7 +18,7 @@ test("consent: no pre-checked marketing; preferences persist and can be withdraw
   await expect(page.locator("input[type=checkbox]:checked")).toHaveCount(0);
 
   await login(page, accounts.creator);
-  await page.goto("/settings");
+  await page.goto("/settings/notifications");
   const form = page.getByRole("form", { name: "알림·관심 분야" });
   const marketing = form.getByLabel(/마케팅 메일/);
   const service = form.getByLabel(/서비스 알림 메일/);

@@ -2,7 +2,7 @@ import { localTestEnv } from "../support/local-qa.mjs";
 // D011: role-specific onboarding steps derived from DB rows only — progress survives an interrupted
 // signup and re-login, finishing a step updates the checklist, and a user can never grant itself a role.
 import { qaSignupConsent } from "../support/consent-fixture.mjs";
-import { createConfirmedLocalUser } from "../support/local-qa.mjs";
+import { createConfirmedLocalUser, ensureAdvertiser } from "../support/local-qa.mjs";
 import { test, expect, type Page } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 import { randomUUID } from "node:crypto";
@@ -49,7 +49,7 @@ test("brand: interrupted onboarding resumes after re-login and completes with th
   // Signup stopped right after account creation: the first sign-in shows where to continue.
   await login(page, b.email, b.password);
   const steps = page.locator(".notice", { hasText: "시작하기" });
-  await expect(steps).toContainText("시작하기 1/2");
+  await expect(steps).toContainText("시작하기 1/3");
   await expect(steps).toContainText("✓ 계정 표시 이름 설정");
   await expect(
     steps.getByRole("link", { name: "첫 캠페인 브리프 작성 이어서 하기 →" }),
@@ -60,10 +60,12 @@ test("brand: interrupted onboarding resumes after re-login and completes with th
   const again = await other.newPage();
   await login(again, b.email, b.password);
   await expect(again.locator(".notice", { hasText: "시작하기" })).toContainText(
-    "시작하기 1/2",
+    "시작하기 1/3",
   );
   await other.close();
 
+  // Campaigns need a registered advertiser first.
+  ensureAdvertiser(b.id);
   const made = await page.request.post("/api/campaigns", {
     data: {
       title: `온보딩 첫 브리프 ${Date.now()}`,

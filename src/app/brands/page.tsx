@@ -9,6 +9,7 @@ import {
   directoryURL,
 } from "@/lib/marketplace-directory";
 import { ExploreTabs } from "@/components/explore-tabs";
+import { brandCover } from "@/lib/brand-media";
 export const metadata = {
   title: "광고주 탐색",
   alternates: { canonical: "/brands" },
@@ -88,6 +89,11 @@ export default async function Brands({
           <div className="brand-directory-grid">
             {data!.items.map((b) => (
               <article className="brand-directory-card" key={b.id}>
+                {(() => {
+                  const cover = brandCover(b.brandName, b.industry);
+                  return cover ? <Image className="ia-brand-cover" src={cover.src} alt={cover.alt} width={900} height={400} /> : null;
+                })()}
+                <div className="ia-brand-identity">
                 {b.logoAvailable ? (
                   <Image
                     unoptimized
@@ -110,6 +116,7 @@ export default async function Brands({
                 <Link className="discovery-text-link" href={"/brands/" + b.id}>
                   광고주 상세 보기 <ArrowUpRight size={16} aria-hidden="true" />
                 </Link>
+                </div>
               </article>
             ))}
           </div>

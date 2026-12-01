@@ -133,7 +133,7 @@ test("P0 own consent history, lost acknowledgement retry, optional withdrawal an
   const actor = await createReviewBrowserCreator();
   try {
     await login(page, actor);
-    await page.goto("/settings");
+    await page.goto("/settings/privacy");
     const consentPanel = page.locator(".panel").filter({
       has: page.getByRole("heading", {
         name: "확인 기록과 공개 선택",
@@ -174,8 +174,12 @@ test("P0 own consent history, lost acknowledgement retry, optional withdrawal an
     await expect(consentPanel.getByRole("status")).toContainText(
       "선택적 공개를 철회했습니다",
     );
+    await expect(consentPanel.getByRole("status")).toContainText(
+      "계정·파일 전체 삭제는 별도",
+    );
     expect(keys).toHaveLength(2);
     expect(keys[0]).toBe(keys[1]);
+    await page.goto("/settings/creator");
     await expect(
       page.getByLabel("프로필 공개", { exact: true }),
     ).not.toBeChecked();
@@ -197,9 +201,6 @@ test("P0 own consent history, lost acknowledgement retry, optional withdrawal an
       ),
     ).toBe("1");
     const publicResult = await page.request.get(`/creators/${actor.creatorId}`);
-    await expect(consentPanel.getByRole("status")).toContainText(
-      "계정·파일 전체 삭제는 별도",
-    );
     expect(await publicResult.text()).not.toContain(
       "크리에이터 YouTube 동영상",
     );

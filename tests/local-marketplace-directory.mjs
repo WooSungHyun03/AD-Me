@@ -31,7 +31,7 @@ try {
     (await owner.auth.signInWithPassword({ email, password })).error,
     null,
   );
-  sql(`insert into public.brand_profiles(owner_id,brand_name,industry,introduction,published) values('${user.id}','${tag} 가상 광고사','테크','가상 QA 상품을 소개하는 격리 검증 브랜드',true);
+  sql(`insert into public.brand_profiles(owner_id,brand_name,industry,introduction,published) values('${user.id}','${tag} 가상 광고사','테크','가상 QA 상품을 소개하는 격리 검증 브랜드',true) on conflict(owner_id) do update set brand_name=excluded.brand_name,industry=excluded.industry,introduction=excluded.introduction,published=excluded.published;
  insert into public.brand_contacts(owner_id,contact_name,contact_email)values('${user.id}','PRIVATE-CONTACT','private-${tag}@example.test');
  insert into public.brand_products(owner_id,name,description)values('${user.id}','PRIVATE-${tag}','비공개 상품은 공개 광고주 검색에서 조회되면 안 됩니다');
  insert into public.campaigns(owner_id,brief,status,is_demo,created_at)

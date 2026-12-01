@@ -160,7 +160,7 @@ export default async function RecommendationHistory({
               <span>{r.position}</span>
               <div>
                 {r.isDemo && (
-                  <span className="badge">가상 크리에이터 · DEMO</span>
+                  <span className="badge">예시 프로필</span>
                 )}
                 <h2>
                   <Link href={`/creators/${encodeURIComponent(r.creatorId)}`}>

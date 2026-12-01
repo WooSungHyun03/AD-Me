@@ -58,6 +58,10 @@ describe("D077 web boundary", () => {
     );
     expect(calls.length).toBeGreaterThan(0);
     for (const [f, arg] of calls) {
+      if (f.replaceAll("\\", "/") === "src/app/api/youtube/oauth/callback/route.ts") {
+        expect(arg).toMatch(/^"https:\/\/(oauth2|www)\.googleapis\.com\//);
+        continue;
+      }
       if (f.replaceAll("\\", "/") === "src/app/api/billing/confirm/route.ts") {
         expect(arg).toBe('new URL("/functions/v1/payment-confirm"');
         expect(readFileSync(f, "utf8")).toContain("config.url");

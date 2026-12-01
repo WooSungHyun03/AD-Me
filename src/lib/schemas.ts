@@ -176,6 +176,7 @@ export const proposalSchema = z.object({
   creatorId: z.string().min(1).max(100),
   brief: z.string().trim().min(10).max(3000),
   kind: z.enum(["proposal", "application"]),
+  attachmentIds: z.array(z.uuid()).max(5).default([]),
 });
 export function canTransition(
   kind: string,

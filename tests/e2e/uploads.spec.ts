@@ -39,7 +39,7 @@ test("private portfolio upload, download, isolation and delete", async ({
     name: "D027 크리에이터",
   });
   await login(page, email, password);
-  await page.goto("/settings");
+  await page.goto("/settings/creator");
   const file = page.getByLabel("파일 선택");
   const rights = page.getByLabel(
     "직접 만들었거나 사용할 권리가 있는 파일입니다",

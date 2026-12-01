@@ -1,3 +1,4 @@
+import { myAdvertiser } from "@/lib/advertiser";
 import { LiveMessages, ChatSafety } from "@/components/live-chat";
 import { jobsSchema } from "@/app/jobs/model";
 import Link from "next/link";
@@ -22,6 +23,7 @@ import { CancelOrder } from "@/components/cancel-order";
 import { onboardingSteps } from "@/lib/onboarding";
 import { productName, passBalance } from "@/lib/billing";
 import { BlockButton, RestrictionAppeal } from "@/components/safety";
+import "../features.css";
 import {
   inStage,
   isStage,
@@ -128,6 +130,16 @@ export default async function Dashboard({
       .order("created_at", { ascending: false })
       .limit(50),
   ]);
+  const [{ data: brandRegistration }, { data: ownChannels }] = await Promise.all([
+    profile?.role === "brand"
+      ? myAdvertiser(db).then((advertiser) => ({ data: advertiser }))
+      : Promise.resolve({ data: null }),
+    profile?.role === "creator"
+      ? db.rpc("ops_own_channels")
+      : Promise.resolve({ data: null }),
+  ]);
+  const channelVerified = Array.isArray(ownChannels) && ownChannels.some((channel) => channel.verified === true);
+  const hotActive = (entitlements ?? []).some((entitlement) => entitlement.sku === "creator_hot");
   // D071: campaigns teammates linked to a shared team (team_page filters to current teams; own rows are above).
   const teamCampaigns =
     profile?.role === "brand"
@@ -176,6 +188,7 @@ export default async function Dashboard({
     (blocks ?? []).map((b: { blocked_id: string }) => b.blocked_id),
   );
   const steps = onboardingSteps({
+    advertiser: brandRegistration?.registered,
     role: profile?.role,
     name: profile?.name,
     campaigns: campaigns?.length ?? 0,
@@ -212,6 +225,8 @@ export default async function Dashboard({
       unread.set(row.proposal_id, (unread.get(row.proposal_id) ?? 0) + 1);
     }
   }
+  const proposalIds = (shown ?? []).map((p) => p.id);
+  const { data: applicationFiles } = proposalIds.length ? await db.from("application_files").select("id,proposal_id,original_name,mime,size_bytes").in("proposal_id", proposalIds) : { data: [] };
   const status: Record<string, string> = {
     pending: "응답 대기",
     accepted: "협업 진행",
@@ -347,6 +362,17 @@ export default async function Dashboard({
           </li>
         ))}
       </ul>
+      <section className="workspace-shortcuts" aria-label="빠른 작업">
+        <Link href={creator ? (channelVerified ? "/pricing#creator_hot" : "/settings/youtube") : "/settings/advertiser"} className="workspace-shortcut">
+          <strong>{creator ? `채널 ${channelVerified ? "인증 완료" : "인증 필요"} · HOT ${hotActive ? "이용 중" : "미보유"}` : `광고주 등록 ${brandRegistration?.registered ? "완료" : "필요"}`}</strong>
+          <span>{creator ? "YouTube 채널 소유권과 HOT 이용권 관리" : brandRegistration?.registered ? `${brandRegistration.name} 브랜드 프로필 관리` : "캠페인 공개 전에 브랜드를 등록해주세요"}</span>
+        </Link>
+        <Link href="/chats" className="workspace-shortcut"><strong>메시지</strong><span>대화와 지원 내역 확인</span></Link>
+        <Link href="/pricing" className="workspace-shortcut"><strong>이용권과 잔액</strong><span>보유 이용권 및 이용 안내</span></Link>
+        {profile?.role === "brand" && <Link href="/dashboard/bulk-message" className="workspace-shortcut"><strong>광고 메시지 일괄 발송</strong><span>등록된 크리에이터에게 전달</span></Link>}
+        {creator && <Link href="/recommendations?mode=creator" className="workspace-shortcut"><strong>AI 파트너 탐색</strong><span>함께 협업할 크리에이터 찾기</span></Link>}
+        {profile?.role === "brand" && <Link href="/recommendations?mode=advertiser" className="workspace-shortcut"><strong>AI 크리에이터 탐색</strong><span>광고를 맡길 채널 찾기</span></Link>}
+      </section>
       <div className="section-heading" id="workspace-campaigns">
         <h2>{creator ? "지원한 캠페인" : "내 캠페인"}</h2>
         {profile?.role === "brand" && (
@@ -478,6 +504,8 @@ export default async function Dashboard({
               {p.kind === "application" ? "캠페인 지원" : "브랜드 제안"}
             </h3>
             <p style={{ whiteSpace: "pre-wrap" }}>{p.brief}</p>
+            {p.kind === "application" && p.channel_snapshot && <article className="application-channel-preview"><p className="figma-eyebrow">지원한 YouTube 채널</p><strong>{p.channel_snapshot.name}</strong><p>{Number(p.channel_snapshot.subscribers ?? 0).toLocaleString("ko-KR")}명 구독자</p>{p.channel_snapshot.url && <Link href={p.channel_snapshot.url} target="_blank" rel="noreferrer">채널 프로필 열기</Link>}</article>}
+            {p.kind === "application" && (applicationFiles ?? []).filter((f) => f.proposal_id === p.id).length > 0 && <div className="application-file-list"><strong>지원 첨부 파일</strong>{(applicationFiles ?? []).filter((f) => f.proposal_id === p.id).map((file) => <p key={file.id}><a href={`/api/application-files/${file.id}`}>{file.mime.startsWith("image/") ? "이미지 보기" : "파일 다운로드"} · {file.original_name}</a></p>)}</div>}
             <Link href={`/campaigns/${p.campaign_id}`} className="muted">
               캠페인 보기 ↗
             </Link>

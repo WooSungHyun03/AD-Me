@@ -2,7 +2,12 @@ import { redirect } from "next/navigation";
 import { currentUser, configured } from "@/lib/supabase";
 import { categories } from "@/lib/catalog";
 import { createCollab } from "./action";
-export default async function NewCollab() {
+export default async function NewCollab({
+  searchParams,
+}: {
+  searchParams: Promise<{ need?: string }>;
+}) {
+  const { need } = await searchParams;
   const user = await currentUser();
   if (!user) redirect("/login");
   if (!configured())
@@ -26,6 +31,12 @@ export default async function NewCollab() {
   return (
     <section className="figma-width collab-page">
       <h1>크리에이터 협업 모집</h1>
+      {need === "collab_post" && (
+        <p role="alert" className="notice">
+          이번 30일의 무료 협업 모집을 사용했습니다 ·{" "}
+          <a href="/pricing#collab_post">협업 모집 등록권 보기</a>
+        </p>
+      )}
       <form action={createCollab} className="form-stack">
         <label className="field">
           제목

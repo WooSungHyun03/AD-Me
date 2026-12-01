@@ -9,6 +9,18 @@ export const campaignImageKey = z.enum([
   "travel",
   "home",
   "education",
+  "coffee",
+  "pet",
+  "camping",
+  "kitchen",
+  "perfume",
+  "eyewear",
+  "running",
+  "gaming",
+  "bakery",
+  "bicycle",
+  "apparel",
+  "fruit",
 ]);
 const items = z.array(z.string().min(1).max(1000)).min(1).max(12);
 export const campaignStorySchema = z.strictObject({
@@ -40,6 +52,18 @@ const photoCredits: Record<
   travel: { author: "Unsplash · Marissa Grootes", href: "https://unsplash.com/photos/open-suitcase-with-travel-essentials-and-hat-TVllFyGaLEA" },
   home: { author: "StockSnap · Chuttersnap", href: "https://stocksnap.io/photo/book-table-Z33HMFDOF9", ...openLicense },
   education: { author: "Unsplash · Fiona Murray-deGraaff", href: "https://unsplash.com/photos/a-notepad-sitting-on-top-of-a-laptop-computer-next-to-a-keyboard-91fyuCdgtsM" },
+  coffee: { author: "StockSnap · Burst", href: "https://stocksnap.io/photo/pouring-morning-FJJL3EKUR2", ...openLicense },
+  pet: { author: "rawpixel", href: "https://www.rawpixel.com/image/8809346/photo-image-face-flower-plant", ...openLicense },
+  camping: { author: "StockSnap · Julian Bialowas", href: "https://stocksnap.io/photo/camping-tent-177F2EBDDC", ...openLicense },
+  kitchen: { author: "StockSnap · ela haney", href: "https://stocksnap.io/photo/food-cook-R09NTYYS4U", ...openLicense },
+  perfume: { author: "StockSnap · Jessica Weiller", href: "https://stocksnap.io/photo/perfume-bottle-0BZ1W3NNQK", ...openLicense },
+  eyewear: { author: "StockSnap · Dave Meier", href: "https://stocksnap.io/photo/sunglasses-blue-YUJAISV8PW", ...openLicense },
+  running: { author: "StockSnap · JESHOOTS.com", href: "https://stocksnap.io/photo/running-shoes-645GI8G1W4", ...openLicense },
+  gaming: { author: "rawpixel", href: "https://www.rawpixel.com/image/5922016/photo-image-public-domain-free-game", ...openLicense },
+  bakery: { author: "StockSnap · Krzysztof%20Puszczy%u0144ski", href: "https://stocksnap.io/photo/bread-baguette-9J9OUZYDZ3", ...openLicense },
+  bicycle: { author: "StockSnap · Alisa Anton", href: "https://stocksnap.io/photo/bicycle-bike-Y2KCFMGHD1", ...openLicense },
+  apparel: { author: "rawpixel", href: "https://www.rawpixel.com/image/3283850/free-photo-image-clothes-closet-dressing-room", ...openLicense },
+  fruit: { author: "StockSnap · Healthy Living", href: "https://stocksnap.io/photo/healthy-fruit-Q0ZBYNJA8Q", ...openLicense },
 };
 
 export function campaignPhotoCredit(key: unknown) {

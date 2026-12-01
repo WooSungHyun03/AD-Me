@@ -15,7 +15,8 @@ type Claim = {
   job: string | null;
 };
 
-export default async function YoutubeSettings() {
+export default async function YoutubeSettings({ searchParams }: { searchParams: Promise<{ google?: string }> }) {
+  const googleStatus = (await searchParams).google;
   const c = await context();
   if (!c) redirect("/login");
   if (c.role !== "creator")
@@ -33,6 +34,7 @@ export default async function YoutubeSettings() {
   const byChannel = new Map(contacts.data?.map((row) => [row.channel_id, row]));
   const claims = (data ?? []) as Claim[];
   const enabled = getConfig().features.ingestion === "enabled";
+  const googleReady = Boolean(process.env.GOOGLE_OAUTH_CLIENT_ID && process.env.GOOGLE_OAUTH_CLIENT_SECRET && process.env.SUPABASE_SERVICE_ROLE_KEY);
   return (
     <section className="wrap">
       <Link href="/settings">계정 설정으로 돌아가기</Link>
@@ -41,6 +43,10 @@ export default async function YoutubeSettings() {
         내 채널을 연결하면 채널 소유권을 확인할 수 있습니다. 공개는 본인 동의,
         공개 프로필, 운영 검토를 모두 마친 뒤 적용됩니다
       </p>
+      {googleStatus === "verified" && <p role="status">Google 계정으로 YouTube 채널 소유권을 확인했습니다</p>}
+      {googleStatus === "mismatch" && <p role="alert">Google 계정에서 확인한 채널을 먼저 등록한 뒤 다시 시도해주세요</p>}
+      {(googleStatus === "failed" || googleStatus === "unavailable") && <p role="alert">Google 인증을 완료하지 못했습니다. 설정을 확인하고 다시 시도해주세요</p>}
+      {googleReady && <a className="button outline" href="/api/youtube/oauth/start">Google 계정으로 인증</a>}
       {error ? (
         <p role="alert">채널 연결 정보를 불러오지 못했습니다</p>
       ) : (

@@ -10,6 +10,14 @@ export function appUrl(env: Record<string, string | undefined> = process.env) {
 }
 const allowedNext = [
   "/settings",
+  "/settings/account",
+  "/settings/security",
+  "/settings/privacy",
+  "/settings/notifications",
+  "/settings/creator",
+  "/settings/advertiser",
+  "/settings/team",
+  "/settings/youtube",
   "/dashboard",
   "/campaigns/new",
   "/admin",

@@ -30,7 +30,7 @@ export default async function NewAdHistory() {
       ) : (
         <p>
           먼저{" "}
-          <Link href="/settings">본인 크리에이터 프로필을 등록해주세요</Link>
+          <Link href="/settings/creator">본인 크리에이터 프로필을 등록해주세요</Link>
         </p>
       )}
     </section>

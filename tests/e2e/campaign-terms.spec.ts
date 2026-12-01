@@ -67,7 +67,7 @@ test("structured campaign terms persist KST/UTC, product/mixed/unknown and edit 
     // Free beta hides ownerless samples entirely; the TEST demo catalog may show them only with the DEMO label.
     if (process.env.ADME_QA_FREE === "1")
       await expect(
-        page.getByText("가상 크리에이터 · DEMO", { exact: true }),
+        page.getByText("예시 프로필", { exact: true }),
       ).toHaveCount(0);
     await expect(
       page.getByRole("region", { name: "기록된 협업 조건" }),

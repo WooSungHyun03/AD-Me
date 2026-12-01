@@ -5,7 +5,7 @@ import {
   localSession,
   installSession,
 } from "../support/local-session";
-import { sql } from "../support/local-qa.mjs";
+import { ensureVerifiedChannel, sql } from "../support/local-qa.mjs";
 
 test("eight distinct campaign concepts have complete honest public details and private persisted demo applications", async ({
   page,
@@ -14,6 +14,7 @@ test("eight distinct campaign concepts have complete honest public details and p
   const owners: Awaited<ReturnType<typeof localAccount>>[] = [],
     tag = randomUUID();
   const applicant = await localAccount("creator", "showcase-applicant");
+  ensureVerifiedChannel(applicant.id);
   try {
     for (let n = 0; n < 8; n++) {
       const a = await localAccount("brand", "showcase-publisher");
@@ -22,7 +23,7 @@ test("eight distinct campaign concepts have complete honest public details and p
         app_metadata: { adme_public_example: true },
       });
       sql(
-        `insert into public.brand_profiles(owner_id,brand_name,industry,introduction,published)values('${a.id}','가상 QA 시연 브랜드 ${n}','시연','독립 검증용 가상 브랜드입니다',true);insert into public.brand_products(owner_id,name,description)values('${a.id}','가상 시연 상품','격리 QA 전용 상품입니다');insert into public.campaigns(owner_id,seed_id,brief,status,is_demo)select '${a.id}','public-example-${tag}-${n}',brief,'closed',true from public.campaigns limit 1;insert into adme_ops.job_posts(campaign_id,product_id)select c.id,p.id from public.campaigns c join public.brand_products p on p.owner_id=c.owner_id where c.owner_id='${a.id}';`,
+        `insert into public.brand_profiles(owner_id,brand_name,industry,introduction,published)values('${a.id}','가상 QA 시연 브랜드 ${n}','시연','독립 검증용 가상 브랜드입니다',true) on conflict(owner_id) do update set brand_name=excluded.brand_name,industry=excluded.industry,introduction=excluded.introduction,published=excluded.published;insert into public.brand_products(owner_id,name,description)values('${a.id}','가상 시연 상품','격리 QA 전용 상품입니다');insert into public.campaigns(owner_id,seed_id,brief,status,is_demo)select '${a.id}','public-example-${tag}-${n}',brief,'closed',true from public.campaigns limit 1;insert into adme_ops.job_posts(campaign_id,product_id)select c.id,p.id from public.campaigns c join public.brand_products p on p.owner_id=c.owner_id where c.owner_id='${a.id}';`,
       );
     }
     expect(sql("select adme_ops.seed_campaign_showcases()")).toBe("8");

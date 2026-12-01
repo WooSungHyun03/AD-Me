@@ -258,7 +258,7 @@ button, input, select, textarea { font-family: inherit; }
 .brand-directory-card { padding: 24px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; min-width: 0; }
 .brand-directory-card h2 { font-size: 24px; }
 .brand-directory-card h2 a { color: inherit; }
-.brand-directory-card > img { border-radius: 12px; object-fit: contain; }
+.brand-directory-card > img:not(.ia-brand-cover) { border-radius: 12px; object-fit: contain; }
 .brand-introduction { white-space: pre-wrap; }
 .brand-campaign-list { list-style: none; padding: 0; }
 .brand-campaign-list li { border-bottom: 1px solid var(--line); padding-block: 16px; }

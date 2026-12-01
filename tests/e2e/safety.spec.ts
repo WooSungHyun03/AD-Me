@@ -1,4 +1,4 @@
-import { createConfirmedLocalUser, localAccounts, localTestEnv } from "../support/local-qa.mjs";
+import { createConfirmedLocalUser, ensureAdvertiser, localAccounts, localTestEnv } from "../support/local-qa.mjs";
 import { verifyAdminOtp } from "./support/admin";
 // D062 UI: creator blocks a brand from the collaboration card (two-step, no dialog); the brand can no longer
 // message; unblock from settings. Admin applies a temporary restriction from the report queue; the restricted
@@ -40,6 +40,7 @@ async function fresh(role: "brand" | "creator") {
   });
   expect((await db.auth.signInWithPassword({ email, password })).error).toBeNull();
   const id = user.id;
+  if (role === "brand") ensureAdvertiser(id);
   if (role === "creator")
     publishCreatorFixture(`user-${id}`, id, {
       name: "D062 크리에이터",
@@ -125,7 +126,7 @@ test("block from collaboration, brand cannot message, unblock in settings", asyn
   }, pid);
   expect(res).toEqual([403, "이 상대와는 더 이상 연락할 수 없습니다"]);
   await bc.close();
-  await page.goto("/settings");
+  await page.goto("/settings/privacy");
   const row = page
     .getByTestId("blocked-user")
     .filter({ hasText: "D062 브랜드" });

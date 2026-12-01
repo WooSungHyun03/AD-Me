@@ -85,7 +85,7 @@ export function Catalog({
   const { filters, update, reset } = useCatalogFilters();
   const [saved, setSaved] = useState<string[]>(initialSaved),
     [selected, setSelected] = useState<string[]>([]),
-    [error, setError] = useState("");
+    [error, setError] = useState(""), [serviceBadges,setServiceBadges]=useState<Record<string,{verified:boolean;hot:boolean}>>({});
   const issues = creatorFilterIssues(filters);
   const [store] = useState(() =>
     createCreatorSearchStore(initialPage, initialFilters),
@@ -113,6 +113,8 @@ export function Catalog({
       : filterCreators(items, filters);
   const loading = remote && remoteState.loading && !invalid;
   const searchError = remote ? remoteState.error : "";
+  const badgeKey = list.map(x=>x.seed_id).join("|");
+  useEffect(()=>{if(!badgeKey)return;const ids=badgeKey.split("|");void fetch(`/api/creator-badges?${ids.map(id=>`id=${encodeURIComponent(id)}`).join("&")}`,{cache:"no-store"}).then(r=>r.ok?r.json():{}).then(data=>setServiceBadges(data)).catch(()=>{});},[badgeKey]);
   const options = (values: string[]) =>
     [...new Set(values)]
       .sort((a, b) => a.localeCompare(b, "ko-KR"))
@@ -351,9 +353,10 @@ export function Catalog({
                     }}
                   >
                     <span className="badge">
-                      {c.is_demo ? "DEMO" : "본인 등록"} · {c.categories[0]}
+                      {c.is_demo ? "예시 프로필" : "본인 등록"} · {c.categories[0]}
                     </span>
-                    {c.name.slice(1)}
+                    {serviceBadges[c.seed_id]?.verified && <span className="badge creator-verified-badge">인증</span>}{serviceBadges[c.seed_id]?.hot && <span className="badge creator-hot-badge">HOT</span>}
+                    {c.name.length <= 4 ? c.name.slice(1) : Array.from(c.name)[0]}
                   </div>
                 </Link>
                 <div className="creator-top">

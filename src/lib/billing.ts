@@ -1,10 +1,10 @@
 import { z } from "zod";
 
 export const freeFeatures = [
-  "YouTube 채널 탐색",
-  "캠페인 초안과 기본 추천",
-  "협업 제안과 진행 관리",
-  "30일마다 새 대화 20건 · 답장은 항상 무료",
+  "AI 크리에이터 및 파트너 탐색 각 3회",
+  "30일마다 캠페인 1건 공개",
+  "30일마다 협업 모집 1건 등록",
+  "채팅과 캠페인 지원은 무료",
 ] as const;
 
 export const testSkus = [
@@ -16,16 +16,21 @@ export const testSkus = [
   "job_post",
   "job_application",
   "chat_pass",
+  "brand_ai",
+  "bulk_message",
+  "collab_post",
+  "creator_ai",
 ] as const;
 export const testSkuSchema = z.enum(testSkus);
 // Historical SKUs remain valid for order history/refunds and administrator recovery.
 // New purchases require an implemented service benefit.
 export const purchasableTestSkus = [
-  "search_run",
+  "brand_ai",
+  "bulk_message",
   "job_post",
-  "job_application",
+  "collab_post",
   "creator_hot",
-  "chat_pass",
+  "creator_ai",
 ] as const;
 export function canPurchaseTestProduct(sku: string) {
   return (purchasableTestSkus as readonly string[]).includes(sku);
@@ -43,12 +48,16 @@ export type TestProduct = z.infer<typeof testProductSchema>;
 export const productNames: Record<TestProduct["sku"], string> = {
   brand_pro: "브랜드 Pro",
   agency: "에이전시",
-  creator_hot: "크리에이터 HOT",
+  creator_hot: "HOT 부스트",
   ai_credits: "AI 분석 크레딧",
   search_run: "고급 검색권",
-  job_post: "캠페인 게시권",
+  job_post: "캠페인 등록권",
   job_application: "캠페인 지원권",
   chat_pass: "대화 이용권",
+  brand_ai: "AI 크리에이터 탐색권",
+  bulk_message: "광고 메시지 발송권",
+  collab_post: "협업 모집 등록권",
+  creator_ai: "AI 파트너 탐색권",
 };
 export function productName(sku: string) {
   return Object.hasOwn(productNames, sku)
@@ -56,6 +65,9 @@ export function productName(sku: string) {
     : "이용권";
 }
 export function passBalance(sku: string, credits: number) {
+  if (sku === "brand_ai" || sku === "creator_ai") return "기간 동안 무제한 이용";
+  if (sku === "bulk_message") return `메시지 ${credits}건 남음`;
+  if (sku === "collab_post") return `협업 모집 ${credits}건 남음`;
   if (sku === "search_run") return `검색 ${credits}회 남음`;
   if (sku === "job_post") return `캠페인 게시 ${credits}회 남음`;
   if (sku === "job_application") return `캠페인 지원 ${credits}회 남음`;
@@ -69,7 +81,7 @@ export const testProductDescriptions = {
   agency:
     "에이전시의 기간형 이용권입니다. 팀 공동 작업은 내 정보에서 관리합니다",
   creator_hot:
-    "소유권 인증 채널을 탐색의 별도 HOT 광고 영역에 30일 표시합니다. 일반 검색과 AI 추천 순위에는 영향을 주지 않습니다",
+    "본인 확인을 마친 채널의 프로필과 탐색 카드에 30일 HOT 배지를 표시합니다",
   ai_credits: "크레딧 적립 상품입니다. 고급 분석은 준비 중입니다",
   search_run:
     "고급 탐색에서 결과가 있는 새 조건 검색 1회에 사용합니다. 같은 조건의 재시도와 결과가 없는 검색은 차감하지 않습니다",
@@ -79,17 +91,27 @@ export const testProductDescriptions = {
     "소유권을 확인한 YouTube 채널로 캠페인 1건에 지원할 때 사용합니다. 같은 지원의 재시도는 다시 차감하지 않습니다",
   chat_pass:
     "무료 한도를 넘어 크리에이터에게 새 대화를 열 때 1건씩 사용합니다. 답장과 기존 대화, 중복 제안은 차감하지 않습니다",
+  brand_ai: "광고주가 등록 채널을 AI로 탐색합니다. 총 3회 무료 이용 뒤에는 기간형 이용권으로 무제한 이용할 수 있습니다",
+  bulk_message: "등록된 크리에이터에게 한 번에 메시지를 보냅니다. 실제 전달된 수신자마다 1건을 사용합니다",
+  collab_post: "협업 모집 글 한 건을 등록하거나 다시 열 때 사용합니다. 30일마다 한 건은 무료입니다",
+  creator_ai: "등록 크리에이터가 AI로 협업 파트너를 탐색합니다. 총 3회 무료 이용 뒤에는 기간형 이용권으로 무제한 이용할 수 있습니다",
 } satisfies Record<TestProduct["sku"], string>;
 
 export function testProductTerms(product: TestProduct) {
   const cost = `${product.amount.toLocaleString("ko-KR")}원`;
-  const unit = {
+  const units: Partial<Record<TestProduct["sku"], string>> = {
+    brand_ai: "AI 탐색 무제한",
+    creator_ai: "AI 탐색 무제한",
+    bulk_message: "발송",
+    collab_post: "협업 모집 등록",
     search_run: "조건 검색",
     job_post: "캠페인 게시",
     job_application: "캠페인 지원",
     chat_pass: "새 대화",
-  }[product.sku as "search_run" | "job_post" | "job_application" | "chat_pass"];
-  const count = product.sku === "chat_pass" ? "건" : "회";
+  };
+  const unit = units[product.sku];
+  if (product.sku === "brand_ai" || product.sku === "creator_ai") return `무제한 / ${cost} · ${product.days}일`;
+  const count = product.sku === "chat_pass" || product.sku === "bulk_message" || product.sku === "collab_post" ? "건" : "회";
   if (unit)
     return `${unit} ${product.credits}${count} / ${cost} · ${product.days}일`;
   return product.credits

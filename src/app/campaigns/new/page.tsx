@@ -1,3 +1,4 @@
+import { myAdvertiser } from "@/lib/advertiser";
 import { CampaignForm } from "@/components/campaign-form";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -20,6 +21,8 @@ export default async function NewCampaign({
         <Link href="/jobs">캠페인 탐색</Link>
       </section>
     );
+  if (!(await myAdvertiser(c.db)).registered)
+    return <section className="wrap"><h1 className="page-title">캠페인을 작성하려면 광고주 등록이 필요합니다</h1><p>광고사 이름을 등록하면 캠페인에 광고주 정보가 표시됩니다</p><Link className="button primary" href="/settings/advertiser?required=campaign">광고주 등록하기</Link></section>;
   const { data: products } = await c.db
     .from("brand_products")
     .select("id,name")

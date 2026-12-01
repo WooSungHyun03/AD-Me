@@ -114,7 +114,7 @@ test("own-data export excludes the counterparty and is logged", async ({
   await page.getByLabel("비밀번호", { exact: true }).fill(password);
   await page.getByRole("button", { name: "로그인", exact: true }).click();
   await expect(page).toHaveURL(/dashboard/);
-  await page.goto("/settings");
+  await page.goto("/settings/privacy");
   const [download] = await Promise.all([
     page.waitForEvent("download"),
     page.getByRole("button", { name: "내 데이터 내보내기 (JSON)" }).click(),

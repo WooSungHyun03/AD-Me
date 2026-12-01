@@ -66,7 +66,7 @@ export function PrivacyExport() {
         </p>
       )}
       {state.error === REAUTH_MESSAGE && (
-        <Link href="/login?next=/settings&reauth=1">다시 로그인하기 →</Link>
+        <Link href="/login?next=/settings/privacy&reauth=1">다시 로그인하기 →</Link>
       )}
     </div>
   );

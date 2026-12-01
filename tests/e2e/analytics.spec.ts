@@ -11,7 +11,7 @@ async function login(page: Page, acc: { email: string; password: string }) {
 }
 test("analytics: opt-out toggle persists after reload", async ({ page }) => {
   await login(page, accounts.creator);
-  await page.goto("/settings");
+  await page.goto("/settings/account");
   const box = page.getByLabel(/이용 통계/);
   await expect(box).not.toBeChecked();
   for (const on of [true, false]) {

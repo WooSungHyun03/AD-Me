@@ -67,7 +67,7 @@ test("unread badge updates live in two tabs; read cursor persists after re-login
   const cc = await browser.newContext();
   const cp = await cc.newPage();
   await login(cp, "creator");
-  await cp.goto("/settings");
+  await cp.goto("/settings/creator");
   await cp
     .getByLabel("크리에이터 이름", { exact: true })
     .fill(`알림검증 ${unique}`);
@@ -113,7 +113,7 @@ test("unread badge updates live in two tabs; read cursor persists after re-login
   );
   await expect(badgeA).toHaveText("새 알림 없음", LIVE); // other tab follows the cursor
 
-  await page.goto("/settings");
+  await page.goto("/settings/account");
   await page.locator("#main").getByRole("button", { name: "로그아웃" }).click();
   await login(page, "brand");
   await expect(page.getByTestId("unread-count")).toHaveText("새 알림 없음");
@@ -161,7 +161,7 @@ test("polling fallback updates the badge when realtime is blocked", async ({
   const cc = await browser.newContext();
   const cp = await cc.newPage();
   await login(cp, "creator");
-  await cp.goto("/settings");
+  await cp.goto("/settings/creator");
   await cp
     .getByLabel("크리에이터 이름", { exact: true })
     .fill(`폴링검증 ${unique}`);

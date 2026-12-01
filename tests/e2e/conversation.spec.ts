@@ -70,7 +70,7 @@ test("participants exchange ordered messages over Realtime and recover history a
       });
     }
     await creatorPage.getByRole("link", { name: "대시보드로" }).click();
-    await creatorPage.goto("/settings");
+    await creatorPage.goto("/settings/account");
     await creatorPage
       .locator("#main")
       .getByRole("button", { name: "로그아웃" })

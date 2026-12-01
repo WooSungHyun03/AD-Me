@@ -36,7 +36,7 @@ test("account settings saves and notification has one entry while logout is conf
     await expect(
       page.getByRole("button", { name: "로그아웃", exact: true }),
     ).toHaveCount(0);
-    await page.goto("/settings");
+    await page.goto("/settings/account");
     await page
       .getByLabel("계정 표시 이름", { exact: true })
       .fill("내 정보 저장 검증");

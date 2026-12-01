@@ -9,6 +9,8 @@ import {
   sql,
   totp,
   ensureCreatorProfile,
+  ensureAdvertiser,
+  ensureVerifiedChannel,
 } from "../tests/support/local-qa.mjs";
 
 const runtime = localRuntime();
@@ -36,7 +38,11 @@ for (const role of ["brand", "creator", "other", "admin", "staff"]) {
   });
   assert.equal(error, null, "local QA account creation");
   accounts[role] = { email, password, id: data.user.id };
-  if (role === "creator") ensureCreatorProfile(data.user.id);
+  if (role === "creator") {
+    ensureCreatorProfile(data.user.id);
+    ensureVerifiedChannel(data.user.id);
+  }
+  if (role === "brand" || role === "other") ensureAdvertiser(data.user.id);
 }
 sql(
   `select public.provision_administrator('${accounts.admin.id}', 'LOCAL QA fixture, no external approval', now()+interval '1 day');`,

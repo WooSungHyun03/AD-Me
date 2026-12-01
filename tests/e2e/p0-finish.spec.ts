@@ -118,7 +118,7 @@ test("P0 private image and logo flow uses real Auth/Storage, retries once and de
       `insert into public.campaigns(id,owner_id,brief) select '${campaign}','${brand.id}',brief from public.campaigns limit 1;insert into public.proposals(id,campaign_id,creator_id,brand_id,creator_user_id,kind,brief,status) values('${room}','${campaign}','${actor.creatorId}','${brand.id}','${actor.id}','proposal','가상 P0 이미지 협업 확인','accepted');`,
     );
     await login(page, brand);
-    await page.goto("/settings");
+    await page.goto("/settings/advertiser");
     await page
       .getByLabel("브랜드명", { exact: true })
       .fill("가상 P0 로고 브랜드");
@@ -202,7 +202,7 @@ test("P0 private image and logo flow uses real Auth/Storage, retries once and de
     expect(
       (await getWithConnectionRetry(creator, `/api/images/${fileId}`)).status(),
     ).toBe(403);
-    await page.goto("/settings");
+    await page.goto("/settings/advertiser");
     await page.getByLabel("브랜드 소개 공개", { exact: true }).uncheck();
     await page
       .getByRole("button", { name: "브랜드 정보 저장", exact: true })

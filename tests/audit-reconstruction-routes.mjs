@@ -79,7 +79,7 @@ try {
   await admin.auth.admin.updateUserById(example.id, {
     app_metadata: { adme_public_example: true },
   });
-  sql(`insert into public.brand_profiles(owner_id,brand_name,industry,introduction,published)values('${brand.id}','가상 검수 광고주','뷰티','화면 검증을 위한 격리 가상 브랜드입니다',true),('${example.id}','가상 검수 예시 브랜드','뷰티','실제 모집이 없는 격리 시연 브랜드입니다',true);
+  sql(`insert into public.brand_profiles(owner_id,brand_name,industry,introduction,published)values('${brand.id}','가상 검수 광고주','뷰티','화면 검증을 위한 격리 가상 브랜드입니다',true) on conflict(owner_id) do update set brand_name=excluded.brand_name,industry=excluded.industry,introduction=excluded.introduction,published=excluded.published,('${example.id}','가상 검수 예시 브랜드','뷰티','실제 모집이 없는 격리 시연 브랜드입니다',true);
  insert into public.brand_products(id,owner_id,name,description)values('${product}','${brand.id}','가상 검수 세럼','가상의 제품으로 화면과 경로를 검증합니다'),('${exampleProduct}','${example.id}','가상 시연 상품','실제 모집 없는 시연 자료입니다');
  insert into public.campaigns(id,owner_id,brief,status,is_demo)select '${campaign}','${brand.id}',brief||jsonb_build_object('title','가상 검수 협업 캠페인','product','가상 검수 세럼'),'draft',false from public.campaigns limit 1;
  insert into public.campaigns(id,owner_id,seed_id,brief,status,is_demo)select '${exampleId}','${example.id}','public-example-route-audit',brief,'closed',true from public.campaigns limit 1;

@@ -26,7 +26,7 @@ test("creator saves multi-tag profile with unknown quote and availability", asyn
   await page.getByLabel("비밀번호", { exact: true }).fill(password);
   await page.getByRole("button", { name: "로그인", exact: true }).click();
   await expect(page).toHaveURL(/dashboard/);
-  await page.goto("/settings");
+  await page.goto("/settings/creator");
   await page
     .getByLabel("크리에이터 이름", { exact: true })
     .fill("다중 태그 검증");
