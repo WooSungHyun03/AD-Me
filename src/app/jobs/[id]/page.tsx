@@ -1,3 +1,4 @@
+import { DeleteCampaign } from "@/components/delete-campaign";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { privateActivityAllowed } from "@/lib/private-activity";
@@ -108,6 +109,7 @@ export default async function JobPage({
               선정 {row.selected_count} / {row.capacity}명
             </p>
           )}
+          {row.owned && <DeleteCampaign id={row.id} />}
           {row.owned && row.status === "draft" && (
             <section className="ops-section">
               <h2>캠페인 게시</h2>

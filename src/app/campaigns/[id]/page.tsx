@@ -1,3 +1,4 @@
+import { DeleteCampaign } from "@/components/delete-campaign";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { campaigns, rank, type Brief } from "@/lib/catalog";
@@ -162,6 +163,7 @@ export default async function Campaign({
             </p>
           )}
           {closed && <p>모집이 마감되었습니다</p>}
+          {ownerId === user?.id && !isDemo && <DeleteCampaign id={id} />}
           {ownerId === user?.id && !isDemo && (
             <div className="actions">
               <Link
