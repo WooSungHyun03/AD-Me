@@ -62,13 +62,13 @@ export const draftResult = z
     proposal: z.string().min(1).max(900),
     model: z.string().max(100),
     promptVersion: z.literal("marketing-draft-v2").optional(),
-    runtimeVersion: z.literal("ollama-qwen3-local-v2").optional(),
+    runtimeVersion: z.enum(["ollama-qwen3-local-v2", "ollama-qwen3-14b-gpu-v3"]).optional(),
     requiresReview: z.literal(true).optional(),
     usage: z
       .strictObject({
         inputTokens: z.number().int().min(0).max(4096),
         outputTokens: z.number().int().min(0).max(650),
-        durationNs: z.number().int().min(0).max(180_000_000_000),
+        durationNs: z.number().int().min(0).max(240_000_000_000),
       })
       .optional(),
   })
@@ -81,7 +81,9 @@ export const draftResult = z
     ];
     if (
       metadata.some((v) => v !== undefined) &&
-      (metadata.some((v) => v === undefined) || r.model !== "qwen3:1.7b-q4_K_M")
+      (metadata.some((v) => v === undefined) ||
+        !((r.model === "qwen3:1.7b-q4_K_M" && r.runtimeVersion === "ollama-qwen3-local-v2") ||
+          (r.model === "qwen3:14b-q4_K_M" && r.runtimeVersion === "ollama-qwen3-14b-gpu-v3")))
     )
       ctx.addIssue({
         code: "custom",

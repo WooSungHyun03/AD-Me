@@ -5,6 +5,7 @@ import {
   rank,
   matchingPolicySchema,
   formats,
+  vibes as knownVibes,
   type Policy,
 } from "@/lib/catalog";
 import { context } from "@/lib/api";
@@ -58,9 +59,13 @@ export type RecommendationState = {
     status: "eligible" | "hold";
     verified?: boolean;
     contactAvailable?: boolean;
+    aiReason?: string;
   }>;
   channels?: FeaturedChannel[];
   incomplete?: boolean;
+  aiJobId?: string;
+  aiUnavailable?: boolean;
+  signedOut?: boolean;
 };
 
 export async function recommendCreators(
@@ -218,6 +223,30 @@ export async function recommendCreators(
   const channels = (publicDirectory?.items ?? [])
     .filter((channel) => !channel.creator_id)
     .slice(0, 6);
+  let aiJobId: string | undefined;
+  let aiUnavailable = false;
+  let signedOut = false;
+  try {
+    const actor = await context();
+    if (!actor) signedOut = true;
+    else if (actor.role === "brand" && (registered.some((creator) => creator.status === "eligible") || channels.length)) {
+      const { data, error } = await actor.db.rpc("brand_recommendation_create", {
+        p_refs: registered.filter((creator) => creator.status === "eligible").map((creator) => creator.id),
+        p_channels: channels.map((channel) => channel.channel_id),
+        p_category: category,
+        p_budget: budget,
+        p_category_policy: policy.category,
+        p_budget_policy: policy.budget,
+        p_format: format,
+        p_preferences: tags.filter((tag) => knownVibes.includes(tag as (typeof knownVibes)[number])),
+      });
+      const jobId = z.uuid().safeParse(data);
+      if (!error && jobId.success) aiJobId = jobId.data;
+      else aiUnavailable = true;
+    }
+  } catch {
+    aiUnavailable = true;
+  }
   return {
     brief: {
       product,
@@ -230,6 +259,9 @@ export async function recommendCreators(
     },
     registered,
     channels,
+    ...(aiJobId ? { aiJobId } : {}),
+    ...(aiUnavailable ? { aiUnavailable: true } : {}),
+    ...(signedOut ? { signedOut: true } : {}),
     incomplete: !profiles || !publicDirectory || capabilityUnavailable,
   };
 }

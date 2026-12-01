@@ -11,16 +11,16 @@ const evidence = {
   field: z.enum(["name", "description", "audience"]),
   quote: z.string().min(2).max(120),
 };
-export const productConditionProposal = z.strictObject({
+const productConditionProposalBase = z.strictObject({
   sourceVersion: z.string().regex(/^[a-f0-9]{64}$/),
   sourceContract: z.literal("unbound-product-text-v1"),
   promptVersion: z.literal("product-conditions-v2"),
-  runtimeVersion: z.literal("ollama-qwen3-local-v2"),
-  model: z.literal("qwen3:1.7b-q4_K_M"),
+  runtimeVersion: z.enum(["ollama-qwen3-local-v2", "ollama-qwen3-14b-gpu-v3"]),
+  model: z.enum(["qwen3:1.7b-q4_K_M", "qwen3:14b-q4_K_M"]),
   usage: z.strictObject({
     inputTokens: z.number().int().min(0).max(4096),
     outputTokens: z.number().int().min(0).max(650),
-    durationNs: z.number().int().min(0).max(180000000000),
+    durationNs: z.number().int().min(0).max(240000000000),
   }),
   requiresConfirmation: z.literal(true),
   applied: z.literal(false),
@@ -47,10 +47,17 @@ export const productConditionProposal = z.strictObject({
     )
     .max(8),
 });
-export const ownedProductConditionProposal = productConditionProposal.extend({
+const modelVersion = <T extends { model: string; runtimeVersion: string }>(value: T, ctx: z.RefinementCtx) => {
+  if (!((value.model === "qwen3:1.7b-q4_K_M" && value.runtimeVersion === "ollama-qwen3-local-v2") ||
+    (value.model === "qwen3:14b-q4_K_M" && value.runtimeVersion === "ollama-qwen3-14b-gpu-v3"))) {
+    ctx.addIssue({ code: "custom", message: "Model/runtime provenance mismatch" });
+  }
+};
+export const productConditionProposal = productConditionProposalBase.superRefine(modelVersion);
+export const ownedProductConditionProposal = productConditionProposalBase.extend({
   sourceContract: z.literal("owned-product-v1"),
   modelSourceVersion: z.string().regex(/^[a-f0-9]{64}$/),
-});
+}).superRefine(modelVersion);
 export type ProductConditionSuggestion = z.infer<
   typeof productConditionProposal
 >["suggestions"][number];

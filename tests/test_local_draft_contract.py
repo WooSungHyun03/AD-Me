@@ -40,14 +40,14 @@ class DraftContract(unittest.TestCase):
         with patch.object(worker, 'model_request', return_value=payload) as call:
             result = worker.draft('가상 제품 소개 qa@example.test 010-1234-5678 https://example.test')
         self.assertEqual(result['promptVersion'], 'marketing-draft-v2')
-        self.assertEqual(result['runtimeVersion'], 'ollama-qwen3-local-v2')
+        self.assertEqual(result['runtimeVersion'], 'ollama-qwen3-14b-gpu-v3')
         self.assertTrue(result['requiresReview'])
         self.assertEqual(result['usage'], {'inputTokens':150, 'outputTokens':100, 'durationNs':1_000_000_000})
         sent = json.dumps(call.call_args.kwargs['payload'], ensure_ascii=False)
         for text in [sent, json.dumps(result)]:
             for private in ['qa@example.test','010-1234-5678','https://example.test']:
                 self.assertNotIn(private,text)
-        self.assertEqual(call.call_args.kwargs['timeout'],160)
+        self.assertEqual(call.call_args.kwargs['timeout'],240)
         call.assert_called_once()
 
     def test_external_instructions_stay_one_escaped_data_block(self):

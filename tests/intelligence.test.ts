@@ -39,6 +39,20 @@ describe("intelligence boundaries", () => {
       channel,
     );
   });
+  it("reads historical and current local model provenance but rejects mismatched pairs", () => {
+    const current = {
+      concept: "새 모델 초안",
+      outline: ["확인"],
+      proposal: "검토용 제안",
+      model: "qwen3:14b-q4_K_M",
+      promptVersion: "marketing-draft-v2",
+      runtimeVersion: "ollama-qwen3-14b-gpu-v3",
+      requiresReview: true,
+      usage: { inputTokens: 150, outputTokens: 100, durationNs: 1000000 },
+    };
+    expect(draftResult.safeParse(current).success).toBe(true);
+    expect(draftResult.safeParse({ ...current, runtimeVersion: "ollama-qwen3-local-v2" }).success).toBe(false);
+  });
   it("rejects deceptive hosts, credentialed URLs, and non-channel paths", () => {
     for (const url of [
       `https://www.youtube.com.evil.test/channel/${channel}`,

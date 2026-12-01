@@ -51,7 +51,7 @@ def propose_product_conditions(name, description, audience='', *, transport=None
             ]},ensure_ascii=False)},
             {'role':'user','content':canonical.replace('<','\\u003c').replace('>','\\u003e')},
         ],
-    },timeout=120)
+    },timeout=210)
     usage=model_usage(response)
     try:
         content=response['message']['content']

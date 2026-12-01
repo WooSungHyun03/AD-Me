@@ -32,6 +32,12 @@ it("uses only supported YouTube topics and keeps a validated proposal unapplied"
     proposal,
   );
 });
+it("accepts current 14B provenance while preserving historical stored results", () => {
+  const current = { ...proposal, model: "qwen3:14b-q4_K_M", runtimeVersion: "ollama-qwen3-14b-gpu-v3" };
+  expect(validateProductConditionProposal(current, source, hash)).toEqual(current);
+  expect(() => validateProductConditionProposal({ ...current, runtimeVersion: "ollama-qwen3-local-v2" }, source, hash)).toThrow();
+  expect(validateProductConditionProposal(proposal, source, hash)).toEqual(proposal);
+});
 it("refuses changed sources, invented evidence, duplicate conditions and private schema additions", () => {
   expect(() =>
     validateProductConditionProposal(proposal, source, "b".repeat(64)),

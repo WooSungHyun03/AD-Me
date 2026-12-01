@@ -72,7 +72,7 @@ def generate_content_tags(source, authorization_ref, excerpts):
                 + json.dumps([{'index':index,'text':text}for index,text in enumerate(excerpts,1)],ensure_ascii=False).replace('<','\\u003c').replace('>','\\u003e'),
             },
         ],
-    }, timeout=120)
+    }, timeout=210)
     try:
         usage = model_usage(response)
         content = response["message"]["content"]

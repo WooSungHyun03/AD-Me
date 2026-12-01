@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useEffect, useMemo, useState } from "react";
 import { ArrowUpRight, Search } from "lucide-react";
 import { recommendCreators } from "@/app/recommend-creators";
 import { publicTopicOptions } from "@/lib/public-youtube-topics";
 import { YoutubeImage } from "./youtube-image";
 import { formats } from "@/lib/catalog";
+import { applyRecommendationAiOrder, validateRecommendationAiResult, type RecommendationAiResult } from "@/lib/brand-recommendation-ai";
 
 export function RecommendationBrief({
   initial,
@@ -33,6 +34,45 @@ export function RecommendationBrief({
     ...initial,
   });
   const [confirmed, setConfirmed] = useState(condition);
+  const [aiResultState, setAiResultState] = useState<{
+    jobId: string;
+    status: "pending" | "done" | "failed";
+    result: RecommendationAiResult | null;
+  } | null>(null);
+  const activeJobId = result.aiJobId ?? "";
+  const aiRanking = aiResultState?.jobId === activeJobId ? aiResultState.result : null;
+  const aiState = aiResultState?.jobId === activeJobId
+    ? aiResultState.status
+    : activeJobId ? "pending" : result.aiUnavailable || result.signedOut ? "failed" : null;
+  const candidateIds = useMemo(() => [
+    ...(result.registered ?? []).filter((candidate) => candidate.status === "eligible").map((candidate) => candidate.id),
+    ...(result.channels ?? []).map((channel) => channel.channel_id),
+  ], [result.registered, result.channels]);
+  useEffect(() => {
+    if (!result.aiJobId) return;
+    let stopped = false;
+    void (async () => {
+      try {
+        for (let attempt = 0; attempt < 35 && !stopped; attempt++) {
+          const response = await fetch(`/api/intelligence/recommendation?id=${encodeURIComponent(result.aiJobId!)}`, { cache: "no-store" });
+          if (!response.ok) throw new Error("unavailable");
+          const value = await response.json() as { status: string; output: unknown };
+          if (value.status === "done") {
+            const valid = validateRecommendationAiResult(value.output, candidateIds);
+            if (!valid) throw new Error("invalid output");
+            if (!stopped) setAiResultState({ jobId: result.aiJobId!, status: "done", result: valid });
+            return;
+          }
+          if (value.status === "failed") throw new Error("failed");
+          await new Promise((resolve) => setTimeout(resolve, 1200));
+        }
+        if (!stopped) setAiResultState({ jobId: result.aiJobId!, status: "failed", result: null });
+      } catch {
+        if (!stopped) setAiResultState({ jobId: result.aiJobId!, status: "failed", result: null });
+      }
+    })();
+    return () => { stopped = true; };
+  }, [result.aiJobId, result.aiUnavailable, result.signedOut, candidateIds]);
   useEffect(() => {
     // The streamed home content can arrive after the browser's initial fragment
     // scroll. Honor only the two explicit recommendation destinations on mount.
@@ -192,6 +232,9 @@ export function RecommendationBrief({
       {result.brief && (
         <div className="brief-results" aria-live="polite">
           <h2>{result.brief.product} 협업 후보</h2>
+          <p className="badge">{aiState === "done" ? "AI 추천" : "조건 일치 추천"}</p>
+          {aiState === "pending" && <p role="status">규칙으로 확인된 후보를 먼저 보여드리며 AI가 순서를 정리하고 있어요</p>}
+          {aiState === "failed" && <p role="status">AI 추천을 사용할 수 없어 조건 일치 추천을 표시해요{result.signedOut ? <> · <Link href="/login">로그인하면 AI 추천을 요청할 수 있어요</Link></> : ""}</p>}
           <p>
             {result.brief.category} · 최대{" "}
             {result.brief.budget.toLocaleString("ko-KR")}원 · 타깃{" "}
@@ -211,7 +254,7 @@ export function RecommendationBrief({
           <h3>등록 크리에이터</h3>
           {result.registered?.length ? (
             <ul className="brief-registered">
-              {result.registered.map((r) => (
+              {[...(aiRanking ? applyRecommendationAiOrder(result.registered.filter((r) => r.status === "eligible"), aiRanking) : result.registered.filter((r) => r.status === "eligible")), ...result.registered.filter((r) => r.status !== "eligible")].map((r) => (
                 <li key={r.id}>
                   <Link href={`/creators/${encodeURIComponent(r.id)}`}>
                     <strong>{r.name}</strong>{" "}
@@ -228,6 +271,7 @@ export function RecommendationBrief({
                     {r.reasons.join(" · ")}
                     {r.score != null ? ` · 프로필 적합도 ${r.score}점` : ""}
                   </p>
+                  {r.aiReason && <p><strong>AI 추천 이유 · 순위 {(aiRanking?.items.findIndex((item) => item.id === r.id) ?? -1) + 1}</strong> · {r.aiReason}</p>}
                   <p>
                     데이터 충족률 {r.coverage}% · 조건 점수는 협업 성과의 예측이
                     아닙니다
@@ -247,7 +291,7 @@ export function RecommendationBrief({
                 견적, 협업 가능 여부는 미확인입니다
               </p>
               <ul className="brief-registered">
-                {result.channels.map((channel) => (
+                {(aiRanking ? applyRecommendationAiOrder(result.channels, aiRanking) : result.channels).map((channel) => (
                   <li key={channel.channel_id}>
                     <Link href={`/creators/youtube/${channel.channel_id}`}>
                       <YoutubeImage
@@ -255,6 +299,8 @@ export function RecommendationBrief({
                         kind="avatar"
                       />
                       <span>
+                        <span className="badge">공개 채널 · AD Me 미등록</span>
+                        <br />
                         <strong>{channel.title}</strong>
                         <br />
                         {channel.subscriber_count == null
@@ -263,6 +309,7 @@ export function RecommendationBrief({
                       </span>
                       <ArrowUpRight size={15} aria-hidden="true" />
                     </Link>
+                    {aiRanking && <p><strong>AI 추천 이유 · 순위 {aiRanking.items.findIndex((item) => item.id === channel.channel_id) + 1}</strong> · {aiRanking.items.find((item) => item.id === channel.channel_id)?.reason}</p>}
                   </li>
                 ))}
               </ul>

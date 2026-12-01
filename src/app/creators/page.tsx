@@ -91,6 +91,9 @@ async function CreatorResults({ params }: { params: URLSearchParams }) {
   const showHot = getConfig().features.testBilling === "enabled";
   let initialSaved: string[] = [];
   const user = await currentUser();
+  const creatorAccount = user
+    ? (await (await supabase()).from("profiles").select("role").eq("id", user.id).maybeSingle()).data?.role === "creator"
+    : false;
   if (user) {
     const db = await supabase();
     try {
@@ -116,6 +119,7 @@ async function CreatorResults({ params }: { params: URLSearchParams }) {
       <section className="wrap discovery-results figma-directory-results">
         <div className="section-heading">
           <h2>공개 YouTube 채널</h2>
+          {creatorAccount && <Link className="button primary" href="/creators/collab">나와 잘 맞는 크리에이터 찾기</Link>}
           <Link className="button outline" href="/settings/youtube">
             내 채널 등록하기
           </Link>
@@ -172,7 +176,7 @@ async function CreatorResults({ params }: { params: URLSearchParams }) {
                 확인하세요
               </p>
               <Link className="button primary" href="/recommendations">
-                AI 추천 알아보기
+                추천 조건 알아보기
               </Link>
             </div>
           </div>
