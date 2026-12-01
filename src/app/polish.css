@@ -92,3 +92,9 @@ main > .wrap + .wrap { padding-block-start: 0; }
 .pricing-grid { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; align-items: stretch; }
 .pricing-product { display: flex; flex-direction: column; }
 .pricing-product > :last-child { margin-top: auto; }
+
+/* Chat room */
+.figma-room-layout { grid-template-columns: minmax(190px, .7fr) minmax(0, 1.55fr) minmax(190px, .8fr); }
+.figma-room-layout h2 { margin: 0 0 12px; font-size: 1.15rem; }
+.figma-room-list h2 { white-space: nowrap; }
+@media (max-width: 900px) { .figma-room-layout { grid-template-columns: minmax(0, 1fr); } }

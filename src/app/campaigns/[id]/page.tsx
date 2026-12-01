@@ -117,6 +117,7 @@ export default async function Campaign({
   if (!brief) notFound();
   const catalog = await publicCreators();
   const results = rank(brief, catalog).slice(0, SHOWN);
+  const showRanking = isDemo || user?.id === ownerId;
   return (
     <section className="wrap">
       <Link href="/campaigns" className="muted">
@@ -245,6 +246,8 @@ export default async function Campaign({
               ))}
             </section>
           )}
+          {showRanking && (
+            <>
           <h2>브랜드에 어울리는 발견</h2>
           <p style={{ fontSize: 13 }}>
             추천 정책: 분야{" "}
@@ -377,6 +380,8 @@ export default async function Campaign({
               </div>
             </div>
           ))}
+            </>
+          )}
           <h2 id="proposal" style={{ marginTop: 40 }}>
             협업의 첫 문장
           </h2>
@@ -385,6 +390,12 @@ export default async function Campaign({
               가상 캠페인입니다. 실제 제안·지원은 로그인 후 본인 캠페인과 실제
               등록된 크리에이터 계정으로 진행하세요
             </div>
+          ) : !closed && !user ? (
+            <p>
+              <Link className="button primary" href="/login">
+                로그인하고 지원하기
+              </Link>
+            </p>
           ) : !closed ? (
             <ProposalForm
               campaignId={id}

@@ -144,7 +144,7 @@ test("free YouTube campaign from draft to private two-role conversation", async 
     ).toBeVisible();
     const message = `캠페인 일정과 검토 일자를 확인해주세요. ${slug}`;
     await brand.getByLabel("메시지", { exact: true }).fill(message);
-    await brand.getByRole("button", { name: "메시지 저장" }).click();
+    await brand.getByRole("button", { name: "보내기", exact: true }).click();
     await expect(brand.getByText(message, { exact: true })).toBeVisible();
     await expect(creator.getByText(message, { exact: true })).toBeVisible({
       timeout: 16000,

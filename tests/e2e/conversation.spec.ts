@@ -63,7 +63,7 @@ test("participants exchange ordered messages over Realtime and recover history a
     ] as const) {
       await sender.getByLabel("메시지", { exact: true }).fill(body);
       await sender
-        .getByRole("button", { name: "메시지 저장", exact: true })
+        .getByRole("button", { name: "보내기", exact: true })
         .click();
       await expect(receiver.getByText(body, { exact: true })).toBeVisible({
         timeout: 6_000,
@@ -162,7 +162,7 @@ test("conversation loads one room lazily, pages history, retries lost acknowledg
     const text = `FICTIONAL retry ${randomUUID().slice(0, 8)}`;
     await roomPanel.getByLabel("메시지", { exact: true }).fill(text);
     await roomPanel
-      .getByRole("button", { name: "메시지 저장", exact: true })
+      .getByRole("button", { name: "보내기", exact: true })
       .click();
     const messageStatus = roomPanel
       .locator("form")
@@ -170,9 +170,9 @@ test("conversation loads one room lazily, pages history, retries lost acknowledg
       .getByRole("status");
     await expect(messageStatus).toContainText("같은 내용으로 다시 시도");
     await roomPanel
-      .getByRole("button", { name: "메시지 저장", exact: true })
+      .getByRole("button", { name: "보내기", exact: true })
       .click();
-    await expect(messageStatus).toContainText("저장되었습니다");
+    await expect(messageStatus).toContainText("보냈습니다");
     expect(requestKeys).toHaveLength(2);
     expect(requestKeys[0]).toBe(requestKeys[1]);
     expect(

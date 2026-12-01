@@ -259,15 +259,15 @@ function ConversationBody({
           있습니다
         </p>
       )}
-      {loaded && (
-        <RoomImages proposalId={proposalId} canUpload={!blocked && writable} />
-      )}
       {loaded && !blocked && writable && (
         <MessageForm
           proposalId={proposalId}
           deliverable={deliverable}
           onSent={() => void load(null)}
         />
+      )}
+      {loaded && (
+        <RoomImages proposalId={proposalId} canUpload={!blocked && writable} />
       )}
     </div>
   );

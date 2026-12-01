@@ -130,7 +130,7 @@ export function MessageForm({
             retry.current = null;
             if (onSent) onSent();
             else router.refresh();
-            setMessage("저장되었습니다");
+            setMessage("보냈습니다");
           } else setMessage(d.error?.message || "저장 실패");
         } catch {
           setMessage(
@@ -146,13 +146,17 @@ export function MessageForm({
         메시지
         <textarea name="body" required maxLength={3000} disabled={pending} />
       </label>
-      <label className="field">
-        종류
-        <select aria-label="종류" name="kind" disabled={pending}>
-          <option value="message">일반 메시지</option>
-          {deliverable && <option value="deliverable">결과물 링크 제출</option>}
-        </select>
-      </label>
+      {deliverable ? (
+        <label className="field">
+          종류
+          <select aria-label="종류" name="kind" disabled={pending}>
+            <option value="message">일반 메시지</option>
+            <option value="deliverable">결과물 링크 제출</option>
+          </select>
+        </label>
+      ) : (
+        <input type="hidden" name="kind" value="message" />
+      )}
       {deliverable && (
         <label className="field">
           결과물 HTTPS 링크
@@ -164,8 +168,8 @@ export function MessageForm({
           />
         </label>
       )}
-      <Button variant="outline" disabled={pending}>
-        {pending ? "전송 중…" : "메시지 저장"}
+      <Button disabled={pending}>
+        {pending ? "전송 중…" : "보내기"}
       </Button>
       <p role="status">{message}</p>
     </form>
