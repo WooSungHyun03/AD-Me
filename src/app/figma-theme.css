@@ -24,7 +24,7 @@ button, input, select, textarea { font-family: inherit; }
 .button.outline { border-radius: 16px; }
 .badge.sponsor { background: #f6f6f8; color: #4a31b0; border: 1px solid #c7ccd4; }
 .figma-width { width: min(1320px, calc(100% - 48px)); margin-inline: auto; }
-.figma-nav { position: relative; z-index: 2; height: 88px; padding-inline: max(24px, calc((100vw - 1320px) / 2)); gap: 18px; background: #fff; }
+.figma-nav { position: relative; z-index: 2; height: 88px; padding-inline: max(24px, calc((100% - 1320px) / 2)); gap: 18px; background: #fff; }
 .figma-logo { position: relative; width: 160px; height: 54px; overflow: hidden; flex: 0 0 auto; }
 .figma-logo img { position: absolute; width: 207px; max-width: none; height: auto; inset: -10px auto auto -23px; }
 .figma-nav-links, .figma-nav-account { display: flex; align-items: center; gap: clamp(16px, 2vw, 36px); font-size: 15px; }

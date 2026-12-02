@@ -3,8 +3,8 @@ import { expect, test } from "@playwright/test";
 test("home explains AD Me before live directories and keeps primary destinations", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("브랜드의 다음 장면");
-  await expect(page.getByRole("heading", { name: "광고와 크리에이터 협업을 한곳에서" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "추천 조건 입력" })).toHaveAttribute("href", "/recommendations");
+  await expect(page.getByRole("heading", { name: "상품에 맞는 채널을 찾고 캠페인을 엽니다" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "AI 추천 받기" })).toHaveAttribute("href", "/recommendations");
   await expect(page.getByRole("link", { name: "상품 등록" })).toHaveAttribute("href", "/brand/products");
 });
 

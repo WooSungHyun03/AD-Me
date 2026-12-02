@@ -100,14 +100,14 @@ test("home navigation links reach the discovery and recommendation sections", as
 }) => {
   await page.goto("/");
   const hero = page.locator(".premium-hero");
-  const recommend = hero.getByRole("link", { name: "추천 조건 입력" });
+  const recommend = hero.getByRole("link", { name: "AI 추천 받기" });
   await expectReadableAction(recommend);
   await recommend.click();
   await expect(page).toHaveURL(/\/recommendations$/);
   const form = page.getByRole("form", { name: "유튜버 추천 조건" });
   await expect(form.getByLabel("상품명·설명")).toBeVisible();
   await page.goto('/');
-  await hero.getByRole("link", { name: "채널 탐색" }).click();
+  await hero.getByRole("link", { name: "채널 둘러보기" }).click();
   await expect(page).toHaveURL(/\/creators$/);
   await expect(page.getByLabel("YouTube 주제")).toBeVisible();
   await expect(
