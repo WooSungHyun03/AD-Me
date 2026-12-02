@@ -28,14 +28,14 @@ test("light public surfaces and candidate entry points fit each viewport", async
   }
   await page.goto("/");
   await expect(
-    page.getByRole("link", { name: "추천 조건 입력" }),
+    page.getByRole("link", { name: "AI 추천 받기" }),
   ).toHaveAttribute("href", "/recommendations");
   await expect(page.getByRole("link", { name: "상품 등록" })).toHaveAttribute(
     "href",
     "/brand/products",
   );
   await expect(
-    page.getByRole("link", { name: "서비스 둘러보기" }),
+    page.getByRole("link", { name: "채널 둘러보기" }),
   ).toHaveAttribute("href", "/creators");
 });
 
