@@ -36,7 +36,11 @@ export function AuthForm({
   const [show, setShow] = useState(false);
   const [errors, setErrors] = useState<AuthFieldErrors>({});
   useEffect(() => {
-    if (state?.error) errorRef.current?.focus();
+    if (state?.error)
+      (
+        errorRef.current?.querySelector<HTMLElement>('[role="alert"]') ??
+        errorRef.current
+      )?.focus();
   }, [state]);
   const set = (key: keyof typeof values) => (e: React.ChangeEvent<HTMLInputElement>) => {
     setValues((v) => ({ ...v, [key]: e.target.value }));

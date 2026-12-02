@@ -122,6 +122,7 @@ test("conversation loads one room lazily, pages history, retries lost acknowledg
       .fill(brandAccount.password);
     await page.getByRole("button", { name: "로그인", exact: true }).click();
     await expect(page).toHaveURL(/dashboard/);
+    await page.goto("/dashboard/proposals");
     const roomPanel = page.locator("article").filter({ hasText: marker });
     const reads: string[] = [];
     page.on("request", (r) => {

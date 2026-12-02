@@ -103,6 +103,7 @@ test("block from collaboration, brand cannot message, unblock in settings", asyn
     c = await fresh("creator");
   const pid = await proposal(b, c);
   await login(page, c.email, c.password);
+  await page.goto("/dashboard/proposals");
   const card = page.locator(`article[data-proposal-id="${pid}"]`);
   await card.getByRole("button", { name: "상대 차단" }).click();
   await expect(card).toContainText("서로 연락할 수 없게 됩니다");

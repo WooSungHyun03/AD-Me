@@ -48,19 +48,23 @@ test("brand: interrupted onboarding resumes after re-login and completes with th
   const b = await signup("brand");
   // Signup stopped right after account creation: the first sign-in shows where to continue.
   await login(page, b.email, b.password);
-  const steps = page.locator(".notice", { hasText: "시작하기" });
-  await expect(steps).toContainText("시작하기 1/3");
-  await expect(steps).toContainText("✓ 계정 표시 이름 설정");
+  const steps = page.getByRole("region", { name: "시작하기" });
+  await expect(steps).toContainText("1/3 완료");
   await expect(
-    steps.getByRole("link", { name: "첫 캠페인 브리프 작성 이어서 하기 →" }),
+    steps.locator("li.is-done", { hasText: "계정 표시 이름 설정" }),
+  ).toHaveCount(1);
+  await expect(
+    steps
+      .locator("li", { hasText: "첫 캠페인 브리프 작성" })
+      .getByRole("link", { name: "설정하기" }),
   ).toHaveAttribute("href", "/campaigns/new");
 
   // Re-entry from a fresh session shows the same progress (derived from DB rows, not client state).
   const other = await browser.newContext();
   const again = await other.newPage();
   await login(again, b.email, b.password);
-  await expect(again.locator(".notice", { hasText: "시작하기" })).toContainText(
-    "시작하기 1/3",
+  await expect(again.getByRole("region", { name: "시작하기" })).toContainText(
+    "1/3 완료",
   );
   await other.close();
 
@@ -82,7 +86,7 @@ test("brand: interrupted onboarding resumes after re-login and completes with th
   });
   expect(made.status()).toBe(201);
   await page.reload();
-  await expect(page.locator(".notice", { hasText: "시작하기" })).toHaveCount(0);
+  await expect(page.getByRole("region", { name: "시작하기" })).toHaveCount(0);
 });
 
 test("creator: steps are role-specific and roles cannot be self-assigned", async ({
@@ -90,15 +94,16 @@ test("creator: steps are role-specific and roles cannot be self-assigned", async
 }) => {
   const c = await signup("creator", "새 사용자");
   await login(page, c.email, c.password);
-  const steps = page.locator(".notice", { hasText: "시작하기" });
-  await expect(steps).toContainText("시작하기 0/3");
+  const steps = page.getByRole("region", { name: "프로필·채널 완성도" });
+  // Three account steps plus the channel-ownership step.
+  await expect(steps).toContainText("0/4 완료");
   for (const label of [
     "계정 표시 이름 설정",
     "크리에이터 프로필 작성",
     "프로필 공개",
   ])
     await expect(
-      steps.getByRole("link", { name: `${label} 이어서 하기 →` }),
+      steps.locator("li", { hasText: label }).getByRole("link", { name: "설정하기" }),
     ).toBeVisible();
   await expect(steps).not.toContainText("캠페인 브리프");
 

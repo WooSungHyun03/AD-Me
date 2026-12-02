@@ -43,6 +43,17 @@ export async function WorkspaceFrame({
   const settings = { href: "/settings", label: "설정", not: ["/settings/youtube"] };
   const requests = { href: "/reports", label: "신고·자료 요청" };
 
+  // Delegated operations staff keep their brand/creator role; the ops links follow the ops role, not the profile role.
+  const { data: ops } = await db.rpc("ops_current_role");
+  const opsGroup: WorkspaceNavGroup = {
+    label: "운영",
+    items: [
+      { href: "/admin", label: "운영 관리", exact: true },
+      { href: "/admin/intelligence", label: "수집·AI 운영 콘솔" },
+      ...(ops === "super" ? [{ href: "/admin/reviews", label: "근거 검토함" }] : []),
+    ],
+  };
+
   let groups: WorkspaceNavGroup[];
   if (role === "creator") {
     groups = [
@@ -107,22 +118,13 @@ export async function WorkspaceFrame({
       },
     ];
   } else {
-    const { data: ops } = await db.rpc("ops_current_role");
     groups = [
       { items: [overview] },
-      {
-        label: "운영",
-        items: [
-          { href: "/admin", label: "운영 관리", exact: true },
-          { href: "/admin/intelligence", label: "수집·AI 운영 콘솔" },
-          ...(ops === "super"
-            ? [{ href: "/admin/reviews", label: "근거 검토함" }]
-            : []),
-        ],
-      },
+      opsGroup,
       { label: "계정", items: [settings] },
     ];
   }
+  if ((role === "creator" || role === "brand") && ops) groups.splice(1, 0, opsGroup);
 
   return (
     <section className="figma-width ws-shell">

@@ -69,6 +69,7 @@ export function InlineStatus({
       id={id}
       className={`ui-status ui-status--${tone}`}
       role={tone === "error" ? "alert" : "status"}
+      tabIndex={tone === "error" ? -1 : undefined}
     >
       <Icon size={16} aria-hidden="true" />
       <span>{children}</span>

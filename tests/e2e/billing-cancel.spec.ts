@@ -71,15 +71,20 @@ test("TEST cancel is offered on paid orders and fails safely without provider ke
     await page.getByLabel("비밀번호", { exact: true }).fill(password);
     await page.getByRole("button", { name: "로그인", exact: true }).click();
     await expect(page).toHaveURL(/dashboard/);
-    const row = page.getByRole("row").filter({ hasText: "브랜드 Pro" });
-    await expect(row).toContainText("결제 완료");
+    await page.goto("/dashboard/billing");
+    const row = page
+      .getByRole("row")
+      .filter({ hasText: "브랜드 Pro" })
+      .filter({ hasText: "결제 완료" });
+    await expect(row.first()).toBeVisible();
     const bad = await page.request.post("/api/billing/cancel", {
       data: { orderId: order, paymentKey: "x", reason: "a" },
     });
     expect(bad.status()).toBe(400);
 
+    await row.first().locator("summary", { hasText: "결제 취소" }).click();
     await row.getByLabel("취소 사유").fill("테스트 취소");
-    await row.getByRole("button", { name: "결제 취소" }).click();
+    await row.getByRole("button", { name: "결제 취소" }).last().click();
     await expect(row.getByRole("alert")).toContainText(/결제 취소 서버|결제 취소 연결/, { timeout: 30_000 });
     expect(sql(`select status from orders where id = '${order}'`)).toBe("paid");
     expect(
