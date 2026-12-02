@@ -8,17 +8,11 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { ExploreTabs } from "@/components/explore-tabs";
 import { getConfig } from "@/lib/config";
-import { Catalog } from "@/components/catalog";
 import { PromotionSlot } from "@/components/promotion-slot";
+import { FeaturedCreators, type SpotlightCreator } from "@/components/featured-creators";
 import { configured, currentUser, supabase } from "@/lib/supabase";
-import { publicCreators } from "@/lib/data";
-import { readMySavedCreatorCatalog } from "@/lib/creator-catalog-read";
-import { parseCreatorFilters } from "@/lib/creator-filters";
-import {
-  readFilteredCatalog,
-  type FilteredCatalog,
-} from "@/lib/filtered-catalog";
 import "../features.css";
+import "../posting.css";
 export const metadata = {
   title: "크리에이터 탐색",
   alternates: { canonical: "/creators" },
@@ -59,28 +53,7 @@ export default async function Creators({
 }
 
 async function CreatorResults({ params }: { params: URLSearchParams }) {
-  const query = params;
-  const filters = parseCreatorFilters(query),
-    remote = configured();
-  let initialPage: FilteredCatalog | undefined;
-  if (remote) {
-    try {
-      initialPage = await readFilteredCatalog(
-        await supabase(),
-        filters,
-        getConfig().serviceMode === "test_demo",
-      );
-    } catch {
-      /* Client retry preserves the page and filter inputs. */
-    }
-  }
-  let registeredUnavailable = remote && !initialPage;
-  const items = remote
-    ? (initialPage?.items ?? [])
-    : await publicCreators().catch(() => {
-        registeredUnavailable = true;
-        return [];
-      });
+  const remote = configured();
   let featured: YoutubeDirectoryPage | undefined;
   if (remote) {
     try {
@@ -90,27 +63,20 @@ async function CreatorResults({ params }: { params: URLSearchParams }) {
     }
   }
   const showHot = getConfig().features.testBilling === "enabled";
-  let initialSaved: string[] = [];
   const user = await currentUser();
   const creatorAccount = user
     ? (await (await supabase()).from("profiles").select("role").eq("id", user.id).maybeSingle()).data?.role === "creator"
     : false;
-  if (user) {
-    const db = await supabase();
+  let spotlight: SpotlightCreator[] = [];
+  if (remote) {
     try {
-      initialSaved = (await readMySavedCreatorCatalog(db)).map(
-        (x) => x.creator_id,
-      );
+      const { data } = await (await supabase()).rpc("featured_creators", { p_limit: 12 });
+      if (Array.isArray(data)) spotlight = data as SpotlightCreator[];
     } catch {
-      /* Saving errors remain recoverable in the catalogue. */
+      /* The spotlight is optional. */
     }
   }
   const channels = featured?.items ?? [];
-  // An empty directory with idle filters is noise: show it only with entries, a filter, or an error to recover.
-  const showRegistered =
-    registeredUnavailable ||
-    items.length > 0 ||
-    [...params.keys()].some((key) => key !== "q" && !key.startsWith("yt"));
   const firstQuery = new URLSearchParams(params);
   firstQuery.delete("yt-cursor");
   const nextQuery = new URLSearchParams(firstQuery);
@@ -125,6 +91,7 @@ async function CreatorResults({ params }: { params: URLSearchParams }) {
             내 채널 등록하기
           </Link>
         </div>
+        <FeaturedCreators creators={spotlight} />
         {/* D070: the labelled HOT ad slot stays apart from organic results; each render records one impression. */}
         {showHot && <PromotionSlot />}
         <div className="figma-discovery-layout">
@@ -183,41 +150,11 @@ async function CreatorResults({ params }: { params: URLSearchParams }) {
           </div>
         </div>
       </section>
-      {showRegistered ? (
-        <section id="registered-creators" className="wrap discovery-registered">
-          <h2>AD Me 등록 크리에이터</h2>
-          {registeredUnavailable && (
-            <p className="notice" role="alert">
-              등록 프로필을 불러오지 못했습니다. 잠시 후 다시 시도해주세요
-            </p>
-          )}
-          <p>
-            <Link className="discovery-text-link" href="/creators/youtube">
-              소유권 확인 채널 검색
-            </Link>
-          </p>
-          <Suspense fallback={<p role="status">검색을 준비하고 있습니다</p>}>
-            <Catalog
-              items={items}
-              initialSaved={initialSaved}
-              remote={remote}
-              initialPage={initialPage}
-              initialFilters={filters}
-            />
-          </Suspense>
-        </section>
-      ) : (
-        <section className="wrap creator-join">
-          <h2>유튜브 채널을 운영하고 있다면</h2>
-          <p>
-            구독자 수와 상관없이 채널을 등록하고 소유권을 인증하면, 인증 배지와
-            함께 광고주에게 소개돼요
-          </p>
-          <Link className="button primary" href="/settings/youtube">
-            크리에이터로 등록하기
-          </Link>
-        </section>
-      )}
+      <section className="wrap creator-join">
+        <h2>유튜브 채널을 운영하고 있다면</h2>
+        <p>구독자 수와 상관없이 채널을 등록하고 소유권을 인증하면, 인증 배지와 함께 광고주에게 소개돼요</p>
+        <Link className="button primary" href="/settings/youtube">크리에이터로 등록하기</Link>
+      </section>
     </>
   );
 }

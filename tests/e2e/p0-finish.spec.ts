@@ -36,7 +36,7 @@ test("P0 directory counts match the server and search recovers from delayed/stal
   page,
 }, info) => {
   localRuntime();
-  await page.goto("/creators");
+  await page.goto("/creators/registered");
   const response = await page.request.get("/api/creators/search");
   expect(response.ok()).toBe(true);
   await expect(page.getByTestId("catalog-count")).toHaveText(

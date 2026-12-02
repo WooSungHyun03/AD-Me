@@ -114,7 +114,7 @@ test("ready P1 verified timeline, private rivals, missing-data graph and approve
     await expect(
       page.getByText("검색 조건에 맞는 공개 검토 광고 0건", { exact: true }),
     ).toBeVisible();
-    await page.goto("/creators");
+    await page.goto("/creators/registered");
     await page.getByLabel("크리에이터 검색", { exact: true }).fill(f.name);
     await expect(page.getByTestId("creator-card")).toHaveCount(1);
     await expect(

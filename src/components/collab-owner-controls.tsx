@@ -2,6 +2,8 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { categories as catalogCategories } from "@/lib/catalog";
+import { PostingFields } from "./posting-fields";
+import { detailsFromForm, type PostingDetails } from "@/lib/posting-details";
 export function CollabOwnerControls({
   id,
   title,
@@ -10,7 +12,9 @@ export function CollabOwnerControls({
   categories,
   recruitUntil,
   status,
+  details = {},
 }: {
+  details?: PostingDetails;
   id: string;
   title: string;
   description: string;
@@ -92,6 +96,7 @@ export function CollabOwnerControls({
                   .split(",")
                   .map((x) => x.trim())
                   .filter(Boolean),
+                details: detailsFromForm(f),
               },
               true,
             );
@@ -126,6 +131,7 @@ export function CollabOwnerControls({
             콘텐츠 형식
             <input name="format" defaultValue={format} />
           </label>
+          <PostingFields initial={details} headcount />
           <label className="field">
             모집 마감
             <input

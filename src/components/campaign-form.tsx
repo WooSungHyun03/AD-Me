@@ -16,6 +16,8 @@ import {
   type CampaignTerms,
 } from "@/lib/campaign-brief";
 import { CampaignTermsFields } from "./campaign-terms-fields";
+import { PostingFields } from "./posting-fields";
+import { detailsFromForm, type PostingDetails } from "@/lib/posting-details";
 type CampaignInput = {
   title: string;
   product: string;
@@ -30,6 +32,7 @@ type CampaignInput = {
   recruit_until?: string | null;
   capacity?: number | null;
   terms?: CampaignTerms;
+  details?: PostingDetails;
   policy?: Partial<Policy>;
 };
 export function CampaignForm({
@@ -90,6 +93,7 @@ export function CampaignForm({
           unknown: d.policy_unknown,
         }),
         ...(structured ? { terms: campaignTermsFromForm(form) } : {}),
+        details: detailsFromForm(form),
       };
       const res = await fetch("/api/campaigns", {
         method: id ? "PATCH" : "POST",
@@ -301,6 +305,7 @@ export function CampaignForm({
         </div>
       )}
       {structured && <CampaignTermsFields initial={initial?.terms} />}
+      <PostingFields initial={initial?.details} />
       <h3 style={{ marginTop: 30, fontSize: 15 }}>
         선호하는 이미지·분위기 (최대 8개)
       </h3>

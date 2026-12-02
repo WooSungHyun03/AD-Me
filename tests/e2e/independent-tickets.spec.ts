@@ -173,7 +173,7 @@ test("independent D039/D037: confirm before applying filters; persist, reopen, C
   let savedId: string | undefined;
   try {
     await login(page);
-    await page.goto("/creators");
+    await page.goto("/creators/registered");
     await page
       .getByText("문장으로 검색 조건 제안받기", { exact: true })
       .click();

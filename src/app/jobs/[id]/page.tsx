@@ -1,3 +1,4 @@
+import { PostingSections } from "@/components/posting-layout";
 import { DeleteCampaign } from "@/components/delete-campaign";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -97,6 +98,7 @@ export default async function JobPage({
           <h2>광고 목표와 결과물</h2>
           <p className="whitespace-pre-wrap">{b.goal}</p>
           {b.terms && <CampaignTermsSummary terms={b.terms} />}
+          <PostingSections details={b.details} />
         </div>
         <aside className="figma-campaign-summary" aria-label="캠페인 조건">
           <p className="figma-eyebrow">

@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 test("YouTube natural filter proposal requires confirmation and refuses unsupported/negated alternatives", async ({
   page,
 }, info) => {
-  await page.goto("/creators");
+  await page.goto("/creators/registered");
   await page.getByText("문장으로 검색 조건 제안받기", { exact: true }).click();
   const initial = page.url(),
     input = page.getByLabel("검색 문장", { exact: true });

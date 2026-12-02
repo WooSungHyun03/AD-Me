@@ -29,5 +29,12 @@ export default async function Pricing() {
   const catalog = test?.products.length
     ? []
     : await getPublicPrices().catch(() => []);
-  return <PricingPlans test={test} catalog={catalog} verifiedCreator={verifiedCreator} />;
+  // Checkout opens in the database; signed-out visitors see the buy path once it is on.
+  let billingOpen = false;
+  try {
+    billingOpen = (await (await supabase()).rpc("test_billing_available")).data === true;
+  } catch {
+    billingOpen = false;
+  }
+  return <PricingPlans test={test} catalog={catalog} verifiedCreator={verifiedCreator} billingOpen={billingOpen} />;
 }

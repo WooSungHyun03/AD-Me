@@ -16,7 +16,7 @@ test("public RSC catalog excludes private JSON fields and treats owner placehold
         'owner_id','${owner}','owner_consent',false,'email','${marker}','oauth_token','${marker}','private_review',jsonb_build_object('note','${marker}'))
       from public.creators where id='creator-001';`);
     const response = await page.goto(
-      "/creators?q=" + encodeURIComponent("가상 공개 DTO QA"),
+      "/creators/registered?q=" + encodeURIComponent("가상 공개 DTO QA"),
     );
     expect(response?.status()).toBe(200);
     expect(await response!.text()).not.toContain(marker);

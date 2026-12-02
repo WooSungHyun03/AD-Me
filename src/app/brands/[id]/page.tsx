@@ -6,7 +6,9 @@ import { currentUser, supabase } from "@/lib/supabase";
 import { StartChatButton } from "@/components/start-chat-button";
 import { brandCover } from "@/lib/brand-media";
 import { CampaignCards } from "@/components/campaign-cards";
-import { ArrowLeft, ArrowUpRight, PackageOpen } from "lucide-react";
+import { ArrowUpRight, PackageOpen } from "lucide-react";
+import { PostingLayout, PostingSections } from "@/components/posting-layout";
+import { jobAccepting } from "@/app/jobs/model";
 import {
   brandDirectoryPage,
   campaignDirectoryPage,
@@ -32,30 +34,48 @@ export default async function Brand({
   const b = data.data.items[0];
   const result = await db.rpc("campaign_directory_page", {
     p_filters: { brand: b.brandName, open: true },
-    p_limit: 6,
+    p_limit: 12,
   });
   const campaigns = campaignDirectoryPage.safeParse(result.data);
   const cover = brandCover(b.brandName, b.industry);
   const user = await currentUser();
+  const rows = campaigns.success ? campaigns.data.items : [];
+  const openRows = rows.filter((row) => jobAccepting(row));
+  const budgets = rows.map((row) => row.brief.budget_krw);
+  const uniq = (values: string[]) => [...new Set(values)];
+  const categories = uniq(rows.map((row) => row.brief.category));
+  const formats = uniq(rows.map((row) => row.brief.format));
+  const man = (n: number) => `${(n / 10000).toLocaleString("ko-KR")}만원`;
+  const first = openRows[0] ?? rows[0];
   return (
-    <section className="figma-width ia-brand-page">
-      <Link className="ia-back-link" href="/brands"><ArrowLeft size={16} /> 광고주 목록</Link>
-      <header className="ia-brand-hero">
-        {cover ? <Image className="ia-brand-cover" src={cover.src} alt={cover.alt} width={1400} height={560} priority /> : <div className="ia-brand-cover ia-brand-cover-empty" aria-hidden="true" />}
-        <div className="ia-brand-profile">
-          {b.logoAvailable ? <Image className="ia-brand-logo" unoptimized src={"/api/brands/" + id + "/logo"} width={88} height={88} alt={b.brandName + " 로고"} /> : <span className="ia-brand-logo ia-brand-monogram" aria-hidden="true">{b.brandName.slice(0, 1)}</span>}
-          <div><p className="figma-eyebrow">{b.industry}</p><h1>{b.brandName}</h1><p>{b.introduction || "공개된 브랜드 소개가 없습니다"}</p></div>
-          {campaigns.success && campaigns.data.items[0] && <div className="ia-contact"><StartChatButton context="campaign" target={campaigns.data.items[0].id} signedIn={Boolean(user)} /></div>}
-        </div>
-      </header>
-      <section className="ia-brand-section">
-        <div className="ia-section-intro"><p className="figma-eyebrow">PRODUCTS</p><h2>공개 상품</h2><p>브랜드가 소개하는 제품과 서비스</p></div>
-        {b.products.length ? <ul className="ia-product-grid">{b.products.map((product) => <li key={product}><PackageOpen size={20} /><span>{product}</span></li>)}</ul> : <p className="ia-empty">아직 공개된 상품이 없습니다</p>}
+    <PostingLayout
+      backHref="/brands"
+      backLabel="광고주 목록"
+      eyebrow="광고주"
+      title={b.brandName}
+      status={{ label: openRows.length ? `모집 중 캠페인 ${openRows.length}개` : "현재 모집 중인 캠페인 없음", open: openRows.length > 0 }}
+      chips={uniq([b.industry, ...categories, ...formats]).slice(0, 8)}
+      cover={cover ? <Image src={cover.src} alt={cover.alt} width={1400} height={560} priority /> : undefined}
+      facts={[
+        { label: "업종", value: b.industry },
+        { label: "모집 중 캠페인", value: `${openRows.length}개` },
+        { label: "공개 상품", value: `${b.products.length}개` },
+        { label: "광고 예산", value: budgets.length ? (Math.min(...budgets) === Math.max(...budgets) ? man(budgets[0]) : `${man(Math.min(...budgets))} ~ ${man(Math.max(...budgets))}`) : "캠페인별 안내" },
+        { label: "주요 협업 형식", value: formats.slice(0, 2).join(" · ") || "캠페인별 안내" },
+      ]}
+      action={first ? <StartChatButton context="campaign" target={first.id} signedIn={Boolean(user)} /> : <p>문의는 공개 캠페인이 열리면 가능해요</p>}
+      note="채팅 문의는 이 광고주의 캠페인에서 시작되며, 연락처는 대화에서 서로 합의한 뒤 나누세요"
+    >
+      <PostingSections lead={[{ title: "브랜드 소개", body: b.introduction || "공개된 브랜드 소개가 없습니다" }]} />
+      <section className="posting-block">
+        <h2>공개 상품</h2>
+        {b.products.length ? <ul className="posting-products">{b.products.map((product) => <li key={product}><PackageOpen size={18} />{product}</li>)}</ul> : <p>아직 공개된 상품이 없습니다</p>}
       </section>
-      <section className="ia-brand-section">
-        <div className="ia-section-intro ia-section-row"><div><p className="figma-eyebrow">OPEN CAMPAIGNS</p><h2>모집 중인 캠페인</h2><p>이 브랜드와 함께할 기회를 살펴보세요</p></div><Link className="button outline" href={"/jobs?brand=" + encodeURIComponent(b.brandName) + "&open=1"}>전체 캠페인 보기 <ArrowUpRight size={16} /></Link></div>
-        {result.error || !campaigns.success ? <p role="alert">캠페인을 불러오지 못했습니다</p> : campaigns.data.items.length ? <CampaignCards rows={campaigns.data.items} heading="h3" /> : <p className="ia-empty">현재 공개된 캠페인이 없습니다</p>}
+      <section className="posting-block">
+        <h2>모집 중인 캠페인</h2>
+        {result.error || !campaigns.success ? <p role="alert">캠페인을 불러오지 못했습니다</p> : rows.length ? <CampaignCards rows={rows} heading="h3" /> : <p>현재 공개된 캠페인이 없습니다</p>}
+        <p><Link className="button outline" href={"/jobs?brand=" + encodeURIComponent(b.brandName) + "&open=1"}>전체 캠페인 보기 <ArrowUpRight size={16} /></Link></p>
       </section>
-    </section>
+    </PostingLayout>
   );
 }

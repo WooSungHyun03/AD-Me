@@ -62,7 +62,7 @@ test("direct chat delivers both ways, blocks outsider and fits mobile", async ({
     await requesterPage.locator('.chat-composer input[type="file"]').setInputFiles({ name: "beauty.webp", mimeType: "image/webp", buffer: readFileSync("public/brands/beauty.webp") });
     await expect(requesterPage.getByText("beauty.webp")).toBeVisible();
     await requesterPage.getByLabel("메시지").fill("협업을 함께하고 싶습니다");
-    await requesterPage.getByRole("button", { name: "보내기" }).click();
+    await requesterPage.getByRole("button", { name: "전송", exact: true }).click();
     await expect(
       requesterPage.locator(".chat-messages").getByText("협업을 함께하고 싶습니다"),
     ).toBeVisible();
@@ -91,7 +91,7 @@ test("direct chat delivers both ways, blocks outsider and fits mobile", async ({
     await ownerPage
       .getByLabel("메시지")
       .fill("일정과 아이디어를 이야기 나눠요");
-    await ownerPage.getByRole("button", { name: "보내기" }).click();
+    await ownerPage.getByRole("button", { name: "전송", exact: true }).click();
     await expect(
       requesterPage.locator(".chat-messages").getByText("일정과 아이디어를 이야기 나눠요"),
     ).toBeVisible({ timeout: 15000 });

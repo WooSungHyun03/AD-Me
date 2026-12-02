@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { currentUser, configured } from "@/lib/supabase";
 import { categories } from "@/lib/catalog";
 import { createCollab } from "./action";
+import { PostingFields } from "@/components/posting-fields";
 export default async function NewCollab({
   searchParams,
 }: {
@@ -73,6 +74,7 @@ export default async function NewCollab({
             min={new Date().toISOString().slice(0, 10)}
           />
         </label>
+        <PostingFields headcount />
         <button className="button primary">모집 올리기</button>
       </form>
     </section>

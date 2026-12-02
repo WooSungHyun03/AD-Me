@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { currentUser, configured, supabase } from "@/lib/supabase";
 import { categories } from "@/lib/catalog";
+import { detailsFromForm, postingDetailsSchema } from "@/lib/posting-details";
 export async function createCollab(form: FormData) {
   const user = await currentUser();
   if (!user || !configured()) redirect("/login");
@@ -24,6 +25,8 @@ export async function createCollab(form: FormData) {
     !/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(recruit_until)
   )
     throw new Error("입력 항목을 확인해주세요");
+  const details = postingDetailsSchema.safeParse(detailsFromForm(form));
+  if (!details.success) throw new Error("상세 모집 안내 항목을 확인해주세요");
   const db = await supabase();
   const { data, error } = await db
     .from("creator_collabs")
@@ -34,6 +37,7 @@ export async function createCollab(form: FormData) {
       format,
       categories: picked,
       recruit_until,
+      details: details.data,
     })
     .select("id")
     .single();

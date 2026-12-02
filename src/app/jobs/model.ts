@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { campaignBriefTermsStorageSchema } from "@/lib/campaign-brief";
+import { postingDetailsSchema } from "@/lib/posting-details";
 import { campaignImageKey, campaignStorySchema } from "@/lib/campaign-showcase";
 
 export const jobsSchema = z.array(
@@ -14,6 +15,7 @@ export const jobsSchema = z.array(
       goal: z.string(),
       target_audience: z.string(),
       terms: campaignBriefTermsStorageSchema.optional(),
+      details: postingDetailsSchema.optional(),
     }),
     status: z.enum(["draft", "published", "closed"]),
     expires_at: z.string().nullable(),

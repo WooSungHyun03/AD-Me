@@ -8,6 +8,7 @@ import { creatorPlatforms } from "./service-catalog";
 import { normalizeSocialLink } from "./social-links";
 import { campaignBriefTermsStorageSchema } from "./campaign-brief";
 import { safePublicText } from "./sensitive-data";
+import { postingDetailsSchema } from "./posting-details";
 export const campaignSchema = z.object({
   title: z.string().trim().min(2).max(120),
   product: z.string().trim().min(1).max(120),
@@ -26,6 +27,7 @@ export const campaignSchema = z.object({
   target_audience: z.string().min(2).max(500),
   goal: z.string().min(2).max(500),
   status: z.enum(["draft", "published", "closed"]),
+  details: postingDetailsSchema.optional(),
   terms: campaignBriefTermsStorageSchema.optional(),
   recruit_until: z.iso.datetime({ offset: true }).nullable().optional(),
   capacity: z.number().int().min(1).max(100).nullable().optional(),

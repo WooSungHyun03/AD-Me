@@ -1,3 +1,5 @@
+import { PostingSections } from "@/components/posting-layout";
+import type { PostingDetails } from "@/lib/posting-details";
 import { DeleteCampaign } from "@/components/delete-campaign";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -47,6 +49,7 @@ export default async function Campaign({
         goal: string;
         target_audience: string;
         terms?: CampaignTerms;
+        details?: PostingDetails;
       })
     | undefined = demo ? campaigns.find((c) => c.seed_id === id) : undefined;
   let isDemo = true,
@@ -194,6 +197,7 @@ export default async function Campaign({
           <h3>캠페인 목표</h3>
           <p>{brief.goal}</p>
           <CampaignTermsSummary terms={brief.terms} />
+          <PostingSections details={brief.details} />
           <ScheduleHistory changes={scheduleChanges} />
           {ownerId === user?.id && !isDemo && brief.terms && (
             <p>

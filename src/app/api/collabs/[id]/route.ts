@@ -8,6 +8,7 @@ import {
   requireContext,
 } from "@/lib/api";
 import { categories } from "@/lib/catalog";
+import { postingDetailsSchema } from "@/lib/posting-details";
 const idOf = (r: Request) =>
   new URL(r.url).pathname.split("/").filter(Boolean).at(-1) ?? "";
 export const PATCH = apiRoute("collabs.patch", async (req) => {
@@ -27,6 +28,7 @@ export const PATCH = apiRoute("collabs.patch", async (req) => {
         .optional(),
       recruit_until: z.iso.date().optional(),
       status: z.enum(["open", "closed"]).optional(),
+      details: postingDetailsSchema.optional(),
     }),
     "수정 항목을 확인해주세요",
   );

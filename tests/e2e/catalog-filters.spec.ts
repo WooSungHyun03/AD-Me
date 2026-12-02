@@ -32,7 +32,7 @@ async function expectResults(page: Page, total: number) {
 test("catalog restores OR groups, URL, back/forward and reset on desktop and mobile", async ({
   page,
 }, info) => {
-  await page.goto("/creators?utm_source=review#filters");
+  await page.goto("/creators/registered?utm_source=review#filters");
   await expectResults(page, 48);
   await page.getByTestId("filter-platform").locator("summary").click();
   const platforms = page.getByRole("group", { name: "플랫폼", exact: true });
@@ -94,7 +94,7 @@ test("catalog restores OR groups, URL, back/forward and reset on desktop and mob
 test("zero bounds, invalid ranges, empty results and rapid text changes stay explicit", async ({
   page,
 }) => {
-  await page.goto("/creators?minFollowers=0&maxFollowers=0");
+  await page.goto("/creators/registered?minFollowers=0&maxFollowers=0");
   await expect(page.getByLabel("최소 팔로워", { exact: true })).toHaveValue(
     "0",
   );
@@ -105,12 +105,12 @@ test("zero bounds, invalid ranges, empty results and rapid text changes stay exp
   await expect(
     page.getByText("조건에 맞는 크리에이터가 없습니다", { exact: false }),
   ).toBeVisible();
-  await page.goto("/creators?maxPrice=0");
+  await page.goto("/creators/registered?maxPrice=0");
   await expect(page.getByLabel("최대 예산 (원)", { exact: true })).toHaveValue(
     "0",
   );
   await expectResults(page, 0);
-  await page.goto("/creators?minPrice=500&maxPrice=0");
+  await page.goto("/creators/registered?minPrice=500&maxPrice=0");
   await expect(page.getByTestId("filter-errors")).toContainText(
     "최소 예산은 최대 예산 이하여야 합니다",
   );
@@ -131,7 +131,7 @@ test("zero bounds, invalid ranges, empty results and rapid text changes stay exp
 test("filter groups support keyboard selection without overflow at 320/390/768/1440", async ({
   page,
 }) => {
-  await page.goto("/creators");
+  await page.goto("/creators/registered");
   await expectResults(page, 48);
   const group = page.getByTestId("filter-platform");
   await expect(group).toHaveAttribute("aria-busy", "false");

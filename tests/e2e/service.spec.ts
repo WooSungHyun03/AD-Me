@@ -32,7 +32,7 @@ test("public discovery, filters, comparison, history, drafts and responsive layo
     path: `output/playwright/home-${info.project.name}.png`,
     fullPage: true,
   });
-  await page.goto("/creators");
+  await page.goto("/creators/registered");
   // D033: first server page only (24), the rest via keyset "더 보기".
   await expect(page.getByTestId("creator-card")).toHaveCount(24);
   await page.getByRole("button", { name: "다음 후보 더 불러오기" }).click();
@@ -366,7 +366,7 @@ test("public application, shortlist persistence, account settings and administra
         .filter({ hasText: `QA 지원 신청 ${unique}` })
         .getByText("협업 진행", { exact: true }),
     ).toBeVisible();
-    await page.goto("/creators");
+    await page.goto("/creators/registered");
     // Search for the profile this test just published (its favourite button is asserted below).
     await page.getByLabel("크리에이터 검색").fill(creatorName);
     const save = page.getByRole("button", {
