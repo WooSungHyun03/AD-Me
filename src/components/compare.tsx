@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { InlineStatus } from "./ui/form-field";
 async function send(url: string, method: string, body: unknown) {
   const res = await fetch(url, {
     method,
@@ -45,8 +46,8 @@ export function NoteEditor({
         {name} 비공개 메모
         <textarea name="body" maxLength={2000} rows={3} defaultValue={body} />
       </label>
-      <button className="button outline small">메모 저장</button>
-      <span role="status">{message}</span>
+      <button className="button outline">메모 저장</button>
+      {message && <InlineStatus tone={message === "저장했습니다" ? "success" : "error"}>{message}</InlineStatus>}
     </form>
   );
 }
@@ -90,8 +91,8 @@ export function SaveCompare({ ids }: { ids: string }) {
           <option value="link">링크가 있는 사람(메모 제외)</option>
         </select>
       </label>
-      <button className="button primary small">비교 저장</button>
-      <span role="status">{message}</span>
+      <button className="button primary">비교 저장</button>
+      {message && <InlineStatus tone={message === "비교를 저장했습니다" ? "success" : "error"}>{message}</InlineStatus>}
     </form>
   );
 }

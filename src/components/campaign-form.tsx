@@ -1,6 +1,6 @@
 "use client";
 import { creatorPlatforms } from "@/lib/service-catalog";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   categories,
@@ -9,6 +9,7 @@ import {
   type Policy,
 } from "@/lib/catalog";
 import { Button } from "./ui/button";
+import { InlineStatus } from "./ui/form-field";
 import { ZodError } from "zod";
 import {
   campaignTermsFromForm,
@@ -55,6 +56,13 @@ export function CampaignForm({
     [error, setError] = useState(""),
     [pending, setPending] = useState(false);
   const router = useRouter();
+  const errorBox = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (error) {
+      errorBox.current?.scrollIntoView({ block: "center", behavior: "smooth" });
+      errorBox.current?.focus();
+    }
+  }, [error]);
   const [structured, setStructured] = useState(!id || Boolean(initial?.terms));
   const currentDeadline = initial?.recruit_until ?? null;
   const deadlineInput = currentDeadline ? utcToKstInput(currentDeadline) : "";
@@ -120,7 +128,7 @@ export function CampaignForm({
     }
   }
   return (
-    <form onSubmit={submit} className="panel">
+    <form onSubmit={submit} className="panel campaign-form">
       <div className="form-grid">
         <label className="field">
           캠페인 이름
@@ -353,13 +361,17 @@ export function CampaignForm({
             </label>
           ))}
       </div>
-      {error && (
-        <p role="alert" className="error" style={{ marginTop: 22 }}>
-          {error}
+      <div ref={errorBox} tabIndex={-1} className="ui-status-slot" style={{ marginTop: 22 }}>
+        {error && <InlineStatus tone="error">{error}</InlineStatus>}
+      </div>
+      {(!tags.length || !platforms.length) && (
+        <p className="ui-field-hint" id="campaign-submit-hint">
+          {!tags.length ? "분위기 태그를 1개 이상" : "플랫폼을 1개 이상"} 선택하면 저장할 수 있습니다
         </p>
       )}
       <Button
         style={{ marginTop: 30 }}
+        aria-describedby={!tags.length || !platforms.length ? "campaign-submit-hint" : undefined}
         disabled={pending || !tags.length || !platforms.length}
       >
         {pending ? "저장 중…" : "캠페인 저장 →"}

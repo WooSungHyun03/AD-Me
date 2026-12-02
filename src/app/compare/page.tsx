@@ -43,7 +43,7 @@ export default async function Compare({
     ? `/api/compare?share=${encodeURIComponent(p.share)}`
     : `/api/compare?ids=${ids.join(",")}`;
   return (
-    <section className="wrap">
+    <section className="wrap compare-page">
       <span className="eyebrow">Side by side</span>
       <h1 className="page-title">
         {sharedTitle ?? "감각은 나란히, 결정은 명확히"}
@@ -60,7 +60,13 @@ export default async function Compare({
         </p>
       )}
       {p.share && !list.length && (
-        <div className="empty">공유가 꺼졌거나 없는 링크입니다</div>
+        <div className="empty" role="status">
+          <strong>공유가 꺼졌거나 없는 링크입니다</strong>
+          <p>링크를 만든 사람에게 공유를 다시 켜 달라고 요청하거나, 직접 비교를 시작해보세요</p>
+          <Link className="button primary" href="/creators">
+            크리에이터 탐색
+          </Link>
+        </div>
       )}
       {list.length ? (
         <>
@@ -110,7 +116,11 @@ export default async function Compare({
       ) : (
         !p.share && (
           <div className="empty">
-            탐색 화면에서 비교할 후보를 2~3명 선택해주세요
+            <strong>비교할 크리에이터가 아직 없습니다</strong>
+            <p>탐색 화면에서 후보를 2~3명 선택하면 이곳에 나란히 표시됩니다</p>
+            <Link className="button primary" href="/creators">
+              후보 고르러 가기
+            </Link>
           </div>
         )
       )}
