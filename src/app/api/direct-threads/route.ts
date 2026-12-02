@@ -1,3 +1,4 @@
+import { brandizeDeep } from "@/lib/brand-identity";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import {
@@ -35,5 +36,5 @@ export const GET = apiRoute("direct-threads.get", async () => {
   const c = await requireContext();
   const { data, error } = await c.db.rpc("direct_thread_list");
   if (error) failDatabase(error, "대화 목록을 불러오지 못했습니다");
-  return NextResponse.json(data, { headers: { "Cache-Control": "no-store" } });
+  return NextResponse.json(brandizeDeep(data), { headers: { "Cache-Control": "no-store" } });
 });

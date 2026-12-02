@@ -7,9 +7,8 @@ import { CampaignCards } from "@/components/campaign-cards";
 import { ArrowUpRight, PackageOpen } from "lucide-react";
 import { PostingLayout, PostingSections } from "@/components/posting-layout";
 import { jobAccepting } from "@/app/jobs/model";
-import Image from "next/image";
 import { BrandMark } from "@/components/brand-mark";
-import { brandCover, brandPhotoCredit } from "@/lib/brand-cover";
+import { brandIdentity, directoryQuery } from "@/lib/brand-identity";
 import "../brands.css";
 import { companyDetailsSchema } from "@/lib/company-info";
 import { safeHttpsLink } from "@/lib/social-links";
@@ -36,10 +35,10 @@ export default async function Brand({
   const data = brandDirectoryPage.safeParse(r.data);
   if (r.error || !data.success || !data.data.items.length) notFound();
   const b = data.data.items[0];
-  const result = await db.rpc("campaign_directory_page", {
-    p_filters: { brand: b.brandName, open: true },
-    p_limit: 12,
-  });
+  const result = await directoryQuery(
+    (f) => db.rpc("campaign_directory_page", { p_filters: f, p_limit: 12 }),
+    { brand: b.brandName, open: true },
+  );
   const campaigns = campaignDirectoryPage.safeParse(result.data);
   const user = await currentUser();
   const rows = campaigns.success ? campaigns.data.items : [];
@@ -52,24 +51,18 @@ export default async function Brand({
   const first = openRows[0] ?? rows[0];
   const company = companyDetailsSchema.safeParse((await db.from("brand_profiles").select("details").eq("id", id).maybeSingle()).data?.details ?? {});
   const info = company.success ? company.data : {};
+  const legalName = brandIdentity(b.brandName)?.legalName;
   const facts = [
     info.founded ? ["설립", `${info.founded}년`] : null,
+    legalName ? ["법인명", legalName] : null,
     info.size ? ["규모", info.size] : null,
     info.location ? ["위치", info.location] : null,
     ["업종", b.industry],
   ].filter((row): row is string[] => Boolean(row));
   const site = info.website ? safeHttpsLink(info.website) : null;
   const list = (title: string, items?: string[]) => items?.length ? { title, items } : null;
-  const cover = brandCover(b.brandName, b.industry);
-  const credit = cover ? brandPhotoCredit(cover.key) : null;
   return (
     <PostingLayout
-      cover={cover && (
-        <figure className="brand-hero-cover">
-          <Image src={cover.src} alt="" width={1280} height={500} sizes="(max-width: 1320px) 100vw, 1320px" priority />
-          {credit && <figcaption>사진 · <a href={credit.href} target="_blank" rel="noreferrer noopener">{credit.author}</a></figcaption>}
-        </figure>
-      )}
       backHref="/brands"
       backLabel="광고주 목록"
       eyebrow="기업 정보"

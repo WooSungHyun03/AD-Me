@@ -1,3 +1,4 @@
+import { brandizeDeep } from "@/lib/brand-identity";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { currentUser, configured, supabase } from "@/lib/supabase";
@@ -21,7 +22,7 @@ export default async function Chats() {
   let threads: Thread[] = [];
   if (configured()) {
     const { data } = await (await supabase()).rpc("direct_thread_list");
-    if (Array.isArray(data)) threads = data as Thread[];
+    if (Array.isArray(data)) threads = brandizeDeep(data as Thread[]);
   }
   return (
     <section className="figma-width kk-shell list">

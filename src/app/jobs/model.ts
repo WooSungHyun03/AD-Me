@@ -2,6 +2,7 @@ import { z } from "zod";
 import { campaignBriefTermsStorageSchema } from "@/lib/campaign-brief";
 import { postingDetailsSchema } from "@/lib/posting-details";
 import { campaignImageKey, campaignStorySchema } from "@/lib/campaign-showcase";
+import { brandizeDeep, displayBrandName } from "@/lib/brand-identity";
 
 export const jobsSchema = z.array(
   z.object({
@@ -35,6 +36,15 @@ export const jobsSchema = z.array(
     created_at: z.string().optional(),
     is_marketplace: z.boolean().optional(),
   }),
+).transform((rows) =>
+  // Stored placeholder advertiser names are shown as their company names (no-op once the database is renamed).
+  rows.map((row) => ({
+    ...row,
+    brief: brandizeDeep(row.brief),
+    story: row.story ? brandizeDeep(row.story) : row.story,
+    brand_name: row.brand_name ? displayBrandName(row.brand_name) : row.brand_name,
+    example_brand: row.example_brand ? displayBrandName(row.example_brand) : row.example_brand,
+  })),
 );
 
 type RecruitmentRow = {
