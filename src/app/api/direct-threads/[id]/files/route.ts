@@ -15,8 +15,17 @@ async function post(req: Request, ctx: RouteContext<"/api/direct-threads/[id]/fi
   const bytes = new Uint8Array(await file.arrayBuffer()), checked = inspectFile(bytes, file.name, file.type);
   if ("error" in checked) return fail(checked.error === "too_large" ? "파일은 5MB 이하만 올릴 수 있습니다" : "PNG·JPG·WEBP·PDF 파일만 올릴 수 있습니다", checked.error === "too_large" ? 413 : 415);
   const admin = storageAdmin(); if (!admin) return fail("파일 업로드가 아직 설정되지 않았습니다", 503);
-  const { count } = await c.db.from("conversation_files").select("id", { count: "exact", head: true }).eq("uploader_id", c.user.id).eq("thread_id", threadId.data).is("message_id", null);
-  if ((count ?? 0) >= 5) return fail("메시지에는 파일을 5개까지 첨부할 수 있습니다", 409);
+  // Row-level security hides files that are not attached yet, so the counts use the service client.
+  const day = new Date(Date.now() - 86400000).toISOString();
+  const stale = await admin.from("conversation_files").select("id,path").eq("uploader_id", c.user.id).is("message_id", null).lt("created_at", day).limit(50);
+  if (stale.data?.length) {
+    await admin.storage.from(BUCKET).remove(stale.data.map((row) => row.path));
+    await admin.from("conversation_files").delete().in("id", stale.data.map((row) => row.id));
+  }
+  const pending = await admin.from("conversation_files").select("id", { count: "exact", head: true }).eq("uploader_id", c.user.id).eq("thread_id", threadId.data).is("message_id", null);
+  if ((pending.count ?? 0) >= 5) return fail("메시지에는 파일을 5개까지 첨부할 수 있습니다", 409);
+  const hourly = await admin.from("conversation_files").select("id", { count: "exact", head: true }).eq("uploader_id", c.user.id).gte("created_at", new Date(Date.now() - 3600000).toISOString());
+  if ((hourly.count ?? 0) >= 40) return fail("잠시 후 다시 올려주세요", 429);
   const id = randomUUID(), path = `messages/${threadId.data}/${c.user.id}/${id}.${checked.ext}`;
   const up = await admin.storage.from(BUCKET).upload(path, bytes, { contentType: checked.mime, upsert: false });
   if (up.error) return fail("파일을 저장하지 못했습니다", 500);

@@ -7,6 +7,7 @@ import "./marketplace-theme.css";
 import "./figma-theme.css";
 import "./polish.css";
 import "./ia.css";
+import "./design-v2.css";
 import { isDemoMode } from "@/lib/mode";
 import { siteUrl } from "@/lib/seo";
 import { currentUser, supabase } from "@/lib/supabase";

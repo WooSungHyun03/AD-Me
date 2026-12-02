@@ -1,13 +1,13 @@
 :root {
-  --canvas: #FAF9FD;
-  --ink: #252333;
-  --muted: #68647A;
-  --line: #E6E1EF;
+  --canvas: #ffffff;
+  --ink: #111827;
+  --muted: #6b7280;
+  --line: #e5e7eb;
   --surface: #fff;
-  --action-text: #6531C0;
-  --action-icon: #7846DB;
-  --market-tint: #F1EAFF;
-  --action-fill: #7846DB;
+  --action-text: #4a31b0;
+  --action-icon: #5b3fd1;
+  --market-tint: #f6f6f8;
+  --action-fill: #5b3fd1;
 }
 
 body {
@@ -43,17 +43,11 @@ body {
 .button.outline:hover { background: var(--market-tint); }
 .discovery-hero {
   border-bottom: 1px solid var(--line);
-  background:
-    radial-gradient(ellipse at top right, #F1EAFF, transparent 65%),
-    radial-gradient(ellipse at bottom left, #FCECF6, transparent 52%),
-    #FAF9FD;
+  background: #ffffff;
 }
 .discovery-hero-inner {
   max-width: 1240px;
   padding-block: clamp(3.25rem, 6vw, 5.4rem);
-  background-image: linear-gradient(#7846DB12 1px, transparent 1px), linear-gradient(90deg, #7846DB12 1px, transparent 1px);
-  background-size: 42px 42px;
-  background-position: center top;
 }
 .discovery-hero--compact .discovery-hero-inner { padding-block: clamp(2.2rem, 4vw, 3.5rem); }
 .discovery-hero h1 {
@@ -112,7 +106,7 @@ body {
   border: 1px solid var(--line); border-radius: 1rem; background: var(--surface);
   box-shadow: 0 3px 12px #1A28190A; overflow-wrap: anywhere;
 }
-.discovery-channel:hover { border-color: #B7A1DD; }
+.discovery-channel:hover { border-color: #b7a1dd; }
 .discovery-channel-top { display: flex; align-items: center; gap: .8rem; }
 .discovery-channel-top .youtube-image--avatar { width: 3.4rem; flex: none; }
 .discovery-channel-top h3 { font-size: 1.13rem; margin: 0 0 .2rem; }
@@ -130,14 +124,14 @@ body {
   position: relative; display: grid; gap: .2rem; padding: 1.05rem 2.7rem 1.05rem 1.1rem;
   border: 1px solid var(--line); border-radius: .8rem; background: var(--surface);
 }
-.discovery-workflows > a:hover { border-color: #B7A1DD; }
+.discovery-workflows > a:hover { border-color: #b7a1dd; }
 .discovery-workflows a span { color: var(--muted); font-size: .87rem; }
 .discovery-workflows svg { position: absolute; right: 1rem; top: 1rem; color: var(--action-text); }
 .marketplace-board-heading, .marketplace-board-row {
   border-radius: .9rem; border: 1px solid var(--line); background: var(--surface); padding: 1.25rem;
 }
 .marketplace-board-row { margin-bottom: .7rem; }
-.marketplace-board-row:hover { border-color: #B7A1DD; }
+.marketplace-board-row:hover { border-color: #b7a1dd; }
 .marketplace-board-row strong { white-space: nowrap; }
 .panel, .youtube-hero { border-radius: .9rem; }
 
@@ -200,9 +194,9 @@ body {
 @media (max-width: 690px) { .sync-overview-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 :root {
-  --surface-elevated: #f1eaff;
-  --discovery-surface: #faf9fd;
-  --focus: #6531c0;
+  --surface-elevated: #f6f6f8;
+  --discovery-surface: #ffffff;
+  --focus: #4a31b0;
   --control-line: #8c829e;
 }
 :where(.wrap, .auth, .panel, .pricing-product, .channel-preview) { min-inline-size: 0; }
@@ -211,7 +205,7 @@ main :is(h1, h2, h3, h4, p) { overflow-wrap: anywhere; word-break: keep-all; }
 .button.outline { color: var(--ink); border-color: var(--control-line); }
 .button.ghost { color: var(--action-text); }
 .button :is(svg) { flex: none; }
-.button:disabled { opacity: 1; color: #68647a; background: #efedf3; border-color: #c9c3d5; box-shadow: none; transform: none; }
+.button:disabled { opacity: 1; color: #6b7280; background: #efedf3; border-color: #c9c3d5; box-shadow: none; transform: none; }
 :where(main) :is(input:not([type="checkbox"], [type="radio"]), textarea, select) {
   max-inline-size: 100%; min-inline-size: 0; border-color: var(--control-line);
 }
@@ -369,7 +363,7 @@ main :is(h1, h2, h3, h4, p) { overflow-wrap: anywhere; word-break: keep-all; }
 .hero-ambient { position: absolute; inset: 0; pointer-events: none; }
 .hero-ambient-shape {
   position: absolute; inset: 0; z-index: -1;
-  background: radial-gradient(ellipse at 74% 30%, #f1eaff 0%, transparent 62%);
+  background: #f6f6f8;
   animation: hero-ambient-breathe 18s ease-in-out infinite alternate;
   animation-play-state: paused;
 }

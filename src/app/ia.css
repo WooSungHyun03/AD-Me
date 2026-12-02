@@ -13,13 +13,13 @@
 .ia-audience-links article+article { background:var(--figma-pink); }
 .ia-audience-links h3 { margin:4px 0; font-size:24px; }
 .ia-brand-directory-card,.brand-directory-card { overflow:hidden; }
-.ia-brand-cover { display:block; width:100%; height:clamp(180px,28vw,370px); object-fit:cover; background:linear-gradient(125deg,#e9defa,#f9ebf4 55%,#efeaf8); }
+.ia-brand-cover { display:block; width:100%; height:clamp(180px,28vw,370px); object-fit:cover; background:#f6f6f8; }
 .ia-brand-identity { padding:24px; }
 .ia-brand-identity > img { width:64px; height:64px; object-fit:cover; border-radius:18px; }
 .ia-brand-page { padding-block:24px 72px; }
 .ia-back-link { display:inline-flex; align-items:center; gap:8px; min-height:44px; margin-bottom:16px; color:var(--muted); }
 .ia-brand-hero { overflow:hidden; border:1px solid var(--line); border-radius:26px; background:white; }
-.ia-brand-cover-empty { background:radial-gradient(ellipse at 72% 30%,#fff 0 9%,transparent 10%),linear-gradient(115deg,#e8dcfa,#f9e8f2 52%,#e6def8); }
+.ia-brand-cover-empty { background:#f6f6f8; }
 .ia-brand-profile { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:22px; padding:clamp(24px,4vw,44px); }
 .ia-brand-logo { width:88px; height:88px; border-radius:22px; object-fit:cover; background:#fff; border:1px solid var(--line); }
 .ia-brand-monogram { display:grid; place-items:center; color:var(--action-text); font-size:32px; font-weight:800; }
@@ -54,7 +54,7 @@
 .ia-settings-profile p { margin:0; color:var(--muted); }
 .ia-settings-cards { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin-top:18px; }
 .ia-settings-cards a { display:grid; gap:12px; min-height:145px; padding:22px; border:1px solid var(--line); border-radius:18px; background:#fff; }
-.ia-settings-cards a:hover { border-color:#bda6e8; transform:translateY(-1px); }
+.ia-settings-cards a:hover { border-color:#c7ccd4; transform:translateY(-1px); }
 .ia-settings-cards span { color:var(--action-text); font-size:12px; font-weight:800; }
 .ia-settings-cards strong { font-size:19px; }
 .ia-settings-cards small { color:var(--muted); }

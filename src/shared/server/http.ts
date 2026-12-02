@@ -304,7 +304,9 @@ export function requireFeature(feature: "ingestion" | "llm") {
 }
 
 export function safeOrigin(req: Request) {
-  if (req.headers.get("sec-fetch-site") === "cross-site") return false;
+  // Same-site (sibling subdomain) requests are not ours either: only same-origin or non-browser clients.
+  const site = req.headers.get("sec-fetch-site");
+  if (site === "cross-site" || site === "same-site") return false;
   const origin = req.headers.get("origin");
   if (!origin) return true;
   try {
