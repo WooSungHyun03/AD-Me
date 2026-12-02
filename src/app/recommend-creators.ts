@@ -70,6 +70,7 @@ export type RecommendationState = {
   aiUnavailable?: boolean;
   signedOut?: boolean;
   needsPass?: boolean;
+  wrongRole?: boolean;
 };
 
 export async function recommendCreators(
@@ -253,9 +254,11 @@ export async function recommendCreators(
   let aiUnavailable = false;
   let signedOut = false;
   let needsPass = false;
+  let wrongRole = false;
   try {
     const actor = await context();
     if (!actor) signedOut = true;
+    else if (actor.role !== "brand") wrongRole = true;
     else if (actor.role === "brand" && (registered.some((creator) => creator.status === "eligible") || channels.length)) {
       const refs = registered.filter((creator) => creator.status === "eligible");
       // Matched product/audience words let the AI explain candidates with the advertiser's own context.
@@ -292,6 +295,7 @@ export async function recommendCreators(
     ...(aiUnavailable ? { aiUnavailable: true } : {}),
     ...(signedOut ? { signedOut: true } : {}),
     ...(needsPass ? { needsPass: true } : {}),
+    ...(wrongRole ? { wrongRole: true } : {}),
     incomplete: !profiles || !directoryPages || capabilityUnavailable,
   };
 }

@@ -9,6 +9,7 @@ import {
   requireContext,
   requireFeature,
 } from "@/lib/api";
+import { creatorAffinityOutputSchema } from "@/lib/ai-review";
 
 export const POST = apiRoute(
   "intelligence.creatorAffinity.post",
@@ -57,36 +58,11 @@ export const GET = apiRoute(
       p_id: id,
     });
     if (error) failDatabase(error, "AI 아이디어 상태를 불러오지 못했습니다");
-    const outputSchema = z
-      .strictObject({
-        idea: z.string().min(40).max(300),
-        model: z.enum(["qwen3:1.7b-q4_K_M", "qwen3:14b-q4_K_M"]),
-        promptVersion: z.literal("creator-affinity-v1"),
-        runtimeVersion: z.enum([
-          "ollama-qwen3-local-v2",
-          "ollama-qwen3-14b-gpu-v3",
-        ]),
-        sourceVersion: z.string().regex(/^[a-f0-9]{64}$/),
-        usage: z.strictObject({
-          inputTokens: z.number().int().min(0).max(4096),
-          outputTokens: z.number().int().min(0).max(650),
-          durationNs: z.number().int().min(0).max(240_000_000_000),
-        }),
-      })
-      .superRefine((value, ctx) => {
-        if (!(
-          (value.model === "qwen3:1.7b-q4_K_M" &&
-            value.runtimeVersion === "ollama-qwen3-local-v2") ||
-          (value.model === "qwen3:14b-q4_K_M" &&
-            value.runtimeVersion === "ollama-qwen3-14b-gpu-v3")
-        ))
-          ctx.addIssue({ code: "custom", message: "Model/runtime mismatch" });
-      });
     const parsed = z
       .strictObject({
         id: z.uuid(),
         status: z.enum(["queued", "running", "done", "failed"]),
-        output: outputSchema.nullable(),
+        output: creatorAffinityOutputSchema.nullable(),
       })
       .safeParse(data);
     if (!parsed.success) fail("AI 아이디어 응답을 확인할 수 없습니다", 503);

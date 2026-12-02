@@ -34,7 +34,7 @@ const audiences: {
 const benefits: Record<SaleSku, { unit: string; points: string[] }> = {
   brand_ai: {
     unit: "무제한 · 30일",
-    points: ["등록된 크리에이터를 AI로 탐색", "첫 3회는 계정당 무료", "규칙 기반 추천은 계속 무료"],
+    points: ["등록된 크리에이터를 AI로 탐색", "첫 3회는 계정당 무료", "AI가 검토한 후보만 추천으로 표시"],
   },
   bulk_message: {
     unit: "수신자 50명 · 30일",
@@ -50,7 +50,7 @@ const benefits: Record<SaleSku, { unit: string; points: string[] }> = {
   },
   creator_ai: {
     unit: "무제한 · 30일",
-    points: ["등록된 파트너 후보를 AI로 탐색", "첫 3회는 계정당 무료", "규칙 기반 결과는 계속 무료"],
+    points: ["등록된 파트너 후보를 AI로 탐색", "첫 3회는 계정당 무료", "AI가 검토한 후보만 추천으로 표시"],
   },
 };
 

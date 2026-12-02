@@ -1,14 +1,22 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useEffect, useMemo, useState } from "react";
-import { ArrowUpRight, BadgeCheck, Search, Sparkles } from "lucide-react";
+import { useActionState, useEffect, useMemo, useRef, useState } from "react";
+import { ArrowUpRight, BadgeCheck, RotateCw, Search, Sparkles } from "lucide-react";
 import "../app/recommend.css";
 import { recommendCreators } from "@/app/recommend-creators";
 import { publicTopicOptions } from "@/lib/public-youtube-topics";
 import { YoutubeImage } from "./youtube-image";
 import { formats } from "@/lib/catalog";
 import { validateRecommendationAiResult, type RecommendationAiResult } from "@/lib/brand-recommendation-ai";
+import { aiPhaseCopy, aiRankedList, aiReviewPhase, NON_AI_LIST_LABEL, type AiPollOutcome } from "@/lib/ai-review";
+import type { RecommendationState } from "@/app/recommend-creators";
+import type { FeaturedChannel } from "@/lib/featured-youtube";
+
+type Registered = NonNullable<RecommendationState["registered"]>[number];
+type Entry =
+  | { id: string; kind: "registered"; r: Registered }
+  | { id: string; kind: "channel"; channel: FeaturedChannel };
 
 const steps = ["조건을 정리하고 있어요", "후보 크리에이터를 모으고 있어요", "상품과 맞는 정도를 계산하고 있어요", "추천 순서를 정리하고 있어요"];
 
@@ -36,51 +44,81 @@ export function RecommendationBrief({
   const [confirmed, setConfirmed] = useState(condition);
   const [step, setStep] = useState(0);
   const [slow, setSlow] = useState(false);
-  const [aiResultState, setAiResultState] = useState<{
+  const formRef = useRef<HTMLFormElement>(null);
+  const [pollNonce, setPollNonce] = useState(0);
+  const [basicFor, setBasicFor] = useState<RecommendationState | null>(null);
+  const showBasic = basicFor === result;
+  const [aiOutcome, setAiOutcome] = useState<{
     jobId: string;
-    status: "pending" | "done" | "failed";
+    nonce: number;
+    outcome: AiPollOutcome;
     result: RecommendationAiResult | null;
   } | null>(null);
   const activeJobId = result.aiJobId ?? "";
-  const aiRanking = aiResultState?.jobId === activeJobId ? aiResultState.result : null;
-  const aiState = aiResultState?.jobId === activeJobId
-    ? aiResultState.status
-    : activeJobId ? "pending" : result.aiUnavailable || result.signedOut ? "failed" : null;
+  const current = aiOutcome?.jobId === activeJobId && aiOutcome.nonce === pollNonce ? aiOutcome : null;
+  const eligibleRegistered = useMemo(
+    () => (result.registered ?? []).filter((candidate) => candidate.status === "eligible"),
+    [result.registered],
+  );
+  const heldRegistered = useMemo(
+    () => (result.registered ?? []).filter((candidate) => candidate.status !== "eligible"),
+    [result.registered],
+  );
+  const shownChannels = useMemo(() => result.channels ?? [], [result.channels]);
   const candidateIds = useMemo(() => [
-    ...(result.registered ?? []).filter((candidate) => candidate.status === "eligible").map((candidate) => candidate.id),
-    ...(result.channels ?? []).map((channel) => channel.channel_id),
-  ], [result.registered, result.channels]);
+    ...eligibleRegistered.map((candidate) => candidate.id),
+    ...shownChannels.map((channel) => channel.channel_id),
+  ], [eligibleRegistered, shownChannels]);
+  const entries = useMemo<Entry[]>(() => [
+    ...eligibleRegistered.map((r) => ({ id: r.id, kind: "registered" as const, r })),
+    ...shownChannels.map((channel) => ({ id: channel.channel_id, kind: "channel" as const, channel })),
+  ], [eligibleRegistered, shownChannels]);
+  // The shown list is built only from the validated AI result.
+  const aiRanked = useMemo(() => aiRankedList(entries, (entry) => entry.id, current?.result ?? null), [entries, current]);
+  const basePhase = aiReviewPhase({
+    candidateCount: candidateIds.length,
+    signedOut: result.signedOut,
+    wrongRole: result.wrongRole,
+    needsPass: result.needsPass,
+    unavailable: result.aiUnavailable,
+    jobId: activeJobId,
+    outcome: current?.outcome ?? null,
+  });
+  const phase = basePhase === "ready" && !aiRanked ? "failed" : basePhase;
   useEffect(() => {
     if (!pending) return;
     const timer = window.setInterval(() => setStep((value) => Math.min(value + 1, steps.length - 1)), 1500);
     return () => { window.clearInterval(timer); setStep(0); };
   }, [pending]);
   useEffect(() => {
-    if (!result.aiJobId) return;
+    const jobId = result.aiJobId;
+    if (!jobId) return;
     const slowTimer = window.setTimeout(() => setSlow(true), 20000);
     let stopped = false;
+    const finish = (outcome: AiPollOutcome, value: RecommendationAiResult | null) => {
+      if (!stopped) setAiOutcome({ jobId, nonce: pollNonce, outcome, result: value });
+    };
     void (async () => {
       try {
         for (let attempt = 0; attempt < 110 && !stopped; attempt++) {
-          const response = await fetch(`/api/intelligence/recommendation?id=${encodeURIComponent(result.aiJobId!)}`, { cache: "no-store" });
-          if (!response.ok) throw new Error("unavailable");
+          const response = await fetch(`/api/intelligence/recommendation?id=${encodeURIComponent(jobId)}`, { cache: "no-store" });
+          if (!response.ok) return finish("failed", null);
           const value = await response.json() as { status: string; output: unknown };
           if (value.status === "done") {
             const valid = validateRecommendationAiResult(value.output, candidateIds);
-            if (!valid) throw new Error("invalid output");
-            if (!stopped) setAiResultState({ jobId: result.aiJobId!, status: "done", result: valid });
-            return;
+            return valid ? finish("done", valid) : finish("invalid", null);
           }
-          if (value.status === "failed") throw new Error("failed");
+          if (value.status === "failed") return finish("failed", null);
           await new Promise((resolve) => setTimeout(resolve, 1500));
         }
-        if (!stopped) setAiResultState({ jobId: result.aiJobId!, status: "failed", result: null });
+        // Still queued: keep the job, let the user check again instead of failing it.
+        if (!stopped) finish("timeout", null);
       } catch {
-        if (!stopped) setAiResultState({ jobId: result.aiJobId!, status: "failed", result: null });
+        finish("failed", null);
       }
     })();
     return () => { stopped = true; window.clearTimeout(slowTimer); setSlow(false); };
-  }, [result.aiJobId, result.aiUnavailable, result.signedOut, candidateIds]);
+  }, [result.aiJobId, pollNonce, candidateIds]);
   useEffect(() => {
     // The streamed home content can arrive after the browser's initial fragment
     // scroll. Honor only the two explicit recommendation destinations on mount.
@@ -92,17 +130,14 @@ export function RecommendationBrief({
     setBrief((current) => ({ ...current, [name]: value }));
     setConfirmed(undefined);
   }
-  const shownRegistered = useMemo(() => {
-    const eligible = (result.registered ?? []).filter((r) => r.status === "eligible");
-    const held = (result.registered ?? []).filter((r) => r.status !== "eligible");
-    // Order comes from the rules (verified first, then fit and keyword relevance); the AI only explains.
-    return [...eligible, ...held];
-  }, [result.registered]);
-  const shownChannels = result.channels ?? [];
-  const reasonOf = (id: string, existing?: string) => existing ?? aiRanking?.items.find((item) => item.id === id)?.reason;
+  function retry() {
+    if (phase === "waiting") setPollNonce((value) => value + 1);
+    else formRef.current?.requestSubmit();
+  }
   return (
     <div className="brief-workbench">
       <form
+        ref={formRef}
         action={action}
         // Preserve confirmed inputs when the Server Action requests a form reset.
         onReset={(event) => event.preventDefault()}
@@ -173,107 +208,143 @@ export function RecommendationBrief({
                 {(result.brief.keywords ?? []).slice(0, 5).map((word) => <li key={word} className="kw">#{word}</li>)}
               </ul>
             </div>
-            <span className={`rec-mode ${aiState === "done" ? "ai" : ""}`}>
-              <Sparkles size={14} aria-hidden="true" /> {aiState === "done" ? "AI 분석 완료" : "조건 일치 추천"}
+            <span className={`rec-mode ${phase === "ready" ? "ai" : ""}`}>
+              <Sparkles size={14} aria-hidden="true" /> {phase === "ready" ? "AI 분석 완료" : "AI 검토 전"}
             </span>
           </header>
-          {aiState === "pending" && (
-            <p role="status" className="rec-ai-wait"><span className="rec-dots" aria-hidden="true"><i /><i /><i /></span>규칙으로 확인한 후보를 먼저 보여드려요. AI가 후보마다 추천 이유를 쓰고 있어요{slow ? " · 모델을 준비하는 중이라 조금 더 걸릴 수 있어요" : ""}</p>
-          )}
-          {aiState === "failed" && (
-            <p role="status" className="rec-ai-wait off">
-              AI 분석을 사용할 수 없어 조건 일치 추천을 표시해요
-              {result.signedOut ? <> · <Link href="/login">로그인하면 AI 추천을 받을 수 있어요</Link></> : null}
-              {result.needsPass ? <> · <Link href="/pricing#brand_ai">AI 탐색권 보기</Link></> : null}
-            </p>
-          )}
           {result.brief.confirmedSource && (
             <p className="rec-note">
               사용자가 확인한 상품 조건 · {result.brief.confirmedSource.promptVersion} · 출처 버전 {result.brief.confirmedSource.sourceVersion.slice(0, 8)}
             </p>
           )}
           {result.incomplete && <p role="status" className="rec-note">일부 후보 자료를 불러오지 못했습니다</p>}
-          <h3>등록 크리에이터</h3>
-          {shownRegistered.length ? (
-            <ul className="brief-registered rec-cards">
-              {shownRegistered.map((r, index) => (
-                <li key={r.id} className={`rec-card${r.verified ? " verified" : ""}`} style={{ animationDelay: `${index * 70}ms` }}>
-                  <div className="rec-card-top">
-                    <span className="rec-rank">{index + 1}</span>
-                    <Link href={`/creators/${encodeURIComponent(r.id)}`} className="rec-name">
-                      <strong>{r.name}</strong> <ArrowUpRight size={15} aria-hidden="true" />
-                    </Link>
-                    {r.score != null && <span className="rec-score" title="프로필 적합도(예측이 아닙니다)">{r.score}<small>점</small></span>}
-                  </div>
-                  <div className="tags">
-                    {r.verified && <span className="posting-badge verified"><BadgeCheck size={13} aria-hidden="true" /> 채널 소유권 인증</span>}
-                    {r.example && <span className="posting-badge example">예시 프로필</span>}
-                    {!r.verified && !r.example && <span className="badge">AD Me 등록 프로필 · 채널 인증 미확인</span>}
-                    <span className="badge">{r.contactAvailable ? "AD Me 협업 연락 가능" : "연락 가능 여부 확인 필요"}</span>
-                  </div>
-                  {!!r.keywordHits?.length && (
-                    <p className="rec-hits">상품·타깃과 맞는 단어 {r.keywordHits.slice(0, 4).map((word) => <b key={word}>{word}</b>)}</p>
-                  )}
-                  <p className="rec-reason">
-                    {r.status === "hold" ? "필수 조건 확인 필요 · " : "입력 조건 통과 · "}
-                    {r.reasons.join(" · ")}
-                  </p>
-                  {reasonOf(r.id, r.aiReason) ? (
-                    <p className="rec-ai"><Sparkles size={14} aria-hidden="true" /><span><strong>AI 추천 이유</strong> {reasonOf(r.id, r.aiReason)}</span></p>
-                  ) : aiState === "pending" && r.status === "eligible" ? (
-                    <p className="rec-ai shimmer" aria-hidden="true"><span /></p>
-                  ) : null}
-                  <details className="rec-more">
-                    <summary>데이터 충족률 {r.coverage}% · 확인할 항목</summary>
-                    <p>조건 점수는 협업 성과의 예측이 아닙니다. 확인할 항목: {r.missing.join(" · ")}</p>
-                  </details>
-                  {r.contactAvailable && r.status === "eligible" && (
-                    <Link className="button outline small" href={`/dashboard/bulk-message?creator=${encodeURIComponent(r.id)}`}>일괄 발송 대상에 추가</Link>
-                  )}
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="rec-note">조건에 맞는 협업 가능 프로필을 찾지 못했습니다</p>
+          {phase === "pending" && (
+            <p role="status" className="rec-ai-wait"><span className="rec-dots" aria-hidden="true"><i /><i /><i /></span>{aiPhaseCopy.pending.title}. {aiPhaseCopy.pending.detail}{slow ? " · 모델을 준비하는 중이라 조금 더 걸릴 수 있어요" : ""}</p>
           )}
-          {shownChannels.length ? (
+          {phase !== "ready" && phase !== "pending" && phase !== "empty" && (
+            <div role="status" className="rec-ai-wait off rec-ai-state">
+              <span>
+                <strong>{aiPhaseCopy[phase].title}</strong> · {aiPhaseCopy[phase].detail}
+                {phase === "signed_out" ? <> · <Link href="/login">로그인</Link></> : null}
+                {phase === "needs_pass" ? <> · <Link href="/pricing#brand_ai">AI 탐색권 보기</Link></> : null}
+              </span>
+              {aiPhaseCopy[phase].retry && (
+                <button type="button" className="button outline small" onClick={retry}>
+                  <RotateCw size={14} aria-hidden="true" /> {phase === "waiting" ? "다시 확인하기" : "다시 시도"}
+                </button>
+              )}
+            </div>
+          )}
+          {phase === "empty" && <p className="rec-note">조건에 맞는 협업 후보를 찾지 못했습니다</p>}
+          {phase === "ready" && aiRanked && (
             <>
-              <h3>같은 주제의 공개 YouTube 채널</h3>
-              <p className="rec-note">YouTube가 제공한 주제 분류와 공개 영상 제목을 기준으로 골랐어요. 공개 채널의 오디언스, 견적, 협업 가능 여부는 미확인입니다</p>
+              <h3>AI가 고른 추천 순위</h3>
+              <p className="rec-note">AI가 조건에 맞는 후보를 검토해 정한 순서입니다. 점수·키워드는 AI에 제공한 참고 근거이며 협업 성과의 예측이 아닙니다</p>
               <ul className="brief-registered rec-cards">
-                {shownChannels.map((channel, index) => {
-                  const reason = reasonOf(channel.channel_id);
-                  const hits = result.channelHits?.[channel.channel_id] ?? [];
-                  return (
-                    <li key={channel.channel_id} className="rec-card" style={{ animationDelay: `${index * 70}ms` }}>
-                      <Link href={`/creators/youtube/${channel.channel_id}`} className="rec-channel">
-                        <YoutubeImage src={channel.metadata?.avatar} kind="avatar" />
-                        <span>
-                          <span className="badge">공개 채널 · AD Me 미등록</span>
-                          <br />
-                          <strong>{channel.title}</strong>
-                          <br />
-                          {channel.subscriber_count == null ? "구독자 정보 없음" : `구독자 ${channel.subscriber_count.toLocaleString("ko-KR")}명`}
-                        </span>
-                        <ArrowUpRight size={15} aria-hidden="true" />
-                      </Link>
-                      {!!hits.length && <p className="rec-hits">상품·타깃과 맞는 단어 {hits.slice(0, 4).map((word) => <b key={word}>{word}</b>)}</p>}
-                      {reason ? (
-                        <p className="rec-ai"><Sparkles size={14} aria-hidden="true" /><span><strong>AI 추천 이유</strong> {reason}</span></p>
-                      ) : aiState === "pending" ? (
-                        <p className="rec-ai shimmer" aria-hidden="true"><span /></p>
-                      ) : null}
-                    </li>
-                  );
-                })}
+                {aiRanked.map(({ item, reason }, index) => (
+                  <li key={item.id} className={`rec-card${item.kind === "registered" && item.r.verified ? " verified" : ""}`} style={{ animationDelay: `${index * 70}ms` }}>
+                    {item.kind === "registered"
+                      ? <RegisteredCard r={item.r} rank={index + 1} />
+                      : <ChannelCard channel={item.channel} rank={index + 1} hits={result.channelHits?.[item.channel.channel_id] ?? []} />}
+                    <p className="rec-ai"><Sparkles size={14} aria-hidden="true" /><span><strong>AI 추천 이유</strong> {reason}</span></p>
+                  </li>
+                ))}
               </ul>
             </>
-          ) : (
-            <p className="rec-note">같은 주제로 분류된 공개 채널이 없습니다</p>
+          )}
+          {phase !== "ready" && phase !== "pending" && phase !== "empty" && !!entries.length && (
+            <p>
+              <button type="button" className="button outline small" aria-expanded={showBasic} onClick={() => setBasicFor(showBasic ? null : result)}>
+                {showBasic ? "기본 정렬 목록 닫기" : `${NON_AI_LIST_LABEL} 후보 보기`}
+              </button>
+            </p>
+          )}
+          {showBasic && phase !== "ready" && phase !== "pending" && (
+            <>
+              <h3>{NON_AI_LIST_LABEL}</h3>
+              <p className="rec-note">AI가 검토하지 않은 목록입니다. 조건 일치 여부로만 나열했고 추천 순서가 아닙니다</p>
+              <ul className="brief-registered rec-cards">
+                {entries.map((entry, index) => (
+                  <li key={entry.id} className="rec-card">
+                    {entry.kind === "registered"
+                      ? <RegisteredCard r={entry.r} />
+                      : <ChannelCard channel={entry.channel} hits={result.channelHits?.[entry.channel.channel_id] ?? []} />}
+                    <span className="sr-only">{index + 1}번째 후보, AI 미검토</span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+          {!!heldRegistered.length && (
+            <details className="rec-more">
+              <summary>필수 조건 확인이 필요한 등록 크리에이터 {heldRegistered.length}명 (AI 검토 대상 아님)</summary>
+              <ul className="brief-registered rec-cards">
+                {heldRegistered.map((r) => (
+                  <li key={r.id} className="rec-card"><RegisteredCard r={r} /></li>
+                ))}
+              </ul>
+            </details>
           )}
           <Link className="discovery-text-link" href="/creators">전체 크리에이터 탐색</Link>
         </div>
       )}
     </div>
+  );
+}
+
+function RegisteredCard({ r, rank }: { r: Registered; rank?: number }) {
+  return (
+    <>
+      <div className="rec-card-top">
+        {rank != null && <span className="rec-rank">{rank}</span>}
+        <Link href={`/creators/${encodeURIComponent(r.id)}`} className="rec-name">
+          <strong>{r.name}</strong> <ArrowUpRight size={15} aria-hidden="true" />
+        </Link>
+        {r.score != null && <span className="rec-score" title="AI에 제공한 참고 근거인 프로필 적합도(예측이 아닙니다)">{r.score}<small>점</small></span>}
+      </div>
+      <div className="tags">
+        {r.verified && <span className="posting-badge verified"><BadgeCheck size={13} aria-hidden="true" /> 채널 소유권 인증</span>}
+        {r.example && <span className="posting-badge example">예시 프로필</span>}
+        {!r.verified && !r.example && <span className="badge">AD Me 등록 프로필 · 채널 인증 미확인</span>}
+        <span className="badge">{r.contactAvailable ? "AD Me 협업 연락 가능" : "연락 가능 여부 확인 필요"}</span>
+      </div>
+      {!!r.keywordHits?.length && (
+        <p className="rec-hits">상품·타깃과 맞는 단어 {r.keywordHits.slice(0, 4).map((word) => <b key={word}>{word}</b>)}</p>
+      )}
+      <p className="rec-reason">
+        {r.status === "hold" ? "필수 조건 확인 필요 · " : "입력 조건 통과 · "}
+        {r.reasons.join(" · ")}
+      </p>
+      <details className="rec-more">
+        <summary>데이터 충족률 {r.coverage}% · 확인할 항목</summary>
+        <p>조건 점수는 협업 성과의 예측이 아닙니다. 확인할 항목: {r.missing.join(" · ")}</p>
+      </details>
+      {r.contactAvailable && r.status === "eligible" && (
+        <Link className="button outline small" href={`/dashboard/bulk-message?creator=${encodeURIComponent(r.id)}`}>일괄 발송 대상에 추가</Link>
+      )}
+    </>
+  );
+}
+
+function ChannelCard({ channel, rank, hits }: { channel: FeaturedChannel; rank?: number; hits: string[] }) {
+  return (
+    <>
+      <div className="rec-card-top">
+        {rank != null && <span className="rec-rank">{rank}</span>}
+        <Link href={`/creators/youtube/${channel.channel_id}`} className="rec-channel">
+          <YoutubeImage src={channel.metadata?.avatar} kind="avatar" />
+          <span>
+            <span className="badge">공개 채널 · AD Me 미등록</span>
+            <br />
+            <strong>{channel.title}</strong>
+            <br />
+            {channel.subscriber_count == null ? "구독자 정보 없음" : `구독자 ${channel.subscriber_count.toLocaleString("ko-KR")}명`}
+          </span>
+          <ArrowUpRight size={15} aria-hidden="true" />
+        </Link>
+      </div>
+      {!!hits.length && <p className="rec-hits">상품·타깃과 맞는 단어 {hits.slice(0, 4).map((word) => <b key={word}>{word}</b>)}</p>}
+      <p className="rec-note">YouTube 주제 분류와 공개 영상 제목이 근거입니다. 오디언스, 견적, 협업 가능 여부는 미확인입니다</p>
+    </>
   );
 }
