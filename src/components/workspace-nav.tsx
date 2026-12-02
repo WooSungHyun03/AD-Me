@@ -45,9 +45,9 @@ export function WorkspaceNav({
         ))}
       </ul>
       {tools.length > 0 && (
-        <details className="ws-tools" open={tools.some(active) || undefined}>
-          <summary>도구·바로가기</summary>
-          <ul>
+        <div className="ws-tools">
+          <p className="ws-group-label" id="ws-tools-label">도구</p>
+          <ul aria-labelledby="ws-tools-label">
             {tools.map((item) => (
               <li key={item.href}>
                 <Link
@@ -60,7 +60,7 @@ export function WorkspaceNav({
               </li>
             ))}
           </ul>
-        </details>
+        </div>
       )}
     </nav>
   );

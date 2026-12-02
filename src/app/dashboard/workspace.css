@@ -1,12 +1,13 @@
 /* Workspace shell: calm left navigation on desktop, one scrollable row on phones. */
 .ws-shell { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 40px; padding-block: 32px 72px; align-items: start; }
 .ws-side { position: sticky; top: 88px; display: grid; gap: 12px; min-width: 0; }
+.ws-nav { display: grid; gap: 0; }
 .ws-nav ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
-.ws-link { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px; color: var(--text-2); font-weight: 600; font-size: 15px; text-decoration: none; border: 1px solid transparent; }
+.ws-link { display: flex; white-space: nowrap; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px; color: var(--text-2); font-weight: 600; font-size: 15px; text-decoration: none; border: 1px solid transparent; }
 .ws-link:hover { background: var(--bg-subtle); color: var(--text); }
 .ws-link.is-active { background: var(--accent-bg); color: var(--accent-hover); }
 .ws-tools { margin-top: 18px; border-top: 1px solid var(--border); padding-top: 12px; }
-.ws-tools summary { cursor: pointer; padding: 6px 12px; color: var(--text-3); font-size: 13px; font-weight: 600; }
+.ws-group-label { margin: 0 0 6px; padding: 0 12px; color: var(--text-3); font-size: 12px; font-weight: 700; letter-spacing: .02em; }
 .ws-tools .ws-link { font-weight: 500; font-size: 14px; min-height: 36px; }
 .ws-main { min-width: 0; display: grid; gap: 28px; align-content: start; }
 .ws-main > * { margin: 0; }
@@ -52,6 +53,8 @@
   .ws-nav-main { display: flex !important; overflow-x: auto; gap: 4px; padding-bottom: 4px; border-bottom: 1px solid var(--border); scrollbar-width: thin; }
   .ws-nav-main .ws-link { white-space: nowrap; }
   .ws-tools { margin-top: 8px; padding-top: 8px; }
+  .ws-tools ul { display: flex; overflow-x: auto; gap: 4px; scrollbar-width: thin; }
+  .ws-group-label { padding-inline: 0; }
   .ws-list > li { grid-template-columns: minmax(0, 1fr); }
   .ws-list .ws-row-actions { justify-content: flex-start; }
 }
