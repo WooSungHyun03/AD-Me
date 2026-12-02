@@ -85,6 +85,7 @@ function CandidateCard({
             <span key={`${tag}-${index}`}>{tag}</span>
           ))}
       </div>
+      {typeof candidate.followers === "number" && <p className="affinity-subs">구독자 {subscribers(candidate.followers)}</p>}
       <p>{fit.reasons.join(" · ")}</p>
       <h3>협업 아이디어</h3>
       <p>{fit.idea}</p>
@@ -131,6 +132,17 @@ function CandidateCard({
   );
 }
 
+const presets = [
+  ["전체", "", ""],
+  ["1만 미만", "", "9999"],
+  ["1만~10만", "10000", "100000"],
+  ["10만~100만", "100000", "1000000"],
+  ["100만 이상", "1000000", ""],
+] as const;
+const subscribers = (n: number) =>
+  n >= 10000 ? `${(n / 10000).toLocaleString("ko-KR", { maximumFractionDigits: 1 })}만 명` : `${n.toLocaleString("ko-KR")}명`;
+const bound = (value: string) => (/^[0-9]{1,11}$/.test(value.trim()) ? Number(value.trim()) : null);
+
 function parse(value: string) {
   return value
     .split(/[,·\n]/)
@@ -153,6 +165,8 @@ export function AffinityExplorer({
   const [categories, setCategories] = useState(initial.categories.join(", "));
   const [vibes, setVibes] = useState(initial.vibes.join(", "));
   const [formats, setFormats] = useState(initial.formats.join(", "));
+  const [minSubs, setMinSubs] = useState(""),
+    [maxSubs, setMaxSubs] = useState("");
   const [searched, setSearched] = useState(
     Boolean(
       initial.categories.length ||
@@ -160,9 +174,18 @@ export function AffinityExplorer({
       initial.formats.length,
     ),
   );
+  const low = bound(minSubs),
+    high = bound(maxSubs),
+    rangeInvalid = low !== null && high !== null && low > high;
   const results = useMemo(
     () =>
       candidates
+        // With a subscriber bound set, channels whose count is unknown are left out.
+        .filter((candidate) => {
+          if (low === null && high === null) return true;
+          if (rangeInvalid || typeof candidate.followers !== "number") return false;
+          return (low === null || candidate.followers >= low) && (high === null || candidate.followers <= high);
+        })
         .map((candidate) => ({
           candidate,
           fit: scoreCreatorAffinity(
@@ -176,7 +199,7 @@ export function AffinityExplorer({
         }))
         .sort((a, b) => b.fit.score - a.fit.score)
         .slice(0, 12),
-    [candidates, categories, vibes, formats],
+    [candidates, categories, vibes, formats, low, high, rangeInvalid],
   );
   if (!isCreator)
     return (
@@ -239,6 +262,39 @@ export function AffinityExplorer({
             placeholder="브이로그, 숏폼"
           />
         </label>
+        <fieldset className="affinity-range">
+          <legend>구독자 수</legend>
+          <div className="affinity-presets">
+            {presets.map(([label, min, max]) => (
+              <button
+                type="button"
+                key={label}
+                aria-pressed={minSubs === min && maxSubs === max}
+                onClick={() => {
+                  setMinSubs(min);
+                  setMaxSubs(max);
+                  setSearched(true);
+                }}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <div className="affinity-range-inputs">
+            <label>
+              최소 구독자
+              <input inputMode="numeric" value={minSubs} onChange={(event) => setMinSubs(event.target.value.replace(/[^0-9]/g, ""))} placeholder="예: 10000" />
+            </label>
+            <label>
+              최대 구독자
+              <input inputMode="numeric" value={maxSubs} onChange={(event) => setMaxSubs(event.target.value.replace(/[^0-9]/g, ""))} placeholder="예: 100000" />
+            </label>
+          </div>
+          {rangeInvalid && <p role="alert" className="affinity-note">최소 구독자가 최대보다 클 수 없어요</p>}
+          {(low !== null || high !== null) && !rangeInvalid && (
+            <p className="affinity-note">구독자 수가 공개되지 않은 크리에이터는 이 조건에서 제외돼요</p>
+          )}
+        </fieldset>
         <button className="button primary" type="submit">
           잘 맞는 크리에이터 찾기
         </button>
@@ -260,7 +316,7 @@ export function AffinityExplorer({
             ))
           ) : (
             <p className="affinity-note">
-              조건을 입력하면 공개 후보를 찾을 수 있어요
+              {low !== null || high !== null ? "구독자 수 조건에 맞는 후보가 없어요. 범위를 넓혀보세요" : "조건을 입력하면 공개 후보를 찾을 수 있어요"}
             </p>
           )}
         </section>

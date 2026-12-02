@@ -34,14 +34,14 @@ export const POST = apiRoute("direct-threads.room.post", async (req) => {
       body: z.string().trim().max(3000).optional(),
       clientKey: z.uuid().optional(),
       attachmentIds: z.array(z.uuid()).max(5).default([]),
+      replyTo: z.uuid().optional(),
     }),
     "메시지를 확인해주세요",
   );
-  const { data, error } = await c.db.rpc("direct_message_send", {
-    p_thread: id,
-    p_key: b.clientKey ?? randomUUID(),
-    p_body: b.body || (b.attachmentIds.length ? "파일을 첨부했습니다" : ""),
-  });
+  const body = b.body || (b.attachmentIds.length ? "파일을 첨부했습니다" : "");
+  const { data, error } = b.replyTo
+    ? await c.db.rpc("direct_message_reply", { p_thread: id, p_key: b.clientKey ?? randomUUID(), p_body: body, p_reply: b.replyTo })
+    : await c.db.rpc("direct_message_send", { p_thread: id, p_key: b.clientKey ?? randomUUID(), p_body: body });
   if (error && /^(blocked|contact_restricted)$/.test(error.message))
     fail("이 상대와는 더 이상 연락할 수 없습니다", 403);
   if (error?.message === "rate_limited") fail("잠시 후 다시 보내주세요", 429);

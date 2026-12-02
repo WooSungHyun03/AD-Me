@@ -1,28 +1,51 @@
 # Google YouTube channel verification
 
-The button on `/settings/youtube` appears only when `GOOGLE_OAUTH_CLIENT_ID`,
-`GOOGLE_OAUTH_CLIENT_SECRET` and the existing server-only `SUPABASE_SERVICE_ROLE_KEY`
-are configured. Add the Google values in the server environment only. The app requests the `youtube.readonly` scope with authorization code
-flow, state validation and PKCE. It calls `channels.list` with `mine=true`, compares the
-returned channel IDs with channels already registered on the signed-in creator account,
-and discards the access token after the ownership check. It does not request or retain a
-refresh token.
+Creators prove they own a YouTube channel by signing in with the Google account that owns it.
+The app requests only `youtube.readonly` (authorization code flow with PKCE and state), asks
+YouTube for the channels of the signed-in Google account, marks the matching registered channel
+as verified, and discards the token. No refresh token is requested or kept.
 
-## Google Cloud Console setup
+Everything in the app is ready. Only the two Google Cloud steps below need your own Google
+login, because creating an OAuth client and keeping its secret is an account-owner action.
 
-1. In Google Cloud Console, select or create the project that will own YouTube Data API
-   access, then enable **YouTube Data API v3**.
-2. Configure the OAuth consent screen with the app name, support email and developer
-   contact. Select **External** for accounts outside the project organization.
-3. Add `https://www.googleapis.com/auth/youtube.readonly` as the only requested YouTube
-   scope. Keep the publishing status in testing while validating the flow.
-4. Add intended Google accounts under **Test users** on the consent screen.
-5. Create an OAuth client ID of type **Web application**.
-6. Add this exact authorized redirect URI:
-   `https://be-celeb.org/api/youtube/oauth/callback`
-7. Put the client ID and secret into the server environment variables named above. Do
-   not use `NEXT_PUBLIC_` names or commit actual values.
+## 1. Google Cloud (about 5 minutes, browser)
 
-When credentials are absent, the OAuth button stays hidden and the description-code
-verification method remains available. Google verification proves channel ownership; it
-does not publish the creator profile or grant public search consent.
+1. Open <https://console.cloud.google.com/>, create a project (for example `ad-me`) and enable
+   **YouTube Data API v3** under *APIs & Services > Library*.
+2. *APIs & Services > OAuth consent screen* (Google Auth Platform > Branding):
+   - App name: `AD Me`; user support email and developer contact: your email.
+   - App home page `https://be-celeb.org`, privacy policy `https://be-celeb.org/privacy`,
+     terms `https://be-celeb.org/terms`; authorized domain `be-celeb.org`.
+   - User type: **External**.
+3. *Data Access*: add the single scope `https://www.googleapis.com/auth/youtube.readonly`.
+4. *Audience*: while the app is in **Testing**, only the Google accounts listed as **Test users**
+   (up to 100) can verify. To let any creator verify, press *Publish app*. The read-only YouTube
+   scope is classed as sensitive, so Google then asks for app verification (a short form, a demo
+   video of the button and a privacy-policy link). Until it is approved, creators see an
+   "unverified app" warning but can continue.
+5. *Clients > Create client*: type **Web application**, name `AD Me web`.
+   - Authorized redirect URI (exactly): `https://be-celeb.org/api/youtube/oauth/callback`
+   - You can read the exact value any time at <https://be-celeb.org/api/youtube/oauth/status>.
+6. Keep the **client ID** and **client secret** from the dialog.
+
+## 2. Register the values (one command, secret typed hidden)
+
+```
+scripts/setup-google-oauth.sh
+```
+
+The script asks for the two values, stores them as `GOOGLE_OAUTH_CLIENT_ID` and
+`GOOGLE_OAUTH_CLIENT_SECRET` in the Vercel production environment, redeploys, and then checks
+the public status endpoint until it reports `"configured":true`. Check any time with
+`scripts/setup-google-oauth.sh --check`. Never put these values in the repository or in
+`NEXT_PUBLIC_` variables.
+
+## How creators use it
+
+1. `/settings/youtube`: register the channel (the registration consent is required for the badge).
+2. Press **Google 계정으로 인증** and choose the Google account that owns the channel.
+3. On success the channel shows as verified and the creator gets the 인증 badge; HOT can then be
+   bought. The description-code method stays available when Google is not configured.
+
+Google verification proves channel ownership; it does not publish the profile or grant public
+search consent.

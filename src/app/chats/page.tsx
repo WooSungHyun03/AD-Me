@@ -12,6 +12,8 @@ type Thread = {
   lastMessage: string | null;
   lastMessageAt: string;
   unread: boolean;
+  unreadCount?: number;
+  pinned?: boolean;
 };
 export default async function Chats() {
   const user = await currentUser();
@@ -33,13 +35,13 @@ export default async function Chats() {
                   <Link className="kk-item chat-list-item" href={`/chats/${t.id}`}>
                     <span className="kk-avatar" aria-hidden="true">{Array.from(t.otherName)[0]}</span>
                     <span className="kk-copy">
-                      <strong>{t.otherName}{t.identity?.role && <small>{t.identity.role}</small>}</strong>
+                      <strong>{t.pinned && <i className="kk-pinned" aria-label="고정됨">📌</i>}{t.otherName}{t.identity?.role && <small>{t.identity.role}</small>}</strong>
                       <span>{t.lastMessage ?? "대화가 시작되었습니다"}</span>
                       <em>{t.title}</em>
                     </span>
                     <span className="kk-meta">
                       <time>{listTime(t.lastMessageAt)}</time>
-                      {t.unread && <i className="kk-badge" aria-label="읽지 않은 메시지" />}
+                      {t.unread && <i className="kk-badge" aria-label={`읽지 않은 메시지 ${t.unreadCount ?? 1}개`}>{(t.unreadCount ?? 1) > 99 ? "99+" : (t.unreadCount ?? 1)}</i>}
                     </span>
                   </Link>
                 </li>

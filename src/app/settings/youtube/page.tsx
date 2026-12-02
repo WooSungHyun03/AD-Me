@@ -1,3 +1,4 @@
+import { googleConfigured } from "@/lib/google-oauth";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { context } from "@/lib/api";
@@ -34,7 +35,7 @@ export default async function YoutubeSettings({ searchParams }: { searchParams: 
   const byChannel = new Map(contacts.data?.map((row) => [row.channel_id, row]));
   const claims = (data ?? []) as Claim[];
   const enabled = getConfig().features.ingestion === "enabled";
-  const googleReady = Boolean(process.env.GOOGLE_OAUTH_CLIENT_ID && process.env.GOOGLE_OAUTH_CLIENT_SECRET && process.env.SUPABASE_SERVICE_ROLE_KEY);
+  const googleReady = googleConfigured();
   return (
     <section className="wrap">
       <Link href="/settings">계정 설정으로 돌아가기</Link>

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { createClient } from "@supabase/supabase-js";
 import { currentUser } from "@/lib/supabase";
+import { googleRedirectUri } from "@/lib/google-oauth";
 
 const back = (request: Request, status: string) => NextResponse.redirect(new URL(`/settings/youtube?google=${status}`, request.url));
 
@@ -19,7 +20,7 @@ export async function GET(request: Request) {
   if (!user) return clear(NextResponse.redirect(new URL("/login?next=/settings/youtube", request.url)));
   const clientId = process.env.GOOGLE_OAUTH_CLIENT_ID, clientSecret = process.env.GOOGLE_OAUTH_CLIENT_SECRET;
   if (!clientId || !clientSecret) return clear(back(request, "unavailable"));
-  const redirectUri = new URL("/api/youtube/oauth/callback", request.url).toString();
+  const redirectUri = googleRedirectUri(request.url);
   try {
     const tokenResponse = await fetch("https://oauth2.googleapis.com/token", {
       method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" },

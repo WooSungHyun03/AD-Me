@@ -19,7 +19,7 @@ export default async function ChatRoomPage({
   const messageIds = data.items?.map((item: {id:string}) => item.id) ?? [];
   const fileResult = messageIds.length ? await db.from("conversation_files").select("id,message_id,original_name,mime,size_bytes").in("message_id", messageIds) : { data: [] };
   const initial = (data.items ?? []).map((item: {id:string}) => ({ ...item, attachments: (fileResult.data ?? []).filter((f: {message_id:string}) => f.message_id === item.id).map((f: {id:string;original_name:string;mime:string;size_bytes:number}) => ({ id:f.id,name:f.original_name,mime:f.mime,size:f.size_bytes,url:`/api/direct-threads/${id}/files/${f.id}` })) }));
-  const list = (await (await supabase()).rpc("direct_thread_list")).data as { id: string; otherName: string; title: string; identity?: { role?: string } | null; lastMessage: string | null; lastMessageAt: string; unread: boolean }[] | null;
+  const list = (await (await supabase()).rpc("direct_thread_list")).data as { id: string; otherName: string; title: string; identity?: { role?: string } | null; lastMessage: string | null; lastMessageAt: string; unread: boolean; unreadCount?: number; pinned?: boolean }[] | null;
   const other = String(data.thread.otherName);
   return (
     <section className="figma-width kk-shell room">
@@ -30,8 +30,8 @@ export default async function ChatRoomPage({
             <li key={t.id}>
               <Link className="kk-item chat-list-item" aria-current={t.id === id ? "page" : undefined} href={`/chats/${t.id}`}>
                 <span className="kk-avatar" aria-hidden="true">{Array.from(t.otherName)[0]}</span>
-                <span className="kk-copy"><strong>{t.otherName}</strong><span>{t.lastMessage ?? "대화가 시작되었습니다"}</span><em>{t.title}</em></span>
-                <span className="kk-meta"><time>{listTime(t.lastMessageAt)}</time>{t.unread && t.id !== id && <i className="kk-badge" aria-label="읽지 않은 메시지" />}</span>
+                <span className="kk-copy"><strong>{t.pinned && <i className="kk-pinned" aria-label="고정됨">📌</i>}{t.otherName}</strong><span>{t.lastMessage ?? "대화가 시작되었습니다"}</span><em>{t.title}</em></span>
+                <span className="kk-meta"><time>{listTime(t.lastMessageAt)}</time>{t.unread && t.id !== id && <i className="kk-badge" aria-label={`읽지 않은 메시지 ${t.unreadCount ?? 1}개`}>{(t.unreadCount ?? 1) > 99 ? "99+" : (t.unreadCount ?? 1)}</i>}</span>
               </Link>
             </li>
           ))}
@@ -44,6 +44,7 @@ export default async function ChatRoomPage({
           userId={user.id}
           otherReadAt={data.thread.otherReadAt}
           initialBlocked={data.thread.blocked}
+          initialPinned={Boolean(data.thread.pinned)}
           otherName={other}
           otherRole={data.thread.identity?.role ?? ""}
           contextTitle={data.thread.title}
