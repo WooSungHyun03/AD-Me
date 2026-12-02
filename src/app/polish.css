@@ -134,23 +134,5 @@ main > .wrap + .wrap { padding-block-start: 0; }
 .home-roles li a:hover { color: var(--action-text); }
 @media (max-width: 760px) { .home-roles { grid-template-columns: minmax(0, 1fr); } .home-roles article + article { padding-left: 0; border-left: 0; border-top: 1px solid var(--line); } }
 
-/* Directory results as a dense comparison list (2026-12-02) */
-@media (min-width: 741px) {
-  .figma-directory-results .discovery-channel-grid { grid-template-columns: minmax(0, 1fr); gap: 0; border-top: 1px solid var(--line); }
-  .figma-directory-results .discovery-channel { display: grid; grid-template-columns: minmax(180px, 1.2fr) minmax(0, 1.8fr) 24px; align-items: center; gap: 8px 20px; padding: 14px 8px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; }
-  .figma-directory-results .discovery-channel:hover { background: var(--figma-lavender); border-color: var(--line); }
-  .figma-directory-results .discovery-channel-top .youtube-image--avatar,
-  .figma-directory-results .discovery-channel-top .verified-avatar { width: 2.6rem; height: 2.6rem; }
-  .figma-directory-results .discovery-channel-top h3 { font-size: 1rem; }
-  .figma-directory-results .discovery-channel-metrics { margin-top: 0; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-  .figma-directory-results .discovery-channel-metrics > div { background: transparent; padding: 0; }
-  .figma-directory-results .discovery-channel-metrics span { font-size: .74rem; }
-  .figma-directory-results .discovery-channel-metrics strong { font-size: .98rem; font-variant-numeric: tabular-nums; }
-  .figma-directory-results .discovery-channel-metrics small { display: none; }
-  .figma-directory-results .discovery-channel-cta { font-size: 0; border: 0; padding: 0; justify-content: flex-end; }
-  .figma-directory-results .verified-bio { grid-column: 1 / -1; margin: 0; color: var(--muted); font-size: .86rem; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
-  .figma-directory-results .posting-badge { white-space: nowrap; }
-  .figma-directory-results .posting-badge { display: inline-flex; flex-direction: row; align-items: center; gap: 4px; }
-}
 .verified-mark { display: inline-flex; vertical-align: -2px; margin-left: 6px; color: var(--accent, #5b3fd1); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

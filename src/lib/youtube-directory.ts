@@ -60,3 +60,22 @@ export async function readYoutubeDirectory(
   if (error || !parsed.success) throw Error("공개 채널을 불러오지 못했습니다");
   return parsed.data;
 }
+
+/** Loads the whole (small) public directory by following cursors; bounded and de-duplicated. */
+export async function readAllYoutubeDirectory(
+  db: Parameters<typeof readYoutubeDirectory>[0],
+  maxPages = 20,
+) {
+  const seen = new Map<string, YoutubeDirectoryPage["items"][number]>();
+  let cursor: string | null = null;
+  for (let i = 0; i < maxPages; i++) {
+    const page: YoutubeDirectoryPage = await readYoutubeDirectory(
+      db,
+      new URLSearchParams(cursor ? { "yt-cursor": cursor } : {}),
+    );
+    for (const item of page.items) seen.set(item.channel_id, item);
+    if (!page.nextCursor || !page.items.length) break;
+    cursor = page.nextCursor;
+  }
+  return [...seen.values()];
+}

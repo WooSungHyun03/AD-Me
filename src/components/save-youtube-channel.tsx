@@ -8,10 +8,12 @@ export function SaveYoutubeChannel({
   id,
   saved,
   removeLabel = false,
+  compact = false,
 }: {
   id: string;
   saved: boolean;
   removeLabel?: boolean;
+  compact?: boolean;
 }) {
   const [error, action, pending] = useActionState(
     () => saveChannel(id, !saved),
@@ -26,12 +28,16 @@ export function SaveYoutubeChannel({
       >
         <Bookmark size={16} aria-hidden="true" />
         {pending
-          ? "저장 상태 변경 중…"
+          ? compact
+            ? "변경 중…"
+            : "저장 상태 변경 중…"
           : saved
             ? removeLabel
               ? "저장 해제"
               : "저장됨"
-            : "관심 채널 저장"}
+            : compact
+              ? "저장"
+              : "관심 채널 저장"}
       </button>
       {error && <small role="alert">{error}</small>}
     </form>
