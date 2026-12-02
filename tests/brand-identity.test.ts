@@ -1,7 +1,7 @@
-import { existsSync } from "node:fs";
+import { existsSync, statSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
-  brandIdentities, brandLogoPath, brandizeDeep, brandizeText, directoryQuery, displayBrandName, legacyBrandName, legacyQuery,
+  brandIdentities, brandLogoPath, brandWordmarkPath, brandizeDeep, brandizeText, directoryQuery, displayBrandName, legacyBrandName, legacyQuery,
 } from "@/lib/brand-identity";
 import { jobsSchema } from "@/app/jobs/model";
 import { brandDirectoryPage } from "@/lib/marketplace-directory";
@@ -14,7 +14,21 @@ describe("brand identity mapping", () => {
     for (const b of brandIdentities) for (const o of brandIdentities) expect(b.name.includes(o.legacy)).toBe(false);
   });
   it("ships a logo file for every company", () => {
-    for (const b of brandIdentities) expect(existsSync(`public/brand-logos/${b.slug}.svg`)).toBe(true);
+    for (const b of brandIdentities)
+      for (const file of [`${b.slug}.svg`, `${b.slug}-wordmark.svg`]) {
+        expect(existsSync(`public/brand-logos/${file}`)).toBe(true);
+        expect(statSync(`public/brand-logos/${file}`).size).toBeLessThan(30_000);
+      }
+    expect(brandWordmarkPath("노트플랜")).toBe("/brand-logos/studyon-wordmark.svg");
+    expect(brandWordmarkPath("남의 회사")).toBeNull();
+  });
+  it("gives every company a Korean legal name containing its name and an English name", () => {
+    for (const b of brandIdentities) {
+      expect(b.legalName).toMatch(/^(주식회사 |㈜|농업회사법인 ㈜)|㈜$/);
+      expect(b.legalName.replace(/주식회사 |농업회사법인 /g, "").replace("㈜", "")).toContain(b.name.slice(0, 3));
+      expect(b.english).toMatch(/^[A-Za-z0-9][A-Za-z0-9 .,]+$/);
+    }
+    expect(brandIdentities.find((b) => b.slug === "pedallink")?.name).toBe("페달링크모빌리티");
   });
   it("maps old names to new ones and leaves new or unknown names alone", () => {
     expect(displayBrandName("노트플랜")).toBe("스터디온");
@@ -30,7 +44,7 @@ describe("brand identity mapping", () => {
     const out = brandizeText(text);
     expect(out).toBe("스터디온 신제품 체험단 - 도담키친웨어 프라이팬과 다온코스메틱 세럼");
     expect(brandizeText(out)).toBe(out);
-    expect(brandizeDeep({ a: ["하루옷장"], n: 3 })).toEqual({ a: ["모던로브"], n: 3 });
+    expect(brandizeDeep({ a: ["하루옷장"], n: 3 })).toEqual({ a: ["모던로브어패럴"], n: 3 });
   });
   it("translates searches typed with new names", () => {
     expect(legacyQuery("스터디온")).toBe("노트플랜");

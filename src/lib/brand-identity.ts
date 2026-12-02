@@ -9,33 +9,35 @@ export type BrandIdentity = {
   name: string;
   /** Registered company name, shown in the company facts. */
   legalName: string;
+  /** English company name, shown next to the legal name. */
+  english: string;
   /** File stem under public/brand-logos. */
   slug: string;
 };
 
-const row = (legacy: string, name: string, legalName: string, slug: string): BrandIdentity => ({ legacy, name, legalName, slug });
+const row = (legacy: string, name: string, legalName: string, english: string, slug: string): BrandIdentity => ({ legacy, name, legalName, english, slug });
 
 export const brandIdentities: readonly BrandIdentity[] = [
-  row("모브 스킨 스튜디오", "다온코스메틱", "주식회사 다온코스메틱", "daon-cosmetic"),
-  row("위브 린넨", "소담패브릭", "㈜소담패브릭", "sodam-fabric"),
-  row("오트모닝", "한결푸드", "㈜한결푸드", "hangyeol-food"),
-  row("키랩 데스크", "에이치원테크", "주식회사 에이치원테크", "h1-tech"),
-  row("플로우 웰니스", "바른핏헬스", "㈜바른핏헬스", "barunfit-health"),
-  row("캐리데이", "가온트래블", "주식회사 가온트래블", "gaon-travel"),
-  row("포즈 라이트", "루미노리빙", "㈜루미노리빙", "lumino-living"),
-  row("노트플랜", "스터디온", "주식회사 스터디온", "studyon"),
-  row("아침결 커피", "다린커피로스터스", "㈜다린커피로스터스", "darin-coffee"),
-  row("멍냥 산책소", "포근펫케어", "주식회사 포근펫케어", "pogeun-petcare"),
-  row("느린숲 캠핑", "솔숲아웃도어", "㈜솔숲아웃도어", "solsup-outdoor"),
-  row("오늘의 팬", "도담키친웨어", "주식회사 도담키친웨어", "dodam-kitchenware"),
-  row("잔향 공방", "향온퍼퓸", "㈜향온퍼퓸", "hyangon-perfume"),
-  row("온빛 아이웨어", "루센아이웨어", "주식회사 루센아이웨어", "lucen-eyewear"),
-  row("발걸음 러닝랩", "스텝업스포츠", "㈜스텝업스포츠", "stepup-sports"),
-  row("플레이모먼트", "모먼트게임즈", "주식회사 모먼트게임즈", "moment-games"),
-  row("새벽오븐 베이커리", "밀온베이커리", "㈜밀온베이커리", "milon-bakery"),
-  row("둘레바퀴", "페달링크", "주식회사 페달링크", "pedallink"),
-  row("하루옷장", "모던로브", "㈜모던로브", "modernrobe"),
-  row("과수원 한그릇", "청과담농원", "농업회사법인 ㈜청과담", "cheonggwadam-farm"),
+  row("모브 스킨 스튜디오", "다온코스메틱", "주식회사 다온코스메틱", "Daon Cosmetic Co., Ltd.", "daon-cosmetic"),
+  row("위브 린넨", "소담패브릭", "소담패브릭㈜", "Sodam Fabric Inc.", "sodam-fabric"),
+  row("오트모닝", "한결푸드", "㈜한결푸드", "Hangyeol Food Co., Ltd.", "hangyeol-food"),
+  row("키랩 데스크", "에이치원테크", "주식회사 에이치원테크", "H1 Tech Co., Ltd.", "h1-tech"),
+  row("플로우 웰니스", "바른핏헬스", "바른핏헬스㈜", "BarunFit Health Inc.", "barunfit-health"),
+  row("캐리데이", "가온트래블", "주식회사 가온트래블", "Gaon Travel Co., Ltd.", "gaon-travel"),
+  row("포즈 라이트", "루미노리빙", "루미노리빙㈜", "Lumino Living Inc.", "lumino-living"),
+  row("노트플랜", "스터디온", "주식회사 스터디온", "StudyOn Co., Ltd.", "studyon"),
+  row("아침결 커피", "다린커피로스터스", "㈜다린커피로스터스", "Darin Coffee Roasters Co., Ltd.", "darin-coffee"),
+  row("멍냥 산책소", "포근펫케어", "주식회사 포근펫케어", "Pogeun Petcare Co., Ltd.", "pogeun-petcare"),
+  row("느린숲 캠핑", "솔숲아웃도어", "솔숲아웃도어㈜", "Solsup Outdoor Inc.", "solsup-outdoor"),
+  row("오늘의 팬", "도담키친웨어", "주식회사 도담키친웨어", "Dodam Kitchenware Co., Ltd.", "dodam-kitchenware"),
+  row("잔향 공방", "향온퍼퓸", "㈜향온퍼퓸", "Hyangon Perfume Co., Ltd.", "hyangon-perfume"),
+  row("온빛 아이웨어", "루센아이웨어", "주식회사 루센아이웨어", "Lucen Eyewear Co., Ltd.", "lucen-eyewear"),
+  row("발걸음 러닝랩", "스텝업스포츠", "스텝업스포츠㈜", "StepUp Sports Inc.", "stepup-sports"),
+  row("플레이모먼트", "모먼트게임즈", "주식회사 모먼트게임즈", "Moment Games Co., Ltd.", "moment-games"),
+  row("새벽오븐 베이커리", "밀온베이커리", "㈜밀온베이커리", "Milon Bakery Co., Ltd.", "milon-bakery"),
+  row("둘레바퀴", "페달링크모빌리티", "주식회사 페달링크모빌리티", "PedalLink Mobility Co., Ltd.", "pedallink"),
+  row("하루옷장", "모던로브어패럴", "㈜모던로브어패럴", "Modern Robe Apparel Co., Ltd.", "modernrobe"),
+  row("과수원 한그릇", "청과담농원", "농업회사법인 ㈜청과담", "Cheonggwadam Farm Corp.", "cheonggwadam-farm"),
 ];
 
 const byLegacy = new Map(brandIdentities.map((b) => [b.legacy, b]));
@@ -52,9 +54,15 @@ export function brandIdentity(name: string | null | undefined): BrandIdentity | 
 }
 
 export const displayBrandName = (name: string): string => byLegacy.get(name.trim())?.name ?? name;
+/** Square avatar logo (emblem only). */
 export const brandLogoPath = (name: string | null | undefined): string | null => {
   const identity = brandIdentity(name);
   return identity ? `/brand-logos/${identity.slug}.svg` : null;
+};
+/** Wide lockup (emblem + Korean name + English name) for company pages. */
+export const brandWordmarkPath = (name: string | null | undefined): string | null => {
+  const identity = brandIdentity(name);
+  return identity ? `/brand-logos/${identity.slug}-wordmark.svg` : null;
 };
 
 /** Replaces stored names inside free text (titles, products, intros). */

@@ -7,7 +7,7 @@ import { CampaignCards } from "@/components/campaign-cards";
 import { ArrowUpRight, PackageOpen } from "lucide-react";
 import { PostingLayout, PostingSections } from "@/components/posting-layout";
 import { jobAccepting } from "@/app/jobs/model";
-import { BrandMark } from "@/components/brand-mark";
+import { BrandMark, BrandWordmark } from "@/components/brand-mark";
 import { brandIdentity, directoryQuery } from "@/lib/brand-identity";
 import "../brands.css";
 import { companyDetailsSchema } from "@/lib/company-info";
@@ -45,16 +45,16 @@ export default async function Brand({
   const openRows = rows.filter((row) => jobAccepting(row));
   const budgets = rows.map((row) => row.brief.budget_krw);
   const uniq = (values: string[]) => [...new Set(values)];
-  const categories = uniq(rows.map((row) => row.brief.category));
   const formats = uniq(rows.map((row) => row.brief.format));
   const man = (n: number) => `${(n / 10000).toLocaleString("ko-KR")}만원`;
   const first = openRows[0] ?? rows[0];
   const company = companyDetailsSchema.safeParse((await db.from("brand_profiles").select("details").eq("id", id).maybeSingle()).data?.details ?? {});
   const info = company.success ? company.data : {};
-  const legalName = brandIdentity(b.brandName)?.legalName;
+  const identity = brandIdentity(b.brandName);
   const facts = [
+    identity ? ["법인명", identity.legalName] : null,
+    identity ? ["영문명", identity.english] : null,
     info.founded ? ["설립", `${info.founded}년`] : null,
-    legalName ? ["법인명", legalName] : null,
     info.size ? ["규모", info.size] : null,
     info.location ? ["위치", info.location] : null,
     ["업종", b.industry],
@@ -69,11 +69,11 @@ export default async function Brand({
       title={b.brandName}
       status={{ label: openRows.length ? `모집 중 캠페인 ${openRows.length}개` : "현재 모집 중인 캠페인 없음", open: openRows.length > 0 }}
       poster={{
-        name: info.tagline ?? b.industry,
-        sub: info.tagline ? b.industry : undefined,
+        name: identity?.legalName ?? b.brandName,
+        sub: [identity?.english, info.tagline].filter(Boolean).join(" · ") || b.industry,
         mark: <BrandMark name={b.brandName} industry={b.industry} size={72} logoSrc={b.logoAvailable ? "/api/brands/" + id + "/logo" : null} />,
       }}
-      chips={uniq([b.industry, ...categories, ...formats]).slice(0, 8)}
+      chips={[b.industry, info.location, info.size, info.founded ? `${info.founded}년 설립` : null].filter((v): v is string => Boolean(v))}
       facts={[
         { label: "업종", value: b.industry },
         { label: "모집 중 캠페인", value: `${openRows.length}개` },
@@ -87,6 +87,7 @@ export default async function Brand({
       <PostingSections lead={[{ title: "기업 소개", body: b.introduction || "공개된 기업 소개가 없습니다" }]} />
       <section className="posting-block" aria-label="기업 정보">
         <h2>기업 정보</h2>
+        <BrandWordmark name={b.brandName} height={64} />
         <dl className="company-facts">
           {facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
           {site && <div><dt>홈페이지</dt><dd><a href={site.href} target="_blank" rel="noreferrer noopener">{site.href.replace(/^https:\/\//, "")}</a></dd></div>}

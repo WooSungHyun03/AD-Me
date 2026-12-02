@@ -8,7 +8,7 @@ import {
 } from "@/lib/marketplace-directory";
 import { BrandMark } from "@/components/brand-mark";
 import { ExploreTabs } from "@/components/explore-tabs";
-import { directoryQuery } from "@/lib/brand-identity";
+import { brandIdentity, directoryQuery } from "@/lib/brand-identity";
 import { companyDetailsSchema, type CompanyDetails } from "@/lib/company-info";
 import "./brands.css";
 export const metadata = {
@@ -87,13 +87,19 @@ export default async function Brands({
           <div className="company-grid">
             {data!.items.map((b) => {
               const info = details.get(b.id);
+              const identity = brandIdentity(b.brandName);
               const meta = [b.industry, info?.location, info?.size, info?.founded ? `${info.founded}년 설립` : null].filter(Boolean);
               return (
                 <article className="company-card" key={b.id}>
                   <Link className="company-card-link" href={"/brands/" + b.id} aria-label={b.brandName + " 기업 정보"} />
                   <div className="company-body">
-                    <BrandMark name={b.brandName} industry={b.industry} size={56} logoSrc={b.logoAvailable ? "/api/brands/" + b.id + "/logo" : null} />
-                    <h2>{b.brandName}</h2>
+                    <div className="company-head">
+                      <BrandMark name={b.brandName} industry={b.industry} size={56} logoSrc={b.logoAvailable ? "/api/brands/" + b.id + "/logo" : null} />
+                      <div>
+                        <h2>{b.brandName}</h2>
+                        {identity && <small>{identity.english}</small>}
+                      </div>
+                    </div>
                     <p className="company-tagline">{info?.tagline ?? b.introduction}</p>
                     <ul className="company-meta">{meta.map((item) => <li key={String(item)}>{item}</li>)}</ul>
                     <div className="company-foot">

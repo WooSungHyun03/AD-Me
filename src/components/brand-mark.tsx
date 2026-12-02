@@ -4,7 +4,7 @@ import {
   Glasses, Keyboard, LampDesk, Luggage, NotebookPen, PawPrint, Shirt, Sparkles, Store, Tent, Wheat,
   type LucideIcon,
 } from "lucide-react";
-import { brandIdentity, brandLogoPath, displayBrandName } from "@/lib/brand-identity";
+import { brandIdentity, brandLogoPath, brandWordmarkPath, displayBrandName } from "@/lib/brand-identity";
 
 // Profile mark for advertisers without an uploaded logo: an icon for the business, never a letter.
 const byBrand: Record<string, LucideIcon> = {
@@ -33,4 +33,12 @@ export function BrandMark({ name: rawName, industry = "", size = 64, logoSrc }: 
       <Icon size={Math.round(size * 0.5)} strokeWidth={1.8} aria-hidden="true" />
     </span>
   );
+}
+
+/** Wide logo lockup of an example company; renders nothing for companies without one. */
+export function BrandWordmark({ name: rawName, height = 56 }: { name: string; height?: number }) {
+  const src = brandWordmarkPath(rawName);
+  if (!src) return null;
+  const width = Math.round(height * (264 / 88));
+  return <Image className="brand-wordmark" unoptimized src={src} width={width} height={height} alt={`${displayBrandName(rawName)} 로고`} style={{ width: "auto", height }} />;
 }
