@@ -10,7 +10,7 @@ test('saved channel cards show the matching channel and unsave immediately with 
   await page.goto('/creators/youtube/'+channels[0].id);
   await page.getByRole('button',{name:'관심 채널 저장',exact:true}).click();
   await expect(page.getByRole('button',{name:'저장됨',exact:true})).toBeVisible();
-  await page.goto('/dashboard#workspace-saved');
+  await page.goto('/dashboard/saved');
   const card=page.getByTestId('saved-creator-card');
   await expect(card).toHaveCount(1);
   await expect(card).toContainText(channels[0].name);

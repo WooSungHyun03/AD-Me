@@ -33,13 +33,13 @@ for (const who of ["brand", "creator"] as const)
       .select("id")
       .or(`brand_id.eq.${acc.id},creator_user_id.eq.${acc.id}`);
     const truth = new Set((mine ?? []).map((x) => x.id));
-    await page.goto("/dashboard");
+    await page.goto("/dashboard/proposals");
     const stages = page.getByTestId("stages");
     await expect(stages.getByRole("link", { name: /^전체/ })).toHaveText(
       `전체 ${truth.size}`,
     );
     for (const k of ["active", "progress", "review", "completed", "closed"]) {
-      await page.goto("/dashboard");
+      await page.goto("/dashboard/proposals");
       const n = Number(
         await stages.locator(`[data-stage=${k}] strong`).innerText(),
       );

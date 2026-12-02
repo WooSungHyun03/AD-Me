@@ -31,7 +31,7 @@ test("creator submits registered channel and private image attachment to the cam
     await creatorPage.screenshot({ path: "output/dev-a-db/evidence/application-desktop.png", fullPage: true });
     await creatorPage.setViewportSize({ width: 360, height: 780 });
     await creatorPage.screenshot({ path: "output/dev-a-db/evidence/application-360.png", fullPage: true });
-    await brandPage.goto("/dashboard", { waitUntil: "domcontentloaded" });
+    await brandPage.goto("/dashboard/proposals", { waitUntil: "domcontentloaded" });
     await expect(brandPage.getByText("지원한 YouTube 채널")).toBeVisible();
     await expect(brandPage.getByText("가상 모집 QA 채널")).toBeVisible();
     const fileLink = brandPage.getByRole("link", { name: /이미지 보기 · beauty\.webp/ });

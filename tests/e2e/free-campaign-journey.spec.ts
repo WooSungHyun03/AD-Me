@@ -126,7 +126,7 @@ test("free YouTube campaign from draft to private two-role conversation", async 
     });
     expect(duplicate.status()).toBe(409);
 
-    await brand.goto("/dashboard");
+    await brand.goto("/dashboard/proposals");
     const proposal = brand.locator("article").filter({ hasText: application });
     await expect(proposal).toHaveCount(1);
     await proposal.getByRole("button", { name: "수락", exact: true }).click();

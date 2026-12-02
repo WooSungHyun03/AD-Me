@@ -152,7 +152,7 @@ test("P0 private image and logo flow uses real Auth/Storage, retries once and de
       (await page.request.get(`/api/brands/${brandId}/logo`)).status(),
     ).toBe(200);
     await login(creator, actor);
-    await creator.goto("/dashboard");
+    await creator.goto("/dashboard/proposals");
     // The room is identified by its deliverable link, independent of other rooms.
     const panel = creator.locator(".panel").filter({
       has: creator.locator(`a[href='/collaborations/${room}/deliverables']`),

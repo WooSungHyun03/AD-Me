@@ -61,7 +61,7 @@ test("creator cancels a pending application; history is shown to both sides", as
     .fill(`QA 취소 지원 ${unique} 메시지입니다`);
   await cp.getByRole("button", { name: "캠페인 지원", exact: true }).click();
   await expect(cp.getByRole("status")).toContainText("전송되었습니다");
-  await cp.goto("/dashboard");
+  await cp.goto("/dashboard/proposals");
   const mine = cp
     .locator("article")
     .filter({ hasText: `QA 취소 지원 ${unique}` });
@@ -75,7 +75,7 @@ test("creator cancels a pending application; history is shown to both sides", as
     /취소됨 · 나$/,
   ]);
   await expect(mine.getByRole("button", { name: "요청 취소" })).toHaveCount(0);
-  await page.goto("/dashboard");
+  await page.goto("/dashboard/proposals");
   const theirs = page
     .locator("article")
     .filter({ hasText: `QA 취소 지원 ${unique}` });

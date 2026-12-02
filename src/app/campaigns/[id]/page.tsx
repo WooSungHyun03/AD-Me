@@ -171,7 +171,7 @@ export default async function Campaign({
             </p>
           )}
           {closed && <p>모집이 마감되었습니다</p>}
-          {ownerId === user?.id && !isDemo && <DeleteCampaign id={id} />}
+          {ownerId === user?.id && !isDemo && <DeleteCampaign id={id} title={brief.title} redirectTo="/dashboard/campaigns" />}
           {ownerId === user?.id && !isDemo && (
             <div className="actions">
               <Link

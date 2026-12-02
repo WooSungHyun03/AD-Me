@@ -33,7 +33,7 @@ export default async function Notifications() {
               <Link
                 href={
                   n.proposal_id
-                    ? `/dashboard#proposal-${n.proposal_id}`
+                    ? `/dashboard/proposals#proposal-${n.proposal_id}`
                     : n.campaign_id
                       ? `/campaigns/${n.campaign_id}`
                       : "/saved-searches"

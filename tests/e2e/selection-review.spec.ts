@@ -145,7 +145,7 @@ test("selection review: checklist + approval required before accepting; memo sta
     const ctx = await browser.newContext();
     const cp = await ctx.newPage();
     await login(cp, accounts.creator);
-    for (const path of [`/campaigns/${id}`, `/creators/${cid}`, "/dashboard"]) {
+    for (const path of [`/campaigns/${id}`, `/creators/${cid}`, "/dashboard/proposals"]) {
       await cp.goto(path);
       await expect(cp.locator("body")).not.toContainText(MEMO);
       await expect(cp.getByTestId("selection-review")).toHaveCount(0);

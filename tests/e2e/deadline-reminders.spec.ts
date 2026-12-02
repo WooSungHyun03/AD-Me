@@ -78,7 +78,7 @@ test("D055 an active collaboration's upcoming deadline appears in the inbox in K
     await expect(alert).toHaveAttribute("data-unread", "true");
     await expect(alert.getByRole("link")).toHaveAttribute(
       "href",
-      `/dashboard#proposal-${proposal}`,
+      `/dashboard/proposals#proposal-${proposal}`,
     );
     const recruit = page.getByTestId("notification").filter({
       hasText: `모집 마감이 24시간 안에 다가옵니다 · ${fmt.format(new Date(terms.recruitment.end))} (KST)`,
