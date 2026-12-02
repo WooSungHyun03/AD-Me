@@ -83,7 +83,7 @@ test("YouTube campaign defaults and an unverified application conflict are visib
       .click();
     await expect(applicant.getByRole("status")).toContainText("전송되었습니다");
 
-    await page.goto("/dashboard");
+    await page.goto("/dashboard/proposals");
     const deal = page.locator("article").filter({ hasText: pitch });
     const denied = page.waitForResponse(
       (res) =>

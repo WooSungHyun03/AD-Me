@@ -253,7 +253,7 @@ test("dashboard shows default-list favourites by public reference", async ({
     ]),
   );
   try {
-    await page.goto("/dashboard#workspace-saved");
+    await page.goto("/dashboard/saved");
     await expect(page).toHaveURL(/dashboard/);
     // login() already lands on /dashboard; navigating to its hash can be a
     // same-document URL change, so reload to exercise persisted server data.

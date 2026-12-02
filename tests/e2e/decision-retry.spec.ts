@@ -38,7 +38,7 @@ test("D049 sender cancellation and recipient acceptance recover a lost response 
       const id = await application(),
         keys: string[] = [];
       let lost = false;
-      await actor.goto("/dashboard");
+      await actor.goto("/dashboard/proposals");
       const card = actor.locator("#proposal-" + id);
       await actor.route("**/api/proposals", async (route) => {
         if (route.request().method() !== "PATCH") {
@@ -80,7 +80,7 @@ test("D049 sender cancellation and recipient acceptance recover a lost response 
       ).toBe("1");
       await actor.unroute("**/api/proposals");
       const counterpart = actor === page ? brand : page;
-      await counterpart.goto("/dashboard");
+      await counterpart.goto("/dashboard/proposals");
       await expect(
         counterpart
           .locator("#proposal-" + id)

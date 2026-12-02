@@ -132,7 +132,7 @@ test("a signed-in user can save and remove a YouTube channel", async ({
   await expect(saved).toBeVisible();
   await page.reload();
   await expect(saved).toBeVisible();
-  await page.goto("/dashboard");
+  await page.goto("/dashboard/saved");
   const card = page.getByTestId("saved-creator-card").filter({
     has: page.getByRole("heading", { name: channels[0].name, exact: true }),
   });
@@ -144,7 +144,7 @@ test("a signed-in user can save and remove a YouTube channel", async ({
   await favorite.click();
   await saved.click();
   await expect(save).toBeVisible();
-  await page.goto("/dashboard");
+  await page.goto("/dashboard/saved");
   await expect(favorite).toHaveCount(0);
 });
 

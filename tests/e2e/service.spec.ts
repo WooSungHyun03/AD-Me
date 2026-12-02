@@ -152,14 +152,14 @@ test("two-role real DB golden path, permissions, persistence, delivery, billing 
   await expect(
     page.getByRole("status").filter({ hasText: "전송되었습니다" }),
   ).toBeVisible();
-  await cp.goto("/dashboard");
+  await cp.goto("/dashboard/proposals");
   const deal = cp
     .locator("article")
     .filter({ hasText: "QA 검증용 비건 토너 협업을 제안합니다" })
     .first();
   await deal.getByRole("button", { name: "수락", exact: true }).click();
   await expect(deal.getByText("협업 진행", { exact: true })).toBeVisible();
-  await page.goto("/dashboard");
+  await page.goto("/dashboard/proposals");
   await expect(
     page.getByText("협업 진행", { exact: true }).first(),
   ).toBeVisible();
@@ -267,7 +267,7 @@ test("two-role real DB golden path, permissions, persistence, delivery, billing 
     .check();
   await page.getByRole("button", { name: "현재 버전 검토 승인" }).click();
   await expect(page.getByText("완료", { exact: true })).toBeVisible();
-  await page.goto("/dashboard");
+  await page.goto("/dashboard/proposals");
   await expect(
     page
       .locator(`article[data-proposal-id="${pid}"]`)
@@ -343,7 +343,7 @@ test("public application, shortlist persistence, account settings and administra
       `select id from public.proposals where campaign_id='${id}' and brief='QA 지원 신청 ${unique} 테스트입니다' order by created_at desc limit 1;`,
     );
     expect(proposalId).toMatch(/^[0-9a-f-]{36}$/);
-    await page.goto("/dashboard");
+    await page.goto("/dashboard/proposals");
     const deal = page
       .locator("article")
       .filter({ hasText: `QA 지원 신청 ${unique}` });

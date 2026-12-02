@@ -54,7 +54,7 @@ test("unread badge updates live in two tabs; read cursor persists after re-login
   expect((await page.request.post("/api/read", { data: {} })).ok()).toBe(true);
   const inbox = await page.context().newPage();
   await inbox.goto("/notifications");
-  await page.goto("/dashboard");
+  await page.goto("/dashboard/proposals");
   const badgeA = page.getByTestId("unread-count");
   const badgeB = inbox.getByTestId("unread-count");
   await expect(badgeA).toHaveText("새 알림 없음");
@@ -89,7 +89,7 @@ test("unread badge updates live in two tabs; read cursor persists after re-login
   await expect(badgeA).toHaveText("1개 안 읽음", LIVE);
   await expect(badgeB).toHaveText("1개 안 읽음", LIVE);
   // The creator (sender) is not notified of their own application.
-  await cp.goto("/dashboard");
+  await cp.goto("/dashboard/proposals");
   await expect(cp.getByTestId("unread-count")).toHaveText("새 알림 없음");
 
   await inbox.reload();
@@ -156,7 +156,7 @@ test("polling fallback updates the badge when realtime is blocked", async ({
     })
   ).json();
   await page.request.post("/api/read", { data: {} });
-  await page.goto("/dashboard");
+  await page.goto("/dashboard/proposals");
   await expect(page.getByTestId("unread-count")).toHaveText("새 알림 없음");
   const cc = await browser.newContext();
   const cp = await cc.newPage();

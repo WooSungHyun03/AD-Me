@@ -80,7 +80,7 @@ export default async function JobPage({
           </p>
           <Link
             className="button outline"
-            href="/dashboard#workspace-collaboration"
+            href="/dashboard/proposals"
           >
             워크스페이스로 이동
           </Link>
@@ -118,7 +118,7 @@ export default async function JobPage({
               선정 {row.selected_count} / {row.capacity}명
             </p>
           )}
-          {row.owned && <DeleteCampaign id={row.id} />}
+          {row.owned && <DeleteCampaign id={row.id} title={b.title} redirectTo="/dashboard/campaigns" />}
           {row.owned && row.status === "draft" && (
             <section className="ops-section">
               <h2>캠페인 게시</h2>
@@ -134,7 +134,7 @@ export default async function JobPage({
             <section className="ops-section">
               <h2>지원자 검토</h2>
               <p>
-                <Link href="/dashboard#workspace-collaboration">
+                <Link href="/dashboard/proposals">
                   워크스페이스에서 지원자 확인
                 </Link>
               </p>
@@ -144,7 +144,7 @@ export default async function JobPage({
           {(!row.owned || !c) && <StartChatButton context="campaign" target={row.id} signedIn={Boolean(c)} />}
           {row.applied ? (
             <p>
-              <Link href="/dashboard#workspace-collaboration">
+              <Link href="/dashboard/proposals">
                 제출한 지원서 상태 보기
               </Link>
             </p>
