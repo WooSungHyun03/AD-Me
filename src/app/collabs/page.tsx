@@ -2,6 +2,13 @@ import Link from "next/link";
 import { supabase, configured, currentUser } from "@/lib/supabase";
 import { ExploreTabs } from "@/components/explore-tabs";
 import { categories } from "@/lib/catalog";
+import { CollabAuthorRow } from "@/components/collab-author";
+import { loadCollabAuthors, pickCollabAuthor } from "@/lib/collab-authors";
+
+const dday = (date: string) => {
+  const days = Math.ceil((Date.parse(date + "T23:59:59+09:00") - Date.now()) / 86400000);
+  return days <= 0 ? "오늘 마감" : `D-${days}`;
+};
 
 export const metadata = { title: "크리에이터 협업" };
 export default async function Collabs({
@@ -44,6 +51,7 @@ export default async function Collabs({
     rows = r.data ?? [];
     hasNext = (r.count ?? 0) > page * 12;
   }
+  const authors = rows.length ? await loadCollabAuthors() : [];
   const user = await currentUser();
   let isCreator = false;
   if (user && configured()) {
@@ -87,22 +95,23 @@ export default async function Collabs({
         <button className="button outline">검색</button>
       </form>
       <section className="collab-grid">
-        {rows.map((row) => (
-          <Link
-            className="collab-card"
-            key={row.id}
-            href={`/collabs/${row.id}`}
-          >
-            <div>
-              <strong>{row.title}</strong>
+        {rows.map((row) => {
+          const author = pickCollabAuthor(row, authors);
+          return (
+            <Link className="collab-card" key={row.id} href={`/collabs/${row.id}`}>
+              {author && <CollabAuthorRow author={author} />}
+              <strong className="collab-card-title">{row.title}</strong>
               <p>{row.description}</p>
-              <span>
-                {row.categories.join(" · ")} · {row.format} · 모집 마감{" "}
-                {row.recruit_until}
-              </span>
-            </div>
-          </Link>
-        ))}
+              <ul className="collab-card-meta">
+                {row.categories.slice(0, 3).map((c) => (
+                  <li key={c}>{c}</li>
+                ))}
+                <li>{row.format}</li>
+                <li className="due">{dday(row.recruit_until)}</li>
+              </ul>
+            </Link>
+          );
+        })}
         {!rows.length && <p>현재 모집 중인 크리에이터 협업이 없습니다</p>}
       </section>
       <nav aria-label="협업 모집 페이지" className="button-row">

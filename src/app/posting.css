@@ -113,3 +113,17 @@
 .company-facts a { color:#4a31b0; }
 .posting-block h2 small { margin-left:6px; color:var(--muted); font-size:14px; font-weight:600; }
 .posting-poster .brand-mark { flex:none; }
+/* Collaboration cards and verified poster row. */
+.collab-grid { gap:12px; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); }
+.collab-card { display:grid; gap:10px; align-content:start; padding:16px; }
+.collab-card p { margin:0; font-size:14px; line-height:1.55; -webkit-line-clamp:2; }
+.collab-card .collab-card-title { margin:0; font-size:16px; line-height:1.4; }
+.collab-author { display:flex; align-items:center; gap:10px; padding-bottom:10px; border-bottom:1px solid var(--line); min-width:0; }
+.collab-author .youtube-image { flex:none; width:36px; height:36px; }
+.collab-author-text { display:grid; min-width:0; }
+.collab-author-text strong { display:flex; align-items:center; gap:4px; margin:0; font-size:14px; }
+.collab-author-text small { color:var(--muted); font-size:12px; }
+.collab-card-meta { display:flex; flex-wrap:wrap; gap:6px; margin:0; padding:0; list-style:none; }
+.collab-card-meta li { padding:2px 8px; border:1px solid var(--line); background:#fff; color:var(--text-2); font-size:12px; }
+.collab-card-meta li.due { margin-left:auto; border-color:var(--accent); color:var(--accent-hover); font-weight:700; }
+.posting-poster .youtube-image { width:48px; height:48px; flex:none; }
