@@ -46,7 +46,6 @@ export function detailsFromForm(form: FormData): PostingDetails {
   return out as PostingDetails;
 }
 export const detailText = (rows?: string[]) => (rows ?? []).join("\n");
-export const hasDetails = (details?: PostingDetails | null) => Boolean(details && Object.keys(details).length);
 
 export type PostingSection = { title: string; body?: string; items?: string[] };
 // Sections in reading order for display.

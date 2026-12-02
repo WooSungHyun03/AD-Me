@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Menu, UserRound } from "lucide-react";
 import { createBrowserClient } from "@supabase/ssr";
+import { browserCookieOptions } from "@/lib/browser-auth-cookie";
 import { NotificationBadge } from "./notifications";
 import { ChatUnreadBadge } from "./chat-unread-badge";
 
@@ -30,7 +31,7 @@ export function FigmaNavigation({
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
     const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
     if (!url || !key) return;
-    const db = createBrowserClient(url, key);
+    const db = createBrowserClient(url, key, { cookieOptions: browserCookieOptions() });
     let active = true;
     let revision = 0;
     const syncUser = async (

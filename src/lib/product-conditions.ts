@@ -58,9 +58,6 @@ export const ownedProductConditionProposal = productConditionProposalBase.extend
   sourceContract: z.literal("owned-product-v1"),
   modelSourceVersion: z.string().regex(/^[a-f0-9]{64}$/),
 }).superRefine(modelVersion);
-export type ProductConditionSuggestion = z.infer<
-  typeof productConditionProposal
->["suggestions"][number];
 const suggestion = productConditionProposal.shape.suggestions.element;
 export const productConditionPageSchema = z
   .strictObject({

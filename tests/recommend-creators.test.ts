@@ -2,6 +2,7 @@ import { beforeEach, expect, it, vi } from "vitest";
 import { recommendCreators } from "@/app/recommend-creators";
 import { creators } from "@/lib/catalog";
 const source = vi.hoisted(() => ({
+  budget: vi.fn(),
   profiles: vi.fn(),
   directory: vi.fn(),
   configured: true,
@@ -9,6 +10,9 @@ const source = vi.hoisted(() => ({
   role: "brand",
   capabilities: vi.fn(),
   db: {} as Record<string, unknown>,
+}));
+vi.mock("@/lib/request-budget", () => ({
+  reserveRequestBudget: source.budget,
 }));
 vi.mock("@/lib/product-condition-workflow", () => ({
   confirmedProductConditionContext: source.condition,
@@ -51,6 +55,7 @@ const form = (overrides: Record<string, string> = {}) => {
 };
 beforeEach(() => {
   vi.resetAllMocks();
+  source.budget.mockResolvedValue(null);
   source.configured = true;
   source.role = "brand";
   source.capabilities.mockResolvedValue({data:[],error:null});
@@ -182,6 +187,15 @@ it("keeps manual recommendations usable when public source fails and rejects an 
   source.profiles.mockClear();
   source.directory.mockClear();
   expect((await recommendCreators({}, form({ category: "없는분야" }))).error).toBeTruthy();
+  expect(source.profiles).not.toHaveBeenCalled();
+  expect(source.directory).not.toHaveBeenCalled();
+});
+
+it("spends the shared search budget before any directory or capability work", async () => {
+  source.budget.mockResolvedValue("요청이 많습니다. 30초 후 다시 시도해주세요");
+  const state = await recommendCreators({}, form());
+  expect(state.error).toMatch(/요청이 많습니다/);
+  expect(source.budget).toHaveBeenCalledWith("search");
   expect(source.profiles).not.toHaveBeenCalled();
   expect(source.directory).not.toHaveBeenCalled();
 });

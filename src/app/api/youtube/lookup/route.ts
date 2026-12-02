@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { clientKey } from "@/lib/client-key";
 import { apiRoute, fail, parseBody } from "@/lib/api";
 import { LookupError, lookupChannel, parseChannelRef, type ChannelProfile } from "@/lib/youtube-channel-lookup";
 
@@ -10,7 +11,7 @@ const hits = new Map<string, number[]>();
 const cache = new Map<string, { at: number; profile: ChannelProfile }>();
 
 function throttled(request: Request) {
-  const client = (request.headers.get("x-real-ip") ?? request.headers.get("x-forwarded-for")?.split(",")[0] ?? "anonymous").trim().slice(0, 64);
+  const client = clientKey(request.headers);
   const now = Date.now();
   const recent = (hits.get(client) ?? []).filter((t) => now - t < windowMs);
   if (recent.length >= perClient) return true;

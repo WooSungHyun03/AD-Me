@@ -2,15 +2,15 @@ import { compatibleApiRoute } from "@/lib/api";
 import { NextResponse } from "next/server";
 import { reportError } from "@/lib/observability";
 import { z } from "zod";
-import { context, fail, safeOrigin } from "@/lib/api";
+import { fail, safeOrigin } from "@/lib/api";
+import { requireAdminContext } from "@/lib/admin";
 import { storageAdmin } from "@/lib/uploads";
 import { reapplyFromLedger, snapshotLedger } from "@/lib/privacy-retention";
 // Admin: run the retention job, copy the tombstone ledger, or re-apply deletions after a backup restore.
 async function handlePOST(req: Request) {
   if (!safeOrigin(req)) return fail("허용되지 않은 요청입니다", 403);
-  const c = await context();
-  if (!c) return fail("로그인이 필요합니다", 401);
-  if (c.role !== "admin") return fail("관리자 권한이 필요합니다", 403);
+  // Provisioned admin with a fresh OTP (aal2): a bare role check would let a stolen session run service-role jobs.
+  await requireAdminContext();
   const p = z
     .object({
       action: z.enum(["run", "snapshot", "reapply"]),

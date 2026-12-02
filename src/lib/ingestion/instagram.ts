@@ -48,7 +48,7 @@ export function sealInstagramGrant(
   if (key.byteLength !== 32) throw Error("INSTAGRAM_VAULT_KEY_REQUIRED");
   const value = grantSchema.parse(grant),
     nonce = randomBytes(12),
-    cipher = createCipheriv("aes-256-gcm", key, nonce);
+    cipher = createCipheriv("aes-256-gcm", key, nonce, { authTagLength: 16 });
   cipher.setAAD(aad(binding));
   const ciphertext = Buffer.concat([
     cipher.update(JSON.stringify(value), "utf8"),
@@ -70,13 +70,15 @@ export function openInstagramGrant(
   try {
     const e = envelopeSchema.parse(envelope);
     if (e.keyId !== binding.keyId || key.byteLength !== 32) throw Error();
-    const decipher = createDecipheriv(
-      "aes-256-gcm",
-      key,
-      Buffer.from(e.nonce, "base64url"),
-    );
+    const nonce = Buffer.from(e.nonce, "base64url"),
+      tag = Buffer.from(e.tag, "base64url");
+    // Node accepts truncated GCM tags unless the length is pinned: a 4-byte tag is guessable.
+    if (nonce.byteLength !== 12 || tag.byteLength !== 16) throw Error();
+    const decipher = createDecipheriv("aes-256-gcm", key, nonce, {
+      authTagLength: 16,
+    });
     decipher.setAAD(aad(binding));
-    decipher.setAuthTag(Buffer.from(e.tag, "base64url"));
+    decipher.setAuthTag(tag);
     return grantSchema.parse(
       JSON.parse(
         Buffer.concat([
