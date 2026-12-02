@@ -109,7 +109,7 @@ test("home navigation links reach the discovery and recommendation sections", as
   await page.goto('/');
   await hero.getByRole("link", { name: "채널 둘러보기" }).click();
   await expect(page).toHaveURL(/\/creators$/);
-  await expect(page.getByLabel("YouTube 주제")).toBeVisible();
+  await expect(page.getByRole("group", { name: "주제" })).toBeVisible();
   await expect(
     page.getByRole("navigation", { name: "메인 메뉴", includeHidden: true }),
   ).not.toContainText("AI 스튜디오");
@@ -119,17 +119,17 @@ test("official topic and sort persist in the public directory results", async ({
   page,
 }) => {
   await page.goto("/creators");
-  const select = page.getByLabel("YouTube 주제");
   const cards = page.getByTestId("youtube-channel");
   await expect(cards.filter({ hasText: channels[0].name })).toBeVisible();
-  await select.selectOption("음식");
-  await page.getByLabel("결과 정렬").selectOption("subscribers");
+  await page.getByLabel("음식", { exact: true }).check();
+  await page.getByLabel("정렬").selectOption("subscribers");
   await page.getByRole("button", { name: "필터 적용" }).click();
-  await expect(page).toHaveURL(/yt-sort=subscribers/);
+  await expect(page).toHaveURL(/topic=%EC%9D%8C%EC%8B%9D|topic=음식/);
   await expect(cards.first()).toContainText(channels[0].name);
   await expect(cards.filter({ hasText: channels[1].name })).toHaveCount(0);
-  await select.selectOption("테크·게임");
+  await page.getByLabel("음식", { exact: true }).uncheck();
+  await page.getByLabel("테크·게임", { exact: true }).check();
   await page.getByRole("button", { name: "필터 적용" }).click();
-  await expect(select).toHaveValue("테크·게임");
+  await expect(page.getByLabel("테크·게임", { exact: true })).toBeChecked();
   await expect(cards.filter({ hasText: channels[0].name })).toHaveCount(0);
 });

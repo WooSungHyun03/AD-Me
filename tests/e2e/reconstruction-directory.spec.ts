@@ -18,7 +18,7 @@ test("campaign and advertiser search preserve filters through server pagination 
     await page.goto("/jobs");
     await page.getByLabel("캠페인 검색", { exact: true }).fill(tag);
     await page.getByRole("button", { name: "검색", exact: true }).click();
-    await expect(page.getByRole("status")).toContainText("15개 캠페인");
+    await expect(page.getByRole("status")).toContainText("조건에 맞는 캠페인 15개");
     await expect(page.locator(".campaign-gallery-card")).toHaveCount(12);
     await page.getByRole("link", { name: "다음 캠페인", exact: true }).click();
     await expect(page.locator(".campaign-gallery-card")).toHaveCount(3);
@@ -31,10 +31,10 @@ test("campaign and advertiser search preserve filters through server pagination 
       page.getByRole("heading", { name: "조건에 맞는 캠페인이 없습니다" }),
     ).toBeVisible();
     await page.goto("/brands");
-    await page.getByLabel("광고주 검색", { exact: true }).fill(tag + " 키보드");
+    await page.getByLabel("기업 검색", { exact: true }).fill(tag + " 키보드");
     await page.getByRole("button", { name: "검색", exact: true }).click();
-    await expect(page.locator(".brand-directory-card")).toHaveCount(1);
-    await page.locator(".brand-directory-card h2 a").click();
+    await expect(page.locator(".company-card")).toHaveCount(1);
+    await page.locator(".company-card-link").click();
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
       tag + " 브랜드",
     );

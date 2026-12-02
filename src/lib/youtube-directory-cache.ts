@@ -7,6 +7,12 @@ import { readAllYoutubeDirectory } from "./youtube-directory";
  * The public directory is small, so the whole list is cached and filtered in the app.
  * It is public data read with the anonymous key, which keeps the entry shareable across visitors.
  */
+// Seconds before the shared list is re-read. Defaults to 5 minutes; the isolated QA server sets a short value.
+const revalidateSeconds = (() => {
+  const value = Number(process.env.ADME_DIRECTORY_REVALIDATE_SECONDS);
+  return Number.isInteger(value) && value >= 1 && value <= 3600 ? value : 300;
+})();
+
 export const loadYoutubeDirectory = unstable_cache(
   async () => {
     const config = getConfig().supabase;
@@ -17,5 +23,5 @@ export const loadYoutubeDirectory = unstable_cache(
     return readAllYoutubeDirectory(db);
   },
   ["youtube-directory-all-v1"],
-  { revalidate: 300, tags: ["youtube-directory"] },
+  { revalidate: revalidateSeconds, tags: ["youtube-directory"] },
 );

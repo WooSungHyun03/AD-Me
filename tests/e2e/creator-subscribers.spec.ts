@@ -7,7 +7,8 @@ test.skip(!/^http:\/\/(127\.0\.0\.1|localhost):/.test(localTestEnv().NEXT_PUBLIC
 test("creator recommendations filter by subscriber range", async ({ page, baseURL }) => {
   await installSession(page, baseURL!, await localSession(localAccounts().creator));
   await page.goto("/recommendations?mode=creator");
-  await page.waitForLoadState("networkidle");
+  // AI review status is polled, so the network never goes idle; wait for the control instead.
+  await page.getByRole("button", { name: "10만~100만" }).waitFor();
   await page.getByRole("button", { name: "10만~100만" }).click();
   const cards = page.locator(".affinity-card");
   await expect(cards.first()).toBeVisible();

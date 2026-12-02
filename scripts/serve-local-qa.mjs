@@ -23,6 +23,7 @@ const env = {
   SUPABASE_SERVICE_ROLE_KEY: runtime.SERVICE_ROLE_KEY,
   NEXT_PUBLIC_TOSS_CLIENT_KEY: freeBeta ? "" : "test_ck_local_fixture_only",
   ADME_SERVICE_MODE: freeBeta ? "free_beta" : "test_demo",
+  ADME_DIRECTORY_REVALIDATE_SECONDS: "1",
   ADME_FEATURE_MAIL: "on",
   ADME_FEATURE_TEST_BILLING: freeBeta ? "off" : "on",
   ADME_FEATURE_INGESTION: "on",

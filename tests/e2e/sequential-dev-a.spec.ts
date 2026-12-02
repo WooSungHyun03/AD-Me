@@ -70,33 +70,32 @@ test("D033 filters before pages and resets cursor while preserving URL and priva
     expect(response?.status()).toBe(200);
     expect(await response!.text()).not.toContain("D033-PRIVATE");
     const cards = page.getByTestId("youtube-channel");
-    await expect(cards).toHaveCount(24);
-    await expect(page.getByText("54개 채널", { exact: true })).toBeVisible();
-    const firstIds = await cards.evaluateAll((elements) =>
-      elements.map((element) => element.getAttribute("href")),
-    );
-    await page.getByRole("link", { name: "다음 채널", exact: true }).click();
-    await expect(page).toHaveURL(/yt-cursor=/);
-    await expect(cards).toHaveCount(24);
-    await expect(cards.first()).not.toHaveAttribute("href", firstIds[0]!);
-    const secondIds = await cards.evaluateAll((elements) =>
-      elements.map((element) => element.getAttribute("href")),
-    );
+    const pager = page.getByRole("navigation", { name: "공개 채널 페이지" });
+    const hrefs = () =>
+      cards.evaluateAll((elements) =>
+        elements.map((element) => element.querySelector("a")?.getAttribute("href")),
+      );
+    await expect(cards).toHaveCount(20);
+    await expect(page.locator(".cd-result-count")).toContainText("54개 채널");
+    const firstIds = await hrefs();
+    await pager.getByRole("link", { name: "다음", exact: true }).click();
+    await expect(page).toHaveURL(/page=2/);
+    await expect(cards).toHaveCount(20);
+    const secondIds = await hrefs();
     expect(secondIds.some((id) => firstIds.includes(id))).toBe(false);
-    expect(new URL(page.url()).searchParams.has("yt-cursor")).toBe(true);
-    await page.getByLabel("YouTube 주제").selectOption("음식");
-    await page.getByLabel("결과 정렬").selectOption("name");
+    await page.getByLabel("음식", { exact: true }).check();
+    await page.getByLabel("정렬").selectOption("name");
     await page.getByRole("button", { name: "필터 적용", exact: true }).click();
-    await expect(cards).toHaveCount(24);
-    await expect(page.getByText("27개 채널", { exact: true })).toBeVisible();
-    expect(new URL(page.url()).searchParams.has("yt-cursor")).toBe(false);
-    await page.getByRole("link", { name: "다음 채널", exact: true }).click();
-    await expect(cards).toHaveCount(3);
+    await expect(cards).toHaveCount(20);
+    await expect(page.locator(".cd-result-count")).toContainText("27개 채널");
+    expect(new URL(page.url()).searchParams.has("page")).toBe(false);
+    await pager.getByRole("link", { name: "다음", exact: true }).click();
+    await expect(cards).toHaveCount(7);
     await expect(
-      page.getByRole("link", { name: "다음 채널", exact: true }),
+      pager.getByRole("link", { name: "다음", exact: true }),
     ).toHaveCount(0);
-    await page.getByRole("link", { name: "첫 페이지", exact: true }).click();
-    await expect(cards).toHaveCount(24);
+    await pager.getByRole("link", { name: "1", exact: true }).click();
+    await expect(cards).toHaveCount(20);
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
@@ -141,7 +140,7 @@ test("D044 current form requires a matching category and displays honest coverag
   try {
     sql(`insert into auth.users(id,raw_user_meta_data)values('${owner}','{"role":"creator","name":"가상 D044 QA"}'),('${secondOwner}','{"role":"creator","name":"가상 D044 QA"}');
       insert into public.creators(id,owner_id,published,profile)values('${id}','${owner}',true,'${JSON.stringify(profile).replaceAll("'", "''")}'),('${second}','${secondOwner}',true,'${JSON.stringify({ ...profile, name: "가상 D044 예산 초과", price_min_krw: 20000 }).replaceAll("'", "''")}');`);
-    await page.goto("/#recommendation");
+    await page.goto("/recommendations");
     const form = page.getByRole("form", { name: "유튜버 추천 조건" });
     await form.getByLabel("상품명·설명").fill("가상 식품 QA");
     await form.getByLabel("타깃 고객").fill("성인 고객");
@@ -150,6 +149,9 @@ test("D044 current form requires a matching category and displays honest coverag
       .selectOption("음식");
     await form.getByLabel("선호 태그 (선택)").fill("자연스러움");
     await form.getByRole("button", { name: "조건에 맞는 유튜버 찾기" }).click();
+    // Recommendations come only from the AI review; the rule-based candidate list is an opt-in, unranked view.
+    await expect(page.locator(".brief-results")).not.toContainText("AI가 고른 추천 순위");
+    await page.getByRole("button", { name: /기본 정렬\(AI 미사용\) 후보 보기/ }).click();
     await expect(
       page
         .locator(".brief-results")

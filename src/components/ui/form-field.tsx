@@ -25,14 +25,12 @@ export function FormField({ label, hint, error, required, children }: FieldProps
     undefined;
   return (
     <div className="ui-field" data-invalid={error ? "true" : undefined}>
-      <label className="ui-field-label" htmlFor={id}>
+      <label
+        className="ui-field-label"
+        htmlFor={id}
+        data-required={required ? "true" : undefined}
+      >
         {label}
-        {required && (
-          <span className="ui-field-req" aria-hidden="true">
-            {" "}
-            *
-          </span>
-        )}
       </label>
       {children({
         id,

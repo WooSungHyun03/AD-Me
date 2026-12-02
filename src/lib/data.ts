@@ -2,6 +2,7 @@ import "server-only";
 import { getConfig } from "./config";
 import { creators } from "./catalog";
 import { configured, supabase } from "./supabase";
+import { isDemoMode } from "./mode";
 import {
   projectPublicCreator,
   type PublicCatalogCreator,
@@ -23,8 +24,9 @@ export async function publicCreators(): Promise<PublicCatalogCreator[]> {
       .filter((c) => c !== null);
   const db = await supabase();
   const rows = await readPublicCreatorCatalog(db);
-  // Planning/example profiles are never listed against the hosted catalogue.
-  return rows.filter((c) => !c.is_demo);
+  // Planning/example profiles are never listed against the hosted catalogue; only the explicit isolated
+  // TEST mode (D005) keeps its labelled demo records.
+  return isDemoMode() ? rows : rows.filter((c) => !c.is_demo);
 }
 export async function publicCreator(
   reference: string,
@@ -38,5 +40,5 @@ export async function publicCreator(
   if (error) throw Error("프로필을 불러오지 못했습니다");
   if (data === null) return null;
   const creator = publicCatalogCreatorSchema.parse(data);
-  return creator.is_demo ? null : creator;
+  return creator.is_demo && !isDemoMode() ? null : creator;
 }
