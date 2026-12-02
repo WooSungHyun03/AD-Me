@@ -17,5 +17,6 @@ export async function saveChannel(id: string, saved: boolean): Promise<string> {
     return "저장 상태를 변경하지 못했습니다";
   revalidatePath("/creators/youtube/" + id);
   revalidatePath("/dashboard");
+  revalidatePath("/creators");
   return "";
 }

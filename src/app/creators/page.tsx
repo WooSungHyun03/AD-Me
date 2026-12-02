@@ -1,17 +1,23 @@
-import { ChannelSearch, PublicChannelFilters } from "@/components/discovery-ui";
+import { ChannelSearch } from "@/components/discovery-ui";
 import {
-  readYoutubeDirectory,
-  type YoutubeDirectoryPage,
-} from "@/lib/youtube-directory";
-import { YoutubeChannelCards } from "@/components/featured-youtube";
+  ActiveFilterBar,
+  CreatorDirectoryList,
+  CreatorFilterPanel,
+  DirectoryPagination,
+} from "@/components/creator-directory";
+import { loadYoutubeDirectory } from "@/lib/youtube-directory-cache";
+import {
+  parseDirectoryFilters,
+  queryDirectory,
+} from "@/lib/creator-discovery";
+import type { FeaturedChannel } from "@/lib/featured-youtube";
 import Link from "next/link";
 import { Suspense } from "react";
 import { ExploreTabs } from "@/components/explore-tabs";
-import { getConfig } from "@/lib/config";
-import { verifiedFirst } from "@/lib/verified-channels";
 import { configured, currentUser, supabase } from "@/lib/supabase";
 import "../features.css";
 import "../posting.css";
+import "../creator-discovery.css";
 export const metadata = {
   title: "크리에이터 탐색",
   alternates: { canonical: "/creators" },
@@ -53,26 +59,32 @@ export default async function Creators({
 
 async function CreatorResults({ params }: { params: URLSearchParams }) {
   const remote = configured();
-  let featured: YoutubeDirectoryPage | undefined;
+  let all: FeaturedChannel[] | undefined;
   if (remote) {
     try {
-      featured = await readYoutubeDirectory(await supabase(), params);
+      all = await loadYoutubeDirectory();
     } catch {
-      /* Missing configuration/RPC and invalid cursors remain visible and recoverable. */
+      /* Missing configuration/RPC stays visible and recoverable. */
     }
   }
   const user = await currentUser();
-  const creatorAccount = user
-    ? (await (await supabase()).from("profiles").select("role").eq("id", user.id).maybeSingle()).data?.role === "creator"
-    : false;
-  const channels = verifiedFirst(featured?.items ?? []);
-  const firstQuery = new URLSearchParams(params);
-  firstQuery.delete("yt-cursor");
-  const nextQuery = new URLSearchParams(firstQuery);
-  if (featured?.nextCursor) nextQuery.set("yt-cursor", featured.nextCursor);
+  const db = remote ? await supabase() : null;
+  const [creatorAccount, savedRows] = await Promise.all([
+    user && db
+      ? db.from("profiles").select("role").eq("id", user.id).maybeSingle().then((r) => r.data?.role === "creator")
+      : false,
+    user && db
+      ? db.from("saved_youtube_channels").select("channel_id").eq("owner_id", user.id).then((r) => r.data ?? [])
+      : [],
+  ]);
+  const saved = new Set(savedRows.map((row) => row.channel_id as string));
+  const filters = parseDirectoryFilters(params);
+  const result = all ? queryDirectory(all, filters) : null;
+  // A shared link past the last page lands on the last page instead of an empty list.
+  const view = result && { ...filters, page: result.page };
   return (
     <>
-      <section className="wrap discovery-results figma-directory-results">
+      <section className="wrap cd-section">
         <div className="section-heading">
           <h2>공개 YouTube 채널</h2>
           {creatorAccount && <Link className="button primary" href="/creators/collab">나와 잘 맞는 크리에이터 찾기</Link>}
@@ -80,48 +92,27 @@ async function CreatorResults({ params }: { params: URLSearchParams }) {
             내 채널 등록하기
           </Link>
         </div>
-        <div className="figma-discovery-layout">
-          <aside aria-label="공개 채널 필터">
-            <details open className="figma-discovery-filters">
-              <summary>상세 필터</summary>
-              <PublicChannelFilters
-                params={params}
-                count={featured?.total ?? null}
-              />
-            </details>
-          </aside>
-          <div>
-            {!featured ? (
+        <div className="cd-layout">
+          <CreatorFilterPanel filters={filters} total={all?.length ?? 0} shown={result?.total ?? 0} />
+          <div className="cd-main">
+            {!result || !view ? (
               <p className="notice" role="alert">
                 공개 채널을 불러오지 못했습니다. 연결 또는 검색 조건을
                 확인해주세요
               </p>
-            ) : channels.length ? (
-              <YoutubeChannelCards channels={channels} />
             ) : (
-              <p className="empty">
-                검색 조건과 일치하는 공개 채널이 없습니다
-              </p>
-            )}
-            {(params.has("yt-cursor") || featured?.nextCursor) && (
-              <nav aria-label="공개 채널 페이지" className="inline discovery-pagination">
-                {params.has("yt-cursor") && (
-                  <Link
-                    className="button outline"
-                    href={"/creators?" + firstQuery}
-                  >
-                    첫 페이지
-                  </Link>
+              <>
+                <ActiveFilterBar filters={filters} shown={result.total} total={all?.length ?? 0} />
+                {result.items.length ? (
+                  <CreatorDirectoryList channels={result.items} saved={saved} signedIn={Boolean(user)} />
+                ) : (
+                  <p className="empty">
+                    검색 조건과 일치하는 공개 채널이 없습니다. 필터를 줄이거나{" "}
+                    <Link href="/creators">전체 초기화</Link>해 보세요
+                  </p>
                 )}
-                {featured?.nextCursor && (
-                  <Link
-                    className="button outline"
-                    href={"/creators?" + nextQuery}
-                  >
-                    다음 채널
-                  </Link>
-                )}
-              </nav>
+                <DirectoryPagination filters={view} page={result.page} pages={result.pages} />
+              </>
             )}
             <div className="figma-discovery-next">
               <h3>검색 조건만으로는 아쉽다면?</h3>
