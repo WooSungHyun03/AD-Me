@@ -1,5 +1,10 @@
 import Link from "next/link";
 import { policyDocument } from "@/lib/consent";
+export const metadata = {
+  title: "개인정보 처리 안내",
+  description: "AD Me가 수집하는 개인정보와 이용 목적, 보관 기간을 안내합니다.",
+  alternates: { canonical: "/privacy" },
+};
 export default function Privacy() {
   const { version, content: c } = policyDocument;
   return (

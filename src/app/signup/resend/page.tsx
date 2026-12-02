@@ -2,6 +2,11 @@ import Link from "next/link";
 import { EmailActionForm } from "@/components/email-action-form";
 import { getConfig } from "@/lib/config";
 
+export const metadata = {
+  title: "가입 확인 메일 다시 받기",
+  description: "가입 확인 메일을 다시 받아보세요.",
+  robots: { index: false, follow: true },
+};
 export const dynamic = "force-dynamic";
 
 export default function ResendSignup() {

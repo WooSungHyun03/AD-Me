@@ -6,7 +6,7 @@
   --bg-subtle: #f6f6f8;
   --text: #111827;
   --text-2: #4b5563;
-  --text-3: #6b7280;
+  --text-3: #5b6472;
   --border: #e5e7eb;
   --border-strong: #d1d5db;
   --radius: 8px;
@@ -14,7 +14,7 @@
   --canvas: #fff;
   --surface: #fff;
   --ink: #111827;
-  --muted: #6b7280;
+  --muted: #5b6472;
   --line: #e5e7eb;
   --control-line: #d1d5db;
   --figma-purple: var(--accent);
@@ -84,3 +84,26 @@ footer { border-top: 1px solid var(--border); background: #fff; }
 /* One content width everywhere: 1320px of content, 24px gutters, aligned with the header. */
 .wrap { max-width: 1368px; padding-inline: 24px; }
 @media (max-width: 640px) { .wrap { padding-inline: 20px; } }
+
+/* Touch targets: footer and in-form text links get a comfortable hit area. */
+.figma-footer nav a,
+.auth a:not(.button) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+}
+
+/* Mobile: filter forms pair short controls two per row so results start sooner. */
+@media (max-width: 600px) {
+  .directory-search-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    padding: 16px;
+    margin-block: 16px;
+  }
+  .directory-search-form > button,
+  .directory-search-form > .inline,
+  .directory-search-form > a {
+    grid-column: 1 / -1;
+  }
+}

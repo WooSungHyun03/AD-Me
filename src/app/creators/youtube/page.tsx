@@ -8,6 +8,11 @@ type YoutubeProfile = {
   fetched_at: string;
   creator_id: string;
 };
+export const metadata = {
+  title: "YouTube 크리에이터",
+  description: "AD Me에 등록된 YouTube 채널 목록입니다.",
+  alternates: { canonical: "/creators/youtube" },
+};
 export default async function YoutubeCreators({
   searchParams,
 }: {

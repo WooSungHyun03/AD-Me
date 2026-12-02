@@ -1,4 +1,9 @@
 import Link from "next/link";
+export const metadata = {
+  title: "비밀번호 재설정",
+  description: "복구 메일의 링크로 비밀번호를 재설정하세요.",
+  robots: { index: false, follow: true },
+};
 export default function ResetPassword() {
   return (
     <section className="auth">

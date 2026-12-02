@@ -11,7 +11,11 @@ const dday = (date: string) => {
   return days <= 0 ? "오늘 마감" : `D-${days}`;
 };
 
-export const metadata = { title: "크리에이터 협업" };
+export const metadata = {
+  title: "크리에이터 협업",
+  description:
+    "함께 영상을 만들 YouTube 크리에이터를 찾고 협업을 제안해보세요.",
+};
 export default async function Collabs({
   searchParams,
 }: {
@@ -113,9 +117,27 @@ export default async function Collabs({
             </Link>
           );
         })}
-        {!rows.length && <p>현재 모집 중인 크리에이터 협업이 없습니다</p>}
+        {!rows.length && (
+          <p>
+            {q || category
+              ? "조건에 맞는 협업 모집이 없어요. 검색어나 분야를 바꿔보세요"
+              : page > 1
+                ? "이 페이지에는 협업 모집이 없어요"
+                : "현재 모집 중인 크리에이터 협업이 없습니다"}
+            {(q || category || page > 1) && (
+              <>
+                {" "}
+                <Link href="/collabs">전체 보기</Link>
+              </>
+            )}
+          </p>
+        )}
       </section>
-      <nav aria-label="협업 모집 페이지" className="button-row">
+      <nav
+        aria-label="협업 모집 페이지"
+        className="button-row"
+        hidden={page === 1 && !hasNext}
+      >
         {page > 1 && (
           <Link
             className="button outline"

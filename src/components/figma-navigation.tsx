@@ -118,7 +118,7 @@ export function FigmaNavigation({
         }}
       >
         <summary>
-          탐색 <Menu size={20} aria-hidden="true" />
+          메뉴 <Menu size={20} aria-hidden="true" />
         </summary>
         <nav aria-label="모바일 전체 메뉴" onClick={closeMenu}>
           {pages.filter(({ href }) => !(user && href === "/chats")).map(({ href, label }) => (

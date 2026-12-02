@@ -2,6 +2,11 @@ import Link from "next/link";
 import { EmailActionForm } from "@/components/email-action-form";
 import { getConfig } from "@/lib/config";
 
+export const metadata = {
+  title: "비밀번호 찾기",
+  description: "가입한 이메일로 비밀번호 복구 메일을 받으세요.",
+  robots: { index: false, follow: true },
+};
 export const dynamic = "force-dynamic";
 
 export default function ForgotPassword() {

@@ -1,6 +1,11 @@
 import { AuthForm } from "@/components/auth-form";
 import Link from "next/link";
 import { FigmaAuthShell } from "@/components/figma-auth-shell";
+export const metadata = {
+  title: "로그인",
+  description: "AD Me 계정으로 로그인해 광고 협업을 이어가세요.",
+  robots: { index: false, follow: true },
+};
 export default async function Login({
   searchParams,
 }: {

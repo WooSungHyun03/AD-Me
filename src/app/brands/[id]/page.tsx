@@ -16,10 +16,25 @@ import {
   brandDirectoryPage,
   campaignDirectoryPage,
 } from "@/lib/marketplace-directory";
-export const metadata = {
-  title: "광고주 프로필",
-  robots: { index: false, follow: false },
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  const base = {
+    title: "광고주 프로필",
+    robots: { index: false, follow: false },
+  };
+  if (!z.uuid().safeParse(id).success) return base;
+  const r = await (await supabase()).rpc("brand_directory_page", {
+    p_filters: { id },
+    p_limit: 1,
+  });
+  const parsed = brandDirectoryPage.safeParse(r.data);
+  const name = parsed.success ? parsed.data.items[0]?.brandName : undefined;
+  return name ? { ...base, title: name } : base;
+}
 export default async function Brand({
   params,
 }: {

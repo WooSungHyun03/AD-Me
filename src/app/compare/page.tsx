@@ -3,6 +3,11 @@ import { publicCreator } from "@/lib/data";
 import { COMPARE_ROWS, parseIds } from "@/lib/compare";
 import { currentUser, supabase } from "@/lib/supabase";
 import { NoteEditor, SaveCompare, ShareToggle } from "@/components/compare";
+export const metadata = {
+  title: "크리에이터 비교",
+  description: "2~3명의 공개 프로필을 한 표에서 나란히 비교합니다.",
+  robots: { index: false, follow: false },
+};
 // D040 (restored after merge a5f3326): private notes, saved comparisons and link sharing.
 export default async function Compare({
   searchParams,
@@ -44,7 +49,7 @@ export default async function Compare({
     : `/api/compare?ids=${ids.join(",")}`;
   return (
     <section className="wrap">
-      <span className="eyebrow">Side by side</span>
+      <span className="eyebrow">크리에이터 비교</span>
       <h1 className="page-title">
         {sharedTitle ?? "감각은 나란히, 결정은 명확히"}
       </h1>
@@ -110,7 +115,8 @@ export default async function Compare({
       ) : (
         !p.share && (
           <div className="empty">
-            탐색 화면에서 비교할 후보를 2~3명 선택해주세요
+            비교할 후보가 아직 없어요. 캠페인 추천 결과에서 2~3명을 선택하면
+            이곳에서 나란히 볼 수 있어요
           </div>
         )
       )}

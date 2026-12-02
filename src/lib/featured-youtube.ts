@@ -86,8 +86,11 @@ export function youtubeCount(value: number | null | undefined) {
   return value == null ? "비공개 또는 미제공" : youtubeMetric(value, "명");
 }
 
+const exact = new Intl.NumberFormat("ko-KR");
 export function youtubeMetric(value: number | null | undefined, unit: string) {
-  return value == null ? "정보 없음" : count.format(value) + " " + unit;
+  if (value == null) return "정보 없음";
+  // Compact notation turns 1,200 into "1.2천"; show small counts exactly.
+  return (Math.abs(value) < 10000 ? exact : count).format(value) + " " + unit;
 }
 
 export function isYoutubeDataStale(fetchedAt: string) {

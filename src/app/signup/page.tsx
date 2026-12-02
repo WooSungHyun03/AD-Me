@@ -5,6 +5,11 @@ import { getConfig } from "@/lib/config";
 import { configured, supabase } from "@/lib/supabase";
 import { readCurrentPolicy, type PolicyStatus } from "@/lib/consent";
 
+export const metadata = {
+  title: "회원가입",
+  description: "광고주 또는 크리에이터로 AD Me에 가입하세요.",
+  robots: { index: false, follow: true },
+};
 export const dynamic = "force-dynamic";
 
 export default async function Signup() {

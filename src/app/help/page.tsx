@@ -51,7 +51,7 @@ export default async function Help() {
       </ul>
       <p>
         자세한 기준은 <Link href="/about">서비스·데이터 안내</Link>와{" "}
-        <Link href="/privacy">개인정보 처리방침</Link>을 참고하세요. 프로필
+        <Link href="/privacy">개인정보 처리 안내</Link>을 참고하세요. 프로필
         정정·삭제·신고는 각 프로필의 신고 메뉴(접수번호 발급)를 이용하세요
       </p>
       <h2>문의하기</h2>

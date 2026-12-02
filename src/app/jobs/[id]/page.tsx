@@ -21,6 +21,30 @@ import { CampaignShowcaseDetail } from "@/components/campaign-showcase-detail";
 import { StartChatButton } from "@/components/start-chat-button";
 import "../../features.css";
 
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const id = z.uuid().safeParse((await params).id);
+  if (!id.success) return {};
+  try {
+    const { data } = await (await supabase()).rpc("marketplace_board", {
+      p_id: id.data,
+    });
+    const row = jobsSchema.safeParse(data);
+    const b = row.success ? row.data[0]?.brief : undefined;
+    if (!b) return {};
+    return {
+      title: b.title,
+      description: `${b.product} · ${b.category} 캠페인 모집 정보`,
+      alternates: { canonical: `/jobs/${id.data}` },
+    };
+  } catch {
+    return {};
+  }
+}
+
 export default async function JobPage({
   params,
   searchParams,
