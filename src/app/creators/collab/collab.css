@@ -22,3 +22,5 @@
 .affinity-error { color: #b42318; }
 .affinity-own { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 12px 0 0; padding: 10px 12px; background: var(--figma-lavender, #f6f6f8); }
 @media (max-width: 560px) { .affinity-channel-row { flex-direction: column; } }
+.affinity-hero--embedded { padding: 0; margin: 24px 0 0; background: transparent; }
+.affinity-hero--embedded h2 { margin: 0 0 6px; }

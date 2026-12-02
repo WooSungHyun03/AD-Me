@@ -130,6 +130,7 @@ export async function CreatorCollabExperience({ forceCreator = false }: { forceC
       initial={initial}
       isCreator={isCreator}
       signedIn={Boolean(user)}
+      embedded={forceCreator}
     />
   );
 }

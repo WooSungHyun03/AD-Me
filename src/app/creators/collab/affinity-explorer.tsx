@@ -140,6 +140,9 @@ function CandidateCard({
   );
 }
 
+// A high score built on little information must not outrank a well-supported match: weight by coverage, then favour verified channels.
+const rank = ({ fit, candidate }: { fit: { score: number; coverage: number }; candidate: AffinityCandidate }) =>
+  fit.score * (0.4 + (0.6 * fit.coverage) / 100) + (candidate.verified ? 6 : 0);
 const presets = [
   ["전체", "", ""],
   ["1만 미만", "", "9999"],
@@ -166,11 +169,13 @@ export function AffinityExplorer({
   initial,
   isCreator,
   signedIn,
+  embedded = false,
 }: {
   candidates: AffinityCandidate[];
   initial: AffinityProfile;
   isCreator: boolean;
   signedIn: boolean;
+  embedded?: boolean;
 }) {
   const [categories, setCategories] = useState(initial.categories.join(", "));
   const [vibes, setVibes] = useState(initial.vibes.join(", "));
@@ -233,7 +238,7 @@ export function AffinityExplorer({
             candidate,
           ),
         }))
-        .sort((a, b) => b.fit.score + (b.candidate.verified ? 6 : 0) - (a.fit.score + (a.candidate.verified ? 6 : 0)))
+        .sort((a, b) => rank(b) - rank(a))
         .slice(0, 12),
     [candidates, categories, vibes, formats, low, high, rangeInvalid, own, initial.followers],
   );
@@ -259,9 +264,8 @@ export function AffinityExplorer({
     );
   return (
     <section className="affinity-shell">
-      <section className="affinity-hero">
-        <p className="figma-eyebrow">CREATOR COLLABORATION</p>
-        <h1>나와 잘 맞는 크리에이터</h1>
+      <section className={embedded ? "affinity-hero affinity-hero--embedded" : "affinity-hero"}>
+        {embedded ? <h2>나와 잘 맞는 크리에이터</h2> : <h1>나와 잘 맞는 크리에이터</h1>}
         <p>
           공개된 분야·분위기·형식 정보를 바탕으로 함께할 크리에이터를 찾고, 협업
           아이디어를 살펴보세요
