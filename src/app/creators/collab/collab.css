@@ -24,3 +24,6 @@
 @media (max-width: 560px) { .affinity-channel-row { flex-direction: column; } }
 .affinity-hero--embedded { padding: 0; margin: 24px 0 0; background: transparent; }
 .affinity-hero--embedded h2 { margin: 0 0 6px; }
+.affinity-section{margin:20px 0 4px;font-size:18px}
+.affinity-ai-state{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.affinity-ai-state .button{display:inline-flex;align-items:center;gap:6px}

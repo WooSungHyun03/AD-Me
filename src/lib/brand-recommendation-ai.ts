@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { aiRankedList } from "@/lib/ai-review";
 
 export const recommendationAiResultSchema = z
   .strictObject({
@@ -72,26 +73,23 @@ export function validateRecommendationAiResult(
     : null;
 }
 
-/** Reorder only the existing list; invalid or missing AI output preserves rule order. */
+/**
+ * The shown list is the AI's own ordering of the candidate set. Without a valid
+ * AI result there is no ranking: callers show an unavailable state (or a list
+ * explicitly labelled as non-AI), never rule order presented as AI output.
+ */
 export function applyRecommendationAiOrder<
   T extends { id?: string; channel_id?: string },
 >(
   items: T[],
   result: RecommendationAiResult | null,
-): Array<T & { aiReason?: string }> {
-  const identify = (item: T) => item.id ?? item.channel_id ?? "";
-  if (
-    !result ||
-    items.some(
-      (item) =>
-        !identify(item) ||
-        !result.items.some((entry) => entry.id === identify(item)),
-    )
-  )
-    return items;
-  const index = new Map(result.items.map((item, i) => [item.id, i]));
-  const reasons = new Map(result.items.map((item) => [item.id, item.reason]));
-  return [...items]
-    .sort((a, b) => index.get(identify(a))! - index.get(identify(b))!)
-    .map((item) => ({ ...item, aiReason: reasons.get(identify(item)) }));
+): Array<T & { aiReason: string }> | null {
+  const ranked = aiRankedList(
+    items,
+    (item) => item.id ?? item.channel_id ?? "",
+    result,
+  );
+  return ranked && ranked.length === items.length
+    ? ranked.map(({ item, reason }) => ({ ...item, aiReason: reason }))
+    : null;
 }

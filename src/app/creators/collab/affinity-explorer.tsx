@@ -1,13 +1,21 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { BadgeCheck } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { BadgeCheck, RotateCw } from "lucide-react";
 import Link from "next/link";
 import { StartChatButton } from "@/components/start-chat-button";
 import {
   scoreCreatorAffinity,
   type AffinityProfile,
 } from "@/lib/creator-affinity";
+import {
+  aiPhaseCopy,
+  creatorReviewPhase,
+  NON_AI_LIST_LABEL,
+  splitCreatorList,
+  validateCreatorAffinityOutput,
+  type CreatorReview,
+} from "@/lib/ai-review";
 
 export type AffinityCandidate = AffinityProfile & {
   id: string;
@@ -21,57 +29,21 @@ export type AffinityCandidate = AffinityProfile & {
 function CandidateCard({
   candidate,
   fit,
+  review,
+  onReview,
 }: {
   candidate: AffinityCandidate;
   fit: ReturnType<typeof scoreCreatorAffinity>;
+  review?: CreatorReview;
+  onReview: (retry: boolean) => void;
 }) {
-  const [pending, setPending] = useState(false);
-  const [output, setOutput] = useState("");
-  const [fallback, setFallback] = useState(false);
-  const [needsPass, setNeedsPass] = useState(false);
-  async function requestIdea() {
-    setPending(true);
-    setFallback(false);
-    try {
-      const queued = await fetch("/api/intelligence/creator-affinity", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ candidate: candidate.id }),
-      });
-      if (queued.status === 402) {
-        setNeedsPass(true);
-        return;
-      }
-      if (!queued.ok) throw new Error("unavailable");
-      const { id } = (await queued.json()) as { id: string };
-      for (let attempt = 0; attempt < 30; attempt++) {
-        const response = await fetch(
-          `/api/intelligence/creator-affinity?id=${encodeURIComponent(id)}`,
-          { cache: "no-store" },
-        );
-        if (!response.ok) throw new Error("unavailable");
-        const status = (await response.json()) as {
-          status: string;
-          output: { idea: string } | null;
-        };
-        if (status.status === "done" && status.output) {
-          setOutput(status.output.idea);
-          return;
-        }
-        if (status.status === "failed") throw new Error("unavailable");
-        await new Promise((resolve) => setTimeout(resolve, 1500));
-      }
-      throw new Error("timeout");
-    } catch {
-      setFallback(true);
-    } finally {
-      setPending(false);
-    }
-  }
+  const reviewed = review?.state === "done";
+  const busy = review?.state === "pending";
   return (
     <article className="affinity-card" key={candidate.id}>
       <p className="affinity-score">
-        적합도 {fit.score}점 · 정보 범위 {fit.coverage}%
+        {reviewed ? "AI 검토 완료 · " : "AI 미검토 · "}
+        프로필 겹침 {fit.score}점(참고) · 정보 범위 {fit.coverage}%
       </p>
       <h2>
         <Link href={candidate.href}>{candidate.name}</Link>
@@ -94,9 +66,34 @@ function CandidateCard({
           ))}
       </div>
       {typeof candidate.followers === "number" && <p className="affinity-subs">구독자 {subscribers(candidate.followers)}</p>}
-      <p>{fit.reasons.join(" · ")}</p>
-      <h3>협업 아이디어</h3>
-      <p>{fit.idea}</p>
+      <p className="affinity-note">참고 근거: {fit.reasons.join(" · ")}</p>
+      {review?.state === "done" && (
+        <section aria-label="AI 추천 이유와 협업 제안">
+          <h3>AI 추천 이유 · 협업 제안</h3>
+          <p>{review.idea}</p>
+        </section>
+      )}
+      {busy && (
+        <p role="status" className="affinity-note">
+          AI가 공개 태그를 바탕으로 이 후보를 검토하고 있어요
+        </p>
+      )}
+      {review?.state === "waiting" && (
+        <p role="status" className="affinity-note">
+          {aiPhaseCopy.waiting.title} 요청은 대기열에 남아 있어요
+        </p>
+      )}
+      {review?.state === "failed" && (
+        <p role="status" className="affinity-note">
+          {aiPhaseCopy.failed.title}
+        </p>
+      )}
+      {review?.state === "needs_pass" && (
+        <p role="status" className="affinity-note">
+          무료 체험 3회를 모두 사용했어요 ·{" "}
+          <a href="/pricing#creator_ai">AI 파트너 탐색권 보기</a>
+        </p>
+      )}
       <div className="affinity-actions">
         {candidate.registered ? (
           <StartChatButton context="creator" target={candidate.id} />
@@ -105,37 +102,23 @@ function CandidateCard({
             AD Me 미등록 공개 채널 · 채팅을 시작할 수 없어요
           </span>
         )}
-        <button
-          type="button"
-          className="button outline"
-          disabled={pending || Boolean(output)}
-          onClick={() => void requestIdea()}
-        >
-          {pending ? "아이디어 만드는 중" : "AI 아이디어 받기"}
-        </button>
+        {!reviewed && review?.state !== "needs_pass" && (
+          <button
+            type="button"
+            className="button outline"
+            disabled={busy}
+            onClick={() => onReview(review?.state === "failed" || review?.state === "waiting")}
+          >
+            {busy
+              ? "AI 검토 중"
+              : review?.state === "waiting"
+                ? "다시 확인하기"
+                : review?.state === "failed"
+                  ? "AI 검토 다시 시도"
+                  : "AI 검토 받기"}
+          </button>
+        )}
       </div>
-      {pending && (
-        <p role="status" className="affinity-note">
-          로컬 AI가 공개 태그를 바탕으로 아이디어를 작성하고 있어요
-        </p>
-      )}
-      {output && (
-        <section aria-label="AI 생성 제안">
-          <h3>AI 생성 제안</h3>
-          <p>{output}</p>
-        </section>
-      )}
-      {needsPass && (
-        <p role="status" className="affinity-note">
-          무료 체험 3회를 모두 사용했어요 ·{" "}
-          <a href="/pricing#creator_ai">AI 파트너 탐색권 보기</a>
-        </p>
-      )}
-      {fallback && (
-        <p role="status" className="affinity-note">
-          AI 아이디어를 받을 수 없어 규칙 기반 제안을 표시하고 있어요
-        </p>
-      )}
     </article>
   );
 }
@@ -143,6 +126,8 @@ function CandidateCard({
 // A high score built on little information must not outrank a well-supported match: weight by coverage, then favour verified channels.
 const rank = ({ fit, candidate }: { fit: { score: number; coverage: number }; candidate: AffinityCandidate }) =>
   fit.score * (0.4 + (0.6 * fit.coverage) / 100) + (candidate.verified ? 6 : 0);
+/** How many top prefiltered candidates the AI reviews automatically per search. */
+const AUTO_REVIEW_COUNT = 3;
 const presets = [
   ["전체", "", ""],
   ["1만 미만", "", "9999"],
@@ -201,6 +186,7 @@ export function AffinityExplorer({
       setOwn(payload.channel);
       if (payload.channel.topics.length) setCategories(payload.channel.topics.join(", "));
       setSearched(true);
+      setSearchNonce((value) => value + 1);
       setLookup({ busy: false, error: "" });
     } catch {
       setLookup({ busy: false, error: "네트워크 연결을 확인하고 다시 시도해주세요" });
@@ -242,6 +228,93 @@ export function AffinityExplorer({
         .slice(0, 12),
     [candidates, categories, vibes, formats, low, high, rangeInvalid, own, initial.followers],
   );
+  // AI review: every search sends the top prefiltered candidates to the local AI worker.
+  // The rules above only prefilter (subscriber range, candidate pool) and supply evidence.
+  const [reviews, setReviews] = useState<Record<string, CreatorReview>>({});
+  const reviewsRef = useRef(reviews);
+  const resultsRef = useRef(results);
+  const alive = useRef(true);
+  const [searchNonce, setSearchNonce] = useState(0);
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+    };
+  }, []);
+  useEffect(() => {
+    resultsRef.current = results;
+  }, [results]);
+  const setReview = useCallback((id: string, review: CreatorReview) => {
+    reviewsRef.current = { ...reviewsRef.current, [id]: review };
+    if (alive.current) setReviews(reviewsRef.current);
+  }, [setReviews]);
+  const runReview = useCallback(
+    async (id: string, resumeJobId?: string) => {
+      setReview(id, { state: "pending", jobId: resumeJobId });
+      try {
+        let jobId = resumeJobId;
+        if (!jobId) {
+          const queued = await fetch("/api/intelligence/creator-affinity", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ candidate: id }),
+          });
+          if (queued.status === 402) return setReview(id, { state: "needs_pass" });
+          if (!queued.ok) return setReview(id, { state: "failed" });
+          jobId = ((await queued.json()) as { id: string }).id;
+          setReview(id, { state: "pending", jobId });
+        }
+        // The status endpoint allows 60 polls/minute per account, shared by all candidates.
+        for (let attempt = 0; attempt < 60 && alive.current; attempt++) {
+          await new Promise((resolve) => setTimeout(resolve, attempt === 0 ? 2000 : 4000));
+          const response = await fetch(`/api/intelligence/creator-affinity?id=${encodeURIComponent(jobId)}`, { cache: "no-store" });
+          if (!response.ok) return setReview(id, { state: "failed" });
+          const status = (await response.json()) as { status: string; output: unknown };
+          if (status.status === "failed") return setReview(id, { state: "failed" });
+          if (status.status === "done") {
+            const output = validateCreatorAffinityOutput(status.output);
+            return setReview(id, output ? { state: "done", jobId, idea: output.idea } : { state: "failed" });
+          }
+        }
+        // Still queued/running after the wait budget: the job stays queued; the user can check again.
+        if (alive.current) setReview(id, { state: "waiting", jobId });
+      } catch {
+        setReview(id, { state: "failed" });
+      }
+    },
+    [setReview],
+  );
+  const reviewCandidate = useCallback(
+    (id: string, retry: boolean) => {
+      const current = reviewsRef.current[id];
+      void runReview(id, retry && current?.state === "waiting" ? current.jobId : undefined);
+    },
+    [runReview],
+  );
+  const autoIds = useMemo(() => results.slice(0, AUTO_REVIEW_COUNT).map(({ candidate }) => candidate.id), [results]);
+  useEffect(() => {
+    // Runs on each search (submit, preset, channel analysis) and once for a prefilled profile.
+    if (!searched || rangeInvalid) return;
+    for (const { candidate } of resultsRef.current.slice(0, AUTO_REVIEW_COUNT)) {
+      const state = reviewsRef.current[candidate.id]?.state;
+      if (state === "pending" || state === "done" || state === "needs_pass") continue;
+      void runReview(candidate.id);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchNonce]);
+  const split = useMemo(
+    () => splitCreatorList(results.map(({ candidate }) => candidate), reviews),
+    [results, reviews],
+  );
+  const phase = creatorReviewPhase(autoIds, reviews);
+  const fitOf = useMemo(() => new Map(results.map(({ candidate, fit }) => [candidate.id, fit])), [results]);
+  function retryAll() {
+    for (const id of autoIds) {
+      const review = reviewsRef.current[id];
+      if (review?.state === "waiting") void runReview(id, review.jobId);
+      else if (review?.state === "failed") void runReview(id);
+    }
+  }
   if (!isCreator)
     return (
       <section className="affinity-shell">
@@ -276,6 +349,7 @@ export function AffinityExplorer({
         onSubmit={(event) => {
           event.preventDefault();
           setSearched(true);
+          setSearchNonce((value) => value + 1);
         }}
       >
         <fieldset className="affinity-channel">
@@ -346,6 +420,7 @@ export function AffinityExplorer({
                   setMinSubs(min);
                   setMaxSubs(max);
                   setSearched(true);
+                  setSearchNonce((value) => value + 1);
                 }}
               >
                 {label}
@@ -372,24 +447,68 @@ export function AffinityExplorer({
         </button>
       </form>
       <p className="affinity-note">
-        점수와 기본 아이디어는 규칙 기반으로 바로 표시돼요. AI 제안은 저장된 내
-        프로필 태그와 공개 후보 태그만 사용하며, 결과가 오지 않으면 기본
-        아이디어를 이용할 수 있어요
+        검색하면 AI가 내 저장 프로필 태그와 공개 후보 태그를 바탕으로 후보를 검토해요.
+        검토가 끝난 후보만 &lsquo;AI 추천&rsquo;으로 표시되고, 구독자 범위 같은 조건은 후보를 거르는 데만 쓰여요.
+        겹침 점수는 AI에 전달되는 참고 근거일 뿐 순위를 정하지 않아요
       </p>
       {searched && (
         <section aria-label="추천 크리에이터" className="affinity-results">
-          {results.length ? (
-            results.map(({ candidate, fit }) => (
-              <CandidateCard
-                candidate={candidate}
-                fit={fit}
-                key={candidate.id}
-              />
-            ))
-          ) : (
+          {!results.length ? (
             <p className="affinity-note">
               {low !== null || high !== null ? "구독자 수 조건에 맞는 후보가 없어요. 범위를 넓혀보세요" : "조건을 입력하면 공개 후보를 찾을 수 있어요"}
             </p>
+          ) : (
+            <>
+              {phase === "pending" && (
+                <p role="status" className="affinity-note">
+                  {aiPhaseCopy.pending.title}. {aiPhaseCopy.pending.detail}
+                </p>
+              )}
+              {(phase === "waiting" || phase === "failed") && (
+                <div role="status" className="affinity-note affinity-ai-state">
+                  <span>
+                    <strong>{aiPhaseCopy[phase].title}</strong> · {aiPhaseCopy[phase].detail}
+                  </span>
+                  <button type="button" className="button outline" onClick={retryAll}>
+                    <RotateCw size={14} aria-hidden="true" /> {phase === "waiting" ? "다시 확인하기" : "다시 시도"}
+                  </button>
+                </div>
+              )}
+              {phase === "needs_pass" && (
+                <p role="status" className="affinity-note">
+                  <strong>{aiPhaseCopy.needs_pass.title}</strong> · <a href="/pricing#creator_ai">AI 파트너 탐색권 보기</a>
+                </p>
+              )}
+              {!!split.recommended.length && (
+                <>
+                  <h2 className="affinity-section">AI가 검토한 추천 후보</h2>
+                  {split.recommended.map((candidate) => (
+                    <CandidateCard
+                      candidate={candidate}
+                      fit={fitOf.get(candidate.id)!}
+                      review={reviews[candidate.id]}
+                      onReview={(retry) => reviewCandidate(candidate.id, retry)}
+                      key={candidate.id}
+                    />
+                  ))}
+                </>
+              )}
+              {!!split.others.length && (
+                <>
+                  <h2 className="affinity-section">{NON_AI_LIST_LABEL}</h2>
+                  <p className="affinity-note">아직 AI가 검토하지 않은 후보예요. 순서는 추천이 아니며, 후보마다 AI 검토를 받을 수 있어요</p>
+                  {split.others.map((candidate) => (
+                    <CandidateCard
+                      candidate={candidate}
+                      fit={fitOf.get(candidate.id)!}
+                      review={reviews[candidate.id]}
+                      onReview={(retry) => reviewCandidate(candidate.id, retry)}
+                      key={candidate.id}
+                    />
+                  ))}
+                </>
+              )}
+            </>
           )}
         </section>
       )}

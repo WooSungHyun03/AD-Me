@@ -47,12 +47,12 @@ describe("brand recommendation AI boundary", () => {
     ).toBeNull();
   });
 
-  it("keeps rule order when AI is unavailable or its output fails validation", () => {
+  it("never falls back to rule order when AI is unavailable or its output fails validation", () => {
     const rule = [
       { id: ids[0], score: 91 },
       { id: ids[1], score: 72 },
     ];
-    expect(applyRecommendationAiOrder(rule, null)).toEqual(rule);
+    expect(applyRecommendationAiOrder(rule, null)).toBeNull();
     const invalid = validateRecommendationAiResult(
       {
         ...valid,
@@ -67,7 +67,7 @@ describe("brand recommendation AI boundary", () => {
       ids,
     );
     expect(invalid).toBeNull();
-    expect(applyRecommendationAiOrder(rule, invalid)).toEqual(rule);
+    expect(applyRecommendationAiOrder(rule, invalid)).toBeNull();
   });
 
   it("attaches reasons without changing the candidate set", () => {
@@ -77,8 +77,8 @@ describe("brand recommendation AI boundary", () => {
     ];
     const result = validateRecommendationAiResult(valid, ids);
     const ranked = applyRecommendationAiOrder(rule, result);
-    expect(ranked.map((item) => item.id)).toEqual([ids[1], ids[0]]);
-    expect(ranked.every((item) => ids.includes(item.id))).toBe(true);
-    expect(ranked[0].aiReason).toContain("음식");
+    expect(ranked!.map((item) => item.id)).toEqual([ids[1], ids[0]]);
+    expect(ranked!.every((item) => ids.includes(item.id))).toBe(true);
+    expect(ranked![0].aiReason).toContain("음식");
   });
 });

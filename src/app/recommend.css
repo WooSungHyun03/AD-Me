@@ -50,3 +50,5 @@
 @keyframes rec-shimmer { to { background-position:-200% 0; } }
 @media (prefers-reduced-motion: reduce) { .rec-orbit i, .rec-dots i, .rec-ai.shimmer, .rec-card, .rec-loading li::before { animation:none !important; } }
 @media (max-width:640px) { .rec-head { flex-direction:column; } }
+.rec-ai-state { justify-content:space-between; flex-wrap:wrap; }
+.rec-ai-state .button { display:inline-flex; align-items:center; gap:6px; }
