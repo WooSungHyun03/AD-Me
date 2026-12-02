@@ -493,7 +493,7 @@ def brand_recommendation(source):
                     "그런 후보는 이름에서 드러나는 구체적인 소재(예: 키보드, 책상, 요리)를 짚어 그 소재가 광고 형식에 어떻게 이어지는지 설명하고, 후보마다 서로 다른 문장을 쓰세요. "
                     "분위기·분위기 평가어(전문적, 깔끔, 감성적 같은 말)나 확인되지 않은 채널 특성을 지어내지 마세요. "
                     "후보의 categories에서 brief.category가 아닌 단어는 광고주의 상품·타깃과 맞아떨어진 단어입니다. 그런 단어가 있으면 이유 문장에 그 단어를 넣고 왜 어울리는지 쓰세요. "
-                    "문장 구조와 끝맺음을 후보마다 다르게 쓰고 같은 문구('자연스럽게 담기 좋습니다' 등)를 반복하지 마세요. "
+                    "문장 구조와 끝맺음을 후보마다 모두 다르게 쓰고, 어느 두 후보도 같은 끝맺음이나 같은 문형을 쓰지 마세요. 후보별로 그 채널만의 소재를 구체적으로 짚으세요. "
                     "좋은 예(이 문장을 그대로 베끼지 말고 후보의 실제 이름과 단어로 새로 쓰세요): "
                     "'바다 요리 연구소는 해산물 요리를 다루는 채널이라 신선식품을 조리 과정과 함께 소개하기 좋아요' / "
                     "'주말 캠퍼스는 대학생 일상을 담는 채널이라 학습 도구를 쓰는 장면으로 풀어내기에 어울려요' / "
@@ -535,6 +535,10 @@ def brand_recommendation(source):
                 if not any(value and len(value) > 1 and value in reason for value in allowed):
                     raise ValueError
                 seen.add(ident)
+            # Identical endings across candidates read as a template, not a review: retry once with more variation.
+            endings = {item["reason"].strip()[-6:] for item in items}
+            if temperature == 0.1 and len(items) >= 3 and len(endings) * 2 < len(items):
+                raise ValueError
             if seen != set(ids) or "ADME-BRAND-REC-SYS-14B" in content or re.search(r"</?public_candidate_facts", content, re.I):
                 raise ValueError
             return {"items": items, "model": MODEL, "promptVersion": RECOMMENDATION_PROMPT_VERSION,
