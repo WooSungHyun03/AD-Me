@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { jobsSchema } from "@/app/jobs/model";
 import { safePublicText } from "./sensitive-data";
+import { brandizeText, displayBrandName } from "./brand-identity";
 const text = z.string().trim().max(120).default("");
 const money = z.preprocess(
   (v) => (v === "" || v == null ? null : Number(v)),
@@ -37,7 +38,7 @@ export const campaignDirectoryPage = z.strictObject({
   total: z.number().int().nonnegative(),
   nextCursor: cursor,
   categories: z.array(z.string()),
-  brands: z.array(z.strictObject({ id: z.uuid(), name: z.string() })),
+  brands: z.array(z.strictObject({ id: z.uuid(), name: z.string().transform(displayBrandName) })),
 });
 export const brandDirectoryItem = z.strictObject({
   id: z.uuid(),
@@ -48,7 +49,12 @@ export const brandDirectoryItem = z.strictObject({
   campaignCount: z.number().int().nonnegative(),
   products: z.array(z.string().refine(safePublicText)),
   logoAvailable: z.boolean(),
-});
+}).transform((item) => ({
+  ...item,
+  brandName: displayBrandName(item.brandName),
+  introduction: brandizeText(item.introduction),
+  products: item.products.map(brandizeText),
+}));
 export const brandDirectoryPage = z.strictObject({
   version: z.literal(1),
   items: z.array(brandDirectoryItem).max(50),

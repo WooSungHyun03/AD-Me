@@ -7,6 +7,7 @@ import {
   directoryParams,
   directoryURL,
 } from "@/lib/marketplace-directory";
+import { directoryQuery } from "@/lib/brand-identity";
 import { ExploreTabs } from "@/components/explore-tabs";
 import { CampaignCards } from "@/components/campaign-cards";
 export const metadata = { title: "캠페인", alternates: { canonical: "/jobs" } };
@@ -22,13 +23,11 @@ export default async function CampaignBoard({
     params = directoryParams(await searchParams);
     const filters = campaignSearchInput(params);
     if (!configured()) throw Error();
-    const result = await (
-      await supabase()
-    ).rpc("campaign_directory_page", {
-      p_filters: filters,
-      p_cursor: params.get("cursor"),
-      p_limit: 12,
-    });
+    const db = await supabase();
+    const result = await directoryQuery(
+      (f) => db.rpc("campaign_directory_page", { p_filters: f, p_cursor: params.get("cursor"), p_limit: 12 }),
+      filters,
+    );
     if (result.error) throw Error();
     data = campaignDirectoryPage.parse(result.data);
   } catch {

@@ -1,3 +1,4 @@
+import { brandizeDeep, brandizeText } from "@/lib/brand-identity";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { currentUser, configured, supabase } from "@/lib/supabase";
@@ -19,8 +20,8 @@ export default async function ChatRoomPage({
   const messageIds = data.items?.map((item: {id:string}) => item.id) ?? [];
   const fileResult = messageIds.length ? await db.from("conversation_files").select("id,message_id,original_name,mime,size_bytes").in("message_id", messageIds) : { data: [] };
   const initial = (data.items ?? []).map((item: {id:string}) => ({ ...item, attachments: (fileResult.data ?? []).filter((f: {message_id:string}) => f.message_id === item.id).map((f: {id:string;original_name:string;mime:string;size_bytes:number}) => ({ id:f.id,name:f.original_name,mime:f.mime,size:f.size_bytes,url:`/api/direct-threads/${id}/files/${f.id}` })) }));
-  const list = (await (await supabase()).rpc("direct_thread_list")).data as { id: string; otherName: string; title: string; identity?: { role?: string } | null; lastMessage: string | null; lastMessageAt: string; unread: boolean; unreadCount?: number; pinned?: boolean }[] | null;
-  const other = String(data.thread.otherName);
+  const list = brandizeDeep((await (await supabase()).rpc("direct_thread_list")).data) as { id: string; otherName: string; title: string; identity?: { role?: string } | null; lastMessage: string | null; lastMessageAt: string; unread: boolean; unreadCount?: number; pinned?: boolean }[] | null;
+  const other = brandizeText(String(data.thread.otherName));
   return (
     <section className="figma-width kk-shell room">
       <aside className="kk-side">
@@ -47,7 +48,7 @@ export default async function ChatRoomPage({
           initialPinned={Boolean(data.thread.pinned)}
           otherName={other}
           otherRole={data.thread.identity?.role ?? ""}
-          contextTitle={data.thread.title}
+          contextTitle={brandizeText(String(data.thread.title))}
           links={[
             data.thread.identity?.profileUrl ? { href: data.thread.identity.profileUrl, label: "프로필" } : null,
             data.thread.context === "campaign" ? { href: `/jobs/${data.thread.contextId}`, label: "캠페인" } : null,

@@ -1,5 +1,4 @@
 import Link from "next/link";
-import Image from "next/image";
 import { configured, supabase } from "@/lib/supabase";
 import {
   brandDirectoryPage,
@@ -9,7 +8,7 @@ import {
 } from "@/lib/marketplace-directory";
 import { BrandMark } from "@/components/brand-mark";
 import { ExploreTabs } from "@/components/explore-tabs";
-import { brandCover } from "@/lib/brand-cover";
+import { directoryQuery } from "@/lib/brand-identity";
 import { companyDetailsSchema, type CompanyDetails } from "@/lib/company-info";
 import "./brands.css";
 export const metadata = {
@@ -29,17 +28,15 @@ export default async function Brands({
     params = directoryParams(await searchParams);
     const filters = brandSearchInput(params);
     if (!configured()) throw Error();
-    const r = await (
-      await supabase()
-    ).rpc("brand_directory_page", {
-      p_filters: filters,
-      p_cursor: params.get("cursor"),
-      p_limit: 12,
-    });
+    const db = await supabase();
+    const r = await directoryQuery(
+      (f) => db.rpc("brand_directory_page", { p_filters: f, p_cursor: params.get("cursor"), p_limit: 12 }),
+      filters,
+    );
     if (r.error) throw Error();
     data = brandDirectoryPage.parse(r.data);
     // Company facts (tagline, location, size) come from the brand profile; missing rows just render without them.
-    const rows = await (await supabase()).from("brand_profiles").select("id,details").in("id", data.items.map((b) => b.id));
+    const rows = await db.from("brand_profiles").select("id,details").in("id", data.items.map((b) => b.id));
     for (const row of rows.data ?? []) {
       const parsed = companyDetailsSchema.safeParse(row.details ?? {});
       if (parsed.success) details.set(row.id, parsed.data);
@@ -90,12 +87,10 @@ export default async function Brands({
           <div className="company-grid">
             {data!.items.map((b) => {
               const info = details.get(b.id);
-              const cover = brandCover(b.brandName, b.industry);
               const meta = [b.industry, info?.location, info?.size, info?.founded ? `${info.founded}년 설립` : null].filter(Boolean);
               return (
                 <article className="company-card" key={b.id}>
                   <Link className="company-card-link" href={"/brands/" + b.id} aria-label={b.brandName + " 기업 정보"} />
-                  {cover ? <Image className="company-cover" src={cover.src} alt="" width={640} height={280} sizes="(max-width: 600px) 100vw, 420px" /> : <div className="company-cover" aria-hidden="true" />}
                   <div className="company-body">
                     <BrandMark name={b.brandName} industry={b.industry} size={56} logoSrc={b.logoAvailable ? "/api/brands/" + b.id + "/logo" : null} />
                     <h2>{b.brandName}</h2>
