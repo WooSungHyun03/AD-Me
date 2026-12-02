@@ -14,6 +14,26 @@ const dday = (date: string) => {
   return days < 0 ? "마감" : days === 0 ? "오늘 마감" : `D-${days}`;
 };
 
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  if (!configured()) return {};
+  const { data } = await (await supabase())
+    .from("creator_collabs")
+    .select("title,description")
+    .eq("id", id)
+    .maybeSingle();
+  if (!data) return {};
+  return {
+    title: data.title,
+    description: data.description.slice(0, 150),
+    alternates: { canonical: `/collabs/${id}` },
+  };
+}
+
 export default async function CollabDetail({
   params,
 }: {
@@ -106,7 +126,7 @@ export default async function CollabDetail({
           <p>모집이 종료된 협업입니다</p>
         )
       }
-      note={owned ? undefined : "채팅 문의로 채널 링크와 아이디어를 보내 지원할 수 있어요. 연락처는 대화에서 서로 합의한 뒤 나누세요"}
+      note={owned || d?.apply ? undefined : "채팅 문의로 채널 링크와 아이디어를 보내 지원할 수 있어요. 연락처는 대화에서 서로 합의한 뒤 나누세요"}
     >
       <PostingSections lead={lead} details={d} />
     </PostingLayout>

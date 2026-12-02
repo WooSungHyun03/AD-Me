@@ -10,7 +10,11 @@ import {
 import { directoryQuery } from "@/lib/brand-identity";
 import { ExploreTabs } from "@/components/explore-tabs";
 import { CampaignCards } from "@/components/campaign-cards";
-export const metadata = { title: "캠페인", alternates: { canonical: "/jobs" } };
+export const metadata = {
+  title: "캠페인",
+  description: "광고주가 올린 YouTube 광고 캠페인을 분야와 예산별로 찾아보세요.",
+  alternates: { canonical: "/jobs" },
+};
 export default async function CampaignBoard({
   searchParams,
 }: {
@@ -129,7 +133,7 @@ export default async function CampaignBoard({
       ) : (
         <>
           <p className="directory-result-count" role="status">
-            전체 데이터 기준 {data!.total.toLocaleString("ko-KR")}개 캠페인
+            조건에 맞는 캠페인 {data!.total.toLocaleString("ko-KR")}개
           </p>
           {!data!.items.length ? (
             <div className="marketplace-empty">

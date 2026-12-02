@@ -129,6 +129,7 @@ export async function CreatorCollabExperience({ forceCreator = false }: { forceC
       candidates={candidates}
       initial={initial}
       isCreator={isCreator}
+      canReview={role === "creator"}
       signedIn={Boolean(user)}
       embedded={forceCreator}
     />

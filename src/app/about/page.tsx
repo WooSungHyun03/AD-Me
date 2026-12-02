@@ -6,6 +6,11 @@ import {
   platformLabels,
 } from "@/lib/service-catalog";
 
+export const metadata = {
+  title: "서비스·데이터 안내",
+  description: "AD Me가 사용하는 데이터의 출처와 추천 기준, 서비스 범위를 안내합니다.",
+  alternates: { canonical: "/about" },
+};
 export const dynamic = "force-dynamic";
 
 export default async function About() {

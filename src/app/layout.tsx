@@ -55,7 +55,7 @@ export default async function RootLayout({
           <nav aria-label="서비스 안내">
             <Link href="/about">서비스·데이터 안내</Link>
             <Link href="/help">도움말·문의</Link>
-            <Link href="/privacy">개인정보 처리방침</Link>
+            <Link href="/privacy">개인정보 처리 안내</Link>
             <Link href="/terms">이용약관</Link>
             <Link href="/licenses">오픈소스 고지</Link>
           </nav>

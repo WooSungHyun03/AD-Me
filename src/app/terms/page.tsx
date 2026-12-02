@@ -1,5 +1,10 @@
 import Link from "next/link";
 import { policyDocument } from "@/lib/consent";
+export const metadata = {
+  title: "이용약관 검토본",
+  description: "AD Me 서비스 이용 범위와 이용자 책임을 안내합니다.",
+  alternates: { canonical: "/terms" },
+};
 export default function Terms() {
   const { version, content: c } = policyDocument;
   return (

@@ -35,7 +35,8 @@ function CandidateCard({
   candidate: AffinityCandidate;
   fit: ReturnType<typeof scoreCreatorAffinity>;
   review?: CreatorReview;
-  onReview: (retry: boolean) => void;
+  /** Absent when the viewer cannot request AI reviews (signed out or not a creator). */
+  onReview?: (retry: boolean) => void;
 }) {
   const reviewed = review?.state === "done";
   const busy = review?.state === "pending";
@@ -102,7 +103,7 @@ function CandidateCard({
             AD Me 미등록 공개 채널 · 채팅을 시작할 수 없어요
           </span>
         )}
-        {!reviewed && review?.state !== "needs_pass" && (
+        {onReview && !reviewed && review?.state !== "needs_pass" && (
           <button
             type="button"
             className="button outline"
@@ -153,12 +154,14 @@ export function AffinityExplorer({
   candidates,
   initial,
   isCreator,
+  canReview,
   signedIn,
   embedded = false,
 }: {
   candidates: AffinityCandidate[];
   initial: AffinityProfile;
   isCreator: boolean;
+  canReview: boolean;
   signedIn: boolean;
   embedded?: boolean;
 }) {
@@ -294,7 +297,7 @@ export function AffinityExplorer({
   const autoIds = useMemo(() => results.slice(0, AUTO_REVIEW_COUNT).map(({ candidate }) => candidate.id), [results]);
   useEffect(() => {
     // Runs on each search (submit, preset, channel analysis) and once for a prefilled profile.
-    if (!searched || rangeInvalid) return;
+    if (!searched || rangeInvalid || !canReview) return;
     for (const { candidate } of resultsRef.current.slice(0, AUTO_REVIEW_COUNT)) {
       const state = reviewsRef.current[candidate.id]?.state;
       if (state === "pending" || state === "done" || state === "needs_pass") continue;
@@ -446,11 +449,25 @@ export function AffinityExplorer({
           잘 맞는 크리에이터 찾기
         </button>
       </form>
-      <p className="affinity-note">
-        검색하면 AI가 내 저장 프로필 태그와 공개 후보 태그를 바탕으로 후보를 검토해요.
-        검토가 끝난 후보만 &lsquo;AI 추천&rsquo;으로 표시되고, 구독자 범위 같은 조건은 후보를 거르는 데만 쓰여요.
-        겹침 점수는 AI에 전달되는 참고 근거일 뿐 순위를 정하지 않아요
-      </p>
+      {canReview ? (
+        <p className="affinity-note">
+          검색하면 AI가 내 저장 프로필 태그와 공개 후보 태그를 바탕으로 후보를 검토해요.
+          검토가 끝난 후보만 &lsquo;AI 추천&rsquo;으로 표시되고, 구독자 범위 같은 조건은 후보를 거르는 데만 쓰여요.
+          겹침 점수는 AI에 전달되는 참고 근거일 뿐 순위를 정하지 않아요
+        </p>
+      ) : (
+        <p className="affinity-note">
+          공개 정보로 겹치는 후보를 보여드려요. AI 검토와 협업 제안은{" "}
+          {signedIn ? (
+            "크리에이터 계정에서 받을 수 있어요"
+          ) : (
+            <>
+              <Link href={`/login?next=${encodeURIComponent("/recommendations?mode=creator")}`}>크리에이터로 로그인</Link>
+              하면 받을 수 있어요
+            </>
+          )}
+        </p>
+      )}
       {searched && (
         <section aria-label="추천 크리에이터" className="affinity-results">
           {!results.length ? (
@@ -487,7 +504,7 @@ export function AffinityExplorer({
                       candidate={candidate}
                       fit={fitOf.get(candidate.id)!}
                       review={reviews[candidate.id]}
-                      onReview={(retry) => reviewCandidate(candidate.id, retry)}
+                      onReview={canReview ? (retry) => reviewCandidate(candidate.id, retry) : undefined}
                       key={candidate.id}
                     />
                   ))}
@@ -496,13 +513,13 @@ export function AffinityExplorer({
               {!!split.others.length && (
                 <>
                   <h2 className="affinity-section">{NON_AI_LIST_LABEL}</h2>
-                  <p className="affinity-note">아직 AI가 검토하지 않은 후보예요. 순서는 추천이 아니며, 후보마다 AI 검토를 받을 수 있어요</p>
+                  <p className="affinity-note">{canReview ? "아직 AI가 검토하지 않은 후보예요. 순서는 추천이 아니며, 후보마다 AI 검토를 받을 수 있어요" : "프로필 겹침 기준의 후보예요. 순서는 추천이 아니에요"}</p>
                   {split.others.map((candidate) => (
                     <CandidateCard
                       candidate={candidate}
                       fit={fitOf.get(candidate.id)!}
                       review={reviews[candidate.id]}
-                      onReview={(retry) => reviewCandidate(candidate.id, retry)}
+                      onReview={canReview ? (retry) => reviewCandidate(candidate.id, retry) : undefined}
                       key={candidate.id}
                     />
                   ))}
