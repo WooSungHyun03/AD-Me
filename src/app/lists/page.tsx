@@ -2,6 +2,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { currentUser, supabase } from "@/lib/supabase";
 import { itemLabel, readSavedLists } from "@/lib/saved-lists";
+import { SavedHeader } from "@/components/saved-tabs";
+import { ErrorState } from "@/components/ws-ui";
 import {
   ImportCsv,
   ListControls,
@@ -15,23 +17,21 @@ export default async function Lists() {
   await db.rpc("ensure_default_list");
   const lists = await readSavedLists(db);
   return (
-    <section className="wrap">
-      <span className="eyebrow">Shortlists</span>
-      <h1 className="page-title">후보 그룹</h1>
-      <p>
+    <>
+      <SavedHeader active="groups" counts={{ groups: lists?.length }} />
+      <p className="ws-meta">
         즐겨찾기(♡)는 기본 목록에 담깁니다. 그룹과 캠페인 후보 목록은 본인만 볼
         수 있습니다
       </p>
       <NewListForm />
       {!lists && (
-        <p className="notice" role="alert">
+        <ErrorState>
           후보 그룹을 불러오지 못했습니다. 잠시 후 새로고침해주세요
-        </p>
+        </ErrorState>
       )}
       {lists?.map((l) => (
         <article
           className="panel"
-          style={{ marginTop: 20 }}
           key={l.id}
           data-testid="saved-list"
         >
@@ -73,6 +73,6 @@ export default async function Lists() {
           <ImportCsv listId={l.id} name={l.name} />
         </article>
       ))}
-    </section>
+    </>
   );
 }

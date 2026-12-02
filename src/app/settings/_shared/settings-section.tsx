@@ -17,11 +17,13 @@ import { PURPOSES } from "@/lib/consent";
 import { logout } from "@/app/actions";
 import { CompanyInfoForm } from "@/components/company-info-form";
 import { companyDetailsSchema } from "@/lib/company-info";
+import { PageHeader } from "@/components/ws-ui";
 import { AccountAvatar } from "@/components/account-avatar";
 
 const titles = { account: "계정", security: "보안", notifications: "알림", privacy: "개인정보", creator: "인플루언서 설정", advertiser: "광고주 설정", team: "팀" } as const;
 type Section = keyof typeof titles;
-const links: [string,string][] = [["/settings/account","계정"],["/settings/security","보안"],["/settings/notifications","알림"],["/settings/privacy","개인정보"],["/settings/creator","인플루언서 설정"],["/settings/advertiser","광고주 설정"]];
+const links: [string,string][] = [["/settings/account","계정"],["/settings/security","보안"],["/settings/notifications","알림"],["/settings/privacy","개인정보"],["/settings/creator","인플루언서 설정"],["/settings/advertiser","광고주 설정"],["/settings/team","팀"]];
+export function settingsLinks(role: string | undefined) { return links.filter(([href]) => href !== (role === "brand" ? "/settings/creator" : role === "creator" ? "/settings/advertiser" : "/settings/creator") && (href !== "/settings/team" || role === "brand") && (href !== "/settings/advertiser" || role === "brand" || role === "creator")); }
 const actionText: Record<string,string> = { created:"내보내기 요청", downloaded:"내려받기 완료", expired:"만료된 링크 사용 거부", reused:"이미 사용한 링크 재사용 거부", denied:"접근 거부" };
 export async function SettingsSection({ section }: { section: Section }) {
  const user=await currentUser(); if(!user) redirect("/login"); const db=await supabase();
@@ -35,8 +37,8 @@ export async function SettingsSection({ section }: { section: Section }) {
  const brandAccount=brand;
  const parsedCompany=brandAccount?.id?companyDetailsSchema.safeParse((await db.from("brand_profiles").select("details").eq("id",brandAccount.id).maybeSingle()).data?.details??{}):null;
  const companyInfo=parsedCompany?.success?parsedCompany.data:undefined;
- const nav=<nav className="ia-settings-subnav" aria-label="설정 메뉴">{links.filter(([href])=>href!==(profile?.role==="brand"?"/settings/creator":"/settings/advertiser")).map(([href,label])=><Link aria-current={href.endsWith(section)?"page":undefined} key={href} href={href}>{label}</Link>)}</nav>;
- return <section className="figma-width ia-settings"><aside className="ia-settings-nav"><Link className="ia-back-link" href="/settings">← 설정 홈</Link><p className="figma-eyebrow">SETTINGS</p><h1>{titles[section]}</h1><p>{profile?.name} · {user.email}</p>{nav}</aside><div className="ia-settings-content">
+ const nav=<nav className="ws-subnav" aria-label="설정 메뉴">{settingsLinks(profile?.role).map(([href,label])=><Link aria-current={href.endsWith("/"+section)?"page":undefined} key={href} href={href}>{label}</Link>)}</nav>;
+ return <><PageHeader title={titles[section]} description={`${profile?.name ?? ""} · ${user.email}`} crumbs={[{label:"설정",href:"/settings/account"},{label:titles[section]}]} />{nav}<div className="ws-settings-body">
  {section==="account"&&<><section className="account-panel"><h2>기본 정보</h2>{avatar.error?<p role="alert">프로필 이미지를 불러오지 못했습니다. 다시 시도해주세요</p>:<AccountAvatar initial={typeof avatar.data==="string"?avatar.data:null}/>}<AccountForm name={profile?.name??""} optOut={profile?.analytics_opt_out??false}/></section><section className="account-panel"><h2>로그인 관리</h2><p>현재 계정에서 로그아웃할 수 있습니다</p><form action={logout}><button className="button outline">로그아웃</button></form></section></>}
  {section==="security"&&<><section className="account-panel account-security" aria-labelledby="password-heading"><h2 id="password-heading">비밀번호 변경</h2><p>새 비밀번호는 10자 이상이어야 합니다. 변경을 마치면 다시 로그인해주세요</p><PasswordForm needsCode={Boolean(user.factors?.some(f=>f.status==="verified"))}/></section><section className="account-panel"><h2>이메일 관리</h2><p>현재 이메일: {user.email} · {user.email_confirmed_at?"인증 완료":"인증 필요"}</p><p>확인 메일의 안내를 완료하기 전까지 기존 이메일로 로그인할 수 있습니다</p>{getConfig().features.mail==="enabled"?<EmailForm/>:<p role="status">이메일 변경 서비스 연결을 준비 중입니다</p>}</section></>}
  {section==="notifications"&&<section className="account-panel"><h2>알림과 관심 분야</h2><PreferencesForm serviceEmail={profile?.service_email??true} marketingEmail={profile?.marketing_email??false} marketingAt={profile?.marketing_at??null} interests={profile?.interests??[]} categories={categories} purposes={PURPOSES}/></section>}
@@ -47,6 +49,6 @@ export async function SettingsSection({ section }: { section: Section }) {
  {section==="advertiser"&&profile?.role==="brand"&&brandAccount?.id&&<section className="account-panel"><h2>기업 정보</h2><CompanyInfoForm initial={companyInfo}/></section>}
  {section==="advertiser"&&profile?.role==="brand"&&<section className="account-panel"><ConsentSettings/></section>}
  {section==="team"&&<TeamPanel/>}
- </div></section>;
+ </div></>;
 }
 async function profileRoleBrand(db: Awaited<ReturnType<typeof supabase>>, userId:string) { const {data:profile}=await db.from("profiles").select("role").eq("id",userId).maybeSingle(); return profile?.role==="brand" ? await db.rpc("my_brand_account") : {data:null,error:null}; }

@@ -18,6 +18,17 @@ import {
 } from "@/lib/pipeline";
 import { PROPOSAL_STATUS as status } from "../labels";
 
+import { awaitingAction, matches } from "@/lib/workspace-overview";
+import {
+  Chip,
+  EmptyState,
+  FilterBar,
+  PageHeader,
+  PROPOSAL_TONE,
+  Tabs,
+  krDate,
+} from "@/components/ws-ui";
+
 export const metadata = { title: "제안·지원", robots: { index: false, follow: false } };
 
 async function readApplications(db: Awaited<ReturnType<typeof supabase>>) {
@@ -47,9 +58,11 @@ async function readApplications(db: Awaited<ReturnType<typeof supabase>>) {
 export default async function WorkspaceProposals({
   searchParams,
 }: {
-  searchParams: Promise<{ stage?: string }>;
+  searchParams: Promise<{ stage?: string; q?: string; need?: string }>;
 }) {
-  const { stage: rawStage } = await searchParams;
+  const { stage: rawStage, q: rawQ, need: rawNeed } = await searchParams;
+  const q = (rawQ ?? "").slice(0, 80);
+  const needOnly = rawNeed === "1";
   const stage = isStage(rawStage) ? rawStage : undefined;
   const user = await currentUser();
   if (!user) redirect("/login");
@@ -73,7 +86,20 @@ export default async function WorkspaceProposals({
     (blocks ?? []).map((b: { blocked_id: string }) => b.blocked_id),
   );
   const counts = summarize(proposals ?? []);
-  const shown = inStage(proposals ?? [], stage);
+  const role = creator ? "creator" : "brand";
+  const staged = inStage(proposals ?? [], stage);
+  const shown = staged
+    .filter((p) => !needOnly || awaitingAction(p, role) !== null)
+    .filter((p) => matches(p.brief, q));
+  const needCount = (proposals ?? []).filter((p) => awaitingAction(p, role) !== null).length;
+  const tabHref = (s?: string) => {
+    const sp = new URLSearchParams();
+    if (s) sp.set("stage", s);
+    if (q) sp.set("q", q);
+    if (needOnly) sp.set("need", "1");
+    const qs = sp.toString();
+    return "/dashboard/proposals" + (qs ? `?${qs}` : "");
+  };
   const [{ data: messages }, { data: reads }] = await Promise.all([
     db.from("messages").select("*").order("created_at", { ascending: true }),
     db
@@ -108,23 +134,22 @@ export default async function WorkspaceProposals({
   return (
     <>
       <LiveMessages />
-      <div className="ws-head">
-        <div>
-          <span className="figma-eyebrow">{creator ? "지원 내역" : "제안·지원"}</span>
-          <h1>{creator ? "지원 내역" : "제안·지원 관리"}</h1>
-          <p>
-            {creator
-              ? "지원한 캠페인과 받은 제안의 진행 상태를 확인합니다"
-              : "받은 지원과 보낸 제안을 단계별로 관리합니다"}
-          </p>
-        </div>
-        <a
-          className="button outline small"
-          href={`/api/export?type=pipeline${stage ? `&stage=${stage}` : ""}`}
-        >
-          결과 CSV 내보내기
-        </a>
-      </div>
+      <PageHeader
+        title={creator ? "지원·제안" : "제안·지원"}
+        description={
+          creator
+            ? "지원한 캠페인과 받은 제안의 진행 상태를 확인합니다"
+            : "받은 지원과 보낸 제안을 단계별로 관리합니다"
+        }
+        actions={
+          <a
+            className="button outline small"
+            href={`/api/export?type=pipeline${stage ? `&stage=${stage}` : ""}`}
+          >
+            CSV 내보내기
+          </a>
+        }
+      />
       <RestrictionNotices userId={user.id} db={db} />
       {creator && applications.length > 0 && (
         <section className="ws-section" aria-labelledby="ws-applied">
@@ -149,35 +174,86 @@ export default async function WorkspaceProposals({
           </ul>
         </section>
       )}
-      <nav className="ws-tabs" aria-label="파이프라인 단계" data-testid="stages">
+      <Tabs
+        label="파이프라인 단계"
+        testId="stages"
+        items={[
+          {
+            href: tabHref(),
+            label: "전체",
+            count: proposals?.length ?? 0,
+            active: !stage,
+          },
+          ...(Object.keys(STAGES) as Stage[]).map((k) => ({
+            href: tabHref(k),
+            label: STAGES[k].label,
+            count: counts[k],
+            active: k === stage,
+            data: k,
+          })),
+        ]}
+      />
+      <FilterBar
+        q={q}
+        placeholder="제안·지원 내용 검색"
+        hidden={{ stage, need: needOnly ? "1" : undefined }}
+      >
         <Link
-          className="badge"
-          href="/dashboard/proposals"
-          aria-current={stage ? undefined : "page"}
+          className={needOnly ? "ws-chip tone-warn" : "ws-chip"}
+          href={(() => {
+            const sp = new URLSearchParams();
+            if (stage) sp.set("stage", stage);
+            if (q) sp.set("q", q);
+            if (!needOnly) sp.set("need", "1");
+            const qs = sp.toString();
+            return "/dashboard/proposals" + (qs ? `?${qs}` : "");
+          })()}
+          aria-current={needOnly ? "true" : undefined}
         >
-          전체 {proposals?.length ?? 0}
+          내 응답 필요 {needCount}
         </Link>
-        {(Object.keys(STAGES) as Stage[]).map((k) => (
-          <Link
-            key={k}
-            className={k === stage ? "badge status-success" : "badge"}
-            href={`/dashboard/proposals?stage=${k}`}
-            aria-current={k === stage ? "page" : undefined}
-            data-stage={k}
-          >
-            {STAGES[k].label}
-            <strong style={{ marginLeft: 4 }}>{counts[k]}</strong>
-          </Link>
-        ))}
-      </nav>
-      <p className="muted" style={{ fontSize: 12 }}>
-        상태 변경 기록과 제출된 결과물만 집계합니다. 노출·전환·매출은 추정하지
-        않습니다
-      </p>
+      </FilterBar>
+      {shown.length > 1 && (
+        <div className="ws-table-wrap">
+          <table className="ws-table is-stack">
+            <thead>
+              <tr>
+                <th>구분</th>
+                <th>내용</th>
+                <th>상태</th>
+                <th>다음 할 일</th>
+                <th>접수일</th>
+              </tr>
+            </thead>
+            <tbody>
+              {shown.map((p) => {
+                const next = awaitingAction(p, role);
+                return (
+                  <tr key={`row-${p.id}`}>
+                    <td>{p.kind === "application" ? "캠페인 지원" : "브랜드 제안"}</td>
+                    <td>
+                      <a className="row-title" href={`#proposal-${p.id}`}>
+                        {p.brief.length > 56 ? p.brief.slice(0, 56) + "…" : p.brief}
+                      </a>
+                    </td>
+                    <td data-label="상태">
+                      <Chip tone={PROPOSAL_TONE[p.status]}>{status[p.status] ?? p.status}</Chip>
+                    </td>
+                    <td data-label="다음 할 일">
+                      {next ? <Chip tone="warn">{next}</Chip> : <span className="ws-meta">-</span>}
+                    </td>
+                    <td data-label="접수일">{krDate(p.created_at)}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
       {shown.length ? (
         shown.map((p) => (
           <article
-            className="panel"
+            className="panel ws-proposal"
             id={`proposal-${p.id}`}
             data-proposal-id={p.id}
             key={p.id}
@@ -300,13 +376,25 @@ export default async function WorkspaceProposals({
           </article>
         ))
       ) : (
-        <div className="ws-empty">
-          <p>
-            {stage
-              ? `${STAGES[stage].label} 단계의 협업이 없습니다`
-              : "아직 협업 제안이 없습니다"}
-          </p>
-        </div>
+        <EmptyState
+          title={
+            q || needOnly
+              ? "조건에 맞는 제안·지원이 없습니다"
+              : stage
+                ? `${STAGES[stage].label} 단계의 협업이 없습니다`
+                : "아직 협업 제안이 없습니다"
+          }
+          hint={
+            creator
+              ? "모집 중인 캠페인에 지원하면 이곳에서 진행 상태를 볼 수 있습니다"
+              : "캠페인을 게시하거나 크리에이터에게 제안하면 이곳에 표시됩니다"
+          }
+          action={
+            <Link className="button outline small" href={creator ? "/jobs" : "/campaigns/new"}>
+              {creator ? "캠페인 찾아보기" : "캠페인 만들기"}
+            </Link>
+          }
+        />
       )}
     </>
   );

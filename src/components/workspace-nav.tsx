@@ -9,59 +9,53 @@ export type WorkspaceNavItem = {
   kind?: "chat";
   /** Match only this exact path (the overview); others match by prefix. */
   exact?: boolean;
+  /** Extra path prefixes that keep this item highlighted (e.g. merged pages). */
+  also?: string[];
+  /** Path prefixes that must not highlight this item. */
+  not?: string[];
 };
+export type WorkspaceNavGroup = { label?: string; items: WorkspaceNavItem[] };
 
-export function WorkspaceNav({
-  primary,
-  tools,
-}: {
-  primary: WorkspaceNavItem[];
-  tools: WorkspaceNavItem[];
-}) {
+const under = (path: string, base: string) =>
+  path === base || path.startsWith(base + "/");
+
+export function isNavActive(item: WorkspaceNavItem, path: string) {
+  const base = item.href.split("?")[0];
+  if (item.not?.some((n) => under(path, n))) return false;
+  if (item.also?.some((a) => under(path, a))) return true;
+  return item.exact ? path === base : under(path, base);
+}
+
+export function WorkspaceNav({ groups }: { groups: WorkspaceNavGroup[] }) {
   const path = usePathname();
-  const active = (item: WorkspaceNavItem) =>
-    item.exact
-      ? path === item.href
-      : path === item.href || path.startsWith(item.href + "/");
   return (
     <nav className="ws-nav" aria-label="워크스페이스 메뉴">
-      <ul className="ws-nav-main">
-        {primary.map((item) => (
-          <li key={item.href}>
-            {item.kind === "chat" ? (
-              <ChatUnreadBadge
-                className={active(item) ? "ws-link is-active" : "ws-link"}
-              />
-            ) : (
-              <Link
-                href={item.href}
-                className={active(item) ? "ws-link is-active" : "ws-link"}
-                aria-current={active(item) ? "page" : undefined}
-              >
-                {item.label}
-              </Link>
-            )}
-          </li>
-        ))}
-      </ul>
-      {tools.length > 0 && (
-        <div className="ws-tools">
-          <p className="ws-group-label" id="ws-tools-label">도구</p>
-          <ul aria-labelledby="ws-tools-label">
-            {tools.map((item) => (
-              <li key={item.href}>
-                <Link
-                  href={item.href}
-                  className={active(item) ? "ws-link is-active" : "ws-link"}
-                  aria-current={active(item) ? "page" : undefined}
-                >
-                  {item.label}
-                </Link>
-              </li>
-            ))}
+      {groups.map((g, i) => (
+        <div className="ws-group" key={g.label ?? i}>
+          {g.label && <p className="ws-group-label">{g.label}</p>}
+          <ul>
+            {g.items.map((item) => {
+              const on = isNavActive(item, path);
+              const cls = on ? "ws-link is-active" : "ws-link";
+              return (
+                <li key={item.href}>
+                  {item.kind === "chat" ? (
+                    <ChatUnreadBadge className={cls} />
+                  ) : (
+                    <Link
+                      href={item.href}
+                      className={cls}
+                      aria-current={on ? "page" : undefined}
+                    >
+                      {item.label}
+                    </Link>
+                  )}
+                </li>
+              );
+            })}
           </ul>
         </div>
-      )}
+      ))}
     </nav>
   );
 }
