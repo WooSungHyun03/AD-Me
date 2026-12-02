@@ -10,7 +10,7 @@ import {
 } from "@/lib/billing";
 
 type TestCatalog = { key: string; products: TestProduct[] } | null;
-type SaleSku = "brand_ai" | "bulk_message" | "job_post" | "collab_post" | "creator_hot" | "creator_ai";
+type SaleSku = "brand_ai" | "bulk_message" | "job_post" | "collab_post" | "creator_ai";
 
 const audiences: {
   role: "brand" | "creator";
@@ -28,7 +28,7 @@ const audiences: {
     role: "creator",
     title: "크리에이터 이용권",
     lead: "협업 모집과 파트너 탐색을 한곳에서 관리하세요",
-    skus: ["collab_post", "creator_hot", "creator_ai"],
+    skus: ["collab_post", "creator_ai"],
   },
 ];
 const benefits: Record<SaleSku, { unit: string; points: string[] }> = {
@@ -48,10 +48,6 @@ const benefits: Record<SaleSku, { unit: string; points: string[] }> = {
     unit: "모집 글 1건",
     points: ["협업 모집 글 한 건 등록 또는 재개", "30일마다 한 건 무료", "지원 관리와 채팅은 무료"],
   },
-  creator_hot: {
-    unit: "30일 노출",
-    points: ["탐색 카드와 프로필에 HOT 배지 표시", "30일 동안 노출", "구글 소유권 인증 채널만 구매 가능"],
-  },
   creator_ai: {
     unit: "무제한 · 30일",
     points: ["등록된 파트너 후보를 AI로 탐색", "첫 3회는 계정당 무료", "규칙 기반 결과는 계속 무료"],
@@ -61,13 +57,11 @@ const benefits: Record<SaleSku, { unit: string; points: string[] }> = {
 export function PricingPlans({
   test,
   catalog = [],
-  verifiedCreator = false,
   billingOpen = false,
 }: {
   billingOpen?: boolean;
   test: TestCatalog;
   catalog?: Pick<TestProduct, "sku" | "amount">[];
-  verifiedCreator?: boolean;
 }) {
   const selling = test && test.products.length > 0 ? test : null;
   const amounts = new Map(
@@ -139,14 +133,12 @@ export function PricingPlans({
                     {selling && product ? (
                       <div className="pricing-product-action">
                         <p>{testProductDescriptions[product.sku]}</p>
-                        {sku === "creator_hot" && !verifiedCreator ? <Link className="button outline" href="/settings/youtube?required=creator_hot">YouTube 채널 인증하기</Link> : <Checkout
+                        <Checkout
                           sku={product.sku}
                           clientKey={selling.key}
                           displayedAmount={product.amount}
-                        />}
+                        />
                       </div>
-                    ) : sku === "creator_hot" && !verifiedCreator ? (
-                      <Link className="button outline" href="/settings/youtube?required=creator_hot">YouTube 채널 인증하기</Link>
                     ) : billingOpen ? (
                       <Link className="button outline" href="/login?next=/pricing">
                         로그인하고 구매하기

@@ -15,11 +15,14 @@ const updatedDate = new Intl.DateTimeFormat("ko-KR", {
 
 export function YoutubeChannelCards({
   channels,
+  lead,
 }: {
   channels: FeaturedChannel[];
+  lead?: React.ReactNode;
 }) {
   return (
     <div className="creator-grid discovery-channel-grid">
+      {lead}
       {channels.map((channel) => (
         <Link
           className="creator youtube-directory-card discovery-channel"

@@ -18,6 +18,7 @@ import {
   publicProfilePath,
   safeHttpsLink,
 } from "@/lib/social-links";
+import { ExampleCreatorProfile, exampleDetailsSchema } from "@/components/example-creator-profile";
 import ads from "../../../../fixtures/ads.demo.json";
 import type { Metadata } from "next";
 import { indexable } from "@/lib/seo";
@@ -62,6 +63,23 @@ export default async function Detail({
   const c = await publicCreator(id);
   if (!c) notFound();
   if (c.seed_id !== id) redirect(`/creators/${encodeURIComponent(c.seed_id)}`);
+  if (c.is_demo && configured()) {
+    const db = await supabase();
+    const [{ data: raw }, { data: badges }] = await Promise.all([
+      db.rpc("example_creator_profile", { p_ref: c.seed_id }),
+      db.rpc("creator_service_badges", { p_creator_refs: [c.seed_id] }),
+    ]);
+    const details = exampleDetailsSchema.safeParse(raw);
+    if (details.success)
+      return (
+        <ExampleCreatorProfile
+          creator={c}
+          details={details.data}
+          verified={Boolean(badges?.[c.seed_id]?.verified)}
+          signedIn={Boolean(await currentUser())}
+        />
+      );
+  }
   let creators: Awaited<ReturnType<typeof publicCreators>> = [];
   try {
     creators = await publicCreators();
@@ -77,7 +95,7 @@ export default async function Detail({
           .map((l) => ({ id: l.id, name: l.name }))
       : [];
   const social = normalizeSocialLink(c.social_url);
-  let serviceBadge: {verified:boolean;hot:boolean}|undefined;
+  let serviceBadge: {verified:boolean}|undefined;
   try { const db=await supabase(); const {data}=await db.rpc("creator_service_badges",{p_creator_refs:[c.seed_id]}); serviceBadge=data?.[c.seed_id]; } catch { /* Badge status is optional public metadata */ }
   const portfolio = safeHttpsLink(c.portfolio_url);
   // D032: similar profiles by shared public tags only (category 3 · format 2 · vibe/platform 1); demo and
@@ -103,7 +121,7 @@ export default async function Detail({
             {c.name.slice(1)}
           </div>
           <p style={{ fontSize: 12, marginTop: 12 }}>{sourceLabel}</p>
-          <div className="tags">{serviceBadge?.verified&&<span className="badge creator-verified-badge">인증</span>}{serviceBadge?.hot&&<span className="badge creator-hot-badge">HOT</span>}</div>
+          <div className="tags">{serviceBadge?.verified&&<span className="badge creator-verified-badge">인증</span>}</div>
           {collected ? (
             <div className="notice" style={{ fontSize: 13 }}>
               공개 채널 정보로 만든 프로필입니다. 채널 소유자가 확인되기 전에는

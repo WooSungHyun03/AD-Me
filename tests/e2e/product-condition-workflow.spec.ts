@@ -113,7 +113,6 @@ test("owned product proposal requires explicit selection and confirmation before
     await expect(
       page.getByRole("heading", { name: "가상 음식 상품 협업 후보" }),
     ).toHaveCount(0);
-    await page.getByLabel("광고 예산 (원)").fill("10000");
     await page
       .getByRole("button", { name: "조건에 맞는 유튜버 찾기", exact: true })
       .click();

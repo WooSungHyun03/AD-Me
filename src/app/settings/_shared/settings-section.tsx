@@ -15,6 +15,8 @@ import { TeamPanel } from "@/components/team-panel";
 import { categories } from "@/lib/catalog";
 import { PURPOSES } from "@/lib/consent";
 import { logout } from "@/app/actions";
+import { CompanyInfoForm } from "@/components/company-info-form";
+import { companyDetailsSchema } from "@/lib/company-info";
 import { AccountAvatar } from "@/components/account-avatar";
 
 const titles = { account: "계정", security: "보안", notifications: "알림", privacy: "개인정보", creator: "인플루언서 설정", advertiser: "광고주 설정", team: "팀" } as const;
@@ -31,6 +33,8 @@ export async function SettingsSection({ section }: { section: Section }) {
   profileRoleBrand(db, user.id), db.rpc("deletion_intake_status"), db.rpc("my_account_avatar")
  ]);
  const brandAccount=brand;
+ const parsedCompany=brandAccount?.id?companyDetailsSchema.safeParse((await db.from("brand_profiles").select("details").eq("id",brandAccount.id).maybeSingle()).data?.details??{}):null;
+ const companyInfo=parsedCompany?.success?parsedCompany.data:undefined;
  const nav=<nav className="ia-settings-subnav" aria-label="설정 메뉴">{links.filter(([href])=>href!==(profile?.role==="brand"?"/settings/creator":"/settings/advertiser")).map(([href,label])=><Link aria-current={href.endsWith(section)?"page":undefined} key={href} href={href}>{label}</Link>)}</nav>;
  return <section className="figma-width ia-settings"><aside className="ia-settings-nav"><Link className="ia-back-link" href="/settings">← 설정 홈</Link><p className="figma-eyebrow">SETTINGS</p><h1>{titles[section]}</h1><p>{profile?.name} · {user.email}</p>{nav}</aside><div className="ia-settings-content">
  {section==="account"&&<><section className="account-panel"><h2>기본 정보</h2>{avatar.error?<p role="alert">프로필 이미지를 불러오지 못했습니다. 다시 시도해주세요</p>:<AccountAvatar initial={typeof avatar.data==="string"?avatar.data:null}/>}<AccountForm name={profile?.name??""} optOut={profile?.analytics_opt_out??false}/></section><section className="account-panel"><h2>로그인 관리</h2><p>현재 계정에서 로그아웃할 수 있습니다</p><form action={logout}><button className="button outline">로그아웃</button></form></section></>}
@@ -40,6 +44,7 @@ export async function SettingsSection({ section }: { section: Section }) {
  {section==="creator"&&<section className="account-panel"><h2>채널과 공개 프로필</h2>{profile?.role!=="creator"?<p role="status">인플루언서 설정은 크리에이터 계정에서 이용할 수 있습니다</p>:<>{creator?.moderation_locked&&<p className="notice" role="status">운영 검토로 비공개 처리된 프로필입니다. 내용 수정은 가능하지만 공개 전환은 운영자 검토 후 가능합니다</p>}<p><Link className="button outline" href="/settings/youtube">YouTube 채널 연결</Link></p><ProfileForm initial={creator?{...creator.profile,published:creator.published}:undefined}/><PortfolioFiles files={files??[]}/></>}</section>}
  {section==="creator"&&profile?.role==="creator"&&<section className="account-panel"><ConsentSettings/></section>}
  {section==="advertiser"&&<section className="account-panel"><h2>공개 광고주 프로필</h2><p>브랜드 이름과 소개를 등록하고 공개 여부를 선택하세요</p>{profile?.role!=="brand"?<p role="status">광고주 계정에서 이용할 수 있는 설정입니다</p>:brandError?<p role="alert">광고주 정보를 불러오지 못했습니다. 기존 정보를 보호하기 위해 새로고침 후 다시 시도해주세요</p>:<BrandAccountForm name={profile?.name??""} brandId={brandAccount?.id} initial={brandAccount?{brandName:brandAccount.brand_name,industry:brandAccount.industry,introduction:brandAccount.introduction,published:brandAccount.published,contactName:brandAccount.contact_name??"",contactEmail:brandAccount.contact_email??"",contactVisibility:brandAccount.visibility==="collaborators"?"collaborators":"private"}:undefined}/>}</section>}
+ {section==="advertiser"&&profile?.role==="brand"&&brandAccount?.id&&<section className="account-panel"><h2>기업 정보</h2><CompanyInfoForm initial={companyInfo}/></section>}
  {section==="advertiser"&&profile?.role==="brand"&&<section className="account-panel"><ConsentSettings/></section>}
  {section==="team"&&<TeamPanel/>}
  </div></section>;

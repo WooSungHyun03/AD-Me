@@ -31,7 +31,7 @@ export default async function CollabDetail({
   ]);
   const details = postingDetailsSchema.safeParse(data.details ?? {});
   const open = data.status === "open" && dday(data.recruit_until) !== "마감";
-  const who = (poster ?? {}) as { name?: string; ref?: string | null; verified?: boolean; hot?: boolean; example?: boolean };
+  const who = (poster ?? {}) as { name?: string; ref?: string | null; verified?: boolean; example?: boolean };
   return (
     <PostingLayout
       backHref="/collabs"
@@ -46,7 +46,6 @@ export default async function CollabDetail({
         badges: (
           <>
             {who.verified && <span className="posting-badge verified">인증</span>}
-            {who.hot && <span className="posting-badge hot">HOT</span>}
           </>
         ),
       }}

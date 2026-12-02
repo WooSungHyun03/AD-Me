@@ -23,6 +23,7 @@ describe("TEST product display contract", () => {
         credits: Number(credits),
       }),
     );
+    // creator_hot stays in the catalogue only so old orders keep resolving; it is no longer purchasable.
     expect(entries.map((product) => product.sku)).toEqual(["brand_ai","bulk_message","job_post","collab_post","creator_hot","creator_ai"]);
     expect(entries.map(({sku,amount,days,credits})=>({sku,amount,days,credits}))).toEqual([
       {sku:"brand_ai",amount:9900,days:30,credits:0},{sku:"bulk_message",amount:19000,days:30,credits:50},{sku:"job_post",amount:5000,days:30,credits:1},{sku:"collab_post",amount:2000,days:30,credits:1},{sku:"creator_hot",amount:9900,days:30,credits:0},{sku:"creator_ai",amount:4900,days:30,credits:0},
@@ -49,10 +50,10 @@ describe("TEST product display contract", () => {
       "bulk_message",
       "job_post",
       "collab_post",
-      "creator_hot",
       "creator_ai",
     ])
       expect(canPurchaseTestProduct(sku)).toBe(true);
+    expect(canPurchaseTestProduct("creator_hot")).toBe(false);
     expect(canPurchaseTestProduct("contact_100")).toBe(false);
     expect(freeFeatures.join(" ")).toContain("채팅과 캠페인 지원은 무료");
     expect(

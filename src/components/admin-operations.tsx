@@ -274,7 +274,7 @@ export async function AdminOperations({
           </div>
         ))}
       </details>
-      <h2 style={{ marginTop: 35 }}>이용권·HOT 운영</h2>
+      <h2 style={{ marginTop: 35 }}>이용권 운영</h2>
       <p style={{ fontSize: 12, color: "var(--muted)" }}>
         TEST 결제 전용입니다. 만료·차감은 DB 서버 시각으로 판정하며 무료 베타
         권한과 무관합니다. 크레딧은 예약→확정/해제로만 차감되고 원장에

@@ -16,7 +16,7 @@ test("D001 isolated TEST admin can grant, database OFF rejects retries, and reco
   );
   expect(sql("select enabled from adme_release.billing_boundary")).toBe("t");
   await page.goto("/pricing");
-  await expect(page.getByTestId(/^pricing-/)).toHaveCount(6);
+  await expect(page.getByTestId(/^pricing-/)).toHaveCount(5);
   await expect(
     page.getByText("실제 금액은 청구되지 않습니다", { exact: false }),
   ).toBeVisible();

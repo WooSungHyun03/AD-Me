@@ -29,7 +29,6 @@ export const purchasableTestSkus = [
   "bulk_message",
   "job_post",
   "collab_post",
-  "creator_hot",
   "creator_ai",
 ] as const;
 export function canPurchaseTestProduct(sku: string) {
@@ -48,7 +47,7 @@ export type TestProduct = z.infer<typeof testProductSchema>;
 export const productNames: Record<TestProduct["sku"], string> = {
   brand_pro: "브랜드 Pro",
   agency: "에이전시",
-  creator_hot: "HOT 부스트",
+  creator_hot: "HOT 부스트(판매 종료)",
   ai_credits: "AI 분석 크레딧",
   search_run: "고급 검색권",
   job_post: "캠페인 등록권",

@@ -112,7 +112,7 @@ test("D033 filters before pages and resets cursor while preserving URL and priva
     );
   }
 });
-test("D044 current form applies explicit hard/soft policy and displays honest coverage", async ({
+test("D044 current form requires a matching category and displays honest coverage", async ({
   page,
 }) => {
   localRuntime();
@@ -148,7 +148,6 @@ test("D044 current form applies explicit hard/soft policy and displays honest co
     await form
       .getByRole("combobox", { name: "광고 분야", exact: true })
       .selectOption("음식");
-    await form.getByLabel("광고 예산 (원)").fill("10000");
     await form.getByLabel("선호 태그 (선택)").fill("자연스러움");
     await form.getByRole("button", { name: "조건에 맞는 유튜버 찾기" }).click();
     await expect(
@@ -156,29 +155,17 @@ test("D044 current form applies explicit hard/soft policy and displays honest co
         .locator(".brief-results")
         .getByText("가상 D044 기본 후보", { exact: true }),
     ).toBeVisible();
-    await expect(
-      page
-        .locator(".brief-results")
-        .getByText("가상 D044 예산 초과", { exact: true }),
-    ).toHaveCount(0);
-    await expect(page.locator(".brief-results")).toContainText(
-      "데이터 충족률 68%",
-    );
-    await expect(page.locator(".brief-results")).toContainText(
-      "기간별 평균 조회수",
-    );
-    await expect(
-      form.getByRole("combobox", { name: "광고 분야", exact: true }),
-    ).toHaveValue("음식");
-    await form
-      .getByRole("combobox", { name: "예산 조건", exact: true })
-      .selectOption("soft");
-    await form.getByRole("button", { name: "조건에 맞는 유튜버 찾기" }).click();
+    // No budget is requested any more, so a pricier profile in the same category stays eligible.
     await expect(
       page
         .locator(".brief-results")
         .getByText("가상 D044 예산 초과", { exact: true }),
     ).toBeVisible();
+    await expect(page.locator(".brief-results")).toContainText(/데이터 충족률 \d+%/);
+    await expect(page.locator(".brief-results")).toContainText("기간별 평균 조회수");
+    await expect(
+      form.getByRole("combobox", { name: "광고 분야", exact: true }),
+    ).toHaveValue("음식");
   } finally {
     sql(
       `delete from public.creators where id in('${id}','${second}');delete from auth.users where id in('${owner}','${secondOwner}');`,

@@ -1,5 +1,6 @@
 // Presentation directory fill against 30 marked example accounts, as hosted. Disposable local stack only.
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 import { localRuntime, localClient, sql, createConfirmedLocalUser } from "./support/local-qa.mjs";
 import { qaSignupConsent, enableLocalConsent } from "./support/consent-fixture.mjs";
@@ -34,6 +35,9 @@ try {
 
   assert.deepEqual(JSON.parse(sql("select adme_ops.publish_demo_directory()")), { advertisers: 12, posts: 10 });
   assert.equal(sql("select adme_ops.publish_demo_creators()"), "10");
+  // On the stack the migrations ran before these accounts existed; hosted data already has them, so apply the profile content now.
+  const profiles = readFileSync("supabase/migrations/20261202900003_creator_profiles_and_hot_removal.sql", "utf8");
+  sql(profiles.slice(profiles.indexOf("do $do$\ndeclare r record; cid text;"), profiles.lastIndexOf("end $do$;") + "end $do$;".length));
   assert.deepEqual(JSON.parse(sql("select adme_ops.publish_demo_directory()")), { advertisers: 0, posts: 0 }, "idempotent");
   assert.equal(sql("select adme_ops.publish_demo_creators()"), "0", "idempotent");
 
@@ -62,17 +66,29 @@ try {
   assert.equal(catalog.error, null, catalog.error?.message);
   const examples = catalog.data.items.filter((x) => x.is_demo);
   assert.equal(examples.length, 10, "example creators are listed while the fixture catalogue is off");
-  assert.ok(examples.every((x) => x.is_demo === true && x.followers === null), "labelled as examples without statistics");
+  assert.ok(examples.every((x) => x.is_demo === true), "labelled as examples");
   const badges = await anon.rpc("creator_service_badges", { p_creator_refs: examples.map((x) => x.seed_id) });
   assert.equal(badges.error, null, badges.error?.message);
   assert.deepEqual(Object.keys(badges.data).sort(), examples.map((x) => x.seed_id).sort(), "badges are keyed by the listed reference");
   const values = Object.values(badges.data);
   assert.equal(values.filter((x) => x.verified).length, 7);
-  assert.equal(values.filter((x) => x.hot).length, 3);
-  assert.ok(values.every((x) => !x.hot || x.verified), "HOT only on verified creators");
+  assert.ok(values.every((x) => !("hot" in x)), "HOT is no longer a badge");
+  // Verified creators are projected for the top of the channel list.
+  const featured = await anon.rpc("featured_creators", { p_limit: 24 });
+  assert.equal(featured.error, null, featured.error?.message);
+  assert.equal(featured.data.filter((x) => x.creator.is_demo).length, 7);
+  assert.ok(featured.data.every((x) => !("hot" in x)));
+  // Every example creator has the full profile content a real creator page has.
+  for (const item of examples) {
+    const profile = await anon.rpc("example_creator_profile", { p_ref: item.seed_id });
+    assert.equal(profile.error, null, profile.error?.message);
+    assert.ok(profile.data.headline && profile.data.intro.length && profile.data.strengths.length && profile.data.contents.length && profile.data.rates.length, `profile content for ${item.name}`);
+    assert.ok(profile.data.stats.subscribers > 0);
+    assert.ok(item.followers > 0, "example follower figures are shown (labelled as examples)");
+  }
   assert.equal(sql(`select count(*) from adme_ops.channel_claims where owner_id in(${ids()})`), "0", "no fabricated ownership records");
   assert.equal(sql(`select count(*) from public.orders where owner_id in(${ids()})`), "0", "no fabricated purchases");
-  console.log("PASS demo directory: 20 advertisers/campaigns, 10 collaboration calls, 10 example creators (7 verified, 3 HOT), idempotent, no fabricated records");
+  console.log("PASS demo directory: 20 advertisers/campaigns, 10 collaboration calls, 10 example creators (7 verified, full profiles), idempotent, no fabricated records");
 } finally {
   sql(`select adme_release.set_demo_catalog(${demoBoundary === "t"},'restore-local-demo-directory');`);
 }

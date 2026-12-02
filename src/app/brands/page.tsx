@@ -8,8 +8,8 @@ import {
   directoryParams,
   directoryURL,
 } from "@/lib/marketplace-directory";
+import { BrandMark } from "@/components/brand-mark";
 import { ExploreTabs } from "@/components/explore-tabs";
-import { brandCover } from "@/lib/brand-media";
 export const metadata = {
   title: "광고주 탐색",
   alternates: { canonical: "/brands" },
@@ -88,35 +88,29 @@ export default async function Brands({
           </p>
           <div className="brand-directory-grid">
             {data!.items.map((b) => (
-              <article className="brand-directory-card" key={b.id}>
-                {(() => {
-                  const cover = brandCover(b.brandName, b.industry);
-                  return cover ? <Image className="ia-brand-cover" src={cover.src} alt={cover.alt} width={900} height={400} /> : null;
-                })()}
-                <div className="ia-brand-identity">
-                {b.logoAvailable ? (
-                  <Image
-                    unoptimized
-                    src={"/api/brands/" + b.id + "/logo"}
-                    width={64}
-                    height={64}
-                    alt={b.brandName + " 로고"}
-                  />
-                ) : (
-                  <span className="brand-monogram" aria-hidden="true">
-                    {b.brandName.slice(0, 1)}
-                  </span>
-                )}
-                <p className="figma-eyebrow">{b.industry}</p>
-                <h2>
-                  <Link href={"/brands/" + b.id}>{b.brandName}</Link>
-                </h2>
-                <p>{b.introduction.slice(0, 160)}</p>
-                <p className="muted">공개 캠페인 {b.campaignCount}개</p>
-                <Link className="discovery-text-link" href={"/brands/" + b.id}>
-                  광고주 상세 보기 <ArrowUpRight size={16} aria-hidden="true" />
-                </Link>
+              <article className="brand-directory-card profile-card" key={b.id}>
+                <Link className="profile-card-link" href={"/brands/" + b.id} aria-label={b.brandName + " 광고주 상세 보기"} />
+                <div className="profile-card-head">
+                  <BrandMark name={b.brandName} industry={b.industry} size={64} logoSrc={b.logoAvailable ? "/api/brands/" + b.id + "/logo" : null} />
+                  <div>
+                    <h2><Link href={"/brands/" + b.id}>{b.brandName}</Link></h2>
+                    <p className="profile-card-industry">
+                      <span className="badge">{b.industry}</span>
+                      {b.isExample && <span className="posting-badge example">예시 정보</span>}
+                    </p>
+                  </div>
                 </div>
+                <p className="profile-card-intro">{b.introduction.slice(0, 120)}</p>
+                {b.products.length > 0 && (
+                  <ul className="profile-card-tags">
+                    {b.products.slice(0, 2).map((product) => <li key={product}>{product}</li>)}
+                  </ul>
+                )}
+                <dl className="profile-card-stats">
+                  <div><dt>모집 중 캠페인</dt><dd>{b.campaignCount}개</dd></div>
+                  <div><dt>공개 상품</dt><dd>{b.products.length}개</dd></div>
+                </dl>
+                <span className="profile-card-cta">기업 정보 보기 <ArrowUpRight size={15} aria-hidden="true" /></span>
               </article>
             ))}
           </div>

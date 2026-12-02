@@ -58,6 +58,7 @@ try {
       `insert into auth.users(id,instance_id,aud,role,email,encrypted_password,raw_app_meta_data,raw_user_meta_data,created_at,updated_at) values('${id}','00000000-0000-0000-0000-000000000000','authenticated','authenticated','${id}@example.test','local-fixture-only','{}','{"role":"${role === "creator" ? "creator" : "brand"}","name":"Fictional snapshot QA"}',now(),now());`,
     );
   sql(`insert into public.creators(id,owner_id,published,profile) values('${creatorId}','${ids.creator}',true,'${literal(profile)}');
+insert into public.brand_profiles(owner_id,brand_name,industry,introduction,published) values('${ids.brand}','가상 검증 광고사','교육','검증용 광고주 소개입니다',true);
  insert into public.campaigns(id,owner_id,brief,status) select '${campaign}','${ids.brand}',brief||jsonb_build_object('vibes',jsonb_build_array('snapshot-qa'),'category','${seed.categories[0]}','format','${seed.formats[0]}','platforms',to_jsonb(array['${seed.platforms[0]}']),'budget_krw',10000),'published' from public.campaigns limit 1;
  insert into public.campaigns(id,owner_id,brief) select '${second}','${ids.brand}',brief from public.campaigns where id='${campaign}';`);
   creatorRef=sql(`select adme_creator.public_reference('${creatorId}');`);
@@ -339,7 +340,7 @@ try {
   );
 } finally {
   sql(
-    `begin;alter table adme_recommendation.snapshots disable trigger user;delete from adme_recommendation.snapshots where owner_id='${ids.brand}';alter table adme_recommendation.snapshots enable trigger user;delete from public.campaigns where id in('${campaign}','${second}');delete from public.creators where id='${creatorId}';delete from adme_ops.rate_windows where subject in('${ids.brand}','${ids.creator}','${ids.other}');delete from auth.users where id in('${ids.brand}','${ids.creator}','${ids.other}');commit;`,
+    `begin;alter table adme_recommendation.snapshots disable trigger user;delete from adme_recommendation.snapshots where owner_id='${ids.brand}';alter table adme_recommendation.snapshots enable trigger user;delete from public.campaigns where id in('${campaign}','${second}');delete from public.creators where id='${creatorId}';delete from public.brand_profiles where owner_id='${ids.brand}';delete from adme_ops.rate_windows where subject in('${ids.brand}','${ids.creator}','${ids.other}');delete from auth.users where id in('${ids.brand}','${ids.creator}','${ids.other}');commit;`,
   );
 }
 writeFileSync(

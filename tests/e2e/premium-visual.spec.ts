@@ -75,10 +75,8 @@ test("job posting pass and all primary pricing actions have visible, readable ta
       page.getByTestId("pricing-" + sku).getByRole("button"),
     );
   }
-  // HOT is sold only to verified creators, so everyone else is sent to channel verification.
-  await expectReadableAction(
-    page.getByTestId("pricing-creator_hot").getByRole("link", { name: "YouTube 채널 인증하기" }),
-  );
+  // The HOT boost is retired: no such product is offered.
+  await expect(page.getByTestId("pricing-creator_hot")).toHaveCount(0);
   const purchase = posting.getByRole("button", { name: "이용권 구매하기" });
   await purchase.click();
   await expect(posting.getByRole("alert")).toContainText("로그인");

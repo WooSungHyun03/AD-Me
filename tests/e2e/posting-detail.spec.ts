@@ -46,13 +46,14 @@ test("creator directory leads with verified creators and no longer lists registe
   ensureVerifiedChannel(creator.id);
   try {
     await page.goto("/creators");
-    await expect(page.getByRole("heading", { name: "HOT · 인증 크리에이터" })).toBeVisible();
-    await expect(page.getByTestId("spotlight-creator").first()).toBeVisible();
+    // Verified creators lead the same grid as the YouTube channels; there is no separate box or HOT badge.
+    await expect(page.getByTestId("verified-creator").first()).toBeVisible();
+    await expect(page.getByRole("heading", { name: "HOT · 인증 크리에이터" })).toHaveCount(0);
     await expect(page.getByText("AD Me 등록 크리에이터")).toHaveCount(0);
-    // The spotlight comes before the YouTube channel results.
+    await expect(page.getByText("HOT", { exact: true })).toHaveCount(0);
     const order = await page.evaluate(() => {
-      const a = document.querySelector("#spotlight-title")!.compareDocumentPosition(document.querySelector('[data-testid="youtube-channel"]')!);
-      return Boolean(a & Node.DOCUMENT_POSITION_FOLLOWING);
+      const first = document.querySelector('[data-testid="verified-creator"]')!;
+      return Boolean(first.compareDocumentPosition(document.querySelector('[data-testid="youtube-channel"]')!) & Node.DOCUMENT_POSITION_FOLLOWING);
     });
     expect(order).toBe(true);
   } finally {

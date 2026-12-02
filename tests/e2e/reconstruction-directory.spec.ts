@@ -34,7 +34,7 @@ test("campaign and advertiser search preserve filters through server pagination 
     await page.getByLabel("광고주 검색", { exact: true }).fill(tag + " 키보드");
     await page.getByRole("button", { name: "검색", exact: true }).click();
     await expect(page.locator(".brand-directory-card")).toHaveCount(1);
-    await page.getByRole("link", { name: "광고주 상세 보기" }).click();
+    await page.locator(".brand-directory-card h2 a").click();
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
       tag + " 브랜드",
     );

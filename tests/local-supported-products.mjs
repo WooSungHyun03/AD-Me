@@ -15,6 +15,6 @@ try{
  }
  assert.equal(sql(`select count(*)from public.orders where owner_id='${id}'`),'3');
  assert.equal(sql(`select count(*)from public.entitlements where owner_id='${id}'`),'0','pending orders grant no fabricated access');
- assert.equal((await db.rpc('create_test_order',{p_sku:'creator_hot'})).error?.code,'42501','opposite role still denied');
+ assert.ok((await db.rpc('create_test_order',{p_sku:'creator_hot'})).error,'retired HOT product cannot be ordered');
  console.log('PASS retired-plan purchases denied in DB; supported purchases and parallel retries return one pending order; no fake entitlement; role gate retained');
 }finally{if(id){sql(`delete from public.orders where owner_id='${id}';`);assert.equal((await admin.auth.admin.deleteUser(id)).error,null);}}

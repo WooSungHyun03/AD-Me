@@ -68,6 +68,7 @@ try {
     profile||jsonb_build_object('name','가상 읽기 경계 QA','is_demo',false,'followers',0,'metrics_source','unavailable','owner_id','${ids.owner}',
       'owner_consent',true,'email','${marker}','oauth_token','${marker}','private_extra',jsonb_build_object('note','${marker}'),
       'social_url','https://www.youtube.com/watch?v=abcdefghijk','portfolio_url','https://example.org/fictional') from public.creators where id='creator-001';
+    insert into public.brand_profiles(owner_id,brand_name,industry,introduction,published) values('${ids.brand}','가상 검증 광고사','교육','검증용 광고주 소개입니다',true);
     insert into public.campaigns(id,owner_id,brief,status) select '${campaign}','${ids.brand}',brief,'published' from public.campaigns limit 1;
     insert into public.campaigns(id,owner_id,brief,status) select '${secondCampaign}','${ids.brand}',brief,'published' from public.campaigns limit 1;`);
   sql(
@@ -460,7 +461,7 @@ try {
   sql(
     `select adme_release.set_test_billing(${previousBilling === "t"},'local-read-security-restored');`,
   );
-  sql(`delete from public.proposals where brand_id in ('${ids.brand}','${ids.other}'); delete from public.campaigns where id in ('${campaign}','${secondCampaign}');
+  sql(`delete from public.proposals where brand_id in ('${ids.brand}','${ids.other}'); delete from public.campaigns where id in ('${campaign}','${secondCampaign}'); delete from public.brand_profiles where owner_id in ('${ids.brand}','${ids.other}');
     delete from public.saved_lists where owner_id in ('${ids.brand}','${ids.other}'); delete from public.entitlements where owner_id='${ids.owner}'; delete from public.orders where owner_id='${ids.owner}';
     delete from adme_ops.channel_claims where channel_id='${fixtureChannel}';delete from adme_ops.channels where channel_id='${fixtureChannel}';
     delete from public.moderation_events where entity_id='${creatorId}'; delete from public.audit_log where entity_id='${creatorId}'; delete from public.creators where id='${creatorId}';

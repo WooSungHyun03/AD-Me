@@ -2,7 +2,7 @@ import { privateActivityAllowed } from "@/lib/private-activity";
 import { getConfig } from "@/lib/config";
 import { getPublicPrices, getTestProducts } from "@/lib/test-products";
 import { PricingPlans } from "@/components/pricing-plans";
-import { currentUser, supabase } from "@/lib/supabase";
+import { supabase } from "@/lib/supabase";
 
 // D002: prices must match the DB snapshot used by server orders, not a build-time render.
 export const dynamic = "force-dynamic";
@@ -13,16 +13,6 @@ export const metadata = {
 };
 
 export default async function Pricing() {
-  const user = await currentUser();
-  let verifiedCreator = false;
-  if (user) {
-    const db = await supabase();
-    const { data: profile } = await db.from("profiles").select("role").eq("id", user.id).maybeSingle();
-    if (profile?.role === "creator") {
-      const { data: channels } = await db.rpc("ops_own_channels");
-      verifiedCreator = Array.isArray(channels) && (channels as {verified?:boolean}[]).some((row) => row.verified);
-    }
-  }
   const demo =
     getConfig().serviceMode === "test_demo" || (await privateActivityAllowed());
   const test = demo ? await getTestProducts() : null;
@@ -36,5 +26,5 @@ export default async function Pricing() {
   } catch {
     billingOpen = false;
   }
-  return <PricingPlans test={test} catalog={catalog} verifiedCreator={verifiedCreator} billingOpen={billingOpen} />;
+  return <PricingPlans test={test} catalog={catalog} billingOpen={billingOpen} />;
 }

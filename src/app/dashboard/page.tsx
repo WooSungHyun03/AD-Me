@@ -139,7 +139,6 @@ export default async function Dashboard({
       : Promise.resolve({ data: null }),
   ]);
   const channelVerified = Array.isArray(ownChannels) && ownChannels.some((channel) => channel.verified === true);
-  const hotActive = (entitlements ?? []).some((entitlement) => entitlement.sku === "creator_hot");
   // D071: campaigns teammates linked to a shared team (team_page filters to current teams; own rows are above).
   const teamCampaigns =
     profile?.role === "brand"
@@ -157,7 +156,6 @@ export default async function Dashboard({
   // Restored after merge a5f3326 (D011 onboarding, D049 history, D062 blocks/restrictions, D070 HOT).
   const [
     { data: creatorProfile },
-    { data: impressions },
     { data: blocks },
     { data: restrictions },
     { data: events },
@@ -167,11 +165,6 @@ export default async function Dashboard({
       .select("published")
       .eq("owner_id", user.id)
       .maybeSingle(),
-    db
-      .from("promotion_impressions")
-      .select("day,n,entitlements!inner(sku,starts_at,expires_at,revoked_at)")
-      .order("day", { ascending: false })
-      .limit(14),
     db.rpc("my_blocks"),
     db
       .from("contact_restrictions")
@@ -363,9 +356,9 @@ export default async function Dashboard({
         ))}
       </ul>
       <section className="workspace-shortcuts" aria-label="빠른 작업">
-        <Link href={creator ? (channelVerified ? "/pricing#creator_hot" : "/settings/youtube") : "/settings/advertiser"} className="workspace-shortcut">
-          <strong>{creator ? `채널 ${channelVerified ? "인증 완료" : "인증 필요"} · HOT ${hotActive ? "이용 중" : "미보유"}` : `광고주 등록 ${brandRegistration?.registered ? "완료" : "필요"}`}</strong>
-          <span>{creator ? "YouTube 채널 소유권과 HOT 이용권 관리" : brandRegistration?.registered ? `${brandRegistration.name} 브랜드 프로필 관리` : "캠페인 공개 전에 브랜드를 등록해주세요"}</span>
+        <Link href={creator ? "/settings/youtube" : "/settings/advertiser"} className="workspace-shortcut">
+          <strong>{creator ? `채널 ${channelVerified ? "인증 완료" : "인증 필요"}` : `광고주 등록 ${brandRegistration?.registered ? "완료" : "필요"}`}</strong>
+          <span>{creator ? "YouTube 채널 소유권 확인 상태 관리" : brandRegistration?.registered ? `${brandRegistration.name} 브랜드 프로필 관리` : "캠페인 공개 전에 브랜드를 등록해주세요"}</span>
         </Link>
         <Link href="/chats" className="workspace-shortcut"><strong>메시지</strong><span>대화와 지원 내역 확인</span></Link>
         <Link href="/pricing" className="workspace-shortcut"><strong>이용권과 잔액</strong><span>보유 이용권 및 이용 안내</span></Link>
@@ -644,37 +637,6 @@ export default async function Dashboard({
           <p className="notice">
             학교 프로젝트 시연 서비스라 실제 요금은 청구되지 않아요
           </p>
-          {!!impressions?.length && (
-            <div
-              className="panel"
-              style={{ marginBottom: 16 }}
-              data-testid="hot-history"
-            >
-              <strong>HOT 광고 노출 이력</strong>
-              <p style={{ fontSize: 13 }}>
-                내 프로필의 광고 슬롯 노출 횟수(서버 렌더 기준, 일별)입니다.
-                일반 검색·추천 순위에는 반영되지 않습니다
-              </p>
-              {impressions.map((r) => {
-                const e = r.entitlements as unknown as {
-                  starts_at: string;
-                  expires_at: string;
-                  revoked_at: string | null;
-                };
-                const d = (x: string) =>
-                  new Date(x).toLocaleDateString("ko-KR", {
-                    timeZone: "Asia/Seoul",
-                  });
-                return (
-                  <p key={`${r.day}-${e.starts_at}`} style={{ fontSize: 13 }}>
-                    {r.day} · {r.n}회 노출 · 광고 기간 {d(e.starts_at)} ~{" "}
-                    {d(e.expires_at)}
-                    {e.revoked_at ? " (회수됨)" : ""}
-                  </p>
-                );
-              })}
-            </div>
-          )}
           {entitlements?.map((e) => (
             <p className="notice" key={e.id}>
               {productName(e.sku)} · {passBalance(e.sku, e.credits)} ·{" "}

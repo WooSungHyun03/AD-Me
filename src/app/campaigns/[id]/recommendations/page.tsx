@@ -73,7 +73,7 @@ export default async function RecommendationHistory({
       <h1 className="page-title">추천 기록과 근거</h1>
       <p>
         브랜드 본인만 보는 저장 결과입니다. 태그·분야·예산·형식과 저장한 필수
-        조건을 사용하며 HOT 노출은 점수 입력에 포함하지 않습니다. 실제 성과를
+        조건을 사용합니다. 실제 성과를
         예측하거나 광고 적합성을 보증하지 않습니다
       </p>
       <RecommendationSave campaignId={id} hasSnapshot={!!s} />

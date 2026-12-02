@@ -41,7 +41,7 @@ export function PostingLayout({
   eyebrow: string;
   title: string;
   status: { label: string; open: boolean };
-  poster?: { name: string; href?: string | null; sub?: string; badges?: React.ReactNode };
+  poster?: { name: string; href?: string | null; sub?: string; badges?: React.ReactNode; mark?: React.ReactNode };
   chips?: string[];
   facts: PostingFact[];
   children: React.ReactNode;
@@ -59,7 +59,7 @@ export function PostingLayout({
         </div>
         <h1>{title}</h1>
         {poster && (        <div className="posting-poster">
-          <span className="posting-avatar" aria-hidden="true">{Array.from(poster.name)[0]}</span>
+          {poster.mark ?? <span className="posting-avatar" aria-hidden="true">{Array.from(poster.name)[0]}</span>}
           <div>
             <strong>{poster.href ? <Link href={poster.href}>{poster.name}</Link> : poster.name}</strong>
             {poster.sub && <small>{poster.sub}</small>}

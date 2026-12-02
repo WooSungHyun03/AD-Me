@@ -411,7 +411,7 @@ test("public application, shortlist persistence, account settings and administra
       ap.getByRole("heading", { name: "회원 관리", exact: true }),
     ).toBeVisible();
     await expect(
-      ap.getByRole("heading", { name: "이용권·HOT 운영" }),
+      ap.getByRole("heading", { name: "이용권 운영" }),
     ).toBeVisible();
     await ap.screenshot({
       path: `output/playwright/admin-${test.info().project.name}.png`,

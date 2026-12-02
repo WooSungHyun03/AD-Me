@@ -268,8 +268,7 @@ export default async function Campaign({
             플랫폼 불일치 크리에이터는 점수 계산 전에 제외됩니다
           </p>
           <p>
-            태그와 예산을 바탕으로 계산한 설명 가능한 추천입니다. HOT 유료
-            노출과 독립적입니다
+            태그와 예산을 바탕으로 계산한 설명 가능한 추천입니다
           </p>
           {configured() && ownerId === user?.id && (
             <p>

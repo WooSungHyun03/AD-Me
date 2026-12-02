@@ -85,7 +85,7 @@ export function Catalog({
   const { filters, update, reset } = useCatalogFilters();
   const [saved, setSaved] = useState<string[]>(initialSaved),
     [selected, setSelected] = useState<string[]>([]),
-    [error, setError] = useState(""), [serviceBadges,setServiceBadges]=useState<Record<string,{verified:boolean;hot:boolean}>>({});
+    [error, setError] = useState(""), [serviceBadges,setServiceBadges]=useState<Record<string,{verified:boolean}>>({});
   const issues = creatorFilterIssues(filters);
   const [store] = useState(() =>
     createCreatorSearchStore(initialPage, initialFilters),
@@ -355,7 +355,7 @@ export function Catalog({
                     <span className="badge">
                       {c.is_demo ? "예시 프로필" : "본인 등록"} · {c.categories[0]}
                     </span>
-                    {serviceBadges[c.seed_id]?.verified && <span className="badge creator-verified-badge">인증</span>}{serviceBadges[c.seed_id]?.hot && <span className="badge creator-hot-badge">HOT</span>}
+                    {serviceBadges[c.seed_id]?.verified && <span className="badge creator-verified-badge">인증</span>}
                     {c.name.length <= 4 ? c.name.slice(1) : Array.from(c.name)[0]}
                   </div>
                 </Link>
