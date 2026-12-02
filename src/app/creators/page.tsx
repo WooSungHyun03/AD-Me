@@ -8,7 +8,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { ExploreTabs } from "@/components/explore-tabs";
 import { getConfig } from "@/lib/config";
-import { VerifiedCreatorCards, type VerifiedCreator } from "@/components/verified-creator-cards";
+import { verifiedFirst } from "@/lib/verified-channels";
 import { configured, currentUser, supabase } from "@/lib/supabase";
 import "../features.css";
 import "../posting.css";
@@ -65,20 +65,7 @@ async function CreatorResults({ params }: { params: URLSearchParams }) {
   const creatorAccount = user
     ? (await (await supabase()).from("profiles").select("role").eq("id", user.id).maybeSingle()).data?.role === "creator"
     : false;
-  // Verified creators lead the first page; a name search narrows them, topic/size filters apply to channels only.
-  let verified: VerifiedCreator[] = [];
-  if (remote && !params.has("yt-cursor") && !params.has("yt-topic") && !params.has("subscribers")) {
-    try {
-      const { data } = await (await supabase()).rpc("featured_creators", { p_limit: 24 });
-      if (Array.isArray(data)) verified = data as VerifiedCreator[];
-    } catch {
-      /* The leading cards are optional. */
-    }
-    const q = (params.get("q") ?? "").trim().toLowerCase();
-    if (q) verified = verified.filter(({ creator }) => creator.name.toLowerCase().includes(q));
-  }
-  const verifiedChannels = new Set(verified.map((v) => v.channelId).filter(Boolean));
-  const channels = (featured?.items ?? []).filter((channel) => !verifiedChannels.has(channel.channel_id));
+  const channels = verifiedFirst(featured?.items ?? []);
   const firstQuery = new URLSearchParams(params);
   firstQuery.delete("yt-cursor");
   const nextQuery = new URLSearchParams(firstQuery);
@@ -109,8 +96,8 @@ async function CreatorResults({ params }: { params: URLSearchParams }) {
                 공개 채널을 불러오지 못했습니다. 연결 또는 검색 조건을
                 확인해주세요
               </p>
-            ) : channels.length || verified.length ? (
-              <YoutubeChannelCards channels={channels} lead={<VerifiedCreatorCards creators={verified} />} />
+            ) : channels.length ? (
+              <YoutubeChannelCards channels={channels} />
             ) : (
               <p className="empty">
                 검색 조건과 일치하는 공개 채널이 없습니다

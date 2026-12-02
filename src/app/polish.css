@@ -149,10 +149,8 @@ main > .wrap + .wrap { padding-block-start: 0; }
   .figma-directory-results .discovery-channel-metrics small { display: none; }
   .figma-directory-results .discovery-channel-cta { font-size: 0; border: 0; padding: 0; justify-content: flex-end; }
   .figma-directory-results .verified-bio { grid-column: 1 / -1; margin: 0; color: var(--muted); font-size: .86rem; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
-  .figma-directory-results .verified-creator-card .discovery-channel-top > div { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
-  .figma-directory-results .verified-creator-card .discovery-channel-top p { margin: 0; flex-wrap: nowrap; }
-  .figma-directory-results .verified-creator-card .discovery-channel-metrics { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
-  .figma-directory-results .verified-creator-card .discovery-channel-metrics strong { white-space: nowrap; }
   .figma-directory-results .posting-badge { white-space: nowrap; }
   .figma-directory-results .posting-badge { display: inline-flex; flex-direction: row; align-items: center; gap: 4px; }
 }
+.verified-mark { display: inline-flex; vertical-align: -2px; margin-left: 6px; color: var(--accent, #5b3fd1); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

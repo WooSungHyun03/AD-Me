@@ -1,13 +1,28 @@
 import { AffinityExplorer, type AffinityCandidate } from "./affinity-explorer";
 import { currentUser, configured, supabase } from "@/lib/supabase";
 import { publicCreators } from "@/lib/data";
-import { getConfig } from "@/lib/config";
 import { readYoutubeDirectory } from "@/lib/youtube-directory";
+import { isVerifiedChannel } from "@/lib/verified-channels";
+import type { FeaturedChannel } from "@/lib/featured-youtube";
 import type { AffinityProfile } from "@/lib/creator-affinity";
 import {
   publicTopicOptions,
   publishedTopicMatch,
 } from "@/lib/public-youtube-topics";
+
+// Up to three directory pages (72 channels, largest first) form the candidate pool.
+async function directoryPool(db: Awaited<ReturnType<typeof supabase>>) {
+  const items: FeaturedChannel[] = [];
+  const query = new URLSearchParams();
+  for (let page = 0; page < 3; page++) {
+    const result = await readYoutubeDirectory(db, query).catch(() => null);
+    if (!result) break;
+    items.push(...result.items);
+    if (!result.nextCursor) break;
+    query.set("yt-cursor", result.nextCursor);
+  }
+  return items;
+}
 
 export async function CreatorCollabExperience({ forceCreator = false }: { forceCreator?: boolean }) {
   const user = await currentUser();
@@ -66,21 +81,16 @@ export async function CreatorCollabExperience({ forceCreator = false }: { forceC
   const isCreator = forceCreator || role === "creator";
   let candidates: AffinityCandidate[] = [];
   if (isCreator) {
-    const demoMode = getConfig().serviceMode === "test_demo";
     const [registered, directory] = await Promise.all([
       publicCreators().catch(() => []),
-      configured()
-        ? readYoutubeDirectory(await supabase(), new URLSearchParams()).catch(
-            () => null,
-          )
-        : Promise.resolve(null),
+      configured() ? directoryPool(await supabase()) : Promise.resolve([]),
     ]);
     candidates = registered
       .filter(
         (creator) =>
           creator.seed_id !== ownId &&
-          (demoMode ||
-            (!creator.is_demo && creator.data_source === "owner_registration")),
+          !creator.is_demo &&
+          creator.data_source === "owner_registration",
       )
       .map((creator) => ({
         id: creator.seed_id,
@@ -88,13 +98,12 @@ export async function CreatorCollabExperience({ forceCreator = false }: { forceC
         categories: creator.categories,
         vibes: creator.vibes,
         formats: creator.formats,
-        followers: creator.is_demo ? null : creator.followers,
-        registered:
-          !creator.is_demo && creator.data_source === "owner_registration",
-        sourceLabel: creator.is_demo ? "기획 프로필" : undefined,
+        followers: creator.followers,
+        registered: true,
+        verified: true,
         href: `/creators/${encodeURIComponent(creator.seed_id)}`,
       }));
-    for (const channel of directory?.items ?? []) {
+    for (const channel of directory) {
       if (channel.creator_id) continue;
       const topics = Object.keys(publicTopicOptions).filter((topic) =>
         publishedTopicMatch(
@@ -110,6 +119,7 @@ export async function CreatorCollabExperience({ forceCreator = false }: { forceC
         formats: [],
         followers: channel.subscriber_count,
         registered: false,
+        verified: isVerifiedChannel(channel),
         href: `/creators/youtube/${encodeURIComponent(channel.channel_id)}`,
       });
     }

@@ -1,6 +1,5 @@
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowUpRight } from "lucide-react";
 import { configured, supabase } from "@/lib/supabase";
 import {
   brandDirectoryPage,
@@ -10,6 +9,9 @@ import {
 } from "@/lib/marketplace-directory";
 import { BrandMark } from "@/components/brand-mark";
 import { ExploreTabs } from "@/components/explore-tabs";
+import { brandCover } from "@/lib/brand-cover";
+import { companyDetailsSchema, type CompanyDetails } from "@/lib/company-info";
+import "./brands.css";
 export const metadata = {
   title: "광고주 탐색",
   alternates: { canonical: "/brands" },
@@ -19,6 +21,7 @@ export default async function Brands({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  const details = new Map<string, CompanyDetails>();
   let params = new URLSearchParams(),
     data: null | ReturnType<typeof brandDirectoryPage.parse> = null,
     error = "";
@@ -35,6 +38,12 @@ export default async function Brands({
     });
     if (r.error) throw Error();
     data = brandDirectoryPage.parse(r.data);
+    // Company facts (tagline, location, size) come from the brand profile; missing rows just render without them.
+    const rows = await (await supabase()).from("brand_profiles").select("id,details").in("id", data.items.map((b) => b.id));
+    for (const row of rows.data ?? []) {
+      const parsed = companyDetailsSchema.safeParse(row.details ?? {});
+      if (parsed.success) details.set(row.id, parsed.data);
+    }
   } catch {
     error =
       "광고주를 불러오지 못했습니다. 검색 조건을 확인하거나 다시 시도해주세요";
@@ -42,22 +51,17 @@ export default async function Brands({
   return (
     <section className="figma-width brand-directory">
       <ExploreTabs active="brands" />
-      <p className="figma-eyebrow">FIND YOUR NEXT BRAND</p>
-      <h1 className="page-title">함께할 브랜드를 찾아보세요</h1>
-      <p>회사·브랜드·사업 분야·공개 상품과 캠페인으로 검색하세요</p>
-      <form action="/brands" method="get" className="directory-search-form">
-        <label className="field directory-search-query">
-          광고주 검색
-          <input
-            type="search"
-            name="q"
-            maxLength={120}
-            defaultValue={params.get("q") ?? ""}
-            placeholder="회사명, 브랜드명, 상품, 캠페인"
-          />
+      <header className="brand-directory-head">
+        <h1 className="page-title">함께할 브랜드를 찾아보세요</h1>
+        <p>업종과 위치, 모집 중인 캠페인을 보고 협업할 기업을 골라보세요</p>
+      </header>
+      <form action="/brands" method="get" className="brand-search" role="search">
+        <label>
+          기업 검색
+          <input type="search" name="q" maxLength={120} defaultValue={params.get("q") ?? ""} placeholder="회사명, 브랜드명, 상품, 캠페인" />
         </label>
-        <label className="field">
-          사업 분야
+        <label>
+          업종
           <select name="industry" defaultValue={params.get("industry") ?? ""}>
             <option value="">전체</option>
             {data?.industries.map((v) => (
@@ -65,7 +69,7 @@ export default async function Brands({
             ))}
           </select>
         </label>
-        <label className="field">
+        <label>
           정렬
           <select name="sort" defaultValue={params.get("sort") || "latest"}>
             <option value="latest">최신순</option>
@@ -73,9 +77,6 @@ export default async function Brands({
           </select>
         </label>
         <button className="button primary">검색</button>
-        <Link href="/brands" className="button outline">
-          필터 초기화
-        </Link>
       </form>
       {error ? (
         <p role="alert" className="notice">
@@ -83,36 +84,31 @@ export default async function Brands({
         </p>
       ) : (
         <>
-          <p className="directory-result-count" role="status">
-            전체 데이터 기준 {data!.total}개 광고주
+          <p className="brand-count" role="status">
+            기업 {data!.total}곳{(params.get("q") || params.get("industry")) && <> · <Link href="/brands">조건 초기화</Link></>}
           </p>
-          <div className="brand-directory-grid">
-            {data!.items.map((b) => (
-              <article className="brand-directory-card profile-card" key={b.id}>
-                <Link className="profile-card-link" href={"/brands/" + b.id} aria-label={b.brandName} />
-                <div className="profile-card-head">
-                  <BrandMark name={b.brandName} industry={b.industry} size={64} logoSrc={b.logoAvailable ? "/api/brands/" + b.id + "/logo" : null} />
-                  <div>
-                    <h2><Link href={"/brands/" + b.id}>{b.brandName}</Link></h2>
-                    <p className="profile-card-industry">
-                      <span className="badge">{b.industry}</span>
-                      {b.isExample && <span className="posting-badge example">예시 정보</span>}
-                    </p>
+          <div className="company-grid">
+            {data!.items.map((b) => {
+              const info = details.get(b.id);
+              const cover = brandCover(b.brandName, b.industry);
+              const meta = [b.industry, info?.location, info?.size, info?.founded ? `${info.founded}년 설립` : null].filter(Boolean);
+              return (
+                <article className="company-card" key={b.id}>
+                  <Link className="company-card-link" href={"/brands/" + b.id} aria-label={b.brandName + " 기업 정보"} />
+                  {cover ? <Image className="company-cover" src={cover.src} alt="" width={640} height={280} sizes="(max-width: 600px) 100vw, 420px" /> : <div className="company-cover" aria-hidden="true" />}
+                  <div className="company-body">
+                    <BrandMark name={b.brandName} industry={b.industry} size={56} logoSrc={b.logoAvailable ? "/api/brands/" + b.id + "/logo" : null} />
+                    <h2>{b.brandName}</h2>
+                    <p className="company-tagline">{info?.tagline ?? b.introduction}</p>
+                    <ul className="company-meta">{meta.map((item) => <li key={String(item)}>{item}</li>)}</ul>
+                    <div className="company-foot">
+                      <span className={b.campaignCount ? "company-open" : "company-open none"}>{b.campaignCount ? `모집 중 캠페인 ${b.campaignCount}개` : "모집 중인 캠페인 없음"}</span>
+                      {b.products.length > 0 && <span className="company-products">상품 {b.products.length}</span>}
+                    </div>
                   </div>
-                </div>
-                <p className="profile-card-intro">{b.introduction.slice(0, 120)}</p>
-                {b.products.length > 0 && (
-                  <ul className="profile-card-tags">
-                    {b.products.slice(0, 2).map((product) => <li key={product}>{product}</li>)}
-                  </ul>
-                )}
-                <dl className="profile-card-stats">
-                  <div><dt>모집 중 캠페인</dt><dd>{b.campaignCount}개</dd></div>
-                  <div><dt>공개 상품</dt><dd>{b.products.length}개</dd></div>
-                </dl>
-                <span className="profile-card-cta">기업 정보 보기 <ArrowUpRight size={15} aria-hidden="true" /></span>
-              </article>
-            ))}
+                </article>
+              );
+            })}
           </div>
           {!data!.items.length && (
             <div className="empty">

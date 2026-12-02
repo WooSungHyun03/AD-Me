@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { BadgeCheck } from "lucide-react";
 import Link from "next/link";
 import { StartChatButton } from "@/components/start-chat-button";
 import {
@@ -12,6 +13,7 @@ export type AffinityCandidate = AffinityProfile & {
   id: string;
   name: string;
   registered: boolean;
+  verified?: boolean;
   sourceLabel?: string;
   href: string;
 };
@@ -73,6 +75,12 @@ function CandidateCard({
       </p>
       <h2>
         <Link href={candidate.href}>{candidate.name}</Link>
+        {candidate.verified && (
+          <span className="verified-mark" title="AD Me가 확인한 크리에이터">
+            <BadgeCheck size={18} aria-hidden="true" />
+            <span className="sr-only">인증</span>
+          </span>
+        )}
       </h2>
       <div className="affinity-tags">
         <span>
@@ -151,6 +159,8 @@ function parse(value: string) {
     .slice(0, 8);
 }
 
+type OwnChannel = { channelId: string; title: string; avatar: string | null; subscribers: number | null; topics: string[]; url: string };
+
 export function AffinityExplorer({
   candidates,
   initial,
@@ -167,6 +177,30 @@ export function AffinityExplorer({
   const [formats, setFormats] = useState(initial.formats.join(", "));
   const [minSubs, setMinSubs] = useState(""),
     [maxSubs, setMaxSubs] = useState("");
+  const [ytUrl, setYtUrl] = useState("");
+  const [own, setOwn] = useState<OwnChannel | null>(null);
+  const [lookup, setLookup] = useState<{ busy: boolean; error: string }>({ busy: false, error: "" });
+  async function analyse() {
+    setLookup({ busy: true, error: "" });
+    try {
+      const response = await fetch("/api/youtube/lookup", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url: ytUrl }),
+      });
+      const payload = (await response.json().catch(() => null)) as { channel?: OwnChannel; error?: { message?: string } } | null;
+      if (!response.ok || !payload?.channel) {
+        setLookup({ busy: false, error: payload?.error?.message ?? "채널을 분석하지 못했어요" });
+        return;
+      }
+      setOwn(payload.channel);
+      if (payload.channel.topics.length) setCategories(payload.channel.topics.join(", "));
+      setSearched(true);
+      setLookup({ busy: false, error: "" });
+    } catch {
+      setLookup({ busy: false, error: "네트워크 연결을 확인하고 다시 시도해주세요" });
+    }
+  }
   const [searched, setSearched] = useState(
     Boolean(
       initial.categories.length ||
@@ -180,6 +214,7 @@ export function AffinityExplorer({
   const results = useMemo(
     () =>
       candidates
+        .filter((candidate) => candidate.id !== own?.channelId)
         // With a subscriber bound set, channels whose count is unknown are left out.
         .filter((candidate) => {
           if (low === null && high === null) return true;
@@ -193,13 +228,14 @@ export function AffinityExplorer({
               categories: parse(categories),
               vibes: parse(vibes),
               formats: parse(formats),
+              followers: own?.subscribers ?? initial.followers ?? null,
             },
             candidate,
           ),
         }))
-        .sort((a, b) => b.fit.score - a.fit.score)
+        .sort((a, b) => b.fit.score + (b.candidate.verified ? 6 : 0) - (a.fit.score + (a.candidate.verified ? 6 : 0)))
         .slice(0, 12),
-    [candidates, categories, vibes, formats, low, high, rangeInvalid],
+    [candidates, categories, vibes, formats, low, high, rangeInvalid, own, initial.followers],
   );
   if (!isCreator)
     return (
@@ -238,6 +274,38 @@ export function AffinityExplorer({
           setSearched(true);
         }}
       >
+        <fieldset className="affinity-channel">
+          <legend>내 YouTube 채널로 찾기</legend>
+          <p className="affinity-note">채널 주소를 입력하면 분야와 구독자 규모를 읽어 잘 맞는 크리에이터를 찾아드려요</p>
+          <div className="affinity-channel-row">
+            <input
+              type="text"
+              inputMode="url"
+              aria-label="내 YouTube 채널 주소"
+              value={ytUrl}
+              maxLength={240}
+              onChange={(event) => setYtUrl(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") {
+                  event.preventDefault();
+                  if (ytUrl.trim() && !lookup.busy) void analyse();
+                }
+              }}
+              placeholder="https://www.youtube.com/@내채널"
+            />
+            <button type="button" className="button primary" disabled={lookup.busy || !ytUrl.trim()} onClick={() => void analyse()}>
+              {lookup.busy ? "분석하는 중" : "채널 분석하기"}
+            </button>
+          </div>
+          {lookup.error && <p role="alert" className="affinity-note affinity-error">{lookup.error}</p>}
+          {own && (
+            <p role="status" className="affinity-own">
+              <strong>{own.title}</strong>
+              <span>{typeof own.subscribers === "number" ? `구독자 ${subscribers(own.subscribers)}` : "구독자 수 비공개"}</span>
+              <span>{own.topics.length ? `분야 ${own.topics.join("·")}` : "분야를 확인하지 못해 아래에서 직접 입력해주세요"}</span>
+            </p>
+          )}
+        </fieldset>
         <label>
           분야
           <input

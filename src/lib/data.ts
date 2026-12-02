@@ -23,9 +23,8 @@ export async function publicCreators(): Promise<PublicCatalogCreator[]> {
       .filter((c) => c !== null);
   const db = await supabase();
   const rows = await readPublicCreatorCatalog(db);
-  return getConfig().serviceMode === "test_demo"
-    ? rows
-    : rows.filter((c) => !c.is_demo);
+  // Planning/example profiles are never listed against the hosted catalogue.
+  return rows.filter((c) => !c.is_demo);
 }
 export async function publicCreator(
   reference: string,
@@ -39,7 +38,5 @@ export async function publicCreator(
   if (error) throw Error("프로필을 불러오지 못했습니다");
   if (data === null) return null;
   const creator = publicCatalogCreatorSchema.parse(data);
-  return creator.is_demo && getConfig().serviceMode !== "test_demo"
-    ? null
-    : creator;
+  return creator.is_demo ? null : creator;
 }

@@ -6,6 +6,7 @@ import {
   type FeaturedChannel,
 } from "@/lib/featured-youtube";
 import { YoutubeImage } from "./youtube-image";
+import { isVerifiedChannel, VERIFIED_BADGE_LABEL } from "@/lib/verified-channels";
 
 const updatedDate = new Intl.DateTimeFormat("ko-KR", {
   month: "short",
@@ -33,11 +34,16 @@ export function YoutubeChannelCards({
           <div className="discovery-channel-top">
             <YoutubeImage src={channel.metadata?.avatar} kind="avatar" />
             <div>
-              <h3>{channel.title}</h3>
-              <span>
-                {channel.creator_id && <BadgeCheck size={14} aria-hidden="true"/>}
-                {channel.creator_id ? "AD Me 소유권 인증" : "YouTube 공개 채널"}
-              </span>
+              <h3>
+                {channel.title}
+                {isVerifiedChannel(channel) && (
+                  <span className="verified-mark" title={VERIFIED_BADGE_LABEL}>
+                    <BadgeCheck size={16} aria-hidden="true" />
+                    <span className="sr-only">인증 채널</span>
+                  </span>
+                )}
+              </h3>
+              <span>YouTube 공개 채널</span>
             </div>
           </div>
           <div className="discovery-channel-metrics">

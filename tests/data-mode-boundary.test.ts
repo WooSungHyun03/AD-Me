@@ -58,10 +58,10 @@ describe("D005 server public data boundary", () => {
       "프로필을 불러오지 못했습니다",
     );
   });
-  it("explicit test_demo retains labeled fixtures and configured TEST data", async () => {
+  it("explicit test_demo no longer lists hosted example profiles, only offline fixtures remain", async () => {
     setup("test_demo");
-    expect(await publicCreators()).toEqual([demo, real]);
-    expect(await publicCreator(demo.seed_id)).toEqual(demo);
+    expect(await publicCreators()).toEqual([real]);
+    expect(await publicCreator(demo.seed_id)).toBeNull();
     mocks.configured.mockReturnValue(false);
     expect((await publicCreators()).every((c) => c.is_demo)).toBe(true);
   });

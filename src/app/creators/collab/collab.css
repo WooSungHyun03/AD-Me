@@ -14,3 +14,11 @@
 .affinity-form > .button{grid-column:1/-1;justify-self:start}
 .affinity-subs{margin:4px 0;color:#4a31b0;font-weight:700}
 @media(max-width:720px){.affinity-range-inputs{grid-template-columns:1fr}}
+
+.affinity-channel { grid-column: 1 / -1; border: 1px solid var(--line); padding: 16px 18px; margin: 0 0 4px; }
+.affinity-channel legend { padding: 0 6px; font-weight: 700; }
+.affinity-channel-row { display: flex; gap: 8px; margin-top: 10px; }
+.affinity-channel-row input { flex: 1; min-width: 0; }
+.affinity-error { color: #b42318; }
+.affinity-own { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 12px 0 0; padding: 10px 12px; background: var(--figma-lavender, #f6f6f8); }
+@media (max-width: 560px) { .affinity-channel-row { flex-direction: column; } }

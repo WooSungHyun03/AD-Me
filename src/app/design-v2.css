@@ -9,8 +9,8 @@
   --text-3: #6b7280;
   --border: #e5e7eb;
   --border-strong: #d1d5db;
-  --radius: 6px;
-  --radius-sm: 4px;
+  --radius: 8px;
+  --radius-sm: 6px;
   --canvas: #fff;
   --surface: #fff;
   --ink: #111827;
@@ -39,10 +39,15 @@ body::before, body::after { display: none; }
 .kk-badge, .rec-channel img, .chat-avatar, .kk-attach, .rec-loading li::before, .chat-unread-dot, .kk-pinned { border-radius: 50% !important; }
 .kk-actions, .kk-viewer img { box-shadow: 0 4px 16px rgba(0, 0, 0, .12) !important; }
 
-/* Type: modest headings, no English eyebrows shouting above them. */
-.page-title, main h1 { font-size: 28px; line-height: 36px; letter-spacing: 0; font-weight: 700; }
-.discovery-hero h1, .premium-hero h1, .home-hero h1 { font-size: clamp(30px, 4vw, 40px); line-height: 1.25; letter-spacing: 0; }
-.figma-eyebrow, .eyebrow { margin: 0 0 6px; color: var(--text-3); font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+/* Type scale: one size per role, unitless line-heights so a larger rule elsewhere can never overlap the next line. */
+h1, h2, h3, h4 { color: var(--text); letter-spacing: 0; }
+h1 { line-height: 1.25; }
+h2 { line-height: 1.3; }
+h3 { line-height: 1.4; }
+.page-title, main h1, .pricing-intro h1, .youtube-identity h1, .ia-brand-profile h1 { font-size: clamp(28px, 3.4vw, 38px); line-height: 1.25; font-weight: 800; }
+.discovery-hero h1, .premium-hero h1, .home-hero h1, .figma-discovery-hero h1 { font-size: clamp(32px, 4.4vw, 48px); line-height: 1.2; font-weight: 800; letter-spacing: -0.01em; }
+main h2 { font-size: clamp(22px, 2.4vw, 28px); font-weight: 750; }
+.figma-eyebrow, .eyebrow { margin: 0 0 8px; color: var(--accent-hover); font-size: 13px; font-weight: 700; letter-spacing: 0; text-transform: none; }
 p { letter-spacing: 0; }
 
 /* Buttons, inputs and notices share one rhythm. */
@@ -65,5 +70,17 @@ a { text-underline-offset: 3px; }
 footer { border-top: 1px solid var(--border); background: #fff; }
 
 /* Panels lose their tinted fills. */
-.discovery-hero, .discovery-hero-inner, .premium-hero, .pricing-hero, .home-band { background: var(--bg-subtle); background-image: none; }
-.posting-head, .rec-loading, .spotlight, .verified-creator-card, .rec-card.verified { background: #fff; background-image: none; }
+.discovery-hero, .discovery-hero-inner, .premium-hero, .pricing-hero { background: var(--accent-bg); background-image: none; }
+.home-band { background: var(--bg-subtle); background-image: none; }
+.pricing-intro { align-items: start; }
+.posting-head, .rec-loading, .spotlight, .rec-card.verified { background: #fff; background-image: none; }
+
+/* Cards: hairline border, small radius, accent on hover. */
+.creator, .company-card, .campaign-gallery-card, .affinity-card, .pricing-card, .posting-summary, .posting-block { border-color: var(--border); }
+.company-card:hover, .campaign-gallery-card:hover, .creator:hover { border-color: var(--accent); }
+.home-section { padding-block: clamp(40px, 5vw, 72px) 0; }
+.home-band { margin-top: clamp(40px, 5vw, 72px); }
+
+/* One content width everywhere: 1320px of content, 24px gutters, aligned with the header. */
+.wrap { max-width: 1368px; padding-inline: 24px; }
+@media (max-width: 640px) { .wrap { padding-inline: 20px; } }

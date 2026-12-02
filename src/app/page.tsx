@@ -6,6 +6,7 @@ import { YoutubeChannelCards } from "@/components/featured-youtube";
 import { CampaignCards } from "@/components/campaign-cards";
 import { configured, supabase } from "@/lib/supabase";
 import { readYoutubeDirectory } from "@/lib/youtube-directory";
+import { verifiedFirst } from "@/lib/verified-channels";
 import {
   campaignDirectoryPage,
   campaignSearchInput,
@@ -21,7 +22,7 @@ async function featuredChannels() {
       await supabase(),
       new URLSearchParams(),
     );
-    return page.items.slice(0, 4);
+    return verifiedFirst(page.items).slice(0, 4);
   } catch {
     return [];
   }

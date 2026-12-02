@@ -68,9 +68,8 @@
 .spotlight-badges b { display:inline-flex; align-items:center; gap:3px; }
 .spotlight-copy small { color:var(--muted); font-size:12px; }
 .spotlight-copy em { display:-webkit-box; overflow:hidden; color:#5f6470; font-size:13px; font-style:normal; line-height:1.5; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
-.verified-creator-card { border-color:#e5e7eb; background:#f6f6f8; }
+
 .verified-avatar { flex:none; display:grid; place-items:center; width:48px; height:48px; border-radius:50%; background:var(--accent); color:#fff; font-size:18px; font-weight:800; }
-.verified-creator-card .discovery-channel-top p { display:flex; flex-wrap:wrap; gap:5px; margin:4px 0 0; }
 .verified-bio { display:-webkit-box; margin:10px 0 0; overflow:hidden; color:#5f6470; font-size:13px; line-height:1.55; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
 .profile-head { display:flex; gap:20px; align-items:center; }
 .profile-head h1 { margin:0 0 6px; }

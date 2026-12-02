@@ -1,7 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { randomUUID } from "node:crypto";
-import { dropCreatorProfile, ensureCreatorProfile, ensureVerifiedChannel, localAccounts, localTestEnv, sql } from "../support/local-qa.mjs";
-import { localAccount } from "../support/local-session";
+import { localAccounts, localTestEnv, sql } from "../support/local-qa.mjs";
 
 test.skip(!/^http:\/\/(127\.0\.0\.1|localhost):/.test(localTestEnv().NEXT_PUBLIC_SUPABASE_URL ?? ""), "local Supabase only");
 
@@ -39,26 +38,15 @@ test("collaboration call reads like a job listing with requirements, process and
   }
 });
 
-test("creator directory leads with verified creators and no longer lists registered profiles", async ({ page }) => {
-  // Own verified creator: other specs may remove the shared QA creator profile.
-  const creator = await localAccount("creator", "spotlight");
-  const own = ensureCreatorProfile(creator.id);
-  ensureVerifiedChannel(creator.id);
-  try {
-    await page.goto("/creators");
-    // Verified creators lead the same grid as the YouTube channels; there is no separate box or HOT badge.
-    await expect(page.getByTestId("verified-creator").first()).toBeVisible();
-    await expect(page.getByRole("heading", { name: "HOT · 인증 크리에이터" })).toHaveCount(0);
-    await expect(page.getByText("AD Me 등록 크리에이터")).toHaveCount(0);
-    await expect(page.getByText("HOT", { exact: true })).toHaveCount(0);
-    const order = await page.evaluate(() => {
-      const first = document.querySelector('[data-testid="verified-creator"]')!;
-      return Boolean(first.compareDocumentPosition(document.querySelector('[data-testid="youtube-channel"]')!) & Node.DOCUMENT_POSITION_FOLLOWING);
-    });
-    expect(order).toBe(true);
-  } finally {
-    dropCreatorProfile(own);
-    sql(`delete from adme_ops.channel_claims where owner_id='${creator.id}'`);
-    await creator.admin.auth.admin.deleteUser(creator.id);
-  }
+test("creator directory shows one card format and lists verified channels first", async ({ page }) => {
+  await page.goto("/creators");
+  const cards = page.getByTestId("youtube-channel");
+  await expect(cards.first()).toBeVisible();
+  // Planning profiles and HOT are gone; verification is only a mark beside the channel name.
+  await expect(page.getByTestId("verified-creator")).toHaveCount(0);
+  await expect(page.getByText("예시 프로필")).toHaveCount(0);
+  await expect(page.getByText("HOT", { exact: true })).toHaveCount(0);
+  const marks = await cards.evaluateAll((nodes) => nodes.map((node) => Boolean(node.querySelector(".verified-mark"))));
+  // Once an unverified card appears, no verified card follows it.
+  expect(marks.join(",")).not.toMatch(/false,.*true/);
 });

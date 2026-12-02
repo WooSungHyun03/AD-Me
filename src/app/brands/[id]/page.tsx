@@ -7,7 +7,10 @@ import { CampaignCards } from "@/components/campaign-cards";
 import { ArrowUpRight, PackageOpen } from "lucide-react";
 import { PostingLayout, PostingSections } from "@/components/posting-layout";
 import { jobAccepting } from "@/app/jobs/model";
+import Image from "next/image";
 import { BrandMark } from "@/components/brand-mark";
+import { brandCover, brandPhotoCredit } from "@/lib/brand-cover";
+import "../brands.css";
 import { companyDetailsSchema } from "@/lib/company-info";
 import { safeHttpsLink } from "@/lib/social-links";
 import {
@@ -57,8 +60,16 @@ export default async function Brand({
   ].filter((row): row is string[] => Boolean(row));
   const site = info.website ? safeHttpsLink(info.website) : null;
   const list = (title: string, items?: string[]) => items?.length ? { title, items } : null;
+  const cover = brandCover(b.brandName, b.industry);
+  const credit = cover ? brandPhotoCredit(cover.key) : null;
   return (
     <PostingLayout
+      cover={cover && (
+        <figure className="brand-hero-cover">
+          <Image src={cover.src} alt="" width={1280} height={500} sizes="(max-width: 1320px) 100vw, 1320px" priority />
+          {credit && <figcaption>사진 · <a href={credit.href} target="_blank" rel="noreferrer noopener">{credit.author}</a></figcaption>}
+        </figure>
+      )}
       backHref="/brands"
       backLabel="광고주 목록"
       eyebrow="기업 정보"
@@ -68,7 +79,6 @@ export default async function Brand({
         name: info.tagline ?? b.industry,
         sub: info.tagline ? b.industry : undefined,
         mark: <BrandMark name={b.brandName} industry={b.industry} size={72} logoSrc={b.logoAvailable ? "/api/brands/" + id + "/logo" : null} />,
-        badges: b.isExample ? <span className="posting-badge example">예시 정보</span> : undefined,
       }}
       chips={uniq([b.industry, ...categories, ...formats]).slice(0, 8)}
       facts={[
