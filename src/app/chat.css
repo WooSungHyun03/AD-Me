@@ -1,5 +1,5 @@
 /* Messenger-style chat in the AD Me palette: conversation list left, room right (single pane on phones). */
-.kk-shell { --kk-bg:#f6f6f8; --kk-purple:#5b3fd1; --kk-ink:#111827; --kk-muted:#6b7280; display:grid; grid-template-columns:minmax(300px,360px) minmax(0,1fr); height:min(800px,calc(100dvh - 130px)); min-height:520px; margin-block:24px; border:1px solid #e5e7eb; border-radius:20px; overflow:hidden; background:#fff; color:var(--kk-ink); }
+.kk-shell { --kk-bg:#f6f6f8; --kk-purple:#5b3fd1; --kk-ink:#111827; --kk-muted:#4b5563; display:grid; grid-template-columns:minmax(300px,360px) minmax(0,1fr); height:min(800px,calc(100dvh - 130px)); min-height:520px; margin-block:24px; border:1px solid #e5e7eb; border-radius:20px; overflow:hidden; background:#fff; color:var(--kk-ink); }
 .kk-side { display:flex; flex-direction:column; min-width:0; border-right:1px solid #e5e7eb; background:#fff; }
 .kk-side-head { display:flex; align-items:baseline; justify-content:space-between; padding:22px 20px 12px; }
 .kk-side-head h1 { margin:0; font-size:22px; letter-spacing:-.03em; }

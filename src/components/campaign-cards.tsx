@@ -28,7 +28,7 @@ export function CampaignCards({
             <Link
               className="campaign-gallery-image"
               href={"/jobs/" + row.id}
-              aria-label={row.brief.title + " 상세 보기"}
+              aria-label={row.brief.title}
             >
               {cover ? (
                 <Image

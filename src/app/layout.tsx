@@ -19,7 +19,6 @@ export async function generateMetadata(): Promise<Metadata> {
     icons: {
       icon: [
         { url: "/favicon.ico?v=20261130-purple", sizes: "16x16 32x32 48x48" },
-        { url: "/brand/ad-me-symbol-purple.png", type: "image/png", sizes: "512x512" },
       ],
       apple: "/apple-touch-icon.png?v=20261130-purple",
     },

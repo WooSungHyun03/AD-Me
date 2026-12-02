@@ -89,7 +89,7 @@ export default async function Brands({
           <div className="brand-directory-grid">
             {data!.items.map((b) => (
               <article className="brand-directory-card profile-card" key={b.id}>
-                <Link className="profile-card-link" href={"/brands/" + b.id} aria-label={b.brandName + " 광고주 상세 보기"} />
+                <Link className="profile-card-link" href={"/brands/" + b.id} aria-label={b.brandName} />
                 <div className="profile-card-head">
                   <BrandMark name={b.brandName} industry={b.industry} size={64} logoSrc={b.logoAvailable ? "/api/brands/" + b.id + "/logo" : null} />
                   <div>
