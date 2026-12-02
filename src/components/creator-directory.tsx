@@ -252,7 +252,7 @@ export function CreatorDirectoryList({
         const uploaded = lastUploadAt(channel);
         const description = meta?.description?.replace(/\s+/g, " ").trim();
         return (
-          <article
+          <div
             key={channel.channel_id}
             className="cd-row"
             role="listitem"
@@ -316,7 +316,7 @@ export function CreatorDirectoryList({
                 <SaveYoutubeChannel id={channel.channel_id} saved={saved.has(channel.channel_id)} compact />
               )}
             </div>
-          </article>
+          </div>
         );
       })}
     </div>

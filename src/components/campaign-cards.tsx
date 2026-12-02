@@ -23,12 +23,17 @@ export function CampaignCards({
         const cover = campaignCover(row.image_key);
         const open = jobAccepting(row);
         const deadline = jobDeadline(row);
+        const statusLabel = open
+          ? "모집 중"
+          : row.status === "draft"
+            ? "작성 중"
+            : "모집 종료";
         return (
           <li className="campaign-gallery-card" key={row.id}>
             <Link
               className="campaign-gallery-image"
               href={"/jobs/" + row.id}
-              aria-label={row.brief.title}
+              aria-label={statusLabel + " · " + row.brief.title}
             >
               {cover ? (
                 <Image
@@ -45,11 +50,7 @@ export function CampaignCards({
                 </div>
               )}
               <span className="campaign-status" data-open={open}>
-                {open
-                  ? "모집 중"
-                  : row.status === "draft"
-                    ? "작성 중"
-                    : "모집 종료"}
+                {statusLabel}
               </span>
             </Link>
             <div className="campaign-gallery-content">
