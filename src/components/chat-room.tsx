@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createBrowserClient } from "@supabase/ssr";
+import { browserCookieOptions } from "@/lib/browser-auth-cookie";
 import { messageClock, messageDay } from "@/lib/chat-format";
 type Reply = { id: string; senderId: string; body: string; deleted: boolean };
 type Message = {
@@ -106,7 +107,7 @@ export function ChatRoom({
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL,
       key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
     if (!url || !key) return;
-    const db = createBrowserClient(url, key);
+    const db = createBrowserClient(url, key, { cookieOptions: browserCookieOptions() });
     const channel = db
       .channel(`direct-${threadId}`)
       .on(

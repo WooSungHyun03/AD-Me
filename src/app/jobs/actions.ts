@@ -1,11 +1,8 @@
 "use server";
-import { myAdvertiser } from "@/lib/advertiser";
-
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { context } from "@/lib/api";
-import { campaignSchema } from "@/lib/schemas";
 
 function message(error: { message: string; code: string }) {
   if (error.message === "ADVERTISER_PROFILE_REQUIRED")
@@ -36,35 +33,6 @@ export async function saveProduct(_: string, form: FormData) {
   revalidatePath("/brand/products");
   revalidatePath("/jobs/new");
   return "상품을 등록했습니다. 캠페인 작성을 이어가세요";
-}
-
-export async function saveJob(_: string, form: FormData) {
-  const session = await context();
-  if (session?.role !== "brand") return "브랜드 계정으로 로그인해주세요";
-  if (!(await myAdvertiser(session.db)).registered)
-    redirect("/settings/advertiser?required=campaign");
-  const product = z.uuid().safeParse(form.get("productId"));
-  const brief = campaignSchema.safeParse({
-    ...Object.fromEntries(form),
-    product: "등록 상품",
-    status: "draft",
-    platforms: ["youtube"],
-    vibes: String(form.get("vibes") ?? "")
-      .split(",")
-      .map((value) => value.trim())
-      .filter(Boolean),
-    budget_krw: Number(form.get("budget_krw")),
-  });
-  if (!product.success || !brief.success)
-    return "필수 항목, 분야, 광고 형식, 예산을 확인해주세요";
-  const { error, data } = await session.db.rpc("marketplace_create", {
-    p_product: product.data,
-    p_brief: brief.data,
-  });
-  if (error || !data)
-    return error ? message(error) : "캠페인 초안을 저장하지 못했습니다";
-  revalidatePath("/jobs");
-  redirect("/jobs/" + data);
 }
 
 export async function jobAction(_: string, form: FormData) {

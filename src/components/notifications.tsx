@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createBrowserClient } from "@supabase/ssr";
+import { browserCookieOptions } from "@/lib/browser-auth-cookie";
 import { Bell } from "lucide-react";
 const REFRESH = "adme:notifications";
 const POLL_MS = 30_000;
@@ -33,7 +34,7 @@ export function NotificationBadge({
     });
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL,
       key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-    const db = url && key ? createBrowserClient(url, key) : null;
+    const db = url && key ? createBrowserClient(url, key, { cookieOptions: browserCookieOptions() }) : null;
     let channel: ReturnType<NonNullable<typeof db>["channel"]> | null = null;
     let stopped = false;
     let subscriptionTimeout: number | undefined;

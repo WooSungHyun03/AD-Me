@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { createBrowserClient } from "@supabase/ssr";
+import { browserCookieOptions } from "@/lib/browser-auth-cookie";
 import { useRouter } from "next/navigation";
 
 export function LiveMessages({ proposalId }: { proposalId?: string }) {
@@ -11,7 +12,7 @@ export function LiveMessages({ proposalId }: { proposalId?: string }) {
     const endpoint = process.env.NEXT_PUBLIC_SUPABASE_URL;
     const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
     if (!endpoint || !key) return;
-    const client = createBrowserClient(endpoint, key);
+    const client = createBrowserClient(endpoint, key, { cookieOptions: browserCookieOptions() });
     let timer: ReturnType<typeof setTimeout> | undefined;
     function refresh() {
       if (timer) clearTimeout(timer);

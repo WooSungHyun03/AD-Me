@@ -9,6 +9,7 @@ import {
   type Policy,
 } from "@/lib/catalog";
 import { context } from "@/lib/api";
+import { reserveRequestBudget } from "@/lib/request-budget";
 import { confirmedProductConditionContext } from "@/lib/product-condition-workflow";
 import { publicCreators } from "@/lib/data";
 import type { FeaturedChannel } from "@/lib/featured-youtube";
@@ -91,6 +92,9 @@ export async function recommendCreators(
       error:
         "상품 설명과 타깃 고객을 입력하고 광고 분야를 선택해 주세요",
     };
+  // Public server action fan-out (directory pages + capability RPCs): same shared budget as the search APIs.
+  const searchBudget = await reserveRequestBudget("search");
+  if (searchBudget) return { error: searchBudget };
   const { product, audience, category, preference, format } = parsed.data;
   const budget = 0; // not asked; 0 keeps the budget factor and gate out of the match
   let confirmedSource:

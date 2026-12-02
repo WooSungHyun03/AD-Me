@@ -88,3 +88,8 @@ it("refuses scope reduction, account substitution and a revoke/refresh race", as
   ).rejects.toThrow("DISABLED");
   expect(ports.refresh).not.toHaveBeenCalled();
 });
+it("rejects a truncated GCM tag instead of accepting a guessable short authentication tag", () => {
+  const e = sealInstagramGrant(grant, binding, key);
+  const short = Buffer.from(e.tag, "base64url").subarray(0, 4).toString("base64url");
+  expect(() => openInstagramGrant({ ...e, tag: short }, binding, key)).toThrow("UNAVAILABLE");
+});

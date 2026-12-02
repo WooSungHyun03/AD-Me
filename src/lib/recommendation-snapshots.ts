@@ -135,4 +135,3 @@ export const recommendationPageSchema = z.strictObject({
     })
     .nullable(),
 });
-export type RecommendationPage = z.infer<typeof recommendationPageSchema>;

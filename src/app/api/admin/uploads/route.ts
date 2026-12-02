@@ -1,14 +1,14 @@
 import { compatibleApiRoute } from "@/lib/api";
 import { NextResponse } from "next/server";
 import { reportError } from "@/lib/observability";
-import { context, fail, safeOrigin } from "@/lib/api";
+import { fail, safeOrigin } from "@/lib/api";
+import { requireAdminContext } from "@/lib/admin";
 import { storageAdmin, sweepUploads } from "@/lib/uploads";
 // Admin-triggered cleanup of deleted and orphaned files.
  async function handlePOST(req: Request) {
   if (!safeOrigin(req)) return fail("허용되지 않은 요청입니다", 403);
-  const c = await context();
-  if (!c) return fail("로그인이 필요합니다", 401);
-  if (c.role !== "admin") return fail("관리자 권한이 필요합니다", 403);
+  // Provisioned admin with a fresh OTP (aal2): a bare role check would let a stolen session run service-role jobs.
+  await requireAdminContext();
   const admin = storageAdmin();
   if (!admin) return fail("파일 저장소가 설정되지 않았습니다", 503);
   try {
