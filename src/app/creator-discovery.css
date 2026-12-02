@@ -42,6 +42,7 @@
 /* Table */
 .cd-list { border: 1px solid var(--line); border-radius: 12px; background: #fff; overflow: clip; }
 .cd-head, .cd-row { display: grid; grid-template-columns: minmax(240px, 2.4fr) repeat(4, minmax(70px, 1fr)) 76px; gap: 12px; align-items: center; padding: 14px 16px; }
+.cd-no-totals .cd-head, .cd-no-totals .cd-row { grid-template-columns: minmax(240px, 2.4fr) repeat(2, minmax(70px, 1fr)) 76px; }
 .cd-head { position: sticky; top: 0; z-index: 2; padding-block: 10px; background: var(--bg-subtle); border-bottom: 1px solid var(--line); color: var(--text-3); font-size: .76rem; font-weight: 700; }
 .cd-head span:not(:first-child):not(:last-child) { text-align: right; }
 .cd-row { position: relative; border-bottom: 1px solid var(--line); }
@@ -87,6 +88,7 @@
   .cd-head { display: none; }
   .cd-list { border: 0; background: transparent; display: grid; gap: 12px; overflow: visible; }
   .cd-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+  .cd-no-totals .cd-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cd-channel { grid-column: 1 / -1; }
   .cd-cell { text-align: left; }
   .cd-cell::before { display: block; }

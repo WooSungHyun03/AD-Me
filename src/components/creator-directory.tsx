@@ -230,14 +230,18 @@ export function CreatorDirectoryList({
   saved: ReadonlySet<string>;
   signedIn: boolean;
 }) {
+  // Show the totals columns only when the directory data actually carries them.
+  const hasTotals = channels.some(
+    (c) => c.metadata?.videoCount != null || c.metadata?.views != null,
+  );
   return (
-    <div className="cd-list" role="list">
+    <div className={hasTotals ? "cd-list" : "cd-list cd-no-totals"} role="list">
       <div className="cd-head" aria-hidden="true">
         <span>채널</span>
         <span>구독자</span>
         <span>평균 조회수</span>
-        <span>영상 수</span>
-        <span>총 조회수</span>
+        {hasTotals && <span>영상 수</span>}
+        {hasTotals && <span>총 조회수</span>}
         <span>최근 갱신</span>
         <span />
       </div>
@@ -294,12 +298,16 @@ export function CreatorDirectoryList({
                 </small>
               )}
             </div>
-            <div className="cd-cell" data-label="영상 수">
-              <strong>{metric(meta?.videoCount, "개")}</strong>
-            </div>
-            <div className="cd-cell" data-label="총 조회수">
-              <strong>{metric(meta?.views, "회")}</strong>
-            </div>
+            {hasTotals && (
+              <div className="cd-cell" data-label="영상 수">
+                <strong>{metric(meta?.videoCount, "개")}</strong>
+              </div>
+            )}
+            {hasTotals && (
+              <div className="cd-cell" data-label="총 조회수">
+                <strong>{metric(meta?.views, "회")}</strong>
+              </div>
+            )}
             <div className="cd-cell" data-label="최근 갱신">
               <strong>{shortDate.format(new Date(channel.fetched_at))}</strong>
             </div>
