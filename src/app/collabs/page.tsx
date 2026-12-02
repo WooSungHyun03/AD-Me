@@ -1,3 +1,4 @@
+import "../posting.css";
 import Link from "next/link";
 import { supabase, configured, currentUser } from "@/lib/supabase";
 import { ExploreTabs } from "@/components/explore-tabs";
