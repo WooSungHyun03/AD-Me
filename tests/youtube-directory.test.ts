@@ -54,7 +54,7 @@ it("requests only a bounded SQL page and strips unapproved projection fields", a
       sort: "subscribers",
     },
     p_cursor: null,
-    p_limit: 24,
+    p_limit: 50,
   });
   expect(page.items[0]).not.toHaveProperty("owner_id");
   expect(page.items[0].metadata).not.toHaveProperty("contact");

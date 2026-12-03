@@ -15,5 +15,6 @@
 | 20261203900016_bulk_existing_advertiser_postings.sql | APPLIED 2026-12-03 (two more postings for each of the first 20 advertisers; their first posting got a new deadline and timeline) |
 | 20261203900017_bulk_creator_collabs.sql | APPLIED 2026-12-03 (52 example creator accounts `adme-public-example-cNN@example.com`, each with one collaboration call; 62 calls in total) |
 | (channels, not saved) | APPLIED 2026-12-03 (500 YouTube channels added through four insert chunks; directory shows 599 featured channels) |
+| 20261203900018_creator_campaign_match_services.sql | NOT APPLIED: the permission classifier blocked clearing the SQL editor for it. Adds the products `campaign_match` (4,900) and `bulk_apply` (9,900), allows them in the order function, and removes the free-run ceiling of the local-model features (supersedes ...0014, which would break the used_runs check). Until it runs, /recommendations?mode=creator answers that matching is unavailable. |
 
 None of these are in supabase/migrations (production schema fingerprint gate).

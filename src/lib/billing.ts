@@ -1,7 +1,8 @@
 import { z } from "zod";
 
 export const freeFeatures = [
-  "AI 크리에이터 및 파트너 탐색 각 3회",
+  "AI 크리에이터·파트너 탐색 각 3회",
+  "AI 캠페인 매칭 3회와 일괄 지원 1회",
   "30일마다 캠페인 1건 공개",
   "30일마다 협업 모집 1건 등록",
   "채팅과 캠페인 지원은 무료",
@@ -20,6 +21,8 @@ export const testSkus = [
   "bulk_message",
   "collab_post",
   "creator_ai",
+  "campaign_match",
+  "bulk_apply",
 ] as const;
 export const testSkuSchema = z.enum(testSkus);
 // Historical SKUs remain valid for order history/refunds and administrator recovery.
@@ -30,6 +33,8 @@ export const purchasableTestSkus = [
   "job_post",
   "collab_post",
   "creator_ai",
+  "campaign_match",
+  "bulk_apply",
 ] as const;
 export function canPurchaseTestProduct(sku: string) {
   return (purchasableTestSkus as readonly string[]).includes(sku);
@@ -57,6 +62,8 @@ export const productNames: Record<TestProduct["sku"], string> = {
   bulk_message: "광고 메시지 발송권",
   collab_post: "협업 모집 등록권",
   creator_ai: "AI 파트너 탐색권",
+  campaign_match: "AI 캠페인 매칭권",
+  bulk_apply: "캠페인 일괄 지원권",
 };
 export function productName(sku: string) {
   return Object.hasOwn(productNames, sku)
@@ -64,7 +71,7 @@ export function productName(sku: string) {
     : "이용권";
 }
 export function passBalance(sku: string, credits: number) {
-  if (sku === "brand_ai" || sku === "creator_ai") return "기간 동안 무제한 이용";
+  if (sku === "brand_ai" || sku === "creator_ai" || sku === "campaign_match" || sku === "bulk_apply") return "기간 동안 무제한 이용";
   if (sku === "bulk_message") return `메시지 ${credits}건 남음`;
   if (sku === "collab_post") return `협업 모집 ${credits}건 남음`;
   if (sku === "search_run") return `검색 ${credits}회 남음`;
@@ -94,6 +101,8 @@ export const testProductDescriptions = {
   bulk_message: "등록된 크리에이터에게 한 번에 메시지를 보냅니다. 실제 전달된 수신자마다 1건을 사용합니다",
   collab_post: "협업 모집 글 한 건을 등록하거나 다시 열 때 사용합니다. 30일마다 한 건은 무료입니다",
   creator_ai: "등록 크리에이터가 AI로 협업 파트너를 탐색합니다. 총 3회 무료 이용 뒤에는 기간형 이용권으로 무제한 이용할 수 있습니다",
+  campaign_match: "내 YouTube 채널을 분석해 지금 모집 중인 캠페인 중 알맞은 곳을 추천합니다. 3회 무료 이용 뒤에는 기간형 이용권으로 무제한 이용할 수 있습니다",
+  bulk_apply: "추천 결과에서 고른 캠페인(한 번에 최대 10건)에 지원서를 한꺼번에 보냅니다. 1회 무료 이용 뒤에는 기간형 이용권으로 무제한 이용할 수 있습니다",
 } satisfies Record<TestProduct["sku"], string>;
 
 export function testProductTerms(product: TestProduct) {
@@ -101,6 +110,8 @@ export function testProductTerms(product: TestProduct) {
   const units: Partial<Record<TestProduct["sku"], string>> = {
     brand_ai: "AI 탐색 무제한",
     creator_ai: "AI 탐색 무제한",
+    campaign_match: "매칭 무제한",
+    bulk_apply: "일괄 지원 무제한",
     bulk_message: "발송",
     collab_post: "협업 모집 등록",
     search_run: "조건 검색",
@@ -109,7 +120,7 @@ export function testProductTerms(product: TestProduct) {
     chat_pass: "새 대화",
   };
   const unit = units[product.sku];
-  if (product.sku === "brand_ai" || product.sku === "creator_ai") return `무제한 / ${cost} · ${product.days}일`;
+  if (product.sku === "brand_ai" || product.sku === "creator_ai" || product.sku === "campaign_match" || product.sku === "bulk_apply") return `무제한 / ${cost} · ${product.days}일`;
   const count = product.sku === "chat_pass" || product.sku === "bulk_message" || product.sku === "collab_post" ? "건" : "회";
   if (unit)
     return `${unit} ${product.credits}${count} / ${cost} · ${product.days}일`;

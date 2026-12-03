@@ -10,7 +10,7 @@ import {
 } from "@/lib/billing";
 
 type TestCatalog = { key: string; products: TestProduct[] } | null;
-type SaleSku = "brand_ai" | "bulk_message" | "job_post" | "collab_post" | "creator_ai";
+type SaleSku = "brand_ai" | "bulk_message" | "job_post" | "collab_post" | "creator_ai" | "campaign_match" | "bulk_apply";
 
 const audiences: {
   role: "brand" | "creator";
@@ -27,8 +27,8 @@ const audiences: {
   {
     role: "creator",
     title: "크리에이터 이용권",
-    lead: "협업 모집과 파트너 탐색을 한곳에서 관리하세요",
-    skus: ["collab_post", "creator_ai"],
+    lead: "협업 모집, 파트너 탐색, 맞춤 캠페인 찾기와 일괄 지원을 한곳에서 관리하세요",
+    skus: ["collab_post", "creator_ai", "campaign_match", "bulk_apply"],
   },
 ];
 const benefits: Record<SaleSku, { unit: string; points: string[] }> = {
@@ -52,6 +52,14 @@ const benefits: Record<SaleSku, { unit: string; points: string[] }> = {
     unit: "무제한 · 30일",
     points: ["등록된 파트너 후보를 AI로 탐색", "첫 3회는 계정당 무료", "AI가 검토한 후보만 추천으로 표시"],
   },
+  campaign_match: {
+    unit: "무제한 · 30일",
+    points: ["내 YouTube 채널을 분석해 맞는 캠페인 추천", "적합도 점수와 추천 이유 제공", "첫 3회는 계정당 무료"],
+  },
+  bulk_apply: {
+    unit: "무제한 · 30일",
+    points: ["추천 결과에서 고른 캠페인에 한 번에 지원", "한 번에 최대 10건, 캠페인별 지원 메시지 자동 작성", "첫 1회는 계정당 무료"],
+  },
 };
 
 export function PricingPlans({
@@ -74,7 +82,7 @@ export function PricingPlans({
           <div>
             <h1>협업에 필요한 만큼</h1>
             <p>
-              AI 탐색은 각 3회 무료이며 캠페인과 협업 글은 30일마다 한 건 무료예요
+              AI 탐색과 캠페인 매칭은 각 3회, 일괄 지원은 1회 무료이며 캠페인과 협업 글은 30일마다 한 건 무료예요
             </p>
             <p>기간형 이용권은 30일 동안 유효하며 자동 갱신되지 않습니다</p>
           </div>

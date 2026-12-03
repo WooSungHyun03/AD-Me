@@ -52,6 +52,8 @@ export type ChannelProfile = {
   subscribers: number | null;
   topics: PublicTopic[];
   url: string;
+  /** Start of the public channel description, used by the campaign matching only. */
+  description?: string | null;
 };
 
 export class LookupError extends Error {
@@ -96,5 +98,6 @@ export async function lookupChannel(ref: ChannelRef, key = process.env.YOUTUBE_A
     subscribers: subscribers !== null && Number.isFinite(subscribers) ? subscribers : null,
     topics: channelTopics(item.topicDetails?.topicCategories ?? [], `${item.snippet.title} ${item.snippet.description ?? ""}`),
     url: `https://www.youtube.com/channel/${item.id}`,
+    description: item.snippet.description ? item.snippet.description.slice(0, 600) : null,
   };
 }

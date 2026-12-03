@@ -3,6 +3,7 @@ import { Check } from "lucide-react";
 import { currentUser, supabase } from "@/lib/supabase";
 import { RecommendationBrief } from "@/components/recommendation-brief";
 import { CreatorCollabExperience } from "@/app/creators/collab/experience";
+import { CampaignMatcher } from "./campaign-matcher";
 import "@/app/creators/collab/collab.css";
 
 export const metadata = {
@@ -37,7 +38,10 @@ export default async function Recommendations({
       {selected === "advertiser" ? <>
         <div className="ia-recommend-heading"><h2>광고 파트너 찾기</h2><p>상품 설명과 타깃만 입력하면 알맞은 채널과 추천 이유를 살펴볼 수 있어요</p></div>
         <div className="figma-matching-layout"><RecommendationBrief /><aside aria-label="추천 기준" className="figma-matching-aside"><div className="figma-workspace-panel"><h2>추천 기준</h2><ul className="matching-criteria" role="list"><li><Check size={18} /><span>상품·타깃과 채널 콘텐츠의 주제 일치</span></li><li><Check size={18} /><span>채널 소유권을 인증한 크리에이터 우선</span></li><li><Check size={18} /><span>공개 프로필과 콘텐츠 제작 조건</span></li></ul><Link href="/creators" className="button outline">크리에이터 둘러보기</Link></div></aside></div>
-      </> : <CreatorCollabExperience forceCreator />}
+      </> : <>
+        <CampaignMatcher signedIn={Boolean(user)} isCreator={role === "creator"} />
+        <CreatorCollabExperience forceCreator />
+      </>}
     </section>
   );
 }
