@@ -6,6 +6,7 @@ import { publicCreators } from "@/lib/data";
 import { readCreatorProposalChoices } from "@/lib/creator-catalog-read";
 import { ProposalForm } from "@/components/proposal-form";
 import { CampaignTermsSummary } from "@/components/campaign-terms-summary";
+import { ChecklistEditor, ReviewForm } from "@/components/selection-review";
 import type { CampaignTerms } from "@/lib/campaign-brief";
 export default async function Campaign({
   params,
@@ -27,6 +28,17 @@ export default async function Campaign({
   let isDemo = true,
     ownerId: string | null = null;
   let people: { id: string; name: string }[] = [];
+  let review: {
+    items: { id: string; label: string }[];
+    rows: {
+      creator_id: string;
+      checked: string[];
+      memo: string;
+      approved: boolean;
+      reviewed_at: string | null;
+    }[];
+    applicants: { id: string; name: string }[];
+  } | null = null;
   const user = await currentUser();
   if (configured()) {
     const db = await supabase();
@@ -42,6 +54,36 @@ export default async function Campaign({
     } else if (!id.startsWith("campaign-")) notFound();
     if (user && data) {
       people = await readCreatorProposalChoices(db, data.id);
+    }
+    if (data && user && ownerId === user.id) {
+      // D061: brand-private review data (RLS: owner only).
+      const [{ data: items }, { data: rows }, { data: apps }] =
+        await Promise.all([
+          db
+            .from("review_checklist_items")
+            .select("id,label")
+            .order("created_at"),
+          db
+            .from("creator_reviews")
+            .select("creator_id,checked,memo,approved,reviewed_at")
+            .eq("campaign_id", id),
+          db
+            .from("proposals")
+            .select("creator_id,creators(profile)")
+            .eq("campaign_id", id)
+            .eq("kind", "application")
+            .eq("status", "pending"),
+        ]);
+      review = {
+        items: items ?? [],
+        rows: rows ?? [],
+        applicants: (apps ?? []).map((a) => ({
+          id: a.creator_id,
+          name:
+            (a.creators as unknown as { profile: { name: string } } | null)
+              ?.profile.name ?? a.creator_id,
+        })),
+      };
     }
   }
   if (!brief) notFound();
@@ -110,6 +152,33 @@ export default async function Campaign({
           </div>
         </div>
         <div>
+          {ownerId === user?.id && !isDemo && review && (
+            <section
+              className="panel"
+              style={{ marginBottom: 28 }}
+              data-testid="selection-review"
+            >
+              <h3 style={{ marginTop: 0 }}>선정 검토 (비공개)</h3>
+              <p style={{ fontSize: 13 }}>
+                브랜드 내부 검토용입니다. 크리에이터·다른 브랜드·공개 프로필에
+                표시되지 않으며 평판 정보로 쓰이지 않습니다.{" "}
+                {review.items.length
+                  ? "체크 항목이 있으면 모든 항목 확인과 승인 후에만 지원자를 선정(수락)할 수 있습니다."
+                  : "체크 항목을 추가하면 선정 전 승인이 필수가 됩니다."}
+              </p>
+              <ChecklistEditor items={review.items} />
+              {review.applicants.map((x) => (
+                <ReviewForm
+                  key={x.id}
+                  campaignId={id}
+                  creatorId={x.id}
+                  name={x.name}
+                  items={review!.items}
+                  review={review!.rows.find((r) => r.creator_id === x.id)}
+                />
+              ))}
+            </section>
+          )}
           <h2>브랜드에 어울리는 발견.</h2>
           <p>
             태그와 예산을 바탕으로 계산한 설명 가능한 추천입니다. HOT 유료

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { getConfig } from "@/lib/config";
 import { Catalog } from "@/components/catalog";
+import { PromotionSlot } from "@/components/promotion-slot";
 import { configured, currentUser, supabase } from "@/lib/supabase";
 import { publicCreators } from "@/lib/data";
 import { readMySavedCreatorCatalog } from "@/lib/creator-catalog-read";
@@ -112,6 +113,7 @@ export default async function Creators({
             </div>
           </section>
         )}
+        {getConfig().serviceMode === "test_demo" && <PromotionSlot />}
         {
           <Suspense fallback={<p role="status">검색을 준비하고 있습니다.</p>}>
             <Catalog

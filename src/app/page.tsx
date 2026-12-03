@@ -3,6 +3,7 @@ import { YoutubeChannelCards } from "@/components/featured-youtube";
 import Link from "next/link";
 import { ArrowUpRight, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { PromotionSlot } from "@/components/promotion-slot";
 import { creators } from "@/lib/catalog";
 import { configured, supabase } from "@/lib/supabase";
 import { getConfig } from "@/lib/config";
@@ -79,6 +80,7 @@ export default async function Home() {
             YouTube 채널 탐색 <ArrowUpRight size={17} />
           </Link>
         </div>
+        {demoMode && <PromotionSlot />}
       </section>
       {items.length > 0 && (
         <section className="wrap section-line">

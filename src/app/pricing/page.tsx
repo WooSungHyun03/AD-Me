@@ -7,6 +7,7 @@ import {
 } from "@/lib/billing";
 import { getTestProducts } from "@/lib/test-products";
 import { Checkout } from "@/components/checkout";
+import { FeeSimulator } from "@/components/fee-simulator";
 
 export const dynamic = "force-dynamic";
 
@@ -63,6 +64,7 @@ export default async function Pricing() {
               TEST 결제 연결을 준비 중입니다.
             </p>
           )}
+          <FeeSimulator />
         </>
       )}
     </section>

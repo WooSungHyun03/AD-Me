@@ -1,3 +1,4 @@
+import { CancelOrder } from "@/components/cancel-order";
 import { LiveMessages, ChatSafety } from "@/components/live-chat";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -7,6 +8,12 @@ import { logout } from "@/app/actions";
 import { DealControls, ReadButton } from "@/components/deal-controls";
 import { Conversation } from "@/components/conversation";
 import { canTransition } from "@/lib/schemas";
+const ORDER_STATUS: Record<string, string> = {
+  pending: "TEST 결제 대기",
+  paid: "TEST 결제 완료",
+  failed: "TEST 결제 실패",
+  cancelled: "TEST 취소·회수됨",
+};
 export default async function Dashboard() {
   const user = await currentUser();
   if (!user) redirect("/login");
@@ -19,6 +26,7 @@ export default async function Dashboard() {
     { data: entitlements },
     { data: saved },
     { data: savedChannels, error: savedChannelsError },
+    { data: impressions },
   ] = await Promise.all([
     db.from("profiles").select("*").eq("id", user.id).single(),
     db
@@ -46,6 +54,12 @@ export default async function Dashboard() {
       .from("saved_youtube_channels")
       .select("channel_id")
       .eq("owner_id", user.id),
+    // D070: own HOT exposure history (RLS: owner only).
+    db
+      .from("promotion_impressions")
+      .select("day,n,entitlements!inner(sku,starts_at,expires_at,revoked_at)")
+      .order("day", { ascending: false })
+      .limit(14),
   ]);
   const [{ data: messages }, { data: reads }] = await Promise.all([
     db.from("messages").select("*").order("created_at", { ascending: true }),
@@ -253,6 +267,37 @@ export default async function Dashboard() {
             ) && <p>탐색에서 관심 있는 후보를 저장해보세요.</p>}
       </div>
       <h2 style={{ marginTop: 45 }}>이용권·결제 내역</h2>
+      {!!impressions?.length && (
+        <div
+          className="panel"
+          style={{ marginBottom: 16 }}
+          data-testid="hot-history"
+        >
+          <strong>HOT 광고 노출 이력 (TEST)</strong>
+          <p style={{ fontSize: 13 }}>
+            내 프로필의 광고 슬롯 노출 횟수(서버 렌더 기준, 일별)입니다. 일반
+            검색·추천 순위에는 반영되지 않습니다.
+          </p>
+          {impressions.map((r) => {
+            const e = r.entitlements as unknown as {
+              starts_at: string;
+              expires_at: string;
+              revoked_at: string | null;
+            };
+            const d = (x: string) =>
+              new Date(x).toLocaleDateString("ko-KR", {
+                timeZone: "Asia/Seoul",
+              });
+            return (
+              <p key={`${r.day}-${e.starts_at}`} style={{ fontSize: 13 }}>
+                {r.day} · {r.n}회 노출 · 광고 기간 {d(e.starts_at)} ~{" "}
+                {d(e.expires_at)}
+                {e.revoked_at ? " (회수됨)" : ""}
+              </p>
+            );
+          })}
+        </div>
+      )}
       {entitlements?.map((e) => (
         <p className="notice" key={e.id}>
           {e.sku} ·{" "}
@@ -270,6 +315,9 @@ export default async function Dashboard() {
               <th>TEST 금액</th>
               <th>상태</th>
               <th>주문일</th>
+              <th>
+                <span className="sr-only">취소</span>
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -277,12 +325,13 @@ export default async function Dashboard() {
               <tr key={o.id}>
                 <td>{o.sku}</td>
                 <td>{o.amount.toLocaleString()}원</td>
-                <td>{o.status}</td>
+                <td>{ORDER_STATUS[o.status] ?? o.status}</td>
                 <td>
                   {new Date(o.created_at).toLocaleDateString("ko-KR", {
                     timeZone: "Asia/Seoul",
                   })}
                 </td>
+                <td>{o.status === "paid" && <CancelOrder orderId={o.id} />}</td>
               </tr>
             ))}
           </tbody>
