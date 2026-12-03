@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { currentUser, supabase } from "@/lib/supabase";
 import { isDemoMode } from "@/lib/mode";
 import { privateActivityAllowed } from "@/lib/private-activity";
@@ -38,7 +37,6 @@ export async function AccountFrame({ children }: { children: React.ReactNode }) 
           <p className="acct-name">{name}</p>
           <p>{user.email}</p>
         </div>
-        <Link className="button outline small" href="/dashboard">워크스페이스로 돌아가기</Link>
       </header>
       <AccountTabs tabs={tabs} />
       <div className="acct-body">{children}</div>

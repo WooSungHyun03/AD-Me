@@ -178,14 +178,12 @@
 .ws-main .wrap { max-width: none; padding-inline: 0; }
 .ws-main .page-title { font-size: 24px !important; }
 
-/* Work area: dark sidebar with the lime accent (the account area is a light, tabbed single column). */
-.ws-side { align-self: start; padding: 16px 10px; border-radius: 20px; background: #111312; color: #f5f5f0; gap: 16px; }
-.ws-side .ws-group-label { color: #b8bdb0; }
-.ws-side .ws-link { color: #e5e7e0; border-left: 0; border-radius: 10px; min-height: 40px; }
-.ws-side .ws-link:hover { background: #23272a; color: #fff; }
-.ws-side .ws-link.is-active { background: #d7ff45; color: #111312; font-weight: 800; }
-.ws-account-link { display: block; margin-top: 4px; padding: 10px; border-top: 1px solid #2c3135; color: #d7ff45; font-size: 14px; font-weight: 700; text-decoration: none; }
-.ws-account-link:hover { text-decoration: underline; }
+/* Work area: card sidebar in the AD Me purple (the account area is a tabbed single column). */
+.ws-side { align-self: start; padding: 14px 10px; border-radius: 16px; background: var(--accent-bg); border: 1px solid #e0daf8; gap: 14px; }
+.ws-side .ws-group-label { color: #4a31b0; }
+.ws-side .ws-link { color: #1f2937; border-left: 0; border-radius: 10px; min-height: 40px; }
+.ws-side .ws-link:hover { background: #fff; color: var(--accent-hover); }
+.ws-side .ws-link.is-active { background: var(--accent); color: #fff; font-weight: 700; }
 @media (max-width: 900px) { .ws-side { border-radius: 14px; } }
 
 /* Notification feed (bottom of the overview) */

@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { currentUser, supabase } from "@/lib/supabase";
 import { LiveMessages } from "@/components/live-chat";
 import {
@@ -80,7 +79,6 @@ export async function WorkspaceFrame({
       <LiveMessages />
       <aside className="ws-side">
         <WorkspaceNav groups={groups} />
-        <Link className="ws-account-link" href="/settings">계정 설정 →</Link>
       </aside>
       <div className="ws-main">{children}</div>
     </section>
