@@ -22,3 +22,4 @@
 None of these are in supabase/migrations (production schema fingerprint gate).
 
 | 20261203900021_account_mode_switch.sql | APPLIED 2026-12-03 (`public.switch_my_mode`: one account can switch between advertiser and creator mode; security definer, authenticated only, staff accounts not switchable) |
+| 20261203900022_no_self_proposals.sql | RUN 2026-12-03 in the hosted SQL editor, result NOT yet confirmed (browser capture timed out): verify with `select tgname from pg_trigger where tgrelid='public.proposals'::regclass and tgname='proposals_no_self';` should return proposals_no_self |
