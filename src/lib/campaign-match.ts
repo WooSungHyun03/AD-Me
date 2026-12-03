@@ -115,7 +115,7 @@ export function draftPitch(channelTitle: string, campaign: Pick<MatchCampaign, "
 /** Most campaigns sent to the model; the rest keep their rule-based ranking. */
 export const AI_CANDIDATES = 8;
 
-const clean = (text: string, max: number) =>
+export const clean = (text: string, max: number) =>
   text
     .replace(/https?:\/\/\S+|www\.\S+|[\w.+-]+@[\w-]+\.[\w.-]+/gi, " ")
     .replace(/[<>\u0000-\u001f\u007f]/g, " ")

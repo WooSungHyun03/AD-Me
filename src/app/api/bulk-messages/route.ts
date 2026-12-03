@@ -14,7 +14,7 @@ export const GET = apiRoute("bulk-messages.get", async () => {
   if (historyError) failDatabase(historyError, "발송 내역을 불러오지 못했습니다");
   if (campaignError) failDatabase(campaignError, "캠페인 목록을 불러오지 못했습니다");
   const registered = Array.isArray(creators) ? creators : [];
-  return NextResponse.json({ creators: registered, history: history ?? [], campaigns: (campaigns ?? []).map(c => ({ id:c.id, title: typeof c.brief?.title === "string" ? c.brief.title : "캠페인" })) }, { headers: { "Cache-Control": "no-store" } });
+  return NextResponse.json({ creators: registered, history: history ?? [], campaigns: (campaigns ?? []).map(c => ({ id:c.id, title: typeof c.brief?.title === "string" ? c.brief.title : "캠페인", product: typeof c.brief?.product === "string" ? c.brief.product : "", category: typeof c.brief?.category === "string" ? c.brief.category : "", goal: typeof c.brief?.goal === "string" ? c.brief.goal : "" })) }, { headers: { "Cache-Control": "no-store" } });
 });
 
 export const POST = apiRoute("bulk-messages.post", async (request) => {

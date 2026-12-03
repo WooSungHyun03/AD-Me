@@ -52,10 +52,9 @@ export function CreatorMatchList({ kind, url, conditions, runKey }: { kind: Kind
     );
   }, [poll.status, poll.picks, started, kind]);
 
-  const latest = useRef(run);
-  latest.current = run;
   useEffect(() => {
-    if (runKey > 0) void latest.current();
+    if (runKey > 0) void run();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [runKey]);
 
   const waiting = starting || (started?.runId && poll.status === "running");

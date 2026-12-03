@@ -12,15 +12,16 @@ test("advertiser bulk message reaches registered creator and records delivery", 
   const brandSession=await localSession(f.brand),creatorSession=await localSession(creator);
   for(const session of [brandSession,creatorSession]){const c=await browser.newContext({baseURL,ignoreHTTPSErrors:true});contexts.push(c);await installSession(await c.newPage(),baseURL!,session);}
   const [brandPage,creatorPage]=contexts.map(c=>c.pages()[0]);
+  // Recipients come from the advertiser's saved creators (or the last AI recommendation).
+  expect((await brandSession.db.rpc("toggle_saved_creator",{p_ref:creator.creatorId})).error).toBeNull();
   await brandPage.goto("/dashboard/bulk-message");
-  const api=await brandPage.request.get("/api/bulk-messages");expect(api.ok()).toBeTruthy();const data=await api.json();const recipient=data.creators.find((c:{id:string})=>c.id===creator.creatorId);expect(recipient,JSON.stringify(data)).toBeTruthy();
-  // Fixture creators share a channel name, so pick the recipient by its position in the list.
-  const sameName=data.creators.filter((c:{name:string})=>c.name===recipient.name);
-  await brandPage.getByLabel(recipient.name).nth(sameName.findIndex((c:{id:string})=>c.id===creator.creatorId)).check();
-  await brandPage.getByLabel("연결할 캠페인").selectOption(campaign.id);
-  await brandPage.getByLabel("메시지").fill("협업 제안을 보내드립니다");
-  await expect(brandPage.getByText("1명 · 예상 1건 차감")).toBeVisible();
-  await brandPage.getByRole("button",{name:"메시지 보내기"}).click();
+  await brandPage.getByRole("tab",{name:"관심 등록 인플루언서"}).click();
+  await expect(brandPage.getByRole("list").locator("li").first()).toBeVisible();
+  await brandPage.getByRole("checkbox").nth(1).check();
+  await brandPage.getByLabel("연결할 캠페인(광고 상품)").selectOption(campaign.id);
+  await brandPage.getByLabel("메시지",{exact:false}).fill("협업 제안을 보내드립니다");
+  await expect(brandPage.getByText("예상 1건 차감")).toBeVisible();
+  await brandPage.getByRole("button",{name:"1곳에 일괄 발송"}).click();
   await expect(brandPage.getByRole("status")).toContainText("1명에게 전달");
   await expect(brandPage.getByText("협업 제안을 보내드립니다").last()).toBeVisible();
   const list=await creatorSession.db.rpc("direct_thread_list");expect(list.data?.some((t:{lastMessage?:string})=>t.lastMessage?.includes("협업 제안을 보내드립니다")&&t.lastMessage.includes(`/jobs/${campaign.id}`))).toBeTruthy();

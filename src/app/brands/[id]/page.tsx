@@ -1,3 +1,4 @@
+import { InterestButton } from "@/components/interest-button";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
@@ -96,7 +97,7 @@ export default async function Brand({
         { label: "광고 예산", value: budgets.length ? (Math.min(...budgets) === Math.max(...budgets) ? man(budgets[0]) : `${man(Math.min(...budgets))} ~ ${man(Math.max(...budgets))}`) : "캠페인별 안내" },
         { label: "주요 협업 형식", value: formats.slice(0, 2).join(" · ") || "캠페인별 안내" },
       ]}
-      action={first ? <StartChatButton context="campaign" target={first.id} signedIn={Boolean(user)} /> : <p>문의는 공개 캠페인이 열리면 가능해요</p>}
+      action={<>{first ? <StartChatButton context="campaign" target={first.id} signedIn={Boolean(user)} /> : <p>문의는 공개 캠페인이 열리면 가능해요</p>}{user && <InterestButton kind="brand" id={id} label={b.brandName.slice(0, 120)} />}</>}
       note="채팅 문의는 이 광고주의 캠페인에서 시작되며, 연락처는 대화에서 서로 합의한 뒤 나누세요"
     >
       <PostingSections lead={[{ title: "기업 소개", body: b.introduction || "공개된 기업 소개가 없습니다" }]} />

@@ -137,10 +137,9 @@ export function CampaignMatcher({ url, conditions, runKey }: { url: string; cond
     }
   }
 
-  const latest = useRef(analyze);
-  latest.current = analyze;
   useEffect(() => {
-    if (runKey > 0) void latest.current();
+    if (runKey > 0) void analyze();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [runKey]);
 
   function toggle(cid: string) {

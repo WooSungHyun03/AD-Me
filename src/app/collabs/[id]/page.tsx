@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { configured, supabase, currentUser } from "@/lib/supabase";
+import { InterestButton } from "@/components/interest-button";
 import { StartChatButton } from "@/components/start-chat-button";
 import { CollabOwnerControls } from "@/components/collab-owner-controls";
 import { PostingLayout, PostingSections } from "@/components/posting-layout";
@@ -121,7 +122,10 @@ export default async function CollabDetail({
             details={d ?? {}}
           />
         ) : open ? (
-          <StartChatButton context="collab" target={data.id} signedIn={Boolean(user)} />
+          <>
+            <StartChatButton context="collab" target={data.id} signedIn={Boolean(user)} />
+            {user && <InterestButton kind="collab" id={data.id} label={data.title.slice(0, 120)} />}
+          </>
         ) : (
           <p>모집이 종료된 협업입니다</p>
         )
