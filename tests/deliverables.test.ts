@@ -39,7 +39,7 @@ const input = {
   proposalId: id,
   expectedVersion: 0,
   clientKey: key,
-  body: "가상 결과물 설명입니다.",
+  body: "가상 결과물 설명입니다",
   url: "https://example.test/fixture-result",
   declaration: "marked",
   confirmed: true,
@@ -153,7 +153,7 @@ it("requires review grounds and advertising check for completion; revision may r
     expectedVersion: 3,
     clientKey: key,
     action: "completed",
-    reviewNote: "가상 검토 근거를 기록합니다.",
+    reviewNote: "가상 검토 근거를 기록합니다",
     advertisingChecked: true,
   };
   expect(deliveryTransitionSchema.safeParse(data).success).toBe(true);
@@ -193,7 +193,7 @@ it("routes versioned transition without the legacy state precheck so lost acknow
     submissionId: submission,
     expectedVersion: 7,
     clientKey: key,
-    reviewNote: "가상 승인 근거를 확인했습니다.",
+    reviewNote: "가상 승인 근거를 확인했습니다",
     advertisingChecked: true,
   };
   const res = await TRANSITION(request("/api/proposals", "PATCH", data));
@@ -237,7 +237,7 @@ it("rejects partial version payload and maps stale room conflicts without provid
       submissionId: submission,
       expectedVersion: 1,
       clientKey: key,
-      reviewNote: "가상 검토 근거를 기록했습니다.",
+      reviewNote: "가상 검토 근거를 기록했습니다",
       advertisingChecked: true,
     }),
   );

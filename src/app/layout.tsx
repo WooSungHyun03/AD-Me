@@ -1,16 +1,29 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import Image from "next/image";
+import { FigmaNavigation } from "@/components/figma-navigation";
+import "@fontsource-variable/noto-sans-kr";
 import "./globals.css";
+import "./marketplace-theme.css";
+import "./figma-theme.css";
+import "./polish.css";
+import "./ia.css";
+import "./design-v2.css";
+import "./detail-v2.css";
 import { isDemoMode } from "@/lib/mode";
 import { siteUrl } from "@/lib/seo";
-import { HeaderAccount } from "@/components/header-account";
+import { currentUser, supabase } from "@/lib/supabase";
 export async function generateMetadata(): Promise<Metadata> {
   return {
     metadataBase: new URL(siteUrl()),
     title: { default: "AD Me — 브랜드의 다음 파트너", template: "%s | AD Me" },
-    description: "분위기로 발견하고, 근거로 결정하는 크리에이터 협업 플랫폼.",
-    icons: { icon: "/brand/ad-me-symbol.png" },
+    description: "브랜드와 YouTube 크리에이터를 연결하는 광고 협업 플랫폼",
+    icons: {
+      icon: [
+        { url: "/favicon.ico?v=20261130-purple", sizes: "16x16 32x32 48x48" },
+      ],
+      apple: "/apple-touch-icon.png?v=20261130-purple",
+    },
+    manifest: "/site.webmanifest",
     openGraph: {
       siteName: "AD Me",
       locale: "ko_KR",
@@ -21,66 +34,59 @@ export async function generateMetadata(): Promise<Metadata> {
     ...(isDemoMode() && { robots: { index: false, follow: false } }),
   };
 }
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const navUser = await navigationUser();
   return (
     <html lang="ko">
       <body>
         <a className="skip" href="#main">
           본문으로 이동
         </a>
-        <header>
-          <Link href="/" aria-label="AD Me 홈" className="brand-lockup">
-            <Image
-              src="/brand/ad-me-symbol.png"
-              width={43}
-              height={43}
-              alt=""
-              priority
-            />
-            <Image
-              src="/brand/ad-me-wordmark.png"
-              width={132}
-              height={51}
-              alt="AD Me"
-              priority
-            />
-          </Link>
-          <nav aria-label="메인 메뉴">
-            <Link href="/creators">크리에이터 탐색</Link>
-            <Link href="/jobs">광고 공고</Link>
-            <Link href="/tools">AI 스튜디오</Link>
-            <Link href="/pricing">요금제</Link>
-          </nav>
-          <HeaderAccount />
-        </header>
+        <FigmaNavigation user={navUser} />
         <main id="main" tabIndex={-1}>
           {children}
         </main>
-        <footer>
-          <div>
-            <Image
-              src="/brand/ad-me-wordmark.png"
-              width={105}
-              height={41}
-              alt="AD Me"
-            />
-            <p>좋은 브랜드와 좋은 크리에이터가 만나는 곳.</p>
-          </div>
-          <div>
+        <footer className="figma-footer">
+          <span>© 2026 AD Me · YouTube 크리에이터 협업 · 학교 프로젝트</span>
+          <nav aria-label="서비스 안내">
             <Link href="/about">서비스·데이터 안내</Link>
             <Link href="/help">도움말·문의</Link>
-            <Link href="/privacy">개인정보 처리방침</Link>
+            <Link href="/privacy">개인정보 처리 안내</Link>
             <Link href="/terms">이용약관</Link>
             <Link href="/licenses">오픈소스 고지</Link>
-            <Link href="/login">로그인</Link>
-            <span>© 2026 AD Me · 대학 프로젝트</span>
-          </div>
+          </nav>
         </footer>
       </body>
     </html>
   );
+}
+
+async function navigationUser(): Promise<{
+  id: string;
+  name: string;
+  role: string;
+  email: string;
+} | null> {
+  try {
+    const user = await currentUser();
+    if (!user) return null;
+    const db = await supabase();
+    const { data } = await db
+      .from("profiles")
+      .select("name,role")
+      .eq("id", user.id)
+      .maybeSingle();
+    return {
+      id: user.id,
+      email: user.email ?? "",
+      name: data?.name ?? user.email ?? "내 계정",
+      role: data?.role ?? "creator",
+    };
+  } catch {
+    return null;
+  }
 }

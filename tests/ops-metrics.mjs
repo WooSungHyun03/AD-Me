@@ -1,9 +1,11 @@
 // D063 direct REST: metrics are admin-only counts that exclude reserved-domain test accounts and demo data;
 // error counts carry no PII; inquiries are written server-side only, rate limited, readable by owner/admin.
+import { qaSignupConsent } from "./support/consent-fixture.mjs";
 import { createClient } from "@supabase/supabase-js";
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
+import { elevateAdmin } from "./support/admin-mfa.mjs";
 const env = Object.fromEntries(
   readFileSync(".env.local", "utf8")
     .trim()
@@ -49,7 +51,7 @@ const svc = createClient(
 );
 const brand = await as(a.brand),
   creator = await as(a.creator),
-  admin = await as(a.admin),
+  admin = await elevateAdmin(await as(a.admin), a.admin),
   anon = await as();
 const metrics = async () =>
   (await admin.rpc("ops_metrics", { p_days: 7 })).data;
@@ -82,7 +84,7 @@ for (const db of [brand, creator, anon]) {
         p_user: null,
         p_email: "a@b.kr",
         p_category: "usage",
-        p_message: "직접 호출 시도입니다.",
+        p_message: "직접 호출 시도입니다",
       })
     ).error,
   );
@@ -90,7 +92,7 @@ for (const db of [brand, creator, anon]) {
     (
       await db.from("inquiries").insert({
         category: "usage",
-        message: "직접 insert 시도입니다.",
+        message: "직접 insert 시도입니다",
         reply_email: "a@b.kr",
       })
     ).error,
@@ -112,7 +114,7 @@ const real = (
     email: realEmail,
     password: "Ops-Real-2026!",
     email_confirm: true,
-    user_metadata: { role: "brand", name: "실계정 검증" },
+    user_metadata: { ...qaSignupConsent, role: "brand", name: "실계정 검증" },
   })
 ).data.user;
 const fake = (
@@ -120,7 +122,7 @@ const fake = (
     email: `ops-fake-${stamp}@example.com`,
     password: "Ops-Fake-2026!",
     email_confirm: true,
-    user_metadata: { role: "brand", name: "테스트" },
+    user_metadata: { ...qaSignupConsent, role: "brand", name: "테스트" },
   })
 ).data.user;
 const brief = sql(
@@ -135,20 +137,20 @@ try {
     p_user: real.id,
     p_email: "",
     p_category: "usage",
-    p_message: "실계정의 이용 문의입니다.",
+    p_message: "실계정의 이용 문의입니다",
   });
   assert.equal(q1.error, null);
   await svc.rpc("submit_inquiry", {
     p_user: fake.id,
     p_email: "",
     p_category: "usage",
-    p_message: "테스트 계정의 문의입니다.",
+    p_message: "테스트 계정의 문의입니다",
   });
   await svc.rpc("submit_inquiry", {
     p_user: null,
     p_email: `anon-${stamp}@foo.test`,
     p_category: "other",
-    p_message: "테스트 도메인 비회원 문의.",
+    p_message: "테스트 도메인 비회원 문의",
   });
   assert.ok(
     (
@@ -156,7 +158,7 @@ try {
         p_user: null,
         p_email: null,
         p_category: "usage",
-        p_message: "답변 이메일 없는 비회원.",
+        p_message: "답변 이메일 없는 비회원",
       })
     ).error,
     "anon needs reply email",
@@ -166,7 +168,7 @@ try {
       p_user: fake.id,
       p_email: "",
       p_category: "usage",
-      p_message: `한도 확인용 문의 ${i}번입니다.`,
+      p_message: `한도 확인용 문의 ${i}번입니다`,
     });
   assert.match(
     (
@@ -174,7 +176,7 @@ try {
         p_user: fake.id,
         p_email: "",
         p_category: "usage",
-        p_message: "여섯 번째 문의입니다.",
+        p_message: "여섯 번째 문의입니다",
       })
     ).error?.message ?? "",
     /rate_limited/,
@@ -244,7 +246,7 @@ try {
     (
       await admin.rpc("answer_inquiry", {
         p_id: qid,
-        p_answer: "도움말 화면을 참고하세요.",
+        p_answer: "도움말 화면을 참고하세요",
         p_close: false,
       })
     ).error,
@@ -254,7 +256,7 @@ try {
   assert.equal(
     (await realDb.from("inquiries").select("answer").eq("id", qid)).data[0]
       .answer,
-    "도움말 화면을 참고하세요.",
+    "도움말 화면을 참고하세요",
   );
   for (const db of [brand, creator, anon])
     assert.deepEqual(

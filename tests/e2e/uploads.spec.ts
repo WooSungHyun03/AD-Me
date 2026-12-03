@@ -1,22 +1,19 @@
+import { createConfirmedLocalUser, localAccounts, localTestEnv } from "../support/local-qa.mjs";
 // D027 UI: a creator uploads a portfolio file from settings; a disguised file is refused; the owner downloads
 // through a short signed URL; other accounts and anonymous calls get nothing; delete removes access.
+import { qaSignupConsent } from "../support/consent-fixture.mjs";
 import { test, expect, type Page } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
-const env = Object.fromEntries(
-  readFileSync(".env.local", "utf8")
-    .trim()
-    .split("\n")
-    .map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1)]),
-);
+const env = localTestEnv();
 test.skip(
   !/^http:\/\/(127\.0\.0\.1|localhost):/.test(
     env.NEXT_PUBLIC_SUPABASE_URL ?? "",
   ),
   "local Supabase only",
 );
-const accounts = JSON.parse(readFileSync(".accounts.local.json", "utf8"));
+const accounts = localAccounts();
 async function login(page: Page, email: string, password: string) {
   await page.goto("/login");
   await page.getByLabel("이메일", { exact: true }).fill(email);
@@ -32,24 +29,20 @@ test("private portfolio upload, download, isolation and delete", async ({
   page,
   browser,
   request,
-}) => {
+}, info) => {
   expect((await request.post("/api/uploads")).status()).toBe(401);
   const email = `adme-qa-d027ui-${randomUUID().slice(0, 8)}@example.com`,
     password = randomUUID() + "Aa!";
-  await createClient(
-    env.NEXT_PUBLIC_SUPABASE_URL,
-    env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
-    { auth: { persistSession: false } },
-  ).auth.signUp({
-    email,
-    password,
-    options: { data: { role: "creator", name: "D027 크리에이터" } },
+  await createConfirmedLocalUser(email, password, {
+    ...qaSignupConsent,
+    role: "creator",
+    name: "D027 크리에이터",
   });
   await login(page, email, password);
-  await page.goto("/settings");
+  await page.goto("/settings/creator");
   const file = page.getByLabel("파일 선택");
   const rights = page.getByLabel(
-    "직접 만들었거나 사용할 권리가 있는 파일입니다.",
+    "직접 만들었거나 사용할 권리가 있는 파일입니다",
   );
   const submit = page.getByRole("button", { name: "파일 올리기" });
   // Disguised HTML with an image extension.
@@ -60,7 +53,9 @@ test("private portfolio upload, download, isolation and delete", async ({
   });
   await rights.check();
   await submit.click();
-  await expect(page.getByText("허용된 이미지·PDF 형식이 아닙니다")).toBeVisible();
+  await expect(
+    page.getByText("허용된 이미지·PDF 형식이 아닙니다"),
+  ).toBeVisible();
   // SVG is refused by extension.
   await file.setInputFiles({
     name: "logo.svg",
@@ -76,11 +71,15 @@ test("private portfolio upload, download, isolation and delete", async ({
     buffer: PNG,
   });
   await submit.click();
-  await expect(page.getByText("파일을 올렸습니다.")).toBeVisible();
+  await expect(page.getByText("파일을 올렸습니다")).toBeVisible();
   const item = page
     .getByTestId("upload-item")
     .filter({ hasText: "포트폴리오.png" });
   await expect(item).toBeVisible();
+  if (process.env.ADME_EVIDENCE_DIR)
+    await item.screenshot({
+      path: `${process.env.ADME_EVIDENCE_DIR}/upload-item-${info.project.name}.png`,
+    });
   const [download] = await Promise.all([
     page.waitForEvent("download"),
     item.getByRole("button", { name: "내려받기" }).click(),
@@ -132,7 +131,7 @@ test("private portfolio upload, download, isolation and delete", async ({
 
   // Owner deletes; the file disappears and its link can no longer be issued.
   await item.getByRole("button", { name: "삭제" }).click();
-  await expect(page.getByText("파일을 삭제했습니다.")).toBeVisible();
+  await expect(page.getByText("파일을 삭제했습니다")).toBeVisible();
   await expect(page.getByTestId("upload-item")).toHaveCount(0);
   expect(
     await page.evaluate(

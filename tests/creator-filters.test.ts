@@ -82,11 +82,11 @@ describe("creator filter URL contract v1", () => {
       ),
     ).toEqual([]);
     expect(creatorFilterIssues(parse("minPrice=2&maxPrice=1"))).toContain(
-      "최소 예산은 최대 예산 이하여야 합니다.",
+      "최소 예산은 최대 예산 이하여야 합니다",
     );
     expect(
       creatorFilterIssues(parse("minFollowers=2&maxFollowers=1")),
-    ).toContain("최소 팔로워는 최대 팔로워 이하여야 합니다.");
+    ).toContain("최소 팔로워는 최대 팔로워 이하여야 합니다");
   });
 });
 

@@ -110,7 +110,7 @@ export async function searchCreators(p: SearchInput): Promise<SearchPage> {
   if (!configured()) {
     if (demo) return searchFixtures(p);
     await connection();
-    throw new Error("서비스 데이터베이스 연결이 준비되지 않았습니다.");
+    throw new Error("서비스 데이터베이스 연결이 준비되지 않았습니다");
   }
   const db = await supabase();
   const filters = {
@@ -138,7 +138,7 @@ export async function searchCreators(p: SearchInput): Promise<SearchPage> {
       : db.rpc("count_creators", filters),
   ]);
   if (page.error || count.error)
-    throw new Error("크리에이터 목록을 불러오지 못했습니다.");
+    throw new Error("크리에이터 목록을 불러오지 못했습니다");
   const rows = (page.data ?? []) as {
     id: string;
     profile: Creator;

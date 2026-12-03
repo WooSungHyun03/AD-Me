@@ -120,12 +120,12 @@ export function creatorFilterIssues(filters: CreatorFilters) {
     (!/^[0-9]{1,3}$/.test(filters.minEngagement) ||
       Number(filters.minEngagement) > 100)
   )
-    issues.push("최소 참여율은 0~100 사이 정수로 입력해주세요.");
+    issues.push("최소 참여율은 0~100 사이 정수로 입력해주세요");
   for (const key of Object.keys(bounds) as (keyof typeof bounds)[]) {
     const text = filters[key];
     if (text !== "" && (!/^\d{1,11}$/.test(text) || Number(text) > bounds[key]))
       issues.push(
-        `${labels[key]}는 0~${bounds[key].toLocaleString("ko-KR")} 사이의 정수로 입력해주세요.`,
+        `${labels[key]}는 0~${bounds[key].toLocaleString("ko-KR")} 사이의 정수로 입력해주세요`,
       );
   }
   if (!issues.length) {
@@ -134,13 +134,13 @@ export function creatorFilterIssues(filters: CreatorFilters) {
       filters.maxPrice !== "" &&
       Number(filters.minPrice) > Number(filters.maxPrice)
     )
-      issues.push("최소 예산은 최대 예산 이하여야 합니다.");
+      issues.push("최소 예산은 최대 예산 이하여야 합니다");
     if (
       filters.minFollowers !== "" &&
       filters.maxFollowers !== "" &&
       Number(filters.minFollowers) > Number(filters.maxFollowers)
     )
-      issues.push("최소 팔로워는 최대 팔로워 이하여야 합니다.");
+      issues.push("최소 팔로워는 최대 팔로워 이하여야 합니다");
   }
   if (
     filters.platforms.some(
@@ -148,7 +148,7 @@ export function creatorFilterIssues(filters: CreatorFilters) {
     )
   )
     issues.push(
-      "지원하지 않는 플랫폼 조건입니다. 필터를 초기화하거나 수정해주세요.",
+      "지원하지 않는 플랫폼 조건입니다. 필터를 초기화하거나 수정해주세요",
     );
   return issues;
 }

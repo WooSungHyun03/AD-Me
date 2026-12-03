@@ -1,0 +1,109 @@
+/* Design system v2: light, flat and neutral with one accent. Loaded last so it normalises every older stylesheet. */
+:root {
+  --accent: #5b3fd1;
+  --accent-hover: #4a31b0;
+  --accent-bg: #f1eefc;
+  --bg-subtle: #f6f6f8;
+  --text: #111827;
+  --text-2: #4b5563;
+  --text-3: #5b6472;
+  --border: #e5e7eb;
+  --border-strong: #d1d5db;
+  --radius: 8px;
+  --radius-sm: 6px;
+  --canvas: #fff;
+  --surface: #fff;
+  --ink: #111827;
+  --muted: #5b6472;
+  --line: #e5e7eb;
+  --control-line: #d1d5db;
+  --figma-purple: var(--accent);
+  --figma-lavender: var(--bg-subtle);
+  --figma-pink: var(--bg-subtle);
+  --action-fill: var(--accent);
+  --action-text: var(--accent-hover);
+  --action-icon: var(--accent);
+  --focus: var(--accent);
+  --market-tint: var(--bg-subtle);
+  --discovery-surface: #fff;
+  --surface-elevated: #fff;
+}
+html body { background: #fff; color: var(--text); letter-spacing: 0; }
+body::before, body::after { display: none; }
+
+/* Corners and shadows: one small radius, no decorative shadows. */
+*, *::before, *::after { border-radius: var(--radius) !important; box-shadow: none !important; text-shadow: none; }
+.badge, .tag, .posting-badge, .posting-chips li, .rec-chips li, .profile-card-tags li, .rec-hits b, .rec-mode, .posting-status,
+.explore-tabs a, .chat-pending-file, .kk-day, .kk-first, .rec-ai-wait { border-radius: var(--radius-sm) !important; }
+.kk-avatar, .verified-avatar, .posting-avatar, .account-avatar-preview, .account-avatar-preview img, .rec-orbit i, .rec-dots i,
+.kk-badge, .rec-channel img, .chat-avatar, .kk-attach, .rec-loading li::before, .chat-unread-dot, .kk-pinned { border-radius: 50% !important; }
+.kk-actions, .kk-viewer img { box-shadow: 0 4px 16px rgba(0, 0, 0, .12) !important; }
+
+/* Type scale: one size per role, unitless line-heights so a larger rule elsewhere can never overlap the next line. */
+h1, h2, h3, h4 { color: var(--text); letter-spacing: 0; }
+h1 { line-height: 1.25; }
+h2 { line-height: 1.3; }
+h3 { line-height: 1.4; }
+.page-title, main h1, .pricing-intro h1, .youtube-identity h1, .ia-brand-profile h1 { font-size: clamp(28px, 3.4vw, 38px); line-height: 1.25; font-weight: 800; }
+.discovery-hero h1, .premium-hero h1, .home-hero h1, .figma-discovery-hero h1 { font-size: clamp(32px, 4.4vw, 48px); line-height: 1.2; font-weight: 800; letter-spacing: -0.01em; }
+main h2 { font-size: clamp(22px, 2.4vw, 28px); font-weight: 750; }
+.figma-eyebrow, .eyebrow { margin: 0 0 8px; color: var(--accent-hover); font-size: 13px; font-weight: 700; letter-spacing: 0; text-transform: none; }
+p { letter-spacing: 0; }
+
+/* Buttons, inputs and notices share one rhythm. */
+.button { min-height: 40px; border-radius: var(--radius); font-weight: 600; letter-spacing: 0; }
+.button.small { min-height: 32px; }
+.button.primary { background: var(--accent); color: #fff; border: 1px solid var(--accent); }
+.button.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); filter: none; }
+.button.outline, .button.ghost { background: #fff; color: var(--text); border: 1px solid var(--border-strong); }
+.button.outline:hover, .button.ghost:hover { background: var(--bg-subtle); }
+input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]), select, textarea { border: 1px solid var(--border-strong); background: #fff; color: var(--text); }
+input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]), select { min-height: 40px; }
+:where(a, button, input, select, textarea):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.notice { background: var(--bg-subtle); border: 1px solid var(--border); border-left-width: 1px; color: var(--text-2); }
+a { text-underline-offset: 3px; }
+
+/* Navigation and footer are plain bars. */
+.figma-nav { height: 64px; border-bottom: 1px solid var(--border); background: #fff; }
+.figma-nav-links a, .figma-nav-account a { color: var(--text-2); font-weight: 500; }
+.figma-nav-links a:hover, .figma-nav-account a:hover { color: var(--accent); }
+footer { border-top: 1px solid var(--border); background: #fff; }
+
+/* Panels lose their tinted fills. */
+.discovery-hero, .discovery-hero-inner, .premium-hero, .pricing-hero { background: var(--accent-bg); background-image: none; }
+.home-band { background: var(--bg-subtle); background-image: none; }
+.pricing-intro { align-items: start; }
+.posting-head, .rec-loading, .spotlight, .rec-card.verified { background: #fff; background-image: none; }
+
+/* Cards: hairline border, small radius, accent on hover. */
+.creator, .company-card, .campaign-gallery-card, .affinity-card, .pricing-card, .posting-summary, .posting-block { border-color: var(--border); }
+.company-card:hover, .campaign-gallery-card:hover, .creator:hover { border-color: var(--accent); }
+.home-section { padding-block: clamp(40px, 5vw, 72px) 0; }
+.home-band { margin-top: clamp(40px, 5vw, 72px); }
+
+/* One content width everywhere: 1320px of content, 24px gutters, aligned with the header. */
+.wrap { max-width: 1368px; padding-inline: 24px; }
+@media (max-width: 640px) { .wrap { padding-inline: 20px; } }
+
+/* Touch targets: footer and in-form text links get a comfortable hit area. */
+.figma-footer nav a,
+.auth a:not(.button) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+}
+
+/* Mobile: filter forms pair short controls two per row so results start sooner. */
+@media (max-width: 600px) {
+  .directory-search-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    padding: 16px;
+    margin-block: 16px;
+  }
+  .directory-search-form > button,
+  .directory-search-form > .inline,
+  .directory-search-form > a {
+    grid-column: 1 / -1;
+  }
+}

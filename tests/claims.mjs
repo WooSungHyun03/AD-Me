@@ -1,8 +1,11 @@
 // D025 direct-DB checks against an ISOLATED local Supabase only (needs service key for fixtures).
+import { qaSignupConsent } from "./support/consent-fixture.mjs";
 import { createClient } from "@supabase/supabase-js";
 import { readFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 import assert from "node:assert/strict";
+import { ownerSql, lit, jsonLit } from "./support/owner-sql.mjs";
+import { elevateAdmin } from "./support/admin-mfa.mjs";
 const e = Object.fromEntries(
   readFileSync(".env.local", "utf8").trim().split("\n").map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1)]),
 );
@@ -19,7 +22,7 @@ async function as(creds) {
 async function newCreator() {
   const db = createClient(url, e.NEXT_PUBLIC_SUPABASE_ANON_KEY, opts);
   const creds = { email: `adme-qa-claim-${randomUUID().slice(0, 8)}@example.com`, password: randomUUID() + "Aa!" };
-  const { data, error } = await db.auth.signUp({ ...creds, options: { data: { role: "creator", name: "청구 검증" } } });
+  const { data, error } = await db.auth.signUp({ ...creds, options: { data: { ...qaSignupConsent, role: "creator", name: "청구 검증" } } });
   assert.equal(error, null);
   return { db, id: data.user.id };
 }
@@ -30,9 +33,11 @@ const profile = {
   price_min_krw: 0, price_max_krw: 0, followers: 0, is_available: false, is_demo: false,
   data_source: "youtube_data_api", metrics_source: "youtube_data_api",
 };
-assert.equal((await svc.from("creators").insert({ id: collected, published: true, profile })).error, null);
+// Collected (ownerless) profiles are published by the ingestion pipeline, not a user consent
+// transaction; the D073 guard refuses service-key publication, so the fixture uses owner SQL.
+ownerSql(`insert into public.creators(id,published,profile) values(${lit(collected)},true,${jsonLit(profile)})`);
 try {
-  const brand = await as(a.brand), admin = await as(a.admin);
+  const brand = await as(a.brand), admin = await elevateAdmin(await as(a.admin), a.admin);
   const A = await newCreator(), B = await newCreator();
   const row = async () => (await svc.from("creators").select("owner_id,claim_status").eq("id", collected).single()).data;
   assert.equal((await row()).claim_status, "unclaimed");
@@ -61,7 +66,7 @@ try {
     owner_id: a.brand.id, status: "published",
     brief: { title: "청구 검증", product: "p", category: "뷰티", format: "숏폼", goal: "검증 목표", target_audience: "검증 대상", vibes: ["청아함"], budget_krw: 100000 },
   }).select("id").single();
-  assert.ok((await brand.from("proposals").insert({ campaign_id: camp.id, creator_id: collected, brand_id: a.brand.id, creator_user_id: A.id, kind: "proposal", brief: "청구 전 제안 시도 검증입니다." })).error);
+  assert.ok((await brand.from("proposals").insert({ campaign_id: camp.id, creator_id: collected, brand_id: a.brand.id, creator_user_id: A.id, kind: "proposal", brief: "청구 전 제안 시도 검증입니다" })).error);
 
   // Expired claim cannot be approved.
   await svc.from("creator_claims").update({ expires_at: new Date(Date.now() - 1000).toISOString() }).eq("id", first.data[0].claim_id);

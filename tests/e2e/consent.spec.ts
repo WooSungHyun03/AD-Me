@@ -1,7 +1,7 @@
+import { localAccounts } from "../support/local-qa.mjs";
 // D015: marketing is never pre-checked; settings save service/marketing/interests separately and persist.
 import { test, expect, type Page } from "@playwright/test";
-import { readFileSync } from "node:fs";
-const accounts = JSON.parse(readFileSync(".accounts.local.json", "utf8"));
+const accounts = localAccounts();
 async function login(page: Page, acc: { email: string; password: string }) {
   await page.goto("/login");
   await page.getByLabel("이메일", { exact: true }).fill(acc.email);
@@ -13,10 +13,12 @@ test("consent: no pre-checked marketing; preferences persist and can be withdraw
   page,
 }) => {
   await page.goto("/signup");
+  await expect(page.getByRole("group", { name: "가입에 필요한 확인" })).toBeVisible();
+  await expect(page.getByText(/beta-/)).toHaveCount(0);
   await expect(page.locator("input[type=checkbox]:checked")).toHaveCount(0);
 
   await login(page, accounts.creator);
-  await page.goto("/settings");
+  await page.goto("/settings/notifications");
   const form = page.getByRole("form", { name: "알림·관심 분야" });
   const marketing = form.getByLabel(/마케팅 메일/);
   const service = form.getByLabel(/서비스 알림 메일/);
@@ -24,7 +26,7 @@ test("consent: no pre-checked marketing; preferences persist and can be withdraw
   await expect(service).toBeChecked();
   const save = async () => {
     await form.getByRole("button", { name: "알림 설정 저장" }).click();
-    await expect(form.getByText("알림 설정을 저장했습니다.")).toBeVisible();
+    await expect(form.getByText("알림 설정을 저장했습니다")).toBeVisible();
     await page.reload();
   };
   await marketing.check();

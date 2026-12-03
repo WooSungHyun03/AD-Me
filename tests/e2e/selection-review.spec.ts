@@ -1,24 +1,19 @@
+import { ensureAdvertiser, localAccounts, localTestEnv } from "../support/local-qa.mjs";
 // D061: brand-private checklist + memo + manual approval gate before selecting an applicant.
 // A fresh brand per run so its checklist never gates other specs.
+import { qaSignupConsent } from "../support/consent-fixture.mjs";
 import { test, expect, type Page } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
-import { qaSignupConsent } from "../support/consent-fixture.mjs";
-const accounts = JSON.parse(readFileSync(".accounts.local.json", "utf8"));
-const env = Object.fromEntries(
-  readFileSync(".env.local", "utf8")
-    .trim()
-    .split("\n")
-    .map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1)]),
-);
+const accounts = localAccounts();
+const env = localTestEnv();
 const sql = (q: string) =>
   execFileSync(
     "docker",
     [
       "exec",
       "-i",
-      "supabase_db_AD-Me",
+      (process.env.ADME_DB_CONTAINER ?? "supabase_db_AD-Me"),
       "psql",
       "-U",
       "postgres",
@@ -64,13 +59,26 @@ test("selection review: checklist + approval required before accepting; memo sta
   });
   const uid = u.user!.id;
   sql(`update profiles set role = 'brand' where id = '${uid}'`);
-  const cid = sql(
+  ensureAdvertiser(uid);
+  // Self-contained fixture: reuse the QA creator's own profile row, or create one (owner SQL, D073-safe)
+  // so the spec passes when run alone; a row this spec created is removed afterwards.
+  let cid = sql(
     `select id from creators where owner_id = '${accounts.creator.id}'`,
   );
-  const wasPublished = sql(
-    `select published from creators where id = '${cid}'`,
+  const createdCreator = !cid;
+  if (createdCreator) {
+    cid = `qa-sel-review-${Date.now()}`;
+    sql(
+      `insert into creators(id, owner_id, published, claim_status, profile) select '${cid}', '${accounts.creator.id}', false, 'verified', jsonb_set(profile, '{is_demo}', 'false') from creators where id = 'creator-001'`,
+    );
+  }
+  const prior = sql(
+    `select jsonb_build_object('published',published,'claim_status',claim_status) from creators where id = '${cid}'`,
   );
-  sql(`update creators set published = true where id = '${cid}'`);
+  const priorState = JSON.parse(prior);
+  sql(
+    `update creators set published = true, claim_status = 'verified' where id = '${cid}'`,
+  );
   const MEMO = `내부메모-${Date.now()}`;
   try {
     await login(page, acc);
@@ -92,7 +100,7 @@ test("selection review: checklist + approval required before accepting; memo sta
     const { id } = await made.json();
     const pid =
       sql(`insert into proposals(campaign_id, creator_id, brand_id, creator_user_id, kind, status, brief)
-      values ('${id}', '${cid}', '${uid}', '${accounts.creator.id}', 'application', 'pending', '선정 검토 E2E 지원서입니다.') returning id`).split(
+      values ('${id}', '${cid}', '${uid}', '${accounts.creator.id}', 'application', 'pending', '선정 검토 E2E 지원서입니다') returning id`).split(
         "\n",
       )[0];
 
@@ -123,7 +131,7 @@ test("selection review: checklist + approval required before accepting; memo sta
     await form.getByRole("checkbox", { name: "광고 표기 이력 확인" }).check();
     await form.getByRole("button", { name: "선정 승인" }).click();
     await expect(form.getByRole("status")).toHaveText(
-      "승인했습니다. 이제 선정할 수 있습니다.",
+      "승인했습니다. 이제 선정할 수 있습니다",
     );
     await page.reload();
     await expect(
@@ -137,7 +145,7 @@ test("selection review: checklist + approval required before accepting; memo sta
     const ctx = await browser.newContext();
     const cp = await ctx.newPage();
     await login(cp, accounts.creator);
-    for (const path of [`/campaigns/${id}`, `/creators/${cid}`, "/dashboard"]) {
+    for (const path of [`/campaigns/${id}`, `/creators/${cid}`, "/dashboard/proposals"]) {
       await cp.goto(path);
       await expect(cp.locator("body")).not.toContainText(MEMO);
       await expect(cp.getByTestId("selection-review")).toHaveCount(0);
@@ -155,7 +163,9 @@ test("selection review: checklist + approval required before accepting; memo sta
     await ctx.close();
   } finally {
     sql(
-      `update creators set published = ${wasPublished === "t"} where id = '${cid}'`,
+      createdCreator
+        ? `delete from proposals where creator_id = '${cid}'; delete from creators where id = '${cid}'`
+        : `update creators set published = ${priorState.published}, claim_status = '${priorState.claim_status}' where id = '${cid}'`,
     );
     await svc.auth.admin.deleteUser(uid);
   }

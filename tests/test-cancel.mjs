@@ -1,10 +1,12 @@
 // D068 direct REST: TEST cancellation state machine (DB side). Provider calls are NOT exercised here — paid orders
 // are simulated with finalize_test_order and a fake key (no Toss keys locally; provider cancel stays BLOCKED).
+import { qaSignupConsent } from "./support/consent-fixture.mjs";
 import { createClient } from "@supabase/supabase-js";
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 import assert from "node:assert/strict";
+import { elevateAdmin } from "./support/admin-mfa.mjs";
 const env = Object.fromEntries(
   readFileSync(".env.local", "utf8")
     .trim()
@@ -54,7 +56,7 @@ const svc = createClient(
 );
 const email = `cancel-${Date.now()}@example.com`,
   password = `Pw-${randomUUID()}`;
-const { data: made, error: me } = await svc.auth.admin.createUser({
+const { data: made, error: me } = await svc.auth.admin.createUser({ user_metadata: { ...qaSignupConsent },
   email,
   password,
   email_confirm: true,
@@ -64,7 +66,7 @@ const uid = made.user.id;
 sql(`update profiles set role = 'brand' where id = '${uid}'`);
 const owner = await client({ email, password }),
   other = await client(a.other),
-  admin = await client(a.admin),
+  admin = await elevateAdmin(await client(a.admin), a.admin),
   anon = await client();
 const orders = [];
 const paidOrder = async (sku = "ai_credits") => {
@@ -101,6 +103,17 @@ const finish = (id, ok, status, code) =>
 const errOf = async (p) => (await p).error?.message;
 try {
   const o1 = await paidOrder();
+  // D072: TEST order history is owner-only (another account or anon reads nothing).
+  for (const db of [other, anon])
+    assert.equal(
+      (await db.from("orders").select("id").eq("id", o1.id)).data?.length ?? 0,
+      0,
+      "other account cannot read the order",
+    );
+  assert.equal(
+    (await owner.from("orders").select("id").eq("id", o1.id)).data?.length,
+    1,
+  );
   // Clients cannot drive the state machine or write cancellation rows.
   for (const db of [owner, other, anon]) {
     assert.ok(

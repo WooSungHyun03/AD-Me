@@ -18,6 +18,29 @@ const brief = {
   notes: "private",
 };
 describe("campaign copy privacy boundary", () => {
+  it("opens historical YouTube briefs without weakening new campaign validation", () => {
+    const historical = { ...brief, platforms: undefined };
+    expect(
+      copyCampaignBrief({ ownerId: "a", isDemo: false, brief: historical }, "a")
+        .platforms,
+    ).toEqual(["youtube"]);
+    expect(() =>
+      copyCampaignBrief(
+        { ownerId: "a", isDemo: false, brief: { ...brief, platforms: [] } },
+        "a",
+      ),
+    ).toThrow();
+  });
+  it("copies the validated matching policy without sharing mutable state", () => {
+    const policy = { category: "hard", budget: "hard", unknown: "exclude" };
+    const copy = copyCampaignBrief(
+      { ownerId: "a", isDemo: false, brief: { ...brief, policy } },
+      "a",
+    );
+    expect(copy.policy).toEqual(policy);
+    copy.policy!.budget = "soft";
+    expect(policy.budget).toBe("hard");
+  });
   it("creates only a draft brief, never carries child data or ownership", () => {
     const copy = copyCampaignBrief({ ownerId: "a", isDemo: false, brief }, "a");
     expect(copy.status).toBe("draft");

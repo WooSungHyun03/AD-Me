@@ -1,11 +1,14 @@
 // D079 direct DB checks on the isolated local Supabase: tombstones are written by every deletion path, hold no
 // content, survive a (simulated) backup restore through the off-DB ledger and are re-applied idempotently;
 // the retention job removes only expired rows and records its runs; users cannot reach any of it.
+import { qaSignupConsent } from "./support/consent-fixture.mjs";
 import { createClient } from "@supabase/supabase-js";
 import { readFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import assert from "node:assert/strict";
+import { publishCreator } from "./support/creator-publication.mjs";
+import { elevateAdmin } from "./support/admin-mfa.mjs";
 const env = Object.fromEntries(
   readFileSync(".env.local", "utf8")
     .trim()
@@ -24,6 +27,9 @@ const client = () =>
     env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
     opts,
   );
+// Anonymous visibility through the public profile gateway (the creators table is not client-readable).
+const publicCount = async (id) =>
+  (await client().rpc("creator_public_one", { p_ref: id })).data ? 1 : 0;
 const service = createClient(
   env.NEXT_PUBLIC_SUPABASE_URL,
   env.SUPABASE_SERVICE_ROLE_KEY,
@@ -59,12 +65,13 @@ const psqlErr = (q) => {
 const a = JSON.parse(readFileSync(".accounts.local.json", "utf8"));
 const admin = client();
 assert.equal((await admin.auth.signInWithPassword(a.admin)).error, null);
+await elevateAdmin(admin, a.admin);
 const signup = async (role) => {
   const db = client();
   const r = await db.auth.signUp({
     email: `adme-qa-d079-${randomUUID().slice(0, 8)}@example.com`,
     password: randomUUID() + "Aa!",
-    options: { data: { role, name: "D079" } },
+    options: { data: { ...qaSignupConsent, role, name: "D079" } },
   });
   assert.equal(r.error, null);
   return { db, uid: r.data.user.id };
@@ -123,7 +130,7 @@ psql(
 const req = await B.db.rpc("submit_report", {
   p_kind: "deletion",
   p_creator: cid,
-  p_reason: "본인 동의 없이 수집된 프로필이라 삭제를 요청합니다.",
+  p_reason: "본인 동의 없이 수집된 프로필이라 삭제를 요청합니다",
   p_source_url: null,
   p_parent: null,
 });
@@ -133,7 +140,7 @@ assert.equal(
     await admin.rpc("review_report", {
       p_id: req.data[0].id,
       p_status: "resolved",
-      p_response: "삭제했습니다.",
+      p_response: "삭제했습니다",
       p_hide: null,
     })
   ).error,
@@ -146,8 +153,8 @@ const own = {
   bio: "본인 소개 원문",
   handle: "self_reported",
   categories: ["뷰티"],
-  vibes: [],
-  formats: [],
+  vibes: ["자연스러움"],
+  formats: ["숏폼"],
   platforms: ["youtube"],
   price_min_krw: null,
   price_max_krw: null,
@@ -157,9 +164,7 @@ const own = {
 };
 assert.equal(
   (
-    await C.db
-      .from("creators")
-      .upsert({ id: oid, owner_id: C.uid, published: true, profile: own })
+    await publishCreator(C.db, own)
   ).error,
   null,
 );
@@ -258,7 +263,7 @@ psql(
   `update uploads set status = 'ready', deleted_at = null where id = '${upId}'`,
 );
 assert.equal(
-  (await client().from("creators").select("id").eq("id", cid)).data.length,
+  (await publicCount(cid)),
   1,
   "restore re-exposed the profile",
 );
@@ -274,7 +279,7 @@ assert.ok(
   JSON.stringify(r1.data),
 );
 assert.equal(
-  (await client().from("creators").select("id").eq("id", cid)).data.length,
+  (await publicCount(cid)),
   0,
   "collected profile hidden again",
 );
@@ -312,10 +317,7 @@ assert.deepEqual(
 // 7. Owner re-registers: their new choice drops the owner tombstone, so a later reapply leaves it alone.
 assert.equal(
   (
-    await C.db
-      .from("creators")
-      .update({ published: true, profile: { ...own, name: "D079 재등록" } })
-      .eq("id", oid)
+    await publishCreator(C.db, { ...own, name: "D079 재등록" })
   ).error,
   null,
 );
@@ -352,7 +354,7 @@ assert.ok(
 const camp = psql(`select id from campaigns limit 1`);
 const pid =
   psql(`insert into proposals(campaign_id, creator_id, creator_user_id, brand_id, kind, status, brief, created_at, updated_at)
-  values ('${camp}', '${oid}', '${C.uid}', '${B.uid}', 'proposal', 'completed', '오래된 협업 제안 원문입니다.', now() - interval '4 years', now() - interval '4 years') returning id`).split(
+  values ('${camp}', '${oid}', '${C.uid}', '${B.uid}', 'proposal', 'completed', '오래된 협업 제안 원문입니다', now() - interval '4 years', now() - interval '4 years') returning id`).split(
     "\n",
   )[0];
 psql(

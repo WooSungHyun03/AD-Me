@@ -540,6 +540,296 @@ Append entries: date/time, task ID, source changes, command outputs, screenshots
 
 Preserved codex/dev-a-p0-continue and ticket commits; merged YouTube main5d3bc6c, DEV-B main14980c8 and follow-up8b5be1d. Initial44 shared-path conflicts and later5 conflicts resolved. Unit416/77files, lint/typecheck/build, Python16, actual local security7+8+5, fresh104SQL and affected desktop/mobile regressions passed. Full DEV-B E2E fixture setup remains blocked by source-policy validation; no guard disabled and no full-suite/provider/hosted claim. Core auth/consent/public DTO/admin boundaries retain DEV-A behavior; DEV-B shared-screen acceptance requires review. Evidence: harness/evidence/MAIN-INTEGRATION-20261123/verification.json. All D/U statuses preserved; latest request is PR update, no main push or deployment.
 
-## 2026-12-04 — DEV-A 모집 마감·선정 인원 입력 복구 반영
+## 2026-11-23 — Be-Celeb 디자인 미리보기 및 가입 검증 복구
 
+- 최신 디자인 커밋의 독립 HTML을 로컬 HTTP에서 실행해 한글 인코딩 오류로 JSX의 정규식이 깨지고 화면이 초기화되지 않는 문제를 재현했다. HTML5 문서와 UTF-8 선언을 추가했다. Playwright 데스크톱 광고 모집 이동과 모바일 홈 렌더링에서 JavaScript 오류 0건을 확인했다.
+- GitHub Actions의 선행 실패는 DEV-A 병합 후 격리 가입 준비였다. PostgreSQL이 현재 약관과 성인 베타 동의가 누락된 테스트 가입을 차단했다. 격리 스택에서만 테스트 정책을 활성화하고 기존 합성 가입에 해당 메타데이터를 제공했다. 격리 스택에서 브랜드·크리에이터·관리자 생성에 성공했다.
+- lint, TypeScript, Vitest 416건, Next.js 빌드가 통과했다. 운영 사이트는 검증 시 정상 응답했으며 최신 디자인 파일은 docs/prototype의 독립 미리보기다.
+
+## 2026-11-23 — Be-Celeb 디자인 적용 및 티켓 검토
+
+- 팀원 HTML 시안의 블루 계열 탐색 화면과 검색창, 결과 카드, 공고 레이아웃을 Next.js 앱에 연결했다. 기존 AD Me 로고를 사용하며 실제 YouTube 구독자 수와 갱신일, 채널 이름 검색·구독자 구간 필터를 제공한다. 워크스페이스와 공고는 기존 앱 경로를 사용한다.
+- 개발 88개, 사용자 작업 20개의 원장 상태와 증빙 위치는 docs/handoff/COMPLETION_AUDIT_20261123.md에 기록했다. 최신 main은 104개 마이그레이션, 운영 DB는 40개다. 기존 운영 스키마를 대상으로 현재 UI만 별도 검증·빌드했으며 신규 기능 마이그레이션과 운영 동의·권한 설정은 건드리지 않았다.
+- main lint·타입·Vitest 416건·빌드, 운영 호환 소스의 lint·타입·Vitest 163건·빌드가 통과했다. 로컬 운영 호환 빌드를 데스크톱과 모바일에서 열어 쯔양 검색, 필터 영역, 모바일 가로 넘침과 브라우저 콘솔을 확인했다.
+- 디자인 운영 후보는 f624fd8 및 Vercel dpl_EyFZmpa8BAFoThq1Uw1kwiCP3guj다.
+
+## 2026-11-23 — 운영 전수 감사 및 제품 재구성 1차
+
+- 개편 전 운영 화면 및 역할별 로그인 경로를 Chrome으로 확인했다. 차콜·라임 공통 UI, 홈 상품 브리프 추천, 공개 영상 기간·개수 필터, 관리자 YouTube 동기화 위젯을 구현했다.
+- 실제 공개 채널 10개의 공식 원본 주제를 홈 추천에 사용하는 추가 마이그레이션 1개를 운영에서 확인했다. 04:00 KST 수집 완료 및 36시간 이내 갱신 상태를 확인했다. 시작 시 운영 40개에서 41개로 늘었고, 현재 main 마이그레이션과 차이는 64개다.
+- lint, 타입, main 단위 420건, 운영 호환 단위 167건 및 빌드가 통과했다. 운영 호환 로컬 Playwright 10건, 실제 운영 Playwright 14건과 5개 너비의 브라우저 검증을 완료했다. Local AI 한국어 광고 초안은 실제 운영 워커에서 생성됐고, 합성 원고 태그 6개는 별도로 로컬에서 추론했다.
+- 운영 배포는 호환 소스 f84bd810a19ec4cc21e90fad630556030e358ddf와 Vercel dpl_7EpFVnF9PFHu5oKGvpTVnSX4fq5Y다. 상세 감사·검증과 차단 사항은 docs/audit/2026-11-23-full-audit.md 및 harness/youtube/product-audit-20261123.json에 기록했다. 이번에는 승인 데이터 지표 연결, 태그 운영 승인 큐, TEST 거래 전 과정, 전체 스키마 전환을 완료하지 못했다.
+
+- 격리 Supabase에서 105개를 새로 적용했다. 과거 범용 E2E 2건 통과·4건 실패 원인은 필수 산출물 사용권 누락과 미인증 수락 가정이다. 보강 후 공고·주문 API, 대화, YouTube 기본값과 미인증 수락 409에 대한 격리 E2E 6건이 통과했다.
+- 신규 캠페인 플랫폼 기본값 수정은 호환 소스 6fb374f2c0fdb3d896c0e4ea3078bdf20ee0718b와 운영 Vercel dpl_HpKpLetDybQVECCFdpFfUyCgTYbE로 배포했다.
+- 최종 운영 재실행은 13건 통과 및 1건 실패였다. 동일 QA 계정에 적용되는 시간당 Local AI 초안 생성 한도 3건을 초과해 모바일 네 번째 요청이 429로 거부됐다. 1차 운영 실행에서는 데스크톱·모바일 추론이 모두 통과했다. 최종 새 캠페인 YouTube 기본값은 두 화면 폭에서 통과했다.
+
+## 2026-11-23 — 프리미엄 디자인 및 브라우저 감사
+
+- 피처링과 레뷰 두 사이트를 실제 Chromium에서 검토했다. AD Me 홈·탐색·상세·요금제, 공고 빈 화면, 역할별 공통 UI를 개편하고 스튜디오 경로를 제거했다.
+- 광고 공고 게시권 버튼이 흰색 글자와 흰색 배경으로 보이던 문제를 수정했다. 운영 16.27:1, 48px과 격리 TEST 버튼 동작을 확인했다.
+- 최종 프로덕션은 호환 소스 11af311f50e3ff8280ce530879031d636af908ca, Vercel dpl_G3S8oSBWEEadE4dShsgjKHjKa854다. 최종 운영 E2E 20건, 격리 TEST 결제 접근과 AI 워커 API 각 2건, 단위 420건, axe-core 22회와 Lighthouse 결과를 docs/design/visual-audit.md에 남겼다.
+
+## 2026-11-23 — 실서비스 출시 감사와 2인 개발 인계
+
+- 최신 main과 운영 Vercel을 대조했다. 운영 원장 41행과 저장소 SQL 105개, 최신 RPC 차이를 확인하고 출시 판정 NO-GO를 유지했다.
+- 브라우저 운영 60개 고유 경로, API 16개 읽기 관측, 운영 Playwright 14건 및 격리 Playwright 8건을 확인했다. 격리 보안 직접 REST는 미인증 fixture와 정상 앱 RPC를 구분하도록 수정한 후 14건을 통과했다.
+- Local Ollama에서 한국어 구조화 응답, 768차원 임베딩, 근거 기반 합성 태그를 실행했다. 실제 콘텐츠 태그 운영 저장·심사와 장애 복구는 별도 티켓이다.
+- 기존 108개 ID를 보존한 114개 원장과 DEV-A/B 독립 실행 문서를 만들었다. 감사 문서, CSV/JSON/Markdown, 외부 조건, 릴리스 게이트와 증빙은 docs/production-readiness에 있다. 구매 문구·SDK 오류 노출은 main 검증 변경이며 운영 재배포는 하지 않았다.
+
+
+## 2026-11-23 DEV-A resumed from latest main d79235d
+
+Scope: D003 configuration consumers and D004 API boundary; no DB/UI redesign/provider work. Preserve shared exports and existing API errors; main ordinary push requested by USER. D003 unified app/legacy/CLI/admin health mode resolution; optional keys no longer falsely required when disabled. Affected29 tests PASS. Canonical production-readiness status remains TESTED; external acceptance not inferred. Evidence: harness/evidence/D003/CONFIG_20261123.md.
+
+- D004: 실제 바이트 제한·위조 Content-Type/Length·분할 요청·파일/CSV 경계·immutable 응답·동적 문맥을 보강. API/역할 stubs50건 PASS이며 DB/provider 검증으로 보고하지 않는다. tests/browser/api-boundary.spec.ts에 실제 HTTP desktop/mobile 회귀 추가; 최종 배치에서 실행한다. 증거 harness/evidence/D004/API_20261123.md.
+
+- Final D003/D004 batch: unit442/78files, lint, typecheck, production build, Python16 PASS. Desktop/mobile10 HTTP scenarios passed as6 + affected4 after test method/locator corrections. Missing browser binary handled with existing Chrome; stale generated dev types archived, no source restoration. Config-only USER packet and actual-vs-synthetic scope: harness/evidence/DEV-A-CONTRACTS-20261123/verification.json. Main ordinary push authorized, no cloud config/deploy/keys/DB application.
+
+
+## 2026-11-23 sequential actionable DEV-A queue
+
+USER requested all feasible tickets in order, keeping direct main push and ticket commits. First ready IN_PROGRESS P0 is D019: src/lib/ingestion/youtube.ts, scripts/intelligence_worker.py and provider-free contract tests. No SQL, policy approval, hosted/provider call or key action. Validate bounded inputs/responses, immutable channel/video attribution, hidden/unsafe numeric fields, public-only videos, error/timeout and quota classification. D033 server directory pagination and D044 matching contract follow after this adapter commit. U001/D017/U009/D085 gates remain explicit; existing TESTED receipts are not whole-ticket acceptance.
+
+- D019: TypeScript 응답/입력 한도·실제 귀속·공개 영상/안전 통계·오류 분류, 실제 Python worker의 동일 귀속/숫자 경계 보강. TS20/Python8 및 typecheck PASS; 키·공급자/운영 호출 없음. 정책/U009 게이트와 IN_PROGRESS 유지. D033으로 진행.
+
+- D033: 공개 첫24개 클라이언트 필터를 안전한 서버 필터·키셋 페이지·개수로 전환. TS/API10 및 실제 격리 DB5그룹(가상67/적격63) 통과. epoch 커서 결함은 원본106 보존+107 전진 수정. 누락 DB에서 가상 대체 없이 복구 안내. 브라우저/공유 배치 및 운영 적용·실데이터/성능 게이트는 별도.
+
+- D044: 현재 추천에 hard/soft 분야·예산과 결측 제외/보류 연결. JS scorer1.2는 보류를 확정 적격과 구분, 빈 태그/형식 재정규화·숫자 검증·중복 태그 제거. 합성39건 통과. 구 SQL snapshot-v1은 보존하며 운영/통합 게이트 별도. 다음 D029/D016/D075 최신 소스 격리 검증으로 진행.
+
+- D021: 워커30개/DB5개 실제 계약 불일치를 워커5개 제한+동률 id 정렬로 수정. Python9 및 격리 DB 복구7그룹, 실제 Python 합성50개→5개 체크포인트 저장 통과. 실제 API/cron 검증 아님.
+
+- D029: 현재107 로컬 DB 제출/중복/정정/검토/출처·정책 분리/공개·철회8그룹 통과. 기존 seed 의존 fixture 수정, 만료된 QA 관리자 초대 로컬 갱신. 제품 권한 완화·운영 변경 없음.
+
+- D016: 현재107 DB MFA/초대/만료·회수/자기승격/비공개 권한6그룹 통과. main의 집계용 definer2개는 명시 역할·MFA/회수 테스트로 검증하고 나머지 invoker 요구 유지. 외부 U008 미완료.
+
+- D075: 로컬98 RLS/371함수/4비공개버킷, core7·brand7·creator-read8·normalized storage9 통과. main 저장 테이블 교체 뒤 stale RPC와 서비스 HOT의 원시ID/검토·동의·TEST 경계 결함을108/109 전진 수정. 전수 함수/운영 검증 아님; B 명명목록/import/D049 계약 검토 별도.
+
+- D019 추가: 별도 소유 증명 worker 분기의 ID/도전값/응답 귀속·정확 토큰 검증. Python11 통과, 실제 소유 증명/공급자 호출 아님.
+
+- D037: 현109 DB 본인 저장 조건·CAS 경합/재실행·삭제·한도7그룹 통과. D052 후보 알림과 동의/중복/해지 통합 미완료를 분리, IN_PROGRESS 유지.
+
+- D048: 취소 신호만 주던 어댑터에 실제 응답 deadline/늦은 결과 폐기, 한도 확인 실패의 안전 fallback, 토큰 usage 스키마 추가. 합성11건 통과. 로컬11539 listener/ollama 명령 미확인, configuredProvider=null·실제 모델/worker통합 게이트 유지.
+
+- Sequential batch source d608aed9ac539a49f2fde03bc6852f388c99075d: lint/typecheck/unit478/Python22/build/static109 PASS. Distinct keyless8/local20 browser scenarios PASS after documented harness and real form-reset fixes; all historical E2E/fresh0→109 not claimed.105→109 v2 packet atomic upgrade/rollback/retry/data/flags PASS. Main/A deployment hold preserved. Push this reviewed batch, then continue D042 version implementation.
+
+- D042 continuation: immutable private brief files/state/versions + owner UI/API,4MiB/account20/revision200; actual9 DB/Storage groups and9 API+5copy tests, final desktop/mobile4 PASS.109→112 atomic USER packet tested separately; default collectionOFF. USER U001/B D079 physical expiry/orphans/delete/export and short-link behavior are activation gates. Existing account parent cleanup FK preserved;110 schema resolution caught before apply,111 attestation snapshot/112 global owner cap added forward only.
+
+- D045/remaining batch20261123: additive113 model1.2 hard/soft/unknown snapshots + immutable1.0 read/replay compatibility, campaign policy edit/copy and exact112→113 USER packet. Final494unit/42Python/lint/typecheck/build/affected14 browser, actual D0456+legacy12 DB groups and fresh0→113 PASS. PR-001/002/003 independent model/Zod/source/transport contracts progressed with actual disposable CPU model receipts; first empty/invalid extraction failures retained and prompt versions advanced rather than weakening validation. Legacy runtime owners/status vocabulary preserved; new PR statuses live in canonical production-readiness only. External/B gates and unfinished owner-bound pipelines remain explicit; no DONE/VERIFIED/hosted deployment claim.
+
+## 2026-11-24 — 개발자 A·B 및 운영자 실행 인계
+
+- 원격 DEV-A 작업과 검증 이력을 최신 main으로 반영한 뒤 115개 원장을 세 역할로 나눴다. 운영자 문서에 기존 U/BUSINESS 항목, PR-003 Local AI 호스트 운영과 O001 웹디자인 승인을 연결했다.
+- 로컬 AI 호출 코드와 웹 화면 통합은 개발자 인계로 유지했다. 운영 배포·키 등록·외부 승인에 필요한 확인과 담당 범위는 운영자 문서에 모았다.
+
+## 2026-11-24 — 최신 main 반영 및 상품 조건 로컬 통합
+
+- main7ae25a6 문서/역할 변경을 기존 codex/dev-a-p0-continue에 fast-forward, 기능 코드 충돌 없음. 모델 host PR-003는 OPERATOR 소유이므로 가동하지 않음.
+- D048 f8087d7 기존 worker operation 계약; PR-001083395d 소유 상품/버전·큐·확인/거부→명시 검색; D0755fc6838 private operation/legacy 호환; D0391519bad YouTube·부정/OR 거부. PR-001/D039 로컬 TESTED, 전체 VERIFIED/DONE 아님.
+- 최종504unit/43Python/lint/typecheck/build/영향 desktop-mobile6, 상품 SQL/REST9그룹·legacy draft, fresh0→116, 엄격113→116 원자 USER패킷 PASS. 전체 원격 CI/실제 provider·메일·Toss·운영 적용 미완료. Vitest 병렬 자원 경합 timeout은 maxWorkers4로 제한, 기존 assertion/5s timeout/isolation 유지.
+- A ACTIVE 미완료36 = TESTED23+추가 구현·통합·외부선행13(P0 9/P1 3/P2 1). 상세/증빙 harness/evidence/DEV-A-PRODUCT-CONDITIONS-20261124/. U001 미확정, collection OFF/정책·기간NULL 유지. main/A 자동 배포 차단 유지, 로컬 QA는 volume 보존 종료.
+
+## 2026-11-24 — 운영 Harness, 밝은 UI, 도메인 경계
+
+- 기준선 main `2a1764e3001f982668e5314bd0dce87811678fa7`. 코드 검증 SHA `2f5d1d14358e26ce66c21f4bd248d6c29ec06974`.
+- 밝은 디자인과 접근 가능한 홈 모션, 8개 도메인으로 일부 로직 이동, 구조화 로그 및 관리자 건강 상태 진단의 OTP 검증, Vercel 경로 누락 수정. 변경 파일은 `docs/production-readiness/FILE_MOVE_MAP.json`에 기록했다.
+- 운영자 24건 및 A/B 91건 재정합. Vitest 506, Python 43, 국소 데스크톱·모바일 Playwright 10, 상품 분석 실DB 보안 9, 로컬 새 Supabase 마이그레이션 116 적용. 넓은 30건 회귀의 초기 실패와 남은 계약 검증은 운영 실행 기록을 참조한다.
+- 프리뷰 준비 완료. 운영은 DB 스키마 호환 및 운영 백업·복구 승인 대기. 공개 도메인 라우팅과 PROD 배포를 변경하지 않았다.
+- 증빙은 `harness/evidence/OPERATOR-20261124/verification.json`, 후속 작업은 `harness/operator-20261124`와 공식 원장에 있다.
+
+## 2026-11-24 — main 자동 배포
+
+main 푸시 후 Vercel 운영 빌드를 시작하도록 변경했다. 운영 DB 대상으로 검증된 마이그레이션 지문이 일치해야 운영 사이트에 승격된다. 운영 ledger 41건과 신규 상품 조건 RPC 부재를 읽기 전용으로 재확인했으며 운영 DB에 변경을 적용하지 않았다.
+
+GitHub 소유자 승인 뒤 Vercel 프로젝트를 연결했다. Vercel API 기준 Production branch는 main이고 도메인 자동 할당이 켜져 있다. 분리된 Production 빌드는 승인 지문 미등록으로 중단했고 기존 운영 별칭은 유지됐다.
+
+## 2026-11-24 — Figma-first 작업 시작
+
+- 이전 Claude 작업은 별도 디자인 트리에 유지했다. 현재 기준은 AD ME Figma 원본 Page 1의 49개 프레임이다. 원본 보존 아래 Production Extensions에 캠페인용 편집 가능 프레임 13개를 추가했다.
+- 원본 히어로·로고·에디토리얼 자산, 라벤더 토큰, 홈·내비게이션·캠페인 목록·상세·초안·인증 페이지를 적용했다. 운영 데이터 흐름에서 표시할 수 있는 필드만 사용하고, 무료 공개 경로에서 체험 상품 목록을 제거했다.
+- 86개 첨부 작업에서 발견한 결제·가입 변형 4개를 추가했다. 기존 115개 공식 원장은 ID와 상태를 유지하고 참조 노드 및 현재 변경 경로를 추가했다.
+- 공개 도메인 상태, 운영 마이그레이션 41건·신규 상품 RPC 부재, Local AI 서비스 및 04:00 KST YouTube 완료 기록을 재확인했다. 운영 DB 복구와 서비스 출시는 별도 게이트다.
+
+### 2026-11-24 Figma 구현 및 검증 범위
+
+- AD ME 원본 49개 최상위 프레임과 변수 17개, 주요 컴포넌트·프로토타입 연결을 기록했다. 원본에 없던 화면 상태는 Production Extensions에 분리하고, 개발 원장에 데스크톱·모바일 프레임 4개를 추가했다.
+- Figma 홈·내비게이션·로그인·회원가입·크리에이터 탐색과 캠페인 목록·상세·작성의 초기 구현을 검증했다. 홈과 캠페인 목록은 해상도 1440px / 390px에서 Figma 렌더와 실제 브라우저 화면을 대조했다.
+- 격리 환경에서 Playwright 10건 및 브랜드 상품→캠페인 초안, 모집 중 필터, 다른 사용자 초안 차단을 검증했다. 단위 테스트 510건, ESLint·TypeScript·Next.js 빌드 통과. 테스트 결제·협업·채팅까지의 운영 E2E 및 전체 화면 3회 검수는 미완료다.
+- 서명된 운영 스키마 확인이 없어 Vercel의 운영 빌드 보호가 작동했다. 운영은 기존 Ready 배포 `dpl_G3S8oSBWEEadE4dShsgjKHjKa854`를 제공한다. Figma 프리뷰에서는 운영 DB와 결제 설정을 사용하지 않는다.
+- 이전 복구 검증의 Storage `42P10`과 호스팅 스키마 차이, Local AI 제품 동선 검증은 해결 증거가 생길 때까지 운영 출시 차단으로 유지한다.
+
+## 2026-11-24 — DEV-A 최신 main1710f23 후속
+
+- 기존 브랜치 fast-forward. Figma·도메인 이동·main 자동 빌드 및 필수 운영 DB 지문 변경을 반영했다. U001/D017/D052/D079 미완료를 승인으로 추정하지 않음.
+- D00366be9d8 LF/CRLF 지문·인코딩 검증, D0042ea36b6 소비된 빈 NextRequest의 실제500→401, D07557f67d0 Windows graph false-green 수정, PR-0012b56fa2 Figma 앵커/스트리밍 수동 추천 호환, D0024cc9d74 현행 YouTube 안내. 티켓 전체 상태는 보존.
+- 최종517unit/87files·43Python·lint·typecheck·free-keyless production build·영향 desktop/mobile10 PASS. 실제317 소스 그래프의 직접 DB9개/순환0/위반0, 정적 SQL116 및116 Git 소스/Windows 지문 일치. 초기 오류·수정·정확한 미실행 범위를 DEV-A-MAIN-FOLLOWUP-20261124 증빙에 기록.
+- Docker Desktop 시작과 후속 모델 version/preflight 명령이 자동 승인 검토에서 blocked by policy로 거부됨. 대체 가동/포트 probe/DB·실제 모델·전체 양측 테스트를 우회하지 않음. 새 SQL·이전 패킷 변경 없음. 검토 인계 deliverables/dev-a-main-followup-20261124/. main 생산 빌드 지문 게이트 유지, 운영 적용·전체 DONE/VERIFIED 주장 없음.
+
+### 2026-11-24 Figma 운영 호환 릴리스와 복구 재검증
+
+- 운영 DB에 직접 접속해 역할·스키마·데이터 및 마이그레이션 기록을 비공개 위치에 백업했다. 운영 원장 41건의 SQL을 다시 받아 Vercel 빌드의 스키마 지문과 대조했다. 적용 내역을 변경하지 않았다.
+- 기존 운영 서버 커밋 `11af311`에 검증한 Figma 변경을 이식한 호환 릴리스 `3fa78d1`을 Vercel `dpl_C4JnCULQagACgsuFky3DbaxjB1cU`로 만들고 `be-celeb.org`로 승격했다. 이전 배포 `dpl_G3S8oSBWEEadE4dShsgjKHjKa854`가 롤백 지점이다.
+- 1440px·390px Chromium에서 운영 홈·탐색·캠페인·요금제·로그인·회원가입이 각 HTTP 200을 반환하고 가로 넘침이 없음을 확인했다. 공개 구매는 닫혀 있다.
+- D087 재현에서 이전 Storage API와 재초기화된 DB의 인덱스가 맞지 않아 최초 업로드도 42P10을 반환했다. 새 스택의 API·DB를 맞추고 복원 순서를 수정해 성공했다. 합성 데이터 225행과 비공개 파일 1개를 백업·초기화·복구했다. 복구 후 로그인, 소유자 파일 접근, 내용 바이트 일치 및 삭제 원장 재적용을 확인했다.
+- 신규 main의 무료 캠페인 RPC는 기존 게시·지원 로직과 검증된 YouTube 소유권을 사용한다. 격리 실행에서 상품→게시→지원→수락→메시지와 다른 계정의 접근 거부가 데스크톱·모바일에서 통과했다. 호환 운영 버전에는 새 RPC와 메시지 화면이 아직 반영되지 않았다.
+- 상품 분석 RPC는 현재 운영에 없으며, 운영 원장을 새로 만든 격리 DB에서 최신 스키마 전환 SQL의 트랜잭션 실행·롤백까지 검증했다. 데이터 이관 및 권한 회귀를 포함한 운영 적용은 별도 증거가 필요하다.
+
+- 후속 Figma 호환 배포 `dpl_9nWr4BscAEwxyPtzacDUaJx3wbhG`를 운영 도메인으로 승격했다. /recommendations 및 실제 YouTube 상세, 공개 서비스 안내 검증을 추가했다.
+- 운영 기존 원장 41건을 재현한 격리 스키마에 검토용 변경을 적용해 상품 분석 RPC 계약 9개 그룹을 통과시켰다. 운영에서는 데이터 이관·권한 전환·Cron과 기존 동선의 호환성을 남겼다.
+- 최신 main의 캠페인 게시·지원 완료 상태와 신규 메시지 화면을 격리 브라우저 데스크톱·모바일로 재검증했다. 단위 테스트 517건, 린트·타입·빌드가 통과했다.
+
+## 2026-11-24 — DEV-B D001 수동 TEST 발급 경계
+
+- 최신main8ec0ec2 독립트리에서 D001 선정, 작업 중 d471c1b FF통합. 무료/featureOFF API200와 DBOFF fresh관리자 발급을 재현해 grant만 서버 feature/DB boundary로 차단, 회수·기존 데이터 유지. CLI 신규118, 적용 SQL 불변. DEV-A 교차리뷰 P2 전체 QA 제어행 복원 보완 및 재검토.
+- 통합 소스 lint/typecheck/Vitest523/build,118 migration_check, fresh0→118 및117→118 rollback/실패주입, 역할REST3그룹, 무료 desktop/mobile2 + 실제 로컬Auth OTP TEST관리자 API desktop/mobile2 PASS. 초기 단위 실행 경합과 기존 catalog GET405/400 미해결을 증빙에 분리. 운영118/환경분리/관리자 확인은 BLOCKED_EXTERNAL, Toss/운영DB/외부 승인 실행 없음. D001 TESTED/runtimeLOCAL_VERIFIED이며 DONE아님.
+- 증빙 harness/evidence/D001/GRANT_BOUNDARY_20261124.md 및 verification-20261124.json, 공개 캡처4개. 인계 deliverables/d001-grant-boundary-20261124/. 이전 패킷/이력 보존, 원장D001 외 상대 상태 변경없음.
+
+## 2026-11-24 — DEV-B D005 공개 시연 데이터 경계
+
+- 기준a78610e 기존 독립트리 재사용. mixed목록/상세free필터 누락과 직접DB demo48/legacysearch24/공개campaign4 재현. free 서버data/CSV/캠페인fallback 차단, CLI119 기본OFF 독립catalog경계를 중앙DTO/legacyfilter/count/campaignRLS에 추가. 기존SQL·48행·개인계정/캠페인·스냅샷 보존. DEV-A 계약/교차리뷰 완료, D005 원장만 TESTED/runtimeLOCAL_VERIFIED.
+-119 static/fresh0→119 및118→119 rollback/실패주입, demo역할3+기존creator-read8+추천policy6 DB그룹, desktop/mobile free4+TEST OTP4+keyless2, lint/typecheck/Vitest533/build PASS. 키없는 브라우저는 기존 설치Chrome옵션 사용. 운영119·독립환경·실제URL 및 legacyraw투영(D075/D033)은 별도 게이트, 기존catalog405/400 실패 보존.
+- 증빙 harness/evidence/D005/DEMO_BOUNDARY_20261124.md, verification-20261124.json·공개캡처6개. 인계 deliverables/d005-demo-boundary-20261124/. 운영DB/라이브결제/외부승인 수행 없음, 이전패킷 불변.
+
+## 2026-11-24 — DEV-B D010 이메일 변경·현재 세션
+
+- 기준2425405. 다른기기로그인/토큰갱신0초·현재AMR1201초에서도 허용되던emailchange 재현/수정, settings폼 및 양쪽확인/pending/최종settings연결. 새SQL없음, 기존119/볼륨재사용, localemail_change템플릿만설정. DEV-A source리뷰완료.
+- lint/typecheck/Vitest552 및 Playwright productionbuild PASS, actuallocalAuth/Mailpit 신규desktop-mobile4+기존recovery4 PASS. 만료/재사용·반대역할세션·새/기존주소/암호·refresh회수검증. 첫locator충돌/scan5s timeout은수정·재실행증빙보존. 사용자사용량정책에따라 동일build/미변경SQL검증 중복실행하지않음.
+- D010 TESTED/runtimeLOCAL_VERIFIED. U007/U008/D009운영메일/템플릿/계정 및 직접AuthAPI·기존D013/D074helper는별도게이트. 증빙 harness/evidence/D010/EMAIL_SESSION_20261124.md, packet deliverables/d010-email-session-20261124/. 운영변경/실결제없음.
+
+## 2026-11-24 — DEV-B D013 세션 생명주기
+
+- main922f34d 통합 후 provider signOut 오류 무시 재현(신규단위3 FAIL)·global 범위/실패 안내 수정. 실제 로컬 양 역할2세션/복수탭/철회refresh/명시만료JWT fixture/재로그인 및 기존 탈퇴 후 접근 차단 회귀 검증. D010/D074와 최종source 공통lint/typecheck/Vitest559/build1회·영향desktop/mobile16 PASS. DEV-A 정적리뷰 추가blocker/공유예약 없음. 기존access JWT 즉시전역폐기는 미검증으로 분리.
+- D013 TESTED/runtimeLOCAL_VERIFIED, D009/U007/U008실제Auth/메일/계정/TTL은BLOCKED_EXTERNAL. 증빙 harness/evidence/D013/SESSION_LIFECYCLE_20261124.md. 기존자료/운영DB/키/결제 변경없음.
+
+## 2026-11-24 — DEV-B D074 자기 자료 반출
+
+- 설정 미연결/계정전체 로그인시각 우회 재현(route2 FAIL) 후 현재verified AMR/live session gate+기존PrivacyExport연결. CLI120 신규SQL의 quota account lock/actor 검사·private ACL, 기존티켓/consume/테이블/기록 보존. 실제localAuth/PostgREST 양역할·foreign/wrongtoken·oneuse race·expiry·감사보호·동시8중5·철회JWT RPC거부 및119→120 rollback/failure PASS.
+- D013과 같은 최종source 공통검사/productionbuild1회/영향desktop-mobile16 PASS, DEV-A 정적review 추가blocking/예약없음. D074 TESTED/runtimeLOCAL_VERIFIED. U001/D073·운영120/지문/실제요청처리 BLOCKED_EXTERNAL. 증빙 harness/evidence/D074/SESSION_EXPORT_20261124.md, 패킷 deliverables/d074-session-export-20261124/. 운영SQL/키/결제/승인 미실행.
+
+## 2026-11-24 — DEV-B D043 모집·지원 경계
+
+- main44b3dff 뒤 API모집columns미저장/SECDEF신규지원의기존window·capacity검사우회 재현(unit4FAIL/future실제지원성공). 신규121 privatepredicate/applicationtrigger+clock/lock로RPC·REST통합강제, 기존선정/상태/idempotentretry·레거시기록보존. board집계/accepting·조건요약/모집필터/최소마감/만석화면 및명시APIcolumns매핑.
+- 실제localSDK/DB 기간·일회중복·1slot경합·만석/마감·role/foreign/private·경계/기존retry 및120→121 fault/rollback/ACL PASS. source lint/typecheck/Vitest564/productionbuild·desktop-mobile6(신규2/기존D0414) PASS. fixturecleanup·초기타입·마감후사라진폼locator·Date.now lint 실패를수정재검증했고원시증거보존. DEV-A추가blocking/번호충돌없음.
+- D043 TESTED/runtimeLOCAL_VERIFIED, 운영121/지문·과거metadata·실제채널/계정수용은BLOCKED_EXTERNAL. 수동claim은합성fixture이며실제공급자승인아님. evidence harness/evidence/D043/RECRUITMENT_WINDOW_20261124.md, packet deliverables/d043-recruitment-window-20261124/. 운영DB/키/결제/외부승인없음.
+
+## 2026-11-24 — DEV-B D049 초기 결정·재시도·양측 적격성
+
+- main65ba572 clean/fetch/HEAD후 D043선행충족. 취소 enum/화면누락 및lostACK재시도재현(신규3FAIL), 선택적requestKey/expectedStatus·privateRLS receipt122·클라이언트동일키재시도/취소표시추가. actualDB수신상대연락제한 수락우회추가재현후122불변·123공통acceptance trigger로양측contact/privacy/creator·campaign적격성강제. 기존2argRPC/결과물계약/과거accepted/ACK보존.
+- directSDK/RPC5그룹·기존delivery9,121→123원자rollback/fault/ACL,desktop-mobile4(초기decision2/기존결과물2),lint/typecheck/Vitest568/productionbuild/secret/migration123 PASS. SQL123후동일JSbuild재사용. DEV-A122/123추가blocking/예약없음. local-only실제적용검증후ledger123동기화; hosted없음.
+- D049 TESTED/runtimeLOCAL_VERIFIED; U014실제승인QA/채널·hosted123/백업/지문은BLOCKED_EXTERNAL. evidence harness/evidence/D049/DECISION_RETRY_20261124.md, packet deliverables/d049-decision-retry-20261124/. D052 read-api/upto계약불일치는별도후속으로기록했으며이번변경에미포함. 운영SQL/키/라이브결제/외부승인없음.
+
+### 2026-11-25 · main CI and production deployment follow-up
+
+- GitHub run 45406304554 accepted the push and passed static checks/build. Playwright reported 75 failures, 35 passes and 4 skips. Vercel withheld the incompatible build through the schema check.
+- c1bad00 restored account analytics and email preferences and mapped the Toss failure screen to known codes. Updated CI to run direct database permissions and restore checks even after an E2E failure while preserving the failing exit status. Local lint, typecheck, 568 tests and build passed. Isolated desktop/mobile consent and billing error checks passed.
+- Replaced role-only CI admin provisioning with a database-owner grant and real Supabase TOTP. Desktop/mobile health, operations access and analytics preferences passed on isolated Supabase. The direct analytics test verified the funnel is denied before OTP and accessible after verification.
+- A network-isolated restore of the hosted snapshot and rollback rehearsal preserved account, campaign, proposal and order counts and created the product RPC. Production fingerprint remains unapproved until current signup policy and channel refresh/publication are verified. See docs/production-readiness/RELEASE_CHECKLIST.md for the blocking findings.
 - Restored optional KST recruitment deadline and selection limit on campaign create/edit, confirmed display and server-mapped errors. Existing SQL remains authoritative. Updated the browser setup to fill required structured terms, then verified save, dashboard-independent public listing, edit round-trip, past deadline rejection and close on desktop/mobile.
+- Existing YouTube API key returned 17/17 known channels. The current worker fetched all 17 again, and the migrated offline restore accepted each through the cache policy trigger. The directory returned 10 eligible public rows. The simulated source policy and refreshed rows were rolled back in isolation.
+
+## 2026-11-30 account security and public typography
+- Removed the homepage profile-count/timestamp block and shipped self-hosted Noto Sans KR with its OFL notice. Recommendation criteria use consistent typography and spacing.
+- Added authenticated password change with current-password reauthentication, verified-factor MFA, mismatch checks and session sign-out. Added account security/withdrawal navigation.
+- Enabled hosted deletion intake on the operator's request. Requests restrict access and quarantine files, with permanent erasure subject to the existing retention review.
+- Retained 30 synthetic brand accounts and 100 closed campaign examples privately. Synthetic records are excluded from the ordinary public campaign gateway and explicit sample brands unpublished. No synthetic accounts or campaigns were relabeled as real customers.
+- Hosted pre-change function, sample-profile and intake snapshot stored in ignored output/account-improvements/before.json. Applied migration 20261130102000 transactionally and registered its migration ledger version.
+- Verified hosted intake=true, public sample brands=0, public campaigns=0, retained sample campaigns=100.
+- Checks passed: lint, typecheck, 609 unit tests, 147 migration checks, secret scan, production build via local E2E server. Desktop/mobile password-change and both-role withdrawal E2E: 6 passed. Fixed read-only release verifier to recognize functions in execute revocations, addressing its grant-only migration coverage regression.
+- Production deployment and browser verification are tracked in the following entry.
+
+### Follow-up operator campaign instruction
+- Operator requested arbitrary content again after the request for actual brand/product details. Reused the already provisioned 30 brands / 100 campaigns and restored their explicitly labeled, closed showcase publication through migration 20261130103000.
+- Labels and application restrictions are required to avoid presenting synthetic companies as real clients or fictional budgets as contractual offers. No real recruiting or payment obligations were invented.
+- Applied 20261130103000 to hosted DB and updated the production schema fingerprint before the following push. Earlier migration remains immutable.
+
+## 2026-11-30 account-only activity workspace
+- Added /dashboard/activity, dynamically rendered with noindex and a server-side exact authenticated UUID + confirmed-email gate. The private account UUID is configured in the production-only ADME_ACTIVITY_ACCOUNT_ID environment variable after resolving the operator's confirmed email. No email or identity value was committed.
+- Only the authorized account receives the dashboard navigation link. Other accounts and anonymous sessions render the not-found screen without fetching private activity data. Next.js streaming can retain HTTP 200 for this not-found screen, so browser verification checks content denial.
+- Reuses the existing 100 operator-authored campaign records and official YouTube directory. Private presentation shows campaigns recruiting and six HOT slots. It does not mutate campaign recruitment, entitlements, provider payment history or any public channel's membership.
+- The private page clearly identifies itself as an account-only space. Expandable campaign briefs provide product, targeting and budget. Existing public provenance remains intact.
+- Passed lint, typecheck, production build and secret scan. Desktop/mobile browser validation on the marked local stack passed authorized access, other-account denial, anonymous denial, refresh persistence and no horizontal overflow. Evidence and screenshots are under ignored output/account-improvements/private-*.
+
+## 2026-11-30 private activity routing correction
+- Fixed the operator-only activity page still rendering the stored [가상 예시] title prefix and 가상 상품 text. The private view now presents its own recruitment copy while retaining the account-only notice.
+- Authorized account requests to /jobs and /jobs/[uuid] now redirect server-side to its private activity list or anchored campaign. Other accounts retain the existing public routes and provenance labels.
+- Passed lint, typecheck, production build, secret scan and desktop/mobile browser checks. The browser checks now additionally exercise /jobs and campaign-detail redirects and assert the private main content contains neither 가상 예시 nor 가상 상품.
+
+## 2026-11-30 private campaign detail, persisted applications and account-scoped TEST checkout
+- Added /dashboard/activity/[id] with campaign-specific briefs, budgets and target audiences. Private list and ordinary detail navigation link to the new detail route for the designated operator account only.
+- Added persisted private_campaign_applications with unique (owner,campaign), campaign/actor foreign keys, pitch validation, active-account and owner RLS, and a restrictive explicitly enrolled account policy. Submit/re-submit/cancel are idempotent upserts and survive refresh. No real marketplace proposal or public recruiting state is created.
+- Added an operator-enrolled private TEST buyer boundary. Only the enrolled buyer can read products/create TEST orders while the global production billing gate remains false. Service-role confirmation still requires provider verification and the existing owner/amount/state checks.
+- The private account can use pricing, checkout, success/failure, cancellation and payment history. Public routes retain the free service gate. TEST wording remains in the checkout so simulated payments cannot be mistaken for real charges.
+- Hosted migration 20261130104000 applied transactionally with its ledger version and operator UUID enrollment. The production schema fingerprint was updated. Edge Function payment-confirm deployed with the same private account UUID, keeping only TEST secret validation.
+- Checked production client key has the expected test_ck_ prefix without printing values.
+- Passed lint, typecheck, production build, 609 unit tests, 149 migration checks and secret scan. Marked local desktop/mobile browser checks passed detail navigation, application persistence, duplicate row prevention, cancellation, TEST product display, tampered amount rejection, real DB order creation, and other-account route/RLS/order denial. Browser scripts and evidence are in ignored output/account-improvements.
+- Actual provider TEST checkout authentication and a new provider-confirmed payment remain unverified until the account owner completes the Toss test flow. No charge, approval, credit or payment record was fabricated.
+
+## 2026-11-30 operator TEST payment verified after owner authentication
+- Owner reported completing the new checkout. Independently checked the latest Brand Pro order (49,000 KRW) against the provider using the existing TEST secret for a read-only payment lookup.
+- Toss payment status DONE, order ID and amount match the persisted order; hosted order is paid and has exactly one active, unrevoked entitlement. Paid 2026-11-30 10:49:15 KST, expires 2026-12-30 10:49:15 KST.
+- One separate, earlier pending order has no payment key and no entitlement. No extra provider confirmation or cancellation was issued during this verification.
+- Sanitized evidence saved to ignored output/account-improvements/user-test-payment-verified.json; provider key, personal authentication and credentials were not logged or committed.
+- This verifies the owner-completed provider approval and entitlement persistence for Brand Pro. It does not claim a new refund/cancellation or every product's checkout was executed.
+
+## 2026-11-30 service activation regression fixes and shared internal workflow
+- Fixed genuine campaign drafts incorrectly redirecting into the example-only detail route. Only example rows now redirect. Added inline product registration when a brand has no products and refreshed the campaign creation route after registration.
+- Reproduced the hosted channel-save failure under authenticated role: INSERT permission denied. Restored only INSERT(channel_id), retaining default owner ID and all owner/deletion/source RLS checks. Desktop/mobile UI save, refresh, unsave verified.
+- Removed the single-account activity gate. Every active, confirmed account can use the internal workflow and TEST pricing. Existing confirmed users were enrolled; new confirmations enroll through a narrowly scoped trigger. Edge confirmation uses the caller's authenticated eligibility RPC. Global public billing stays disabled, and TEST warnings remain visible.
+- Internal example applications use a narrow eligibility function, because reading campaign rows through ordinary RLS correctly hides synthetic campaigns. The API reads eligibility through the existing board. Verified independent accounts can apply while each sees only its own application rows.
+- Rebuilt campaign listing as responsive image cards using existing Figma assets, with status over the image and a separate footer for budget/detail navigation. Preserved ordinary draft/published/closed states for actual campaigns. Internal example/HOT preview context remains stated on the shared screen.
+- Removed the fee calculator from pricing. Both TEST and publicly displayed planned pricing now have separate advertiser/influencer sections.
+- Operator explicitly confirmed derived-metric amendment approval. Added read-time recent-public-video average views (up to 20 videos, newest first), showing sample count, excluding missing values and including measured zero. No historical statistical snapshots were created.
+- Added daily KST-after-04:00 refresh jobs covering eligible directory channels in <=25-channel resumable batches. Per-date deduplication, source deletion/privacy gates, quota handling and worker retry remain in force. Fixed checkpoint fresh-cache shortcuts that otherwise skipped daily refresh candidates. Existing worker is running and hosted cron is active every five minutes. It requires the worker host to remain available.
+- Applied and ledger-registered hosted migrations 20261130105000/106000/107000 after saving existing function definitions in ignored output/account-improvements/shared-release-before.private.json. Hosted checks confirm all 36 confirmed accounts are enrolled, channel insert privilege restored, and all three versions recorded. Edge Function deployed and production schema fingerprint updated.
+- Validation passed: lint/typecheck, production build, 609 unit tests, 152 migration checks and secret scan. Desktop/mobile browser checks independently covered a non-designated account, grouped pricing without calculator, gallery image decoding/layout, channel save persistence, internal application submit/refresh/cancel, product creation, draft creation and genuine detail refresh, and campaign publication. SQL checks verified multi-account TEST orders and private application isolation, correct averages and rollback-only daily refresh batch generation. No payment was fabricated or cancelled.
+- UI captures, sanitized DB checks and local browser scripts are under ignored output/account-improvements/shared-* and gallery-verified.png. Hosted initial data snapshot has 112 cached channels, 111 with usable public-video view samples and fetched today. Public inventory remains governed by source publication rules.
+- Follow-up checks found the anonymous TEST-mode catalog could be empty while the price readout was skipped. Pricing now falls back to the server's public amount projection; updated the removed-calculator regression to check role-separated products. Desktop/mobile Playwright pricing regression: 2 passed.
+- Applied the same image gallery structure to the anonymous public campaign list, preserving example provenance and actual recruitment status there. Internal shared content explicitly states the example/HOT-preview context. Access to applications, saved items, orders and account details remains owner-scoped.
+
+## 2026-11-30 — reconstruction continued, local verification and release gates
+
+Resumed the user reconstruction request; full source Google Doc text/18 images and native Figma references retained in the R ledger. Implemented R001–R026 with separate implementation/fix commits; original accounts, campaigns, orders and applied migrations preserved. New migration set is 152→161, no hosted application claimed. Final local app lint/typecheck/build and 103 files/619 unit tests passed. The original full E2E 237 pass/5 fail/4 mode-provider skips is preserved; all five failures fixed through isolated QA users, without weakening real quotas. Final affected TEST regressions 18/18 pass; media/legacy 14 pass/2 live-topic skips; free real DB/Realtime two-role campaign/chat 2/2 pass and free boundary/terms reruns pass. 116 route captures reviewed; 12 affected rechecks have zero crash/overflow/pageerrors. Additional quota-status, historical edit/copy/list, cached image and DB billing-gate defects fixed.
+
+One immutable-source-hashed guarded release packet prepared in deliverables/reconstruction-20261130, current-local four SELECT checks zero rows; baseline-152 clone rehearsal remains pending. Supabase/Vercel CLI logged out, current model worker unverified; user account-access/worker-state questions pending. No keys retrieved/registered, no protection weakening/paid resources/live money/outreach. Main push and ensuing existing Vercel deployments are authorized; actual CI/deployment outcome will be checked separately. See harness/reconstruction/VERIFICATION_20261130.md and tasks.json; historical D/U states not marked complete.
+
+External console retry: the supported Computer Use activation was automatically stopped because the current browser URL could not be determined confidently enough for policy enforcement. No further browser automation this turn; no console changes or credentials. Git/CI work uses the separately authorized CLI path.
+
+## 2026-11-30 — Final regression audit follow-up
+
+- `origin/main` fetched; starting head `644c9319e546113130650739575b1d0bf9625ad8`. GitHub run `46410098498`: `checks` passed; `migrations` failed with 7 browser assertions, while migration reset, direct DB checks and restore drill completed.
+- Reclassified root causes: four expectations used obsolete demo/motion copy; saved-list UI test selected an ownerless legacy demo row that catalog policy intentionally excludes. Updated tests to assert the current honest closed-example label, no ambient animation, and a published owner-linked YouTube QA creator. Updated campaign detail copy to state that the planning example is not recruiting.
+- `npm run lint`, `npm run typecheck`, `npm test` (103 files / 619 tests), `npm run build`, migration static check (162), backlog validator (115 tickets) and secret scan passed after changes. Local Playwright attempt did not produce repository verification because the shared local HTTPS QA server and `dev-a-db` schema belonged to another, stale app/database generation; details are retained in the Codex work log, not treated as product failures or successful re-tests.
+- Added R029 to the reconstruction task ledger. Still pending: push and fresh GitHub E2E rerun; deployed SHA and live browser check after that run.
+- Production review after `6120444` found `/jobs` had an always-on “OPEN FOR COLLABORATION” eyebrow above eight closed planning examples. Changed it to neutral “CAMPAIGN DIRECTORY” and added explicit e2e assertions; this follow-up is queued for `main` after the existing 6120444 run began.
+- Figma node `45:1260` was read through the official Figma session. It uses AI-looking editorial portraits and animated match cards; current product preview intentionally removes them per the request to remove awkward generated people. Live 390px home, creator directory, advertiser directory and pricing surfaces fit viewport; after scrolling through lazy-loaded creator content, broken image count was 0 and browser console error/warning count was 0.
+
+## 2026-11-30 — Full regression audit, production browser review and CI follow-up
+
+- Fetched `origin/main`: starting `ff57ce4`; committed CI/e2e fixes as `1909a47771eaf706effae73aa13352502fa10031` and pushed without force. GitHub run `46439002101`: static/checks job passed; isolated migrations/browser job remains in progress. Do not treat R029/R032 as complete until it finishes.
+- Vercel alias inspection confirms current READY production is still `e478fa79484c684ba2ec41d71e453b7882f82680`. The `1909a47` deployment was cancelled because `ADME_PRODUCTION_SCHEMA_SHA256` did not match current production-approved migration fingerprint. No production env was changed and no deployment was claimed.
+- Read-only `supabase migration list --linked` shows the hosted latest mapped version `20261130119000`; existing historical remote version IDs differ from local and were not repaired or overwritten. No DB changes were made this session.
+- Reviewed live production pages `/`, `/creators`, a YouTube creator detail, `/brands`, `/jobs`, and `/pricing`. Public creator details show approved-source recent-video average views and disclose that no publicly verified ad-history source is available. Public brands/campaigns remain clearly labelled planning examples; all eight campaign examples are closed, and no real recruiting or payment is claimed.
+- Captured live screenshots at existing production SHA `e478fa7`: `harness/evidence/FINAL_AUDIT_20261130/live/production-home-desktop-sha-e478fa7.png`, `production-jobs-mobile-390px-sha-e478fa7.png`, `production-creators-mobile-390px-sha-e478fa7.png`. At 390px, jobs and creators document widths equal viewport. The page screenshots predate uncommitted page-copy changes.
+- Added the campaign list notice that states there is no active recruitment when the entire result set consists of examples; removed repetitive per-card explanation while keeping each card's closed-example badge. The detail notice now directly says no real recruiting, contracts, or payments occur.
+- Fixed the intermittent campaign-terms test to create and delete isolated brand accounts per case. Added `my_saved_lists` DTO and dashboard redirect assertions to the saved-favourite E2E so the failing stage is observable.
+- Found `.env.local` points to production Supabase, so stopped local browser E2E immediately when auth stayed on `/login`; no production rows or accounts were modified. Updated default Playwright webServer env to use validated `localTestEnv()` and to refuse remote BASE_URL unless explicitly allowed. The remote-target guard rejects `https://be-celeb.org` before running; default test discovery lists 250 E2E tests / 82 specs.
+- Local `npm test`: 103 files / 619 tests passed. Lint and typecheck passed before the final config app-origin adjustment; Next production build passed after the campaign-list change. `harness/migration_check.py` passes with 163 files. Production browser test accounts, real payment, live chat, and authenticated admin flows were not attempted.
+- Google Docs was not accessible from the current connected browser/document tools; the linked document's full text/18 attachments are not reasserted as re-read in this turn. Full Figma-page parity and all three role-based authenticated flows remain unfinished.
+- Remote branch comparison after push: `origin/codex/dev-a-p0-20261120`, `origin/codex/dev-a-p0-continue`, `origin/codex/external-setup-20261119`, and `origin/dev-b/week-2026-11-23` are all behind/ancestors of current `origin/main`; each has 0 commits not reachable from main. No unmerged teammate branch work was found.
+- Production smoke: `/api/health` returned status `ok`; no component-level provider readiness is exposed by that endpoint, so Local AI/YouTube/SMTP/Toss remain unverified.
+
+## 2026-12-01 — Isolated regression re-run and release status
+
+- Fetched `origin/main`; local `main` was one commit ahead at `59fe46e`, while `origin/main` remained `1909a477`. Prior GitHub run `46439002101` is complete: checks succeeded, migrations failed on five desktop/mobile browser assertions. The current fixes are not yet on GitHub.
+- Created and used a disposable local Supabase project, with loopback-only app configuration. This reproduced test isolation defects: the realtime context used hardcoded port 3000; one public-reference test used a stale container name; a channel search relied on live-name data; dashboard favourites navigated to a hash on the already open dashboard; and proposal status looked up the campaign UUID. Fixed these without skipping tests or weakening app authorization.
+- Fixed SSR/client time-label hydration mismatch with a deterministic Seoul formatter and added two unit assertions.
+- Targeted E2E: desktop/mobile 18 cases covered across chat, lists, recruiting, and service flows. The final complete run had 16 passing and two saved-dashboard cases failing because the test did not reload after a same-document hash change; after adding a real reload, those two cases passed on desktop and mobile. Thus all 18 relevant cases now have passing evidence, though a fresh hosted CI job is still required.
+- `npm run lint`, `npm run typecheck`, `npm test` (104 files / 621 tests), and `npm run build` (105 static pages) passed. The first date-format unit run found a padded-day mismatch; corrected and re-ran all tests successfully.
+- Stopped the disposable Supabase stack and restored `supabase/config.toml`, `.env.local`, `.accounts.local.json`, and `next-env.d.ts`; removed the temporary QA directory. No production DB rows, environment settings, or deployment were changed.
+- Wrote `docs/production-readiness/FINAL_AUDIT_20261201.md`. Production remains at `e478fa7`; Vercel release remains blocked by the production schema fingerprint gate. Google Docs, provider readiness, production-authenticated user roles, and full Figma parity remain unverified. `D088` stays OPEN and release recommendation is NO-GO until fresh CI and the documented production migration gate pass.
+
+## 2026-12-01 — CI assertion follow-up
+
+- Pushed `2b7cc6e3dfe7cb51edea203eb1bba449c9c09dc6` to `origin/main`; checks passed. Full isolated DB/E2E run `46453629603` failed four assertions in two specs across desktop/mobile. The campaign test assumed its 8 examples were the only visible rows; the service smoke expected no paid actions despite its `test_demo` configuration exposing the four local TEST checkout controls. No production paths were touched.
+- Updated both assertions to check the rendered campaign-list condition and isolated TEST billing state; `npm run lint` and `npm run typecheck` passed. Full DB/E2E rerun is still required. Local Supabase startup could not bind port 54322 because an unrelated `supabase_db_scenescan` stack is using it; that stack was left untouched.
+- Captured production homepage, pricing and campaigns screenshots to ignored `output/playwright/`. All eight public smoke paths returned HTTP 200. Campaign thumbnail lazy loading was verified after scrolling; it is not a missing-asset defect.

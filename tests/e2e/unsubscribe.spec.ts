@@ -1,15 +1,11 @@
+import { localAccounts, localTestEnv } from "../support/local-qa.mjs";
+import { verifyAdminOtp } from "./support/admin";
 // D053: unsubscribe link — opening it (GET / prefetch) changes nothing; the button or a mail client's
 // RFC 8058 one-click POST turns that purpose off; a bad token is refused; admin sees sender not configured.
 import { test, expect, type Page } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
-import { readFileSync } from "node:fs";
-const env = Object.fromEntries(
-  readFileSync(".env.local", "utf8")
-    .trim()
-    .split("\n")
-    .map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1)]),
-);
-const accounts = JSON.parse(readFileSync(".accounts.local.json", "utf8"));
+const env = localTestEnv();
+const accounts = localAccounts();
 const svc = createClient(
   env.NEXT_PUBLIC_SUPABASE_URL,
   env.SUPABASE_SERVICE_ROLE_KEY,
@@ -52,12 +48,12 @@ test("unsubscribe: GET is inert, button and one-click POST turn mail off, bad to
     ).data as string;
     await page.goto(`/unsubscribe?t=${encodeURIComponent(token)}`);
     await expect(
-      page.getByRole("heading", { name: "메일 수신 거부." }),
+      page.getByRole("heading", { name: "메일 수신 거부" }),
     ).toBeVisible();
     expect((await prefs()).marketing_email).toBe(true); // opening the link alone does nothing
     await page.getByRole("button", { name: "수신 거부" }).click();
     await expect(page.getByRole("status")).toHaveText(
-      "마케팅 메일 수신을 껐습니다.",
+      "마케팅 메일 수신을 껐습니다",
     );
     expect((await prefs()).marketing_email).toBe(false);
 
@@ -83,12 +79,13 @@ test("unsubscribe: GET is inert, button and one-click POST turn mail off, bad to
     await expect(page.getByRole("status")).toContainText("잘못되었거나 만료된");
     await page.goto("/unsubscribe");
     await expect(
-      page.getByText("수신거부 링크가 올바르지 않습니다."),
+      page.getByText("수신거부 링크가 올바르지 않습니다"),
     ).toBeVisible();
   } finally {
     await svc.from("profiles").update(before).eq("id", accounts.creator.id);
   }
   await login(page, accounts.admin);
+  await verifyAdminOtp(page, accounts.admin.totpSecret);
   await page.goto("/admin");
   await expect(page.getByTestId("outbox")).toContainText("발송 공급자 미설정");
   expect((await page.request.post("/api/admin/email-outbox")).status()).toBe(

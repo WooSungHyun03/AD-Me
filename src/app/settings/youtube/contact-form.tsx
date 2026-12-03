@@ -32,7 +32,7 @@ export function ContactForm({
       </label>
       <label>
         <input name="consent" type="checkbox" defaultChecked={consent} />{" "}
-        방문자가 볼 수 있도록 연락처 공개에 동의합니다.
+        방문자가 볼 수 있도록 연락처 공개에 동의합니다
       </label>
       <button className="button outline" disabled={pending}>
         연락처 저장

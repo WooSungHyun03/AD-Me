@@ -5,6 +5,7 @@ export type OnboardingFacts = {
   name: string | undefined;
   campaigns: number;
   creatorProfile: { published: boolean } | null;
+  advertiser?: boolean;
 };
 export type Step = { label: string; done: boolean; href: string };
 export function onboardingSteps(f: OnboardingFacts): Step[] {
@@ -12,11 +13,16 @@ export function onboardingSteps(f: OnboardingFacts): Step[] {
   const account = {
     label: "계정 표시 이름 설정",
     done: named,
-    href: "/settings",
+    href: "/settings/account",
   };
   if (f.role === "brand")
     return [
       account,
+      {
+        label: "광고주 정보 등록",
+        done: Boolean(f.advertiser),
+        href: "/settings/advertiser",
+      },
       {
         label: "첫 캠페인 브리프 작성",
         done: f.campaigns > 0,
@@ -29,12 +35,12 @@ export function onboardingSteps(f: OnboardingFacts): Step[] {
       {
         label: "크리에이터 프로필 작성",
         done: Boolean(f.creatorProfile),
-        href: "/settings",
+        href: "/settings/creator",
       },
       {
         label: "프로필 공개",
         done: Boolean(f.creatorProfile?.published),
-        href: "/settings",
+        href: "/settings/creator",
       },
     ];
   return []; // admin or unknown role: no self-service onboarding

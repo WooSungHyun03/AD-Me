@@ -29,7 +29,7 @@ export function createCreatorSearchStore(
       cache: "no-store",
     });
     if (!response.ok)
-      throw Error("검색을 불러오지 못했습니다. 잠시 후 다시 시도해주세요.");
+      throw Error("검색을 불러오지 못했습니다. 잠시 후 다시 시도해주세요");
     return filteredCatalogSchema.parse(await response.json());
   },
 ) {
@@ -84,10 +84,10 @@ export function createCreatorSearchStore(
         if (result.kind === "stale") return;
         const page = result.value;
         if (cursor && page.nextCursor === cursor)
-          throw Error("검색 순서를 확인하지 못했습니다. 다시 검색해주세요.");
+          throw Error("검색 순서를 확인하지 못했습니다. 다시 검색해주세요");
         const items = cursor ? [...prior.items, ...page.items] : page.items;
         if (new Set(items.map((c) => c.seed_id)).size !== items.length)
-          throw Error("검색 데이터가 변경되었습니다. 다시 검색해주세요.");
+          throw Error("검색 데이터가 변경되었습니다. 다시 검색해주세요");
         emit({ page: { ...page, items }, loading: false, loaded: true });
       } catch (error) {
         emit({
@@ -95,7 +95,7 @@ export function createCreatorSearchStore(
           error:
             error instanceof Error
               ? error.message
-              : "검색을 불러오지 못했습니다.",
+              : "검색을 불러오지 못했습니다",
           loaded: false,
         });
       }

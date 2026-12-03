@@ -8,6 +8,11 @@ type YoutubeProfile = {
   fetched_at: string;
   creator_id: string;
 };
+export const metadata = {
+  title: "YouTube 크리에이터",
+  description: "AD Me에 등록된 YouTube 채널 목록입니다.",
+  alternates: { canonical: "/creators/youtube" },
+};
 export default async function YoutubeCreators({
   searchParams,
 }: {
@@ -23,12 +28,12 @@ export default async function YoutubeCreators({
     <section className="wrap">
       <Link href="/creators">크리에이터 탐색으로 돌아가기</Link>
       <h1 className="page-title">확인된 YouTube 채널</h1>
-      <Link className="button outline" href="/explore">
-        고급 조건 검색
+      <Link className="button outline" href="/recommendations">
+        AI 추천 받기
       </Link>
       <p>
         소유권을 확인하고 공개에 동의한 AD Me 크리에이터를 검색합니다. 구독자
-        수는 YouTube API에서 제공한 값입니다.
+        수는 YouTube API에서 제공한 값입니다
       </p>
       <form method="get" className="form ops-form">
         <label>
@@ -38,10 +43,10 @@ export default async function YoutubeCreators({
         <button className="button outline">검색</button>
       </form>
       {!response || response.error ? (
-        <p role="alert">채널 목록에 연결하지 못했습니다.</p>
+        <p role="alert">채널 목록에 연결하지 못했습니다</p>
       ) : profiles.length === 0 ? (
         <p className="empty">
-          공개된 채널 중 검색 조건과 일치하는 채널이 없습니다.
+          공개된 채널 중 검색 조건과 일치하는 채널이 없습니다
         </p>
       ) : (
         <ul>

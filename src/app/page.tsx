@@ -1,171 +1,233 @@
-import { featuredYoutube } from "@/lib/featured-youtube";
-import { YoutubeChannelCards } from "@/components/featured-youtube";
+import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, ArrowRight } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { PromotionSlot } from "@/components/promotion-slot";
-import { creators } from "@/lib/catalog";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { RecommendationBrief } from "@/components/recommendation-brief";
+import { YoutubeChannelCards } from "@/components/featured-youtube";
+import { CampaignCards } from "@/components/campaign-cards";
 import { configured, supabase } from "@/lib/supabase";
-import { getConfig } from "@/lib/config";
-import { projectPublicCreator } from "@/lib/creator-public-profile";
-import { homeCatalogSchema } from "@/lib/home-catalog";
-export const dynamic = "force-dynamic";
-export default async function Home() {
-  const demoMode = getConfig().serviceMode === "test_demo";
-  let summary: ReturnType<typeof homeCatalogSchema.parse> | null = null;
-  if (configured()) {
-    const db = await supabase(),
-      { data, error } = await db.rpc("creator_home_summary", {
-        p_demo: demoMode,
-      });
-    const parsed = homeCatalogSchema.safeParse(data);
-    if (!error && parsed.success) summary = parsed.data;
-  } else if (demoMode) {
-    const samples = creators
-      .map((c) =>
-        projectPublicCreator({
-          id: c.seed_id,
-          published: c.published,
-          profile: c,
-        }),
-      )
-      .filter((c) => c !== null);
-    summary = homeCatalogSchema.parse({
-      version: 1,
-      total: samples.length,
-      demo: samples.length,
-      registered: 0,
-      asOf: new Date().toISOString(),
-      featured: samples.slice(0, 3),
-    });
+import { readYoutubeDirectory } from "@/lib/youtube-directory";
+import { verifiedFirst } from "@/lib/verified-channels";
+import {
+  campaignDirectoryPage,
+  campaignSearchInput,
+} from "@/lib/marketplace-directory";
+
+export const metadata = { alternates: { canonical: "/" } };
+
+// Live previews are optional: the landing page still renders when a source is down.
+async function featuredChannels() {
+  if (!configured()) return [];
+  try {
+    const page = await readYoutubeDirectory(
+      await supabase(),
+      new URLSearchParams(),
+    );
+    return verifiedFirst(page.items).slice(0, 4);
+  } catch {
+    return [];
   }
-  const { items } = await featuredYoutube("", null, 3);
+}
+async function openCampaigns() {
+  if (!configured()) return [];
+  try {
+    const { data, error } = await (
+      await supabase()
+    ).rpc("campaign_directory_page", {
+      p_filters: campaignSearchInput(new URLSearchParams("open=1")),
+      p_limit: 3,
+    });
+    return error ? [] : campaignDirectoryPage.parse(data).items;
+  } catch {
+    return [];
+  }
+}
+
+const steps = [
+  [
+    "상품을 알려주세요",
+    "상품 설명과 타깃, 광고 분야, 예산을 입력하면 조건에 맞는 후보를 추려드려요",
+  ],
+  [
+    "채널을 비교하세요",
+    "구독자 수와 최근 공개 영상, 협업 조건을 나란히 놓고 살펴보세요",
+  ],
+  [
+    "대화하고 협업하세요",
+    "제안을 보내고 1:1 메시지로 일정과 결과물을 함께 정리하세요",
+  ],
+] as const;
+
+export default async function Home() {
+  const [channels, campaigns] = await Promise.all([
+    featuredChannels(),
+    openCampaigns(),
+  ]);
   return (
     <>
-      <section className="wrap hero">
-        <div>
-          <span className="eyebrow">
-            Creator intelligence, human connection
-          </span>
-          <h1>
-            우리 브랜드다운
-            <br />
-            크리에이터를
-            <br />
-            만나는 방법.
-          </h1>
-          <p>
-            숫자 너머의 분위기까지.
-            <br />
-            발견부터 검토, 제안까지 하나의 흐름으로 연결하세요.
-          </p>
-          <div className="inline" style={{ marginTop: 32 }}>
-            <Button asChild>
-              <Link href="/creators">
-                크리에이터 찾기 <ArrowUpRight size={18} />
+      <section className="premium-hero home-hero">
+        <div className="figma-width home-hero-grid">
+          <div>
+            <p className="figma-eyebrow">YOUTUBE CREATORS, BETTER TOGETHER</p>
+            <h1>
+              브랜드의 다음 장면,
+              <br />딱 맞는 크리에이터와
+            </h1>
+            <p className="home-lead">
+              상품을 소개할 YouTube 크리에이터를 찾고, 조건을 비교해 다음
+              캠페인을 시작하세요
+            </p>
+            <div className="figma-actions">
+              <Link className="button primary" href="/recommendations">
+                AI 추천 받기 <ArrowRight size={16} aria-hidden="true" />
               </Link>
-            </Button>
-            <Link className="button ghost" href="/campaigns/new">
-              캠페인 시작하기 <ArrowRight size={17} />
-            </Link>
+              <Link className="button outline" href="/creators">
+                채널 둘러보기
+              </Link>
+            </div>
+            <p className="home-hero-note">
+              캠페인을 올리고 싶은 광고주도, 협업을 찾는 크리에이터도 무료로 시작할 수 있어요
+            </p>
           </div>
+          <Image
+            className="home-hero-photo"
+            src="/photos/hero-creator.webp"
+            alt="헤드폰을 쓰고 마이크 앞에서 녹음하는 크리에이터"
+            width={1400}
+            height={1050}
+            sizes="(max-width: 900px) 100vw, 620px"
+            priority
+          />
         </div>
-        <div className="panel youtube-hero">
-          <h2>공개 YouTube 채널을 한눈에</h2>
-          <p>
-            채널 구독자 수와 최근 공개 영상을 확인하고 다음 광고의 후보를
-            살펴보세요.
-          </p>
-          <Link className="button outline" href="/creators">
-            YouTube 채널 탐색 <ArrowUpRight size={17} />
-          </Link>
-        </div>
-        {demoMode && <PromotionSlot />}
       </section>
-      {items.length > 0 && (
-        <section className="wrap section-line">
-          <div className="section-heading">
-            <h2>주목할 YouTube 채널</h2>
-            <Link href="/creators" className="inline">
-              전체 탐색 <ArrowUpRight size={18} />
+
+      <section className="figma-width home-section home-roles" aria-label="이용 대상별 시작하기">
+        <article>
+          <p className="figma-eyebrow">광고주</p>
+          <h2>상품에 맞는 채널을 찾고 캠페인을 엽니다</h2>
+          <ul>
+            <li><Link href="/recommendations">AI 추천으로 후보 채널 받기 <ArrowUpRight size={16} aria-hidden="true" /></Link></li>
+            <li><Link href="/creators">구독자·분야로 채널 직접 탐색 <ArrowUpRight size={16} aria-hidden="true" /></Link></li>
+            <li><Link href="/campaigns/new">캠페인 등록하고 지원자 받기 <ArrowUpRight size={16} aria-hidden="true" /></Link></li>
+          </ul>
+        </article>
+        <article>
+          <p className="figma-eyebrow">크리에이터</p>
+          <h2>내 채널에 맞는 협업에 지원합니다</h2>
+          <ul>
+            <li><Link href="/jobs">모집 중인 캠페인 보기 <ArrowUpRight size={16} aria-hidden="true" /></Link></li>
+            <li><Link href="/creators/collab">함께할 크리에이터 찾기 <ArrowUpRight size={16} aria-hidden="true" /></Link></li>
+            <li><Link href="/settings/youtube">내 YouTube 채널 등록·인증 <ArrowUpRight size={16} aria-hidden="true" /></Link></li>
+          </ul>
+        </article>
+      </section>
+
+      {channels.length > 0 && (
+        <section
+          className="figma-width home-section"
+          aria-labelledby="home-channels"
+        >
+          <div className="home-section-head">
+            <div>
+              <p className="figma-eyebrow">CREATORS</p>
+              <h2 id="home-channels">지금 둘러볼 수 있는 YouTube 채널</h2>
+              <p>YouTube 공식 공개 데이터를 기준으로 보여드려요</p>
+            </div>
+            <Link className="button outline" href="/creators">
+              전체 크리에이터 보기 <ArrowUpRight size={16} aria-hidden="true" />
             </Link>
           </div>
-          <p>
-            출처는 YouTube Data API입니다. 공개 채널의 AD Me 가입과 협업 가능
-            여부는 확인되지 않았습니다.
-          </p>
-          <YoutubeChannelCards channels={items} />
+          <div className="home-channels">
+            <YoutubeChannelCards channels={channels} />
+          </div>
         </section>
       )}
-      <section className="band">
-        <div className="wrap">
-          <div className="eyebrow" style={{ color: "#d7ff45" }}>
-            From discovery to collaboration
+
+      {campaigns.length > 0 && (
+        <section
+          className="figma-width home-section"
+          aria-labelledby="home-campaigns"
+        >
+          <div className="home-section-head">
+            <div>
+              <p className="figma-eyebrow">OPEN CAMPAIGNS</p>
+              <h2 id="home-campaigns">지금 모집 중인 캠페인</h2>
+              <p>내 채널에 맞는 브랜드 협업을 찾아보세요</p>
+            </div>
+            <Link className="button outline" href="/jobs">
+              캠페인 전체 보기 <ArrowUpRight size={16} aria-hidden="true" />
+            </Link>
           </div>
-          <h2 style={{ marginTop: 20 }}>
-            흩어져 있던 협업의 과정,
-            <br />
-            이제 한곳에서.
-          </h2>
-          <div className="steps">
-            <div>
-              <span>01 / DISCOVER</span>
-              <h3>감각에 맞는 발견</h3>
-              <p>
-                분야, 플랫폼, 분위기, 예산.
-                <br />
-                원하는 조건으로 후보를 좁혀보세요.
-              </p>
-            </div>
-            <div>
-              <span>02 / UNDERSTAND</span>
-              <h3>설명할 수 있는 추천</h3>
-              <p>
-                일치하는 태그부터 부족한 데이터까지.
-                <br />
-                점수의 이유를 투명하게 확인하세요.
-              </p>
-            </div>
-            <div>
-              <span>03 / CONNECT</span>
-              <h3>대화로 이어지는 매칭</h3>
-              <p>
-                제안, 수락, 결과물 검토.
-                <br />
-                함께 일하는 모든 순간을 연결합니다.
-              </p>
-            </div>
-          </div>
+          <CampaignCards rows={campaigns} heading="h3" />
+        </section>
+      )}
+
+      <section className="home-band">
+        <div className="figma-width home-section">
+          <h2>발견부터 협업까지, 한 흐름으로</h2>
+          <ol className="home-steps">
+            {steps.map(([title, text], index) => (
+              <li key={title}>
+                <span aria-hidden="true">{index + 1}</span>
+                <h3>{title}</h3>
+                <p>{text}</p>
+              </li>
+            ))}
+          </ol>
         </div>
       </section>
-      <section className="wrap">
-        <div className="section-heading">
-          <h2>
-            다음 캠페인의 시작,
-            <br />
-            좋은 파트너와 함께.
-          </h2>
-          <Button asChild>
-            <Link href="/signup">
-              무료로 시작하기 <ArrowUpRight size={18} />
-            </Link>
-          </Button>
-        </div>
-        <p style={{ fontSize: 12 }}>
-          {summary
-            ? `현재 공개 프로필 ${summary.total}명 · 본인 등록 ${summary.registered}명${summary.demo ? ` · 가상 시연 ${summary.demo}명` : ""}. 본인 등록은 플랫폼 소유·지표 검증 완료를 뜻하지 않습니다.`
-            : "현재 공개 현황은 확인 중입니다. 확보 인원이나 성과를 추정해 표시하지 않습니다."}
-          {summary && (
-            <>
+
+      <section className="figma-width home-section" id="recommendation">
+        <div className="home-recommend" id="recommend">
+          <div>
+            <p className="figma-eyebrow">AI MATCHING</p>
+            <h2>
+              상품을 알려주면,
               <br />
-              집계 시각{" "}
-              {new Date(summary.asOf).toLocaleString("ko-KR", {
-                timeZone: "Asia/Seoul",
-              })}{" "}
-              (KST) · 무료 베타 · 공개 범위에 따라 변경됩니다.
-            </>
-          )}
-        </p>
+              가능성이 보입니다
+            </h2>
+            <p>
+              광고 분야와 예산을 입력하고 추천 근거까지 확인하세요. 등록한
+              상품은 다음 추천에도 이어서 쓸 수 있어요
+            </p>
+            <Link className="button outline" href="/brand/products">
+              상품 등록 <ArrowUpRight size={16} aria-hidden="true" />
+            </Link>
+          </div>
+          <RecommendationBrief />
+        </div>
+      </section>
+
+      
+
+      <section className="figma-width home-section figma-faq">
+        <h2>시작 전, 궁금한 이야기</h2>
+        <details>
+          <summary>YouTube 채널만 연결할 수 있나요?</summary>
+          <p>AD Me는 YouTube 채널과의 협업을 지원합니다</p>
+        </details>
+        <details>
+          <summary>추천은 무엇을 바탕으로 하나요?</summary>
+          <p>
+            입력한 분야와 예산, 확인 가능한 채널 정보 및 협업 조건을 바탕으로
+            후보를 보여드립니다
+          </p>
+        </details>
+        <details>
+          <summary>무료로 이용할 수 있나요?</summary>
+          <p>
+            채널 탐색과 AI 추천, 캠페인 초안 작성은 무료로 시작할 수 있어요.
+            이용권 구성은 <Link href="/pricing">요금제</Link>에서 확인하세요
+          </p>
+        </details>
+      </section>
+
+      <section className="home-band">
+        <div className="figma-width home-closing">
+          <h2>다음 캠페인에, 좋은 케미를</h2>
+          <Link className="button primary" href="/signup">
+            무료로 시작하기 <ArrowUpRight size={16} aria-hidden="true" />
+          </Link>
+        </div>
       </section>
     </>
   );

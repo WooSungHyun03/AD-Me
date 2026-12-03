@@ -1,8 +1,10 @@
 // D043 direct DB checks on the isolated local Supabase: deadline, capacity race, transitions, other-brand access.
+import { qaSignupConsent } from "./support/consent-fixture.mjs";
 import { createClient } from "@supabase/supabase-js";
 import { readFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 import assert from "node:assert/strict";
+import { publishCreator } from "./support/creator-publication.mjs";
 const env = Object.fromEntries(
   readFileSync(".env.local", "utf8")
     .trim()
@@ -36,7 +38,7 @@ async function newCreator(tag) {
   const { data, error } = await db.auth.signUp({
     email: `adme-qa-d043-${tag}-${randomUUID().slice(0, 8)}@example.com`,
     password: randomUUID() + "Aa!",
-    options: { data: { role: "creator", name: "D043" } },
+    options: { data: { ...qaSignupConsent, role: "creator", name: "D043" } },
   });
   assert.equal(error, null);
   const uid = data.user.id,
@@ -57,9 +59,7 @@ async function newCreator(tag) {
   };
   assert.equal(
     (
-      await db
-        .from("creators")
-        .insert({ id, owner_id: uid, published: true, profile })
+      await publishCreator(db, profile)
     ).error,
     null,
   );
@@ -95,7 +95,7 @@ const apply = (c, campaign) =>
       brand_id: a.brand.id,
       creator_user_id: c.uid,
       kind: "application",
-      brief: "D043 지원 메시지입니다.",
+      brief: "D043 지원 메시지입니다",
     })
     .select("id")
     .single();

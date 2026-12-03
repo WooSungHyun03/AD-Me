@@ -60,7 +60,7 @@ const review = (id, version, extra = {}) =>
     p_verdict: "approved",
     p_classification: "ad_evidence",
     p_note: "FICTIONAL_PRIVATE_AD_REVIEW",
-    p_summary: "가상 자료에서 확인한 광고 근거의 요약입니다.",
+    p_summary: "가상 자료에서 확인한 광고 근거의 요약입니다",
     p_publish: true,
     ...extra,
   });
@@ -76,6 +76,9 @@ const adHash = () =>
     "select coalesce(md5(string_agg(id||data::text,',' order by id)),'empty') from public.ad_collaborations;",
   );
 const before = adHash();
+const fictionalProfile = JSON.parse(
+  readFileSync("fixtures/creators.demo.json", "utf8"),
+)[0];
 let first, second, issue;
 let version = 1;
 const retry = randomUUID();
@@ -89,7 +92,7 @@ try {
       `insert into auth.users(id,raw_user_meta_data) values('${id}','{"role":"${role}","name":"가상 광고 근거 QA"}');`,
     );
   sql(
-    `insert into public.creators(id,owner_id,published,profile) select '${creatorId}','${uid}',true,profile from public.creators where id='creator-001';update adme_review.policy set ad_enabled=false where singleton;`,
+    `insert into public.creators(id,owner_id,published,profile) values('${creatorId}','${uid}',true,'${JSON.stringify(fictionalProfile).replaceAll("'", "''")}');update adme_review.policy set ad_enabled=false where singleton;`,
   );
   await check(
     "owner-only submission, explicit attestation, typed dates and private-key allowlist are enforced",
@@ -253,7 +256,7 @@ try {
         p_creator: creatorId,
         p_key: randomUUID(),
         p_payload: {
-          reason: "가상 공식 정정 자료에 대한 요청입니다.",
+          reason: "가상 공식 정정 자료에 대한 요청입니다",
           sourceUrl: "https://example.test/fictional-issue",
           evidenceKind: "correction",
         },

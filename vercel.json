@@ -1,12 +1,13 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
-  "buildCommand": "npm run build",
+  "ignoreCommand": "node scripts/production-schema.mjs --ignore-unapproved",
+  "buildCommand": "node scripts/production-schema.mjs && npm run build",
   "installCommand": "npm ci",
   "regions": ["icn1"],
   "git": {
     "deploymentEnabled": {
-      "main": false,
+      "main": true,
       "codex/dev-a-p0-continue": false
     }
   }

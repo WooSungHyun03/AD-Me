@@ -18,7 +18,7 @@ export const POST = apiRoute("reviews.post", async (req) => {
     p = await parseBody(
       req,
       reviewActionSchema,
-      "검토 자료 항목을 확인해주세요.",
+      "검토 자료 항목을 확인해주세요",
     );
   const shared = { p_id: p.id, p_expected: p.expectedVersion };
   const result =
@@ -35,7 +35,7 @@ export const POST = apiRoute("reviews.post", async (req) => {
   if (result.error)
     failDatabase(
       result.error,
-      "검토 자료를 변경하지 못했습니다. 최신 내용을 확인해주세요.",
+      "검토 자료를 변경하지 못했습니다. 최신 내용을 확인해주세요",
     );
   requireReviewResult(
     result.data,

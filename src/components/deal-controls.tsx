@@ -5,13 +5,17 @@ import { Button } from "./ui/button";
 export function DealControls({
   id,
   actions,
+  status = "pending",
 }: {
   id: string;
   actions: string[];
+  status?: string;
 }) {
   const [error, setError] = useState(""),
     [pending, setPending] = useState(false);
   const router = useRouter();
+  const sending = useRef(false);
+  const retry = useRef<{ signature: string; key: string } | null>(null);
   const labels: Record<string, string> = {
     accepted: "수락",
     rejected: "거절",
@@ -31,19 +35,39 @@ export function DealControls({
               ["rejected", "cancelled"].includes(action) ? "outline" : "default"
             }
             onClick={async () => {
+              if (sending.current) return;
+              const signature = JSON.stringify({ id, action, status });
+              if (retry.current?.signature !== signature)
+                retry.current = { signature, key: crypto.randomUUID() };
+              sending.current = true;
+              setError("");
               setPending(true);
               try {
                 const res = await fetch("/api/proposals", {
                   method: "PATCH",
                   headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({ id, action }),
+                  body: JSON.stringify({
+                    id,
+                    action,
+                    ...(["accepted", "rejected", "cancelled"].includes(
+                      action,
+                    ) && status === "pending"
+                      ? {
+                          requestKey: retry.current.key,
+                          expectedStatus: status,
+                        }
+                      : {}),
+                  }),
                 });
                 const d = await res.json();
                 if (!res.ok) setError(d.error?.message || "변경 실패");
                 else router.refresh();
               } catch {
-                setError("네트워크 오류입니다.");
+                setError(
+                  "처리 결과를 확인하지 못했습니다. 같은 동작으로 다시 시도하거나 최신 상태를 확인해주세요",
+                );
               } finally {
+                sending.current = false;
                 setPending(false);
               }
             }}
@@ -106,11 +130,11 @@ export function MessageForm({
             retry.current = null;
             if (onSent) onSent();
             else router.refresh();
-            setMessage("저장되었습니다.");
+            setMessage("보냈습니다");
           } else setMessage(d.error?.message || "저장 실패");
         } catch {
           setMessage(
-            "전송 결과를 확인하지 못했습니다. 같은 내용으로 다시 시도하면 중복 저장되지 않습니다.",
+            "전송 결과를 확인하지 못했습니다. 같은 내용으로 다시 시도하면 중복 저장되지 않습니다",
           );
         } finally {
           sending.current = false;
@@ -122,13 +146,17 @@ export function MessageForm({
         메시지
         <textarea name="body" required maxLength={3000} disabled={pending} />
       </label>
-      <label className="field">
-        종류
-        <select aria-label="종류" name="kind" disabled={pending}>
-          <option value="message">일반 메시지</option>
-          {deliverable && <option value="deliverable">결과물 링크 제출</option>}
-        </select>
-      </label>
+      {deliverable ? (
+        <label className="field">
+          종류
+          <select aria-label="종류" name="kind" disabled={pending}>
+            <option value="message">일반 메시지</option>
+            <option value="deliverable">결과물 링크 제출</option>
+          </select>
+        </label>
+      ) : (
+        <input type="hidden" name="kind" value="message" />
+      )}
       {deliverable && (
         <label className="field">
           결과물 HTTPS 링크
@@ -140,8 +168,8 @@ export function MessageForm({
           />
         </label>
       )}
-      <Button variant="outline" disabled={pending}>
-        {pending ? "전송 중…" : "메시지 저장"}
+      <Button disabled={pending}>
+        {pending ? "전송 중…" : "보내기"}
       </Button>
       <p role="status">{message}</p>
     </form>
@@ -183,7 +211,7 @@ export function ReadButton({
       >
         {pending ? "처리 중…" : `안 읽은 메시지 ${unread}개 · 읽음으로 표시`}
       </button>
-      {failed && <p role="alert">읽음 상태를 저장하지 못했습니다.</p>}
+      {failed && <p role="alert">읽음 상태를 저장하지 못했습니다</p>}
     </>
   );
 }

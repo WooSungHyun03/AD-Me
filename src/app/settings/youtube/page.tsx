@@ -1,9 +1,11 @@
+import { googleConfigured } from "@/lib/google-oauth";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { context } from "@/lib/api";
 import { ContactForm } from "./contact-form";
 import { ClaimForm } from "./claim-form";
 import { getConfig } from "@/lib/config";
+import { PageHeader } from "@/components/ws-ui";
 export const dynamic = "force-dynamic";
 
 type Claim = {
@@ -15,14 +17,13 @@ type Claim = {
   job: string | null;
 };
 
-export default async function YoutubeSettings() {
+export default async function YoutubeSettings({ searchParams }: { searchParams: Promise<{ google?: string }> }) {
+  const googleStatus = (await searchParams).google;
   const c = await context();
   if (!c) redirect("/login");
   if (c.role !== "creator")
     return (
-      <section className="wrap">
-        <h1>크리에이터 계정이 필요합니다.</h1>
-      </section>
+      <PageHeader title="크리에이터 계정이 필요합니다" description="프로필·채널 관리는 크리에이터 계정에서 이용할 수 있습니다" />
     );
   const [{ data, error }, contacts] = await Promise.all([
     c.db.rpc("ops_own_channels"),
@@ -33,16 +34,25 @@ export default async function YoutubeSettings() {
   const byChannel = new Map(contacts.data?.map((row) => [row.channel_id, row]));
   const claims = (data ?? []) as Claim[];
   const enabled = getConfig().features.ingestion === "enabled";
+  const googleReady = googleConfigured();
   return (
-    <section className="wrap">
-      <Link href="/settings">계정 설정으로 돌아가기</Link>
-      <h1 className="page-title">YouTube 채널 연결</h1>
-      <p>
-        내 채널을 연결하면 채널 소유권을 확인할 수 있습니다. 공개는 본인 동의,
-        공개 프로필, 운영 검토를 모두 마친 뒤 적용됩니다.
-      </p>
+    <>
+      <PageHeader
+        title="프로필·채널"
+        description="내 채널을 연결하면 소유권을 확인할 수 있습니다. 공개는 본인 동의, 공개 프로필, 운영 검토를 모두 마친 뒤 적용됩니다"
+        crumbs={[{ label: "프로필·채널" }]}
+        actions={
+          <Link className="button outline small" href="/settings/creator">
+            공개 프로필 편집
+          </Link>
+        }
+      />
+      {googleStatus === "verified" && <p role="status">Google 계정으로 YouTube 채널 소유권을 확인했습니다</p>}
+      {googleStatus === "mismatch" && <p role="alert">Google 계정에서 확인한 채널을 먼저 등록한 뒤 다시 시도해주세요</p>}
+      {(googleStatus === "failed" || googleStatus === "unavailable") && <p role="alert">Google 인증을 완료하지 못했습니다. 설정을 확인하고 다시 시도해주세요</p>}
+      {googleReady && <a className="button outline" href="/api/youtube/oauth/start">Google 계정으로 인증</a>}
       {error ? (
-        <p role="alert">채널 연결 정보를 불러오지 못했습니다.</p>
+        <p role="alert">채널 연결 정보를 불러오지 못했습니다</p>
       ) : (
         <>
           {enabled ? (
@@ -50,7 +60,7 @@ export default async function YoutubeSettings() {
           ) : (
             <p>
               현재 채널 연결과 확인 요청을 제공하지 않습니다. 기존 연결은 해제할
-              수 있습니다.
+              수 있습니다
             </p>
           )}
           {claims.map((claim) => (
@@ -67,7 +77,7 @@ export default async function YoutubeSettings() {
                       : "운영 승인 대기"}
                   </p>
                   {contacts.error ? (
-                    <p role="alert">연락처 설정을 불러오지 못했습니다.</p>
+                    <p role="alert">연락처 설정을 불러오지 못했습니다</p>
                   ) : (
                     <ContactForm
                       id={claim.channel_id}
@@ -95,7 +105,7 @@ export default async function YoutubeSettings() {
                 <>
                   <p>
                     채널 설명에 아래 문자열을 추가하고 소유권 확인을
-                    요청해주세요. 확인 이후 해당 문자열을 삭제할 수 있습니다.
+                    요청해주세요. 확인 이후 해당 문자열을 삭제할 수 있습니다
                   </p>
                   <p>
                     <code>ADME-{claim.challenge}</code>
@@ -103,10 +113,10 @@ export default async function YoutubeSettings() {
                   {claim.job && (
                     <p>
                       {claim.job === "done"
-                        ? "채널 설명에서 인증 문자열을 확인하지 못했습니다."
+                        ? "채널 설명에서 인증 문자열을 확인하지 못했습니다"
                         : claim.job === "failed"
-                          ? "채널 조회를 완료하지 못했습니다."
-                          : "확인 대기 중입니다. 잠시 후 새로고침해주세요."}
+                          ? "채널 조회를 완료하지 못했습니다"
+                          : "확인 대기 중입니다. 잠시 후 새로고침해주세요"}
                     </p>
                   )}
                   {enabled && (
@@ -128,6 +138,6 @@ export default async function YoutubeSettings() {
           ))}
         </>
       )}
-    </section>
+    </>
   );
 }

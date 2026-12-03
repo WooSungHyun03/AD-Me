@@ -1,3 +1,8 @@
+export const metadata = {
+  title: "오픈소스 고지",
+  description: "AD Me에 포함된 오픈소스 소프트웨어의 저작권과 라이선스 고지입니다.",
+  alternates: { canonical: "/licenses" },
+};
 export default function Licenses() {
   return (
     <section className="wrap prose">
@@ -9,6 +14,9 @@ export default function Licenses() {
       </p>
       <p>
         <a href="/legal/third-party-notices.txt">소프트웨어 고지 전체 보기</a>
+      </p>
+      <p>
+        <a href="/legal/noto-sans-kr-OFL.txt">Noto Sans KR 글꼴 라이선스</a>
       </p>
       <p>
         <a href="/legal/third-party-supplement-20261122.txt">

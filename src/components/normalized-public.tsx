@@ -11,7 +11,7 @@ export async function NormalizedPublic({ reference }: { reference: string }) {
   const parsed = normalizedPublicSchema.safeParse(data);
   if (error || !parsed.success)
     return (
-      <p className="muted">연결 자료의 공개 상태를 확인하지 못했습니다.</p>
+      <p className="muted">연결 자료의 공개 상태를 확인하지 못했습니다</p>
     );
   return (
     <section className="panel" style={{ marginTop: 24 }}>
@@ -19,7 +19,7 @@ export async function NormalizedPublic({ reference }: { reference: string }) {
       {!parsed.data.identities.length && (
         <p>
           현재 공개 승인된 SNS 지표가 없습니다. 본인 등록 견적·태그와 플랫폼
-          관측 지표는 별도입니다.
+          관측 지표는 별도입니다
         </p>
       )}
       {parsed.data.identities.map((i) => (
@@ -57,7 +57,7 @@ export async function NormalizedPublic({ reference }: { reference: string }) {
           </ul>
         </article>
       ))}
-      {parsed.data.truncated && <p>공개 연결 자료가 많아 일부만 표시합니다.</p>}
+      {parsed.data.truncated && <p>공개 연결 자료가 많아 일부만 표시합니다</p>}
     </section>
   );
 }

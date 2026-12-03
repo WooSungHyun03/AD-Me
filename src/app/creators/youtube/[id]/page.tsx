@@ -1,3 +1,4 @@
+import { parseVideoWindow, selectVideoWindow } from "@/lib/video-insights";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -123,10 +124,16 @@ function VideoList({ videos }: { videos: FeaturedChannel["videos"] }) {
 
 export default async function YoutubeChannel({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ videos?: string | string[] }>;
 }) {
-  const { id } = await params;
+  const [{ id }, { videos: requestedWindow }] = await Promise.all([
+    params,
+    searchParams,
+  ]);
+  const window = parseVideoWindow(requestedWindow);
   if (!youtubeChannelId.safeParse(id).success) notFound();
   const [{ items, unavailable }, user] = await Promise.all([
     loadYoutubeChannel(id),
@@ -136,7 +143,7 @@ export default async function YoutubeChannel({
     return (
       <section className="wrap">
         <h1 className="page-title">채널 정보를 불러오지 못했습니다</h1>
-        <p role="alert">잠시 후 다시 시도해 주세요.</p>
+        <p role="alert">잠시 후 다시 시도해 주세요</p>
         <Link className="button outline" href="/creators">
           채널 목록
         </Link>
@@ -166,10 +173,21 @@ export default async function YoutubeChannel({
     ...new Set((metadata?.topics ?? []).map(topicLabel).filter(Boolean)),
   ];
   const lastVideo = videos[0];
+  const visibleVideos = window
+    ? selectVideoWindow(videos, window, Date.parse(channel.fetched_at))
+    : videos;
+  const windows = [
+    ["", "전체"],
+    ["7", "최근 7일"],
+    ["30", "최근 30일"],
+    ["90", "최근 90일"],
+    ["latest-10", "최근 10개"],
+    ["latest-20", "최근 20개"],
+  ] as const;
   const stale = isYoutubeDataStale(channel.fetched_at);
 
   return (
-    <article className="wrap youtube-profile">
+    <article className="figma-width youtube-profile figma-creator-profile">
       <Link className="youtube-back" href="/creators">
         <ArrowLeft size={16} /> 크리에이터 탐색
       </Link>
@@ -181,21 +199,45 @@ export default async function YoutubeChannel({
             <div className="tags">
               <span className="badge">YouTube 공개 채널</span>
               {creatorId && (
-                <span className="badge lime">
+                <span className="badge status-success">
                   <BadgeCheck size={14} /> AD Me 소유권 인증
                 </span>
               )}
               {!creatorId && <span className="badge">AD Me 소유권 미확인</span>}
             </div>
             <h1>{channel.title}</h1>
+            <p>
+              최근 영상 평균 조회수 ·{" "}
+              {channel.average_views == null
+                ? "집계 가능한 공개 영상 없음"
+                : Math.floor(channel.average_views).toLocaleString("ko-KR") +
+                  "회"}{" "}
+              <small>공개 영상 {channel.view_sample_size ?? 0}개 기준</small>
+            </p>
             {metadata?.handle && (
               <p className="youtube-handle">{metadata.handle}</p>
             )}
             {!!topics.length && (
-              <p className="youtube-topics">{topics.join(" · ")}</p>
+              <ul className="figma-channel-topics tags">
+                {topics.slice(0, 5).map((topic) => (
+                  <li className="badge" key={topic}>
+                    {topic}
+                  </li>
+                ))}
+              </ul>
             )}
           </div>
         </div>
+        <dl className="figma-profile-key-stats" aria-label="채널 공개 지표">
+          <div>
+            <dt>구독자</dt>
+            <dd>{youtubeCount(channel.subscriber_count)}</dd>
+          </div>
+          <div>
+            <dt>채널 누적 조회수</dt>
+            <dd>{youtubeMetric(metadata?.views, "회")}</dd>
+          </div>
+        </dl>
         <div className="youtube-actions">
           {creatorId && (
             <Link
@@ -208,7 +250,7 @@ export default async function YoutubeChannel({
           {chat?.data && (
             <Link
               className="button outline"
-              href={`/dashboard#proposal-${chat.data}`}
+              href={`/collaborations/${chat.data}/messages`}
             >
               채팅하기
             </Link>
@@ -249,7 +291,7 @@ export default async function YoutubeChannel({
         </div>
         {stale && (
           <p className="notice" role="status">
-            갱신이 지연되어 마지막으로 수집한 값을 표시합니다.
+            갱신이 지연되어 마지막으로 수집한 값을 표시합니다
           </p>
         )}
         <dl className="youtube-metrics">
@@ -276,19 +318,15 @@ export default async function YoutubeChannel({
             <dd>{dateLabel(lastVideo?.publishedAt)}</dd>
           </div>
           <div>
-            <dt>최근 평균 조회수</dt>
-            <dd>승인 대기</dd>
+            <dt>통계 출처</dt>
+            <dd>YouTube</dd>
           </div>
         </dl>
-        <p className="youtube-note">
-          평균 조회수는 YouTube 승인 후 최근 7·30·90일과 10·20·30개 영상
-          기준으로 제공됩니다.
-        </p>
         <div className="youtube-overview-details">
           <div>
             <h3>채널 소개</h3>
             <p className="youtube-description">
-              {metadata?.description || "채널 소개 정보가 없습니다."}
+              {metadata?.description || "채널 소개 정보가 없습니다"}
             </p>
           </div>
           <dl>
@@ -317,7 +355,7 @@ export default async function YoutubeChannel({
             ))}
           </ul>
         ) : (
-          <p>제공된 주제 분류가 없습니다.</p>
+          <p>제공된 주제 분류가 없습니다</p>
         )}
         <h3>YouTube 채널 소개 해시태그</h3>
         {sourceHashtags.length ? (
@@ -329,28 +367,63 @@ export default async function YoutubeChannel({
             ))}
           </ul>
         ) : (
-          <p>채널 소개에 공개된 해시태그가 없습니다.</p>
+          <p>채널 소개에 공개된 해시태그가 없습니다</p>
         )}
-        <h3>AI 콘텐츠 태그</h3>
-        <p>YouTube API 자료를 사용하는 AI 태그는 승인 대기 중입니다.</p>
+        <h3>크리에이터 등록 태그</h3>
+        {owner?.vibes?.length ? (
+          <ul className="tags youtube-topic-list">
+            {owner.vibes.map((tag: string) => (
+              <li className="badge" key={tag}>
+                {tag}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p>채널 소유자가 공개한 태그가 없습니다</p>
+        )}
       </section>
       <section className="youtube-section" id="videos">
         <div className="youtube-section-head">
           <h2>최근 공개 영상</h2>
           {!!videos.length && <p>수집 {videos.length}개 · 최근 게시순</p>}
         </div>
-        {videos.length ? (
-          <VideoList videos={videos.slice(0, recentLimit)} />
+        <nav className="video-window-nav" aria-label="공개 영상 기간">
+          {windows.map(([value, label]) => (
+            <Link
+              key={label}
+              href={
+                value
+                  ? `?videos=${value}#videos`
+                  : `/creators/youtube/${id}#videos`
+              }
+              aria-current={
+                value === (window ? requestedWindow : "") ? "true" : undefined
+              }
+            >
+              {label}
+            </Link>
+          ))}
+        </nav>
+        <p className="video-window-note">
+          수집한 {videos.length}개 중 {visibleVideos.length}개 표시 · 채널 갱신
+          시각 기준 · 영상 형식 구분 정보 없음
+        </p>
+        <p className="video-window-note">
+          조회수와 좋아요는 공개 영상의 원본 수치입니다. 평균 조회수와 기간
+          증가량은 분석 가능한 출처가 연결된 경우에 제공됩니다
+        </p>
+        {visibleVideos.length ? (
+          <VideoList videos={visibleVideos.slice(0, recentLimit)} />
         ) : (
-          <p>공개 영상 정보가 없습니다.</p>
+          <p>선택한 범위의 공개 영상 정보가 없습니다</p>
         )}
-        {videos.length > recentLimit && (
+        {visibleVideos.length > recentLimit && (
           <details className="youtube-more">
             <summary>
-              영상 {videos.length - recentLimit}개 더 보기{" "}
+              영상 {visibleVideos.length - recentLimit}개 더 보기{" "}
               <ChevronDown size={17} />
             </summary>
-            <VideoList videos={videos.slice(recentLimit)} />
+            <VideoList videos={visibleVideos.slice(recentLimit)} />
           </details>
         )}
       </section>
@@ -362,7 +435,7 @@ export default async function YoutubeChannel({
         {creatorId ? (
           <PublicAdHistory creatorId={creatorId} />
         ) : (
-          <p>공개 출처로 확인된 광고 이력이 없습니다.</p>
+          <p>공개 출처로 확인된 광고 이력이 없습니다</p>
         )}
         <div className="youtube-overview-details">
           <div>
@@ -392,7 +465,7 @@ export default async function YoutubeChannel({
           <div>
             <h3>업무 연락처</h3>
             {contact?.error ? (
-              <p role="alert">연락처를 불러오지 못했습니다.</p>
+              <p role="alert">연락처를 불러오지 못했습니다</p>
             ) : contact?.data ? (
               <ul className="youtube-topic-list">
                 {contact.data.email && (
@@ -411,9 +484,9 @@ export default async function YoutubeChannel({
                 )}
               </ul>
             ) : (
-              <p>공개된 업무 연락처가 없습니다.</p>
+              <p>공개된 업무 연락처가 없습니다</p>
             )}
-            {creatorId && <p>협업이 수락되면 AD Me에서 채팅할 수 있습니다.</p>}
+            {creatorId && <p>협업이 수락되면 AD Me에서 채팅할 수 있습니다</p>}
           </div>
         </div>
       </section>

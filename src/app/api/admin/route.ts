@@ -11,7 +11,7 @@ export const POST = apiRoute("admin.post", async (req, requestId) => {
       status: z.enum(["reviewed", "dismissed"]),
       reason: z.string().trim().min(5).max(500),
     }),
-    "잘못된 요청입니다.",
+    "잘못된 요청입니다",
   );
   const { error } = await c.db.rpc("admin_review_report", {
     p_id: p.id,
@@ -20,7 +20,7 @@ export const POST = apiRoute("admin.post", async (req, requestId) => {
     p_request: requestId,
   });
   if (error?.code === "P0001" && error.message === "forbidden")
-    fail("관리자 권한이 필요합니다.", 403);
-  if (error) failDatabase(error, "검토 처리에 실패했습니다.");
+    fail("관리자 권한이 필요합니다", 403);
+  if (error) failDatabase(error, "검토 처리에 실패했습니다");
   return NextResponse.json({ ok: true });
 });

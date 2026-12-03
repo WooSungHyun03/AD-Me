@@ -5,6 +5,7 @@ export default defineConfig([
   ...nextVitals,
   ...nextTs,
   globalIgnores([
+    ".claude/worktrees/**",
     "dev-a-local/**",
     "supabase/functions/**",
     ".next/**",

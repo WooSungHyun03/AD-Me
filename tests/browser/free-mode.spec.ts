@@ -7,7 +7,7 @@ test("free mode serves the free plan and denies direct TEST billing", async ({
   await expect(page.getByRole("heading", { name: "무료 베타" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "TEST 상품" })).toHaveCount(0);
   await expect(
-    page.getByRole("button", { name: "TEST 이용권 선택" }),
+    page.getByRole("button", { name: "이용권 구매하기" }),
   ).toHaveCount(0);
   expect(
     await page.evaluate(
@@ -67,11 +67,7 @@ test("mail disabled pages and SPA controls remain usable without keys", async ({
   expect(callback.headers()["set-cookie"]).toBeUndefined();
 
   await page.goto("/tools");
-  await page.getByLabel("상품·서비스").fill("로컬 테스트");
-  await page.getByLabel("타깃 고객").fill("테스트 참여자");
-  await page.getByLabel("원하는 분위기").fill("차분함");
-  await page.getByRole("button", { name: "초안 만들기" }).click();
-  await expect(
-    page.getByText("[규칙 기반 광고 콘셉트 초안]", { exact: false }),
-  ).toBeVisible();
+  await expect(page).toHaveURL(/\/creators$/);
+  // Desktop and mobile menus both live in the banner; mobile hides the desktop nav.
+  await expect(page.getByRole("banner")).not.toContainText("AI 스튜디오");
 });

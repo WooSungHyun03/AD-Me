@@ -1,16 +1,11 @@
+import { localAccounts, localTestEnv } from "../support/local-qa.mjs";
 // D056: dashboard stage counts equal the rows listed under that stage (also after reload), the CSV has the
 // same rows, and each account only ever sees collaborations it is a party to.
 import { test, expect, type Page } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
-import { readFileSync } from "node:fs";
 import { parseCsv } from "../../src/lib/csv";
-const env = Object.fromEntries(
-  readFileSync(".env.local", "utf8")
-    .trim()
-    .split("\n")
-    .map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1)]),
-);
-const accounts = JSON.parse(readFileSync(".accounts.local.json", "utf8"));
+const env = localTestEnv();
+const accounts = localAccounts();
 const svc = createClient(
   env.NEXT_PUBLIC_SUPABASE_URL,
   env.SUPABASE_SERVICE_ROLE_KEY,
@@ -38,13 +33,13 @@ for (const who of ["brand", "creator"] as const)
       .select("id")
       .or(`brand_id.eq.${acc.id},creator_user_id.eq.${acc.id}`);
     const truth = new Set((mine ?? []).map((x) => x.id));
-    await page.goto("/dashboard");
+    await page.goto("/dashboard/proposals");
     const stages = page.getByTestId("stages");
     await expect(stages.getByRole("link", { name: /^전체/ })).toHaveText(
       `전체 ${truth.size}`,
     );
     for (const k of ["active", "progress", "review", "completed", "closed"]) {
-      await page.goto("/dashboard");
+      await page.goto("/dashboard/proposals");
       const n = Number(
         await stages.locator(`[data-stage=${k}] strong`).innerText(),
       );

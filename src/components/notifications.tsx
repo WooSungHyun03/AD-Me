@@ -3,6 +3,8 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createBrowserClient } from "@supabase/ssr";
+import { browserCookieOptions } from "@/lib/browser-auth-cookie";
+import { Bell } from "lucide-react";
 const REFRESH = "adme:notifications";
 const POLL_MS = 30_000;
 // Realtime is only a "something changed" signal; the count always comes from the server (RLS-checked).
@@ -14,48 +16,89 @@ export function NotificationBadge({
   initial: number;
 }) {
   const [unread, setUnread] = useState(initial);
+  const [realtimeState, setRealtimeState] = useState("connecting");
   const refresh = useCallback(async () => {
     try {
       const res = await fetch("/api/notifications", { cache: "no-store" });
-      if (res.ok) setUnread((await res.json()).unread);
+      if (res.ok) {
+        const value = (await res.json()).unread;
+        if (Number.isSafeInteger(value) && value >= 0) setUnread(value);
+      }
     } catch {
       /* keep the last known count; the next poll retries */
     }
   }, []);
   useEffect(() => {
+    queueMicrotask(() => {
+      if (!stopped) void refresh();
+    });
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL,
       key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-    const db = url && key ? createBrowserClient(url, key) : null;
+    const db = url && key ? createBrowserClient(url, key, { cookieOptions: browserCookieOptions() }) : null;
     let channel: ReturnType<NonNullable<typeof db>["channel"]> | null = null;
     let stopped = false;
+    let subscriptionTimeout: number | undefined;
     // Attach the user's token before subscribing; otherwise RLS treats the socket as anon and drops events.
-    db?.auth.getSession().then(async ({ data }) => {
-      if (stopped || !data.session) return;
-      await db.realtime.setAuth(data.session.access_token);
-      channel = db
-        .channel(`notifications-${userId}`)
-        .on(
-          "postgres_changes",
-          {
-            event: "INSERT",
-            schema: "public",
-            table: "notifications",
-            filter: `user_id=eq.${userId}`,
-          },
-          refresh,
-        )
-        .on(
-          "postgres_changes",
-          {
-            event: "*",
-            schema: "public",
-            table: "notification_cursors",
-            filter: `user_id=eq.${userId}`,
-          },
-          refresh,
-        )
-        .subscribe();
-    });
+    // If storage/session restore fails, keep the server-checked poll as a visible fallback.
+    if (!db)
+      queueMicrotask(() => {
+        if (!stopped) setRealtimeState("polling");
+      });
+    else {
+      subscriptionTimeout = window.setTimeout(() => {
+        if (!stopped) setRealtimeState("polling");
+      }, 5_000);
+      void (async () => {
+        try {
+          const { data, error } = await db.auth.getSession();
+          if (stopped) return;
+          if (error || !data.session) {
+            setRealtimeState("polling");
+            return;
+          }
+          await db.realtime.setAuth(data.session.access_token);
+          if (stopped) return;
+          channel = db
+            .channel(`notifications-${userId}`)
+            .on(
+              "postgres_changes",
+              {
+                event: "INSERT",
+                schema: "public",
+                table: "notifications",
+                filter: `user_id=eq.${userId}`,
+              },
+              refresh,
+            )
+            .on(
+              "postgres_changes",
+              {
+                event: "*",
+                schema: "public",
+                table: "notification_cursors",
+                filter: `user_id=eq.${userId}`,
+              },
+              refresh,
+            )
+            .subscribe((status) => {
+              if (stopped) return;
+              if (subscriptionTimeout) window.clearTimeout(subscriptionTimeout);
+              setRealtimeState(
+                status === "SUBSCRIBED"
+                  ? "subscribed"
+                  : status === "CHANNEL_ERROR" ||
+                      status === "TIMED_OUT" ||
+                      status === "CLOSED"
+                    ? "polling"
+                    : "connecting",
+              );
+            });
+        } catch {
+          if (!stopped) setRealtimeState("polling");
+          if (subscriptionTimeout) window.clearTimeout(subscriptionTimeout);
+        }
+      })();
+    }
     const timer = setInterval(refresh, POLL_MS); // fallback when realtime is unavailable
     const onVisible = () => document.visibilityState === "visible" && refresh();
     document.addEventListener("visibilitychange", onVisible);
@@ -65,13 +108,28 @@ export function NotificationBadge({
       document.removeEventListener("visibilitychange", onVisible);
       window.removeEventListener(REFRESH, refresh);
       stopped = true;
+      if (subscriptionTimeout) window.clearTimeout(subscriptionTimeout);
       if (channel) db?.removeChannel(channel);
     };
   }, [userId, refresh]);
   return (
-    <Link href="/notifications" className="button outline small">
-      알림함{" "}
-      <span data-testid="unread-count" aria-live="polite">
+    <Link
+      href="/dashboard#notifications"
+      className="nav-notification"
+    >
+      <Bell size={21} aria-hidden="true" />
+      <span className="sr-only">알림, </span>
+      {unread > 0 && (
+        <span className="nav-notification-count" aria-hidden="true">
+          {unread > 99 ? "99+" : unread}
+        </span>
+      )}
+      <span
+        className="sr-only"
+        data-testid="unread-count"
+        data-realtime-state={realtimeState}
+        aria-live="polite"
+      >
         {unread > 0
           ? `${unread > 99 ? "99+" : unread}개 안 읽음`
           : "새 알림 없음"}
@@ -94,7 +152,7 @@ export function MarkAllRead({ upto }: { upto: number }) {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ upto }),
           }).catch(() => null);
-          if (!res?.ok) return setError("읽음 처리에 실패했습니다.");
+          if (!res?.ok) return setError("읽음 처리에 실패했습니다");
           window.dispatchEvent(new Event(REFRESH));
           router.refresh();
         }}

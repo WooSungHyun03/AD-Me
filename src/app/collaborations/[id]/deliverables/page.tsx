@@ -42,15 +42,16 @@ export default async function Deliverables({
   };
   return (
     <section className="wrap" style={{ maxWidth: 920 }}>
-      <Link href="/dashboard">내 워크스페이스 ↗</Link>
-      <h1 className="page-title">결과물 제출·검토.</h1>
+      <Link href="/dashboard">내 워크스페이스 ↗</Link>{" "}
+      <Link href={`/collaborations/${id}/terms`}>협업 조건 ↗</Link>
+      <h1 className="page-title">결과물 제출·검토</h1>
       {error || !result.success || result.data.proposalId !== id ? (
         <p className="notice">
-          결과물을 불러오지 못했습니다. 잠시 후 다시 확인해주세요.
+          결과물을 불러오지 못했습니다. 잠시 후 다시 확인해주세요
         </p>
       ) : (
         <>
-          <p className="badge lime">{status[result.data.status]}</p>
+          <p className="badge status-success">{status[result.data.status]}</p>
           <DeliveryWorkflow
             key={`${id}-${result.data.roomRevision}-${before.data ?? 0}`}
             data={result.data}

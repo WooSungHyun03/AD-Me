@@ -1,20 +1,15 @@
+import { localAccounts, localTestEnv } from "../support/local-qa.mjs";
 // D049 UI: the initiator withdraws a pending application; both sides see the final state and the event history.
 import { test, expect, type Page } from "@playwright/test";
 import { randomUUID } from "node:crypto";
-import { readFileSync } from "node:fs";
-const env = Object.fromEntries(
-  readFileSync(".env.local", "utf8")
-    .trim()
-    .split("\n")
-    .map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1)]),
-);
+const env = localTestEnv();
 test.skip(
   !/^http:\/\/(127\.0\.0\.1|localhost):/.test(
     env.NEXT_PUBLIC_SUPABASE_URL ?? "",
   ),
   "local Supabase only",
 );
-const accounts = JSON.parse(readFileSync(".accounts.local.json", "utf8"));
+const accounts = localAccounts();
 async function login(page: Page, who: "brand" | "creator") {
   await page.goto("/login");
   await page.getByLabel("이메일", { exact: true }).fill(accounts[who].email);
@@ -51,7 +46,7 @@ test("creator cancels a pending application; history is shown to both sides", as
   const cp = await cc.newPage();
   await login(cp, "creator");
   // Own setup: other specs delete the shared creator profile.
-  await cp.goto("/settings");
+  await cp.goto("/settings/creator");
   await cp
     .getByLabel("크리에이터 이름", { exact: true })
     .fill(`취소검증 ${unique}`);
@@ -63,10 +58,10 @@ test("creator cancels a pending application; history is shown to both sides", as
   await cp.goto(`/campaigns/${id}`);
   await cp
     .getByLabel("지원 메시지", { exact: true })
-    .fill(`QA 취소 지원 ${unique} 메시지입니다.`);
+    .fill(`QA 취소 지원 ${unique} 메시지입니다`);
   await cp.getByRole("button", { name: "캠페인 지원", exact: true }).click();
   await expect(cp.getByRole("status")).toContainText("전송되었습니다");
-  await cp.goto("/dashboard");
+  await cp.goto("/dashboard/proposals");
   const mine = cp
     .locator("article")
     .filter({ hasText: `QA 취소 지원 ${unique}` });
@@ -80,7 +75,7 @@ test("creator cancels a pending application; history is shown to both sides", as
     /취소됨 · 나$/,
   ]);
   await expect(mine.getByRole("button", { name: "요청 취소" })).toHaveCount(0);
-  await page.goto("/dashboard");
+  await page.goto("/dashboard/proposals");
   const theirs = page
     .locator("article")
     .filter({ hasText: `QA 취소 지원 ${unique}` });

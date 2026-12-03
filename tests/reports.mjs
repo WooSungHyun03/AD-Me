@@ -1,10 +1,14 @@
 // D058 direct DB checks on the isolated local Supabase: request queue (ticket, deadline, interim action,
 // answer, appeal, log), requester-only visibility, abuse limits, and no re-collection after deletion.
+import { qaSignupConsent } from "./support/consent-fixture.mjs";
 import { createClient } from "@supabase/supabase-js";
 import { readFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import assert from "node:assert/strict";
+import { elevateAdmin } from "./support/admin-mfa.mjs";
+import { totp } from "./support/local-qa.mjs";
+import { publishCreator } from "./support/creator-publication.mjs";
 const env = Object.fromEntries(
   readFileSync(".env.local", "utf8")
     .trim()
@@ -22,6 +26,9 @@ const client = () =>
     env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
     { auth: { persistSession: false } },
   );
+// Anonymous visibility through the public profile gateway (the creators table is not client-readable).
+const publicCount = async (id) =>
+  (await client().rpc("creator_public_one", { p_ref: id })).data ? 1 : 0;
 // Collector path = database owner (no RLS), standing in for a future ingestion writer.
 const psql = (sql) =>
   execFileSync(
@@ -58,18 +65,18 @@ const signup = async (role = "brand") => {
   const r = await db.auth.signUp({
     email: `adme-qa-d058-${randomUUID().slice(0, 8)}@example.com`,
     password: randomUUID() + "Aa!",
-    options: { data: { role, name: "D058" } },
+    options: { data: { ...qaSignupConsent, role, name: "D058" } },
   });
   assert.equal(r.error, null);
   return { db, uid: r.data.user.id };
 };
-const admin = await login(a.admin);
+const admin = await elevateAdmin(await login(a.admin), a.admin);
 const err = (r) => r.error?.message ?? "";
 const submit = (db, o) =>
   db.rpc("submit_report", {
     p_kind: o.kind,
     p_creator: o.creator ?? "",
-    p_reason: o.reason ?? "검토가 필요한 내용입니다. 확인 부탁드립니다.",
+    p_reason: o.reason ?? "검토가 필요한 내용입니다. 확인 부탁드립니다",
     p_source_url: o.url ?? null,
     p_parent: o.parent ?? null,
   });
@@ -150,7 +157,7 @@ assert.ok(
     await A.db.from("reports").insert({
       reporter_id: A.uid,
       creator_id: cid,
-      reason: "직접 삽입 시도입니다.",
+      reason: "직접 삽입 시도입니다",
       source_url: "https://e.com",
     })
   ).error,
@@ -161,7 +168,7 @@ const del = (
   await submit(A.db, {
     kind: "deletion",
     creator: cid,
-    reason: "제 채널이 동의 없이 수집되었습니다. 삭제해주세요.",
+    reason: "제 채널이 동의 없이 수집되었습니다. 삭제해주세요",
   })
 ).data[0];
 assert.match(del.ticket_no, /^ADR-\d{6}-\d{5}$/);
@@ -266,11 +273,45 @@ assert.equal(
   ),
   "false,true",
 );
-assert.equal(
-  (await client().from("creators").select("id").eq("id", cid)).data.length,
-  0,
-  "hidden profile not public",
+assert.equal(await publicCount(cid), 0, "hidden profile not public");
+// D060 operations search (reports scope) finds the request by ticket number and shows its kind,
+// deadline and interim hide, but never the reason text or the target/reporter ids (20261127110000).
+const staffSearch = (db, query) =>
+  db.rpc("admin_support_search", {
+    p_kind: "reports",
+    p_query: query,
+    p_reason: "D058 접수번호 검색 검증",
+    p_request: randomUUID(),
+    p_limit: 5,
+  });
+assert.ok(
+  (await staffSearch(A.db, del.ticket_no)).error,
+  "requester is not staff",
 );
+{
+  const { data, error } = await staffSearch(admin, del.ticket_no);
+  assert.equal(error, null);
+  assert.deepEqual(
+    data.items.map((i) => i.id),
+    [del.id],
+    "ticket number is searchable",
+  );
+  const [row] = data.items;
+  assert.equal(row.label, `${del.ticket_no} · 삭제 요청`);
+  assert.equal(row.status, "in_review");
+  assert.deepEqual(Object.keys(row.details).sort(), [
+    "dueAt",
+    "interimHidden",
+    "requestKind",
+    "ticketNo",
+  ]);
+  assert.equal(row.details.requestKind, "deletion");
+  assert.equal(row.details.interimHidden, true);
+  assert.equal(Date.parse(row.details.dueAt), Date.parse(del.due_at));
+  const out = JSON.stringify(data);
+  assert.ok(!out.includes("동의 없이 수집"), "reason text stays private");
+  assert.ok(!out.includes(cid), "target id stays private");
+}
 assert.match(err(await review(admin, del.id, "resolved")), /response_required/);
 assert.equal(
   (
@@ -278,7 +319,7 @@ assert.equal(
       admin,
       del.id,
       "resolved",
-      "확인 결과 동의 없는 수집이라 삭제했습니다.",
+      "확인 결과 동의 없는 수집이라 삭제했습니다",
     )
   ).error,
   null,
@@ -361,7 +402,7 @@ assert.match(
 const ap = await submit(A.db, {
   kind: "appeal",
   parent: del.id,
-  reason: "처리 결과에 대해 다시 검토를 요청합니다.",
+  reason: "처리 결과에 대해 다시 검토를 요청합니다",
 });
 // A hit its daily limit above; appeals count too.
 assert.match(err(ap), /rate_limited/);
@@ -378,21 +419,21 @@ assert.match(
     await submit(C.db, {
       kind: "appeal",
       parent: r2.id,
-      reason: "결정 전 재심 요청입니다.",
+      reason: "결정 전 재심 요청입니다",
     }),
   ),
   /appeal_closed/,
   "no appeal before a decision",
 );
 assert.equal(
-  (await review(admin, r2.id, "dismissed", "확인 결과 문제가 없습니다.")).error,
+  (await review(admin, r2.id, "dismissed", "확인 결과 문제가 없습니다")).error,
   null,
 );
 const appeal = (
   await submit(C.db, {
     kind: "appeal",
     parent: r2.id,
-    reason: "근거를 보강해 재심을 요청합니다.",
+    reason: "근거를 보강해 재심을 요청합니다",
   })
 ).data[0];
 assert.match(
@@ -400,7 +441,7 @@ assert.match(
     await submit(C.db, {
       kind: "appeal",
       parent: r2.id,
-      reason: "두 번째 재심 요청입니다.",
+      reason: "두 번째 재심 요청입니다",
     }),
   ),
   /duplicate_open/,
@@ -410,7 +451,7 @@ assert.match(
     await submit(C.db, {
       kind: "appeal",
       parent: appeal.id,
-      reason: "재심의 재심 요청입니다.",
+      reason: "재심의 재심 요청입니다",
     }),
   ),
   /forbidden/,
@@ -420,14 +461,33 @@ assert.match(
   /same_reviewer/,
 );
 const second = await signup();
-psql(`update profiles set role='admin' where id='${second.uid}'`);
+// A second, independently provisioned admin with its own TOTP factor (admin RPCs require aal2).
+psql(
+  `select public.provision_administrator('${second.uid}', 'Isolated QA second reviewer', now()+interval '1 day')`,
+);
+{
+  const { data: f, error: fe } = await second.db.auth.mfa.enroll({
+    factorType: "totp",
+    issuer: "AD Me isolated QA",
+  });
+  assert.equal(fe, null);
+  assert.equal(
+    (
+      await second.db.auth.mfa.challengeAndVerify({
+        factorId: f.id,
+        code: totp(f.totp.secret),
+      })
+    ).error,
+    null,
+  );
+}
 assert.equal(
   (
     await review(
       second.db,
       appeal.id,
       "resolved",
-      "재심 결과 원 판단을 유지합니다.",
+      "재심 결과 원 판단을 유지합니다",
     )
   ).error,
   null,
@@ -448,11 +508,11 @@ const O = await signup("creator");
 const oid = `user-${O.uid}`;
 assert.equal(
   (
-    await O.db.from("creators").insert({
-      id: oid,
-      owner_id: O.uid,
-      published: true,
-      profile: JSON.parse(profile("본인 프로필")),
+    await publishCreator(O.db, {
+      ...JSON.parse(profile("본인 프로필")),
+      vibes: ["자연스러움"],
+      formats: ["숏폼"],
+      social_url: "",
     })
   ).error,
   null,
@@ -461,7 +521,7 @@ const own = (
   await submit(O.db, {
     kind: "deletion",
     creator: oid,
-    reason: "제 프로필을 삭제하고 싶습니다. 처리 부탁드립니다.",
+    reason: "제 프로필을 삭제하고 싶습니다. 처리 부탁드립니다",
   })
 ).data[0];
 assert.equal(
@@ -477,5 +537,5 @@ assert.equal(
 
 psql(`update profiles set role='brand' where id='${second.uid}'`);
 console.log(
-  "PASS: D058 reports — anon/malformed/direct insert refused, ticket + 10/7-day deadlines, duplicate open, 5/day limit, requester-only visibility, interim hide, answer required, closed final, status log, deletion scrubs + suppresses (id/handle/url/republish blocked), appeal once by requester only and by a different admin, owner identity verified.",
+  "PASS: D058 reports — anon/malformed/direct insert refused, ticket + 10/7-day deadlines, duplicate open, 5/day limit, requester-only visibility, interim hide, answer required, closed final, status log, deletion scrubs + suppresses (id/handle/url/republish blocked), appeal once by requester only and by a different admin, owner identity verified, staff search by ticket shows kind/deadline/interim hide without reason or ids.",
 );

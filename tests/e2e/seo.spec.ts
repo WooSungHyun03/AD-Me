@@ -1,16 +1,16 @@
+import { localAccounts } from "../support/local-qa.mjs";
 // D083: noindex headers on private routes, canonical/OG on public pages, demo env not indexed, and — because
 // robots/noindex are not access control — private pages and unpublished profiles are still refused.
 import { test, expect } from "@playwright/test";
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
-const accounts = JSON.parse(readFileSync(".accounts.local.json", "utf8"));
+const accounts = localAccounts();
 const sql = (q: string) =>
   execFileSync(
     "docker",
     [
       "exec",
       "-i",
-      "supabase_db_AD-Me",
+      (process.env.ADME_DB_CONTAINER ?? "supabase_db_AD-Me"),
       "psql",
       "-U",
       "postgres",

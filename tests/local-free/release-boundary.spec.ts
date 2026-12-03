@@ -10,18 +10,22 @@ test("free actual-DB source excludes DEMO counts and denies billing in app and d
   expect(summary.error).toBeNull();
   expect(summary.data.demo).toBe(0);
   await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(
+    "브랜드의 다음 장면",
+  );
   await expect(
-    page.getByText(`현재 공개 프로필 ${summary.data.total}명`, {
-      exact: false,
-    }),
-  ).toBeVisible();
-  await expect(page.getByText("집계 시각", { exact: false })).toBeVisible();
+    page.getByText("현재 공개 프로필", { exact: false }),
+  ).toHaveCount(0);
+  await page.goto("/creators");
+  await expect(page.getByTestId("catalog-count")).toContainText(
+    `${summary.data.total}명`,
+  );
   await page.goto("/pricing");
   await expect(
-    page.getByRole("heading", { name: "무료 베타", exact: true }),
+    page.getByRole("heading", { name: "협업에 필요한 만큼", exact: true }),
   ).toBeVisible();
   await expect(
-    page.getByRole("heading", { name: "TEST 상품", exact: true }),
+    page.getByRole("heading", { name: "검색·게시·지원 이용권", exact: true }),
   ).toHaveCount(0);
   for (const endpoint of ["orders", "confirm"])
     expect(

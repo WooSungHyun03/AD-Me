@@ -1,20 +1,21 @@
 import { describe, it, expect } from "vitest";
 import { onboardingSteps } from "../src/lib/onboarding";
 describe("D011 onboarding", () => {
-  it("brand needs a name and a first campaign", () => {
+  it("brand needs a name, an advertiser registration and a first campaign", () => {
     const s = onboardingSteps({
       role: "brand",
       name: "새 사용자",
       campaigns: 0,
       creatorProfile: null,
     });
-    expect(s.map((x) => x.done)).toEqual([false, false]);
+    expect(s.map((x) => x.done)).toEqual([false, false, false]);
     expect(
       onboardingSteps({
         role: "brand",
         name: "브랜드A",
         campaigns: 1,
         creatorProfile: null,
+        advertiser: true,
       }).every((x) => x.done),
     ).toBe(true);
   });

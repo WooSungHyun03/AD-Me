@@ -30,8 +30,12 @@ describe("D077 web boundary", () => {
       "https://i.ytimg.com",
       "https://img.youtube.com",
     ]);
+    expect(d["frame-src"]).toEqual([
+      "https://*.tosspayments.com",
+      "https://www.youtube-nocookie.com",
+    ]);
     const external = Object.entries(d)
-      .filter(([directive]) => directive !== "img-src")
+      .filter(([directive]) => !["img-src", "frame-src"].includes(directive))
       .flatMap(([, sources]) => sources)
       .filter((s) => /^(https?|wss?):/.test(s));
     for (const s of external)
@@ -54,6 +58,10 @@ describe("D077 web boundary", () => {
     );
     expect(calls.length).toBeGreaterThan(0);
     for (const [f, arg] of calls) {
+      if (f.replaceAll("\\", "/") === "src/app/api/youtube/oauth/callback/route.ts") {
+        expect(arg).toMatch(/^"https:\/\/(oauth2|www)\.googleapis\.com\//);
+        continue;
+      }
       if (f.replaceAll("\\", "/") === "src/app/api/billing/confirm/route.ts") {
         expect(arg).toBe('new URL("/functions/v1/payment-confirm"');
         expect(readFileSync(f, "utf8")).toContain("config.url");
@@ -67,6 +75,17 @@ describe("D077 web boundary", () => {
         /: (process\.env\.NEXT_PUBLIC_SUPABASE_URL \+ "\/functions\/v1\/[a-z-]+"|url)$/,
       );
     }
+    // D077 (2026-11-25): the fetch scan above cannot see raw socket/HTTP clients. Only the
+    // approved-web ingester (host/path allowlist, public IPv4 only, pinned DNS, no redirects;
+    // tests/approved-web.test.ts) may open them; anything else would bypass the SSRF review.
+    const raw = server.filter((f) =>
+      /from "(node:)?(https?|http2|tls|dgram)"|from "(undici|axios|got|node-fetch)"|\b(?:connect|createConnection)\s*\(|import\s*\{[^}]*\b(?:connect|createConnection|Socket)\b[^}]*\}\s*from "node:net"/.test(
+        readFileSync(f, "utf8"),
+      ),
+    );
+    expect(raw.map((f) => f.replaceAll("\\", "/"))).toEqual([
+      "src/lib/ingestion/web.ts",
+    ]);
     // The only dynamic `url` is the YouTube client, built on a constant API origin.
     expect(readFileSync("src/lib/ingestion/youtube.ts", "utf8")).toMatch(
       /const API = "https:\/\/www\.googleapis\.com\/youtube\/v3";[\s\S]*new URL\(`\$\{API\}\//,

@@ -148,7 +148,7 @@ it("queries only the owner-scoped RPC and never falls back to demo data on failu
     error: { message: "PRIVATE_DATABASE_DETAIL" },
   });
   await expect(readOwnCreatorIdentitySnapshot({ rpc })).rejects.toThrow(
-    "크리에이터 식별 정보를 불러오지 못했습니다.",
+    "크리에이터 식별 정보를 불러오지 못했습니다",
   );
   rpc.mockResolvedValue({ data: { private: "bad-shape" }, error: null });
   await expect(readOwnCreatorIdentitySnapshot({ rpc })).rejects.toThrow("형식");

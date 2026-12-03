@@ -140,15 +140,15 @@ try {
       assert.ok(
         (await creator.rpc("create_test_order", { p_sku: "brand_pro" })).error,
       );
-      const r = await brand.rpc("create_test_order", { p_sku: "brand_pro" });
+      const r = await brand.rpc("create_test_order", { p_sku: "search_run" });
       assert.equal(r.error, null);
       order = r.data.id;
-      assert.equal(r.data.amount, 49000);
+      assert.equal(r.data.amount, 3000);
       const args = {
         p_order: order,
         p_owner: ids.brand,
         p_payment_key: "fixture-no-provider-" + randomUUID(),
-        p_amount: 49000,
+        p_amount: 3000,
       };
       const done = await service.rpc("finalize_test_order", args);
       assert.equal(done.error, null);

@@ -47,7 +47,7 @@ export async function verifyDeletionPassword(
       throw Error("REAUTH_REQUIRED");
     if (factors.length && claims.data.claims.aal !== "aal2")
       throw Error("MFA_REQUIRED");
-    return { at: new Date().toISOString(), token };
+    return { at: new Date().toISOString(), token, client };
   } catch (error) {
     await client.auth.signOut({ scope: "local" });
     throw error;

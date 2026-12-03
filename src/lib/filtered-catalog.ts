@@ -82,6 +82,6 @@ export async function readFilteredCatalog(
       p_demo: includeDemo,
     });
   const result = filteredCatalogSchema.safeParse(data);
-  if (error || !result.success) throw Error("검색 결과를 불러오지 못했습니다.");
+  if (error || !result.success) throw Error("검색 결과를 불러오지 못했습니다");
   return result.data;
 }

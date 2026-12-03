@@ -10,9 +10,9 @@ const send = async (url: string, method: string, body: object) => {
       body: JSON.stringify(body),
     });
     const d = await res.json();
-    return res.ok ? null : (d.error?.message ?? "저장하지 못했습니다.");
+    return res.ok ? null : (d.error?.message ?? "저장하지 못했습니다");
   } catch {
-    return "네트워크 오류입니다.";
+    return "네트워크 오류입니다";
   }
 };
 export function ChecklistEditor({ items }: { items: Item[] }) {
@@ -34,7 +34,7 @@ export function ChecklistEditor({ items }: { items: Item[] }) {
               const err = await send("/api/notes/checklist", "DELETE", {
                 id: i.id,
               });
-              setMessage(err ?? "삭제했습니다.");
+              setMessage(err ?? "삭제했습니다");
               if (!err) router.refresh();
             }}
           >
@@ -54,7 +54,7 @@ export function ChecklistEditor({ items }: { items: Item[] }) {
           setPending(false);
           setMessage(
             err ??
-              "추가했습니다. 기존 승인은 새 항목을 확인할 때까지 효력이 없습니다.",
+              "추가했습니다. 기존 승인은 새 항목을 확인할 때까지 효력이 없습니다",
           );
           if (!err) {
             setLabel("");
@@ -114,7 +114,7 @@ export function ReviewForm({
     });
     setMessage(
       err ??
-        (approve ? "승인했습니다. 이제 선정할 수 있습니다." : "저장했습니다."),
+        (approve ? "승인했습니다. 이제 선정할 수 있습니다" : "저장했습니다"),
     );
     if (!err) router.refresh();
   };
@@ -126,7 +126,7 @@ export function ReviewForm({
       onSubmit={(e) => e.preventDefault()}
     >
       <strong>{name}</strong>{" "}
-      <span className={approved ? "badge lime" : "badge"}>
+      <span className={approved ? "badge status-success" : "badge"}>
         {approved
           ? `승인됨 · ${new Date(review!.reviewed_at!).toLocaleDateString("ko-KR", { timeZone: "Asia/Seoul" })}`
           : "미승인"}

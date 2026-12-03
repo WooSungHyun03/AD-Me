@@ -1,0 +1,1164 @@
+{
+  "version": 1,
+  "createdAt": "2026-11-30",
+  "sourceCommit": "8216bfd637b91767c9360fce9ce78bb45849fc3c",
+  "sources": {
+    "request": "User attachment Full Service Reconstruction & Final Quality Improvement",
+    "document": "https://docs.google.com/document/d/1pcCRFTED08Fb9oUGyKFHijZei7Ojd9yKw2yNg5wbXU8/edit",
+    "documentRevision": "AHj4eMSB1px8dwx4hRDWX7OoNbn1NSSf7gQ1EOoePwQufYgotOWLty0fOdMXq4gXkZpV_3hVCimZXVV9RKTV1uWX9Ztj19T07ECq1PmfyjE",
+    "images": 18,
+    "figma": "https://www.figma.com/design/1JgK1dH2xyFKU4ED0GIXz9/AD-ME",
+    "production": "https://be-celeb.org/"
+  },
+  "rounds": [
+    {
+      "round": 1,
+      "status": "LOCAL_REVIEWED_EXTERNAL_GATES",
+      "scope": "Complete source document text and 18 images reviewed; implemented local changes, provider/model/production gates remain"
+    },
+    {
+      "round": 2,
+      "status": "LOCAL_REVIEWED",
+      "scope": "58 pages / 81 API route files inventoried; 246-case run with failures preserved and affected regressions fixed/retested; independent R018-R026 findings"
+    },
+    {
+      "round": 3,
+      "status": "IN_PROGRESS",
+      "scope": "Latest CI checks pass; migration/E2E job pending. Production browser reviewed at deployed SHA e478fa7; new fixes are local/main pending rollout. Google Doc link unavailable in this session; prior local ticket and Figma evidence retained."
+    }
+  ],
+  "tickets": [
+    {
+      "id": "R001",
+      "priority": "P0",
+      "title": "계정 저장·개인정보 반출 권한 회귀",
+      "pages": "/settings",
+      "reproduce": "설정 저장, 내 데이터 반출 실행",
+      "files": [
+        "src/app/api/account/route.ts",
+        "src/lib/privacy.ts",
+        "supabase/migrations"
+      ],
+      "acceptance": [
+        "타 계정 수정 및 역할 변경 거부",
+        "본인 이름·분석 동의 저장",
+        "본인 claim 공개열만 조회"
+      ],
+      "status": "LOCAL_VERIFIED",
+      "figmaNodes": [],
+      "sourceImages": [],
+      "implementation": [
+        "See linked per-ticket evidence and implementation commits; original records retained."
+      ],
+      "testCommands": [
+        "node tests/local-account-grants.mjs"
+      ],
+      "evidence": [
+        "harness/reconstruction/R001.md"
+      ],
+      "remainingGates": [
+        "Fresh GitHub CI, hosted 152-to-161 rehearsal/application/fingerprint and actual production URL verification. Local evidence is not production completion."
+      ]
+    },
+    {
+      "id": "R002",
+      "priority": "P0",
+      "title": "상단 알림과 내 정보 로그아웃 통합",
+      "pages": "전 페이지",
+      "reproduce": "로그인 후 헤더/워크스페이스/알림함 비교",
+      "files": [
+        "src/components/figma-navigation.tsx",
+        "src/components/notifications.tsx",
+        "src/app/dashboard/page.tsx",
+        "src/app/settings/page.tsx"
+      ],
+      "acceptance": [
+        "상단 단일 알림+실시간 미읽음",
+        "로그아웃은 내 정보",
+        "로그인·로그아웃 헤더 동기화"
+      ],
+      "status": "LOCAL_VERIFIED",
+      "figmaNodes": [],
+      "sourceImages": [],
+      "implementation": [
+        "See linked per-ticket evidence and implementation commits; original records retained."
+      ],
+      "testCommands": [
+        "Playwright reconstruction-navigation.spec.ts and notifications.spec.ts (desktop/mobile)"
+      ],
+      "evidence": [
+        "harness/reconstruction/R002.md"
+      ],
+      "remainingGates": [
+        "Fresh GitHub CI, hosted 152-to-161 rehearsal/application/fingerprint and actual production URL verification. Local evidence is not production completion."
+      ]
+    },
+    {
+      "id": "R003",
+      "priority": "P1",
+      "title": "저장 크리에이터 카드·즉시 해제",
+      "pages": "/dashboard#workspace-saved",
+      "reproduce": "채널 저장 후 워크스페이스 이동",
+      "files": [
+        "src/app/dashboard/page.tsx",
+        "src/components/save-youtube-channel.tsx"
+      ],
+      "acceptance": [
+        "이름·이미지·주요 통계",
+        "페이지 범위 밖 저장 채널 포함",
+        "즉시 해제와 빈 상태 CTA"
+      ],
+      "status": "LOCAL_VERIFIED",
+      "figmaNodes": [],
+      "sourceImages": [],
+      "implementation": [
+        "See linked per-ticket evidence and implementation commits; original records retained."
+      ],
+      "testCommands": [
+        "node tests/local-saved-youtube.mjs",
+        "Playwright lists.spec.ts and youtube-profile.spec.ts"
+      ],
+      "evidence": [
+        "harness/reconstruction/R003.md"
+      ],
+      "remainingGates": [
+        "Fresh GitHub CI, hosted 152-to-161 rehearsal/application/fingerprint and actual production URL verification. Local evidence is not production completion."
+      ]
+    },
+    {
+      "id": "R004",
+      "priority": "P1",
+      "title": "홈 링크·짧은 문구·favicon",
+      "pages": "/; /creators",
+      "reproduce": "인사이트/AI CTA 이동, 탭 아이콘 확인",
+      "files": [
+        "src/app/page.tsx",
+        "src/app/layout.tsx",
+        "public"
+      ],
+      "acceptance": [
+        "실제 탐색/추천 화면 연결",
+        "짧은 제목 마침표 제거",
+        "원본 최신 로고 아이콘·캐시 버전"
+      ],
+      "status": "LOCAL_VERIFIED",
+      "figmaNodes": [],
+      "sourceImages": [],
+      "implementation": [
+        "See linked per-ticket evidence and implementation commits; original records retained."
+      ],
+      "testCommands": [
+        "Playwright premium-visual.spec.ts and reconstruction-navigation.spec.ts"
+      ],
+      "evidence": [
+        "harness/reconstruction/R004.md"
+      ],
+      "remainingGates": [
+        "Fresh GitHub CI, hosted 152-to-161 rehearsal/application/fingerprint and actual production URL verification. Local evidence is not production completion."
+      ]
+    },
+    {
+      "id": "R005",
+      "priority": "P0",
+      "title": "세 가지 검색 서버 전체 데이터",
+      "pages": "/creators; /jobs; /brands",
+      "reproduce": "검색·필터·정렬·다음 페이지",
+      "files": [
+        "src/domains",
+        "src/app",
+        "supabase/migrations"
+      ],
+      "acceptance": [
+        "제목·상품·광고주·예산·모집 조건",
+        "광고주 목록/상세 공개 필드",
+        "안정적 서버 페이지와 필터 유지"
+      ],
+      "status": "LOCAL_VERIFIED",
+      "figmaNodes": [],
+      "sourceImages": [],
+      "implementation": [
+        "See linked per-ticket evidence and implementation commits; original records retained."
+      ],
+      "testCommands": [
+        "node tests/local-marketplace-directory.mjs",
+        "Playwright reconstruction-directory.spec.ts"
+      ],
+      "evidence": [
+        "harness/reconstruction/R005.md"
+      ],
+      "remainingGates": [
+        "Fresh GitHub CI, hosted 152-to-161 rehearsal/application/fingerprint and actual production URL verification. Local evidence is not production completion."
+      ]
+    },
+    {
+      "id": "R006",
+      "priority": "P0",
+      "title": "크리에이터 상태와 AI 추천 적격성",
+      "pages": "/creators; /recommendations",
+      "reproduce": "공개/등록/인증/연락/HOT 비교",
+      "files": [
+        "src/domains/matching",
+        "src/components"
+      ],
+      "acceptance": [
+        "소유권 인증과 유료 광고 분리",
+        "HOT은 탐색 별도 슬롯",
+        "적격성·근거·연락 가능 우선"
+      ],
+      "status": "LOCAL_VERIFIED",
+      "figmaNodes": [],
+      "sourceImages": [],
+      "implementation": [
+        "See linked per-ticket evidence and implementation commits; original records retained."
+      ],
+      "testCommands": [
+        "node tests/local-collaboration-capabilities.mjs",
+        "Vitest recommendation/capability tests"
+      ],
+      "evidence": [
+        "harness/reconstruction/R006.md"
+      ],
+      "remainingGates": [
+        "Fresh GitHub CI, hosted 152-to-161 rehearsal/application/fingerprint and actual production URL verification. Local evidence is not production completion."
+      ]
+    },
+    {
+      "id": "R007",
+      "priority": "P1",
+      "title": "독립 내 정보 및 계정 이미지",
+      "pages": "/settings",
+      "reproduce": "양 역할 내 정보 기능 실행",
+      "files": [
+        "src/app/settings",
+        "src/components/account*"
+      ],
+      "acceptance": [
+        "Figma 선행 설계",
+        "프로필 이미지 서버 저장",
+        "이메일·암호·동의·탈퇴·로그아웃"
+      ],
+      "status": "LOCAL_VERIFIED",
+      "figmaNodes": [
+        "36:1039",
+        "36:1125"
+      ],
+      "sourceImages": [],
+      "implementation": [
+        "See linked per-ticket evidence and implementation commits; original records retained."
+      ],
+      "testCommands": [
+        "node tests/local-account-avatar.mjs",
+        "Playwright reconstruction-avatar.spec.ts (4 role/viewport cases)"
+      ],
+      "evidence": [
+        "harness/reconstruction/R007.md"
+      ],
+      "remainingGates": [
+        "Fresh GitHub CI, hosted 152-to-161 rehearsal/application/fingerprint and actual production URL verification. Local evidence is not production completion."
+      ]
+    },
+    {
+      "id": "R008",
+      "priority": "P1",
+      "title": "독립 상품·캠페인 콘텐츠와 이미지",
+      "pages": "/jobs; /dashboard/activity",
+      "reproduce": "반복 제목과 이미지 비교",
+      "files": [
+        "src/lib",
+        "src/app/jobs",
+        "src/app/dashboard/activity",
+        "public"
+      ],
+      "acceptance": [
+        "다양한 업종의 고유 캠페인",
+        "상세 브리프·일정·가이드·산출물",
+        "시연 표시·실제 모집 오인 방지"
+      ],
+      "status": "LOCAL_VERIFIED",
+      "figmaNodes": [],
+      "sourceImages": [],
+      "implementation": [
+        "See linked per-ticket evidence and implementation commits; original records retained."
+      ],
+      "testCommands": [
+        "node tests/local-campaign-showcases.mjs",
+        "Playwright reconstruction-campaigns.spec.ts (desktop/mobile)"
+      ],
+      "evidence": [
+        "harness/reconstruction/R008.md"
+      ],
+      "remainingGates": [
+        "Fresh GitHub CI, hosted 152-to-161 rehearsal/application/fingerprint and actual production URL verification. Local evidence is not production completion."
+      ]
+    },
+    {
+      "id": "R009",
+      "priority": "P0",
+      "title": "캠페인 CRUD·지원·선정·취소",
+      "pages": "/jobs; /campaigns",
+      "reproduce": "양 역할 전 과정",
+      "files": [
+        "tests/e2e",
+        "src/domains/campaigns"
+      ],
+      "acceptance": [
+        "기존 데이터 보존",
+        "소유자·역할·마감·경합 검증",
+        "채팅 연결"
+      ],
+      "status": "LOCAL_VERIFIED",
+      "figmaNodes": [],
+      "sourceImages": [],
+      "implementation": [
+        "See linked per-ticket evidence and implementation commits; original records retained."
+      ],
+      "testCommands": [
+        "Playwright service.spec.ts, recruiting.spec.ts, proposal-cancel.spec.ts, selection-review.spec.ts",
+        "Free-mode free-campaign-journey.spec.ts (desktop/mobile)"
+      ],
+      "evidence": [],
+      "remainingGates": [
+        "Fresh GitHub CI, hosted 152-to-161 rehearsal/application/fingerprint and actual production URL verification. Local evidence is not production completion."
+      ]
+    },
+    {
+      "id": "R010",
+      "priority": "P0",
+      "title": "신규 대화 이용권과 명확한 요금제",
+      "pages": "/pricing; /dashboard",
+      "reproduce": "상품·서버 원장·잔여량·사용 내역 비교",
+      "files": [
+        "src/lib/billing.ts",
+        "src/app/pricing",
+        "supabase/migrations"
+      ],
+      "acceptance": [
+        "신규 대화 단위·답장 무료",
+        "재시도 중복 차감 방지",
+        "TEST 명시 및 실결제 비활성 유지"
+      ],
+      "status": "LOCAL_VERIFIED",
+      "figmaNodes": [],
+      "sourceImages": [],
+      "implementation": [
+        "See linked per-ticket evidence and implementation commits; original records retained."
+      ],
+      "testCommands": [
+        "node tests/local-supported-products.mjs",
+        "Playwright service.spec.ts, billing-cancel.spec.ts, billing-fail.spec.ts"
+      ],
+      "evidence": [
+        "harness/reconstruction/R010.md"
+      ],
+      "remainingGates": [
+        "Fresh GitHub CI, hosted 152-to-161 rehearsal/application/fingerprint and actual production URL verification. Local evidence is not production completion."
+      ]
+    },
+    {
+      "id": "R011",
+      "priority": "P0",
+      "title": "실시간 채팅 두 브라우저 검증",
+      "pages": "/collaborations/[id]/messages",
+      "reproduce": "광고주·크리에이터 별도 컨텍스트 송수신",
+      "files": [
+        "src/components/live-chat.tsx",
+        "tests/e2e/conversation.spec.ts"
+      ],
+      "acceptance": [
+        "송수신·읽음·미읽음·재연결·보존",
+        "외부인 권한 차단",
+        "중복 요청/이용권"
+      ],
+      "status": "LOCAL_VERIFIED",
+      "figmaNodes": [],
+      "sourceImages": [],
+      "implementation": [
+        "See linked per-ticket evidence and implementation commits; original records retained."
+      ],
+      "testCommands": [
+        "Playwright conversation.spec.ts, notifications.spec.ts and free-campaign-journey.spec.ts"
+      ],
+      "evidence": [],
+      "remainingGates": [
+        "Fresh GitHub CI, hosted 152-to-161 rehearsal/application/fingerprint and actual production URL verification. Local evidence is not production completion."
+      ]
+    },
+    {
+      "id": "R012",
+      "priority": "P1",
+      "title": "캠페인 등록 URL 통합",
+      "pages": "/jobs/new; /campaigns/new",
+      "reproduce": "두 링크로 작성",
+      "files": [
+        "src/app/jobs/new",
+        "src/app/campaigns/new"
+      ],
+      "acceptance": [
+        "사용자 노출 작성 경로 하나",
+        "레거시 링크·추천 컨텍스트 보존"
+      ],
+      "status": "LOCAL_VERIFIED",
+      "figmaNodes": [],
+      "sourceImages": [],
+      "implementation": [
+        "See linked per-ticket evidence and implementation commits; original records retained."
+      ],
+      "testCommands": [
+        "Playwright marketplace.spec.ts and free-campaign-journey.spec.ts"
+      ],
+      "evidence": [
+        "harness/reconstruction/R012.md"
+      ],
+      "remainingGates": [
+        "Fresh GitHub CI, hosted 152-to-161 rehearsal/application/fingerprint and actual production URL verification. Local evidence is not production completion."
+      ]
+    },
+    {
+      "id": "R013",
+      "priority": "P0",
+      "title": "Local AI·공식 수집·외부 구성 확인",
+      "pages": "관리자; 추천; 채널",
+      "reproduce": "실제 endpoint 상태와 fallback 확인",
+      "files": [
+        "scripts/intelligence_worker.py",
+        "src/domains",
+        "docs/production-readiness"
+      ],
+      "acceptance": [
+        "키 미노출",
+        "quota·TTL·실패 복구",
+        "공급자 실제/fixture 증거 구분"
+      ],
+      "status": "BLOCKED_EXTERNAL",
+      "figmaNodes": [],
+      "sourceImages": [],
+      "implementation": [
+        "See linked per-ticket evidence and implementation commits; original records retained."
+      ],
+      "testCommands": [],
+      "evidence": [],
+      "remainingGates": [
+        "This Windows session has no signed-in Supabase/Vercel CLI and no running local model endpoint. Historical host evidence is not a current provider check."
+      ]
+    },
+    {
+      "id": "R014",
+      "priority": "P1",
+      "title": "워크스페이스 정보 계층·상품 라벨",
+      "pages": "/dashboard",
+      "reproduce": "양 역할 조회",
+      "files": [
+        "src/app/dashboard/page.tsx",
+        "src/lib/billing.ts"
+      ],
+      "acceptance": [
+        "역할별 주요 행동",
+        "내부 sku·enum 제거",
+        "이용 횟수·만료·사용 내역"
+      ],
+      "status": "LOCAL_VERIFIED",
+      "figmaNodes": [],
+      "sourceImages": [],
+      "implementation": [
+        "See linked per-ticket evidence and implementation commits; original records retained."
+      ],
+      "testCommands": [
+        "Vitest product-name/unit tests",
+        "Playwright entitlements, billing and two-role workspace regressions"
+      ],
+      "evidence": [
+        "harness/reconstruction/R014.md"
+      ],
+      "remainingGates": [
+        "Fresh GitHub CI, hosted 152-to-161 rehearsal/application/fingerprint and actual production URL verification. Local evidence is not production completion."
+      ]
+    },
+    {
+      "id": "R015",
+      "priority": "P0",
+      "title": "인증 전체와 탈퇴 보존 처리",
+      "pages": "로그인·가입·복구·내 정보",
+      "reproduce": "양 역할 인증 및 삭제 요청",
+      "files": [
+        "tests/e2e",
+        "src/domains/auth"
+      ],
+      "acceptance": [
+        "실제 Auth/메일 경로",
+        "MFA·세션·외부인 거부",
+        "보존 예외와 삭제 상태"
+      ],
+      "status": "LOCAL_VERIFIED",
+      "figmaNodes": [],
+      "sourceImages": [],
+      "implementation": [
+        "See linked per-ticket evidence and implementation commits; original records retained."
+      ],
+      "testCommands": [
+        "Playwright account, email, password and erasure specs in full local suite",
+        "node tests/local-account-avatar.mjs"
+      ],
+      "evidence": [],
+      "remainingGates": [
+        "Fresh GitHub CI, hosted 152-to-161 rehearsal/application/fingerprint and actual production URL verification. Local evidence is not production completion."
+      ]
+    },
+    {
+      "id": "R016",
+      "priority": "P1",
+      "title": "전체 퍼플 디자인·접근성",
+      "pages": "전체 화면",
+      "reproduce": "360~1920, 키보드·대비 검사",
+      "files": [
+        "src/app/*css",
+        "src/components"
+      ],
+      "acceptance": [
+        "Figma 원본/확장 매핑",
+        "중복·잘림·간격·대비 수정",
+        "캡처 전후 대조"
+      ],
+      "status": "LOCAL_VERIFIED",
+      "figmaNodes": [],
+      "sourceImages": [],
+      "implementation": [
+        "See linked per-ticket evidence and implementation commits; original records retained."
+      ],
+      "testCommands": [
+        "116 role-selected route captures, then 12 affected-route rechecks",
+        "Playwright p0-consent-accessibility.spec.ts and csp.spec.ts"
+      ],
+      "evidence": [],
+      "remainingGates": [
+        "Fresh GitHub CI, hosted 152-to-161 rehearsal/application/fingerprint and actual production URL verification. Local evidence is not production completion."
+      ]
+    },
+    {
+      "id": "R017",
+      "priority": "P0",
+      "title": "세 차례 전체 검수·CI·배포 확인",
+      "pages": "전체 서비스",
+      "reproduce": "문서 대조→독립 검수→시연 회귀",
+      "files": [
+        "harness/reconstruction",
+        "tests",
+        ".github"
+      ],
+      "acceptance": [
+        "요구별 증거",
+        "품질 게이트와 실제 운영 SHA",
+        "남은 승인·공급자 게이트 정직한 기록"
+      ],
+      "status": "IN_PROGRESS",
+      "figmaNodes": [],
+      "sourceImages": [],
+      "implementation": [
+        "See linked per-ticket evidence and implementation commits; original records retained."
+      ],
+      "testCommands": [],
+      "evidence": [],
+      "remainingGates": [
+        "Fresh GitHub CI, hosted 152-to-161 rehearsal/application/fingerprint and actual production URL verification. Local evidence is not production completion."
+      ]
+    },
+    {
+      "id": "R018",
+      "priority": "P1",
+      "title": "저장된 지원서의 접근 가능한 입력란 이름",
+      "pages": "/dashboard/activity/[id]",
+      "reproduce": "See linked reproduction evidence",
+      "files": [
+        "src/components/private-campaign-application.tsx",
+        "tests/e2e/reconstruction-campaigns.spec.ts"
+      ],
+      "acceptance": [
+        "Reproduction preserved",
+        "Fix and targeted check",
+        "Final shared checks and release verified"
+      ],
+      "status": "LOCAL_VERIFIED",
+      "figmaNodes": [],
+      "sourceImages": [],
+      "implementation": [
+        "src/components/private-campaign-application.tsx",
+        "tests/e2e/reconstruction-campaigns.spec.ts"
+      ],
+      "testCommands": [
+        "Playwright reconstruction-campaigns.spec.ts exact saved textarea label and cancellation"
+      ],
+      "evidence": [
+        "harness/reconstruction/R018.md"
+      ],
+      "remainingGates": [
+        "Fresh GitHub CI, hosted 152-to-161 rehearsal/application/fingerprint and actual production URL verification. Local evidence is not production completion."
+      ]
+    },
+    {
+      "id": "R019",
+      "priority": "P1",
+      "title": "출처 미확인 공개 인물 이미지 교체",
+      "pages": "홈·추천·인증",
+      "reproduce": "See linked reproduction evidence",
+      "files": [
+        "assets/archive/figma",
+        "public/brand/generated",
+        "docs/licenses/README.md"
+      ],
+      "acceptance": [
+        "Reproduction preserved",
+        "Fix and targeted check",
+        "Final shared checks and release verified"
+      ],
+      "status": "LOCAL_VERIFIED",
+      "figmaNodes": [
+        "45:1260"
+      ],
+      "sourceImages": [],
+      "implementation": [
+        "assets/archive/figma",
+        "public/brand/generated",
+        "docs/licenses/README.md"
+      ],
+      "testCommands": [
+        "Vitest asset inventory/license checks",
+        "Visual review of generated homepage/auth/campaign captures"
+      ],
+      "evidence": [
+        "harness/reconstruction/R019.md"
+      ],
+      "remainingGates": [
+        "Fresh GitHub CI, hosted 152-to-161 rehearsal/application/fingerprint and actual production URL verification. Local evidence is not production completion."
+      ]
+    },
+    {
+      "id": "R020",
+      "priority": "P1",
+      "title": "별도 워크트리의 빌드 파일이 lint 대상에 섞임",
+      "pages": "검증 도구",
+      "reproduce": "See linked reproduction evidence",
+      "files": [
+        "eslint.config.mjs",
+        "src/components/notifications.tsx"
+      ],
+      "acceptance": [
+        "Reproduction preserved",
+        "Fix and targeted check",
+        "Final shared checks and release verified"
+      ],
+      "status": "LOCAL_VERIFIED",
+      "figmaNodes": [],
+      "sourceImages": [],
+      "implementation": [
+        "eslint.config.mjs",
+        "src/components/notifications.tsx"
+      ],
+      "testCommands": [
+        "npm run lint",
+        "Playwright notifications fallback/unread tests"
+      ],
+      "evidence": [
+        "harness/reconstruction/R020.md"
+      ],
+      "remainingGates": [
+        "Fresh GitHub CI, hosted 152-to-161 rehearsal/application/fingerprint and actual production URL verification. Local evidence is not production completion."
+      ]
+    },
+    {
+      "id": "R021",
+      "priority": "P0",
+      "title": "열 권한 복구가 배포 검증 SQL에서 누락",
+      "pages": "검증 도구",
+      "reproduce": "See linked reproduction evidence",
+      "files": [
+        "scripts/release-verify-sql.mjs",
+        "tests/release-verify-sql.test.ts"
+      ],
+      "acceptance": [
+        "Reproduction preserved",
+        "Fix and targeted check",
+        "Final shared checks and release verified"
+      ],
+      "status": "LOCAL_VERIFIED",
+      "figmaNodes": [],
+      "sourceImages": [],
+      "implementation": [
+        "scripts/release-verify-sql.mjs",
+        "tests/release-verify-sql.test.ts"
+      ],
+      "testCommands": [
+        "npx vitest run tests/release-verify-sql.test.ts",
+        "Four read-only release verify.sql queries returned zero rows on current local 161 schema"
+      ],
+      "evidence": [
+        "harness/reconstruction/R021.md"
+      ],
+      "remainingGates": [
+        "Fresh GitHub CI, hosted 152-to-161 rehearsal/application/fingerprint and actual production URL verification. Local evidence is not production completion."
+      ]
+    },
+    {
+      "id": "R022",
+      "priority": "P1",
+      "title": "반복 QA 계정의 한도가 후속 브라우저 검사를 오염",
+      "pages": "See reproduction evidence",
+      "reproduce": "harness/reconstruction/R022.md",
+      "files": [
+        "tests/e2e/intelligence.spec.ts",
+        "tests/e2e/product-condition-workflow.spec.ts",
+        "tests/e2e/service.spec.ts",
+        "tests/e2e/youtube-campaign.spec.ts"
+      ],
+      "acceptance": [
+        "Original failure reproduced",
+        "Fix and meaningful regression verified",
+        "Hosted release remains separately gated"
+      ],
+      "status": "LOCAL_VERIFIED",
+      "figmaNodes": [],
+      "sourceImages": [],
+      "implementation": [
+        "tests/e2e/intelligence.spec.ts",
+        "tests/e2e/product-condition-workflow.spec.ts",
+        "tests/e2e/service.spec.ts",
+        "tests/e2e/youtube-campaign.spec.ts"
+      ],
+      "testCommands": [
+        "Affected original failures retested successfully; per-owner production quotas retained"
+      ],
+      "evidence": [
+        "harness/reconstruction/R022.md"
+      ],
+      "remainingGates": [
+        "Fresh CI and actual production release verification"
+      ]
+    },
+    {
+      "id": "R023",
+      "priority": "P0",
+      "title": "지원 요청 한도 초과를 저장 장애로 표시",
+      "pages": "See reproduction evidence",
+      "reproduce": "harness/reconstruction/R023.md",
+      "files": [
+        "src/app/api/proposals/route.ts",
+        "tests/proposal-rate-limit-api.test.ts"
+      ],
+      "acceptance": [
+        "Original failure reproduced",
+        "Fix and meaningful regression verified",
+        "Hosted release remains separately gated"
+      ],
+      "status": "LOCAL_VERIFIED",
+      "figmaNodes": [],
+      "sourceImages": [],
+      "implementation": [
+        "src/app/api/proposals/route.ts",
+        "tests/proposal-rate-limit-api.test.ts"
+      ],
+      "testCommands": [
+        "Route unit returns 429/RATE_LIMITED with safe Korean retry wording"
+      ],
+      "evidence": [
+        "harness/reconstruction/R023.md"
+      ],
+      "remainingGates": [
+        "Fresh CI and actual production release verification"
+      ]
+    },
+    {
+      "id": "R024",
+      "priority": "P0",
+      "title": "이전 캠페인 편집·복제 오류 및 무제한 구 목록",
+      "pages": "See reproduction evidence",
+      "reproduce": "harness/reconstruction/R024.md",
+      "files": [
+        "src/app/campaigns/page.tsx",
+        "src/lib/campaign-copy.ts",
+        "src/components/campaign-form.tsx",
+        "tests/e2e/campaign-legacy-compat.spec.ts"
+      ],
+      "acceptance": [
+        "Original failure reproduced",
+        "Fix and meaningful regression verified",
+        "Hosted release remains separately gated"
+      ],
+      "status": "LOCAL_VERIFIED",
+      "figmaNodes": [],
+      "sourceImages": [],
+      "implementation": [
+        "src/app/campaigns/page.tsx",
+        "src/lib/campaign-copy.ts",
+        "src/components/campaign-form.tsx",
+        "tests/e2e/campaign-legacy-compat.spec.ts"
+      ],
+      "testCommands": [
+        "Owner legacy browser cases + recruiting desktop/mobile passed",
+        "12 affected route captures: zero findings"
+      ],
+      "evidence": [
+        "harness/reconstruction/R024.md"
+      ],
+      "remainingGates": [
+        "Fresh CI and actual production release verification"
+      ]
+    },
+    {
+      "id": "R025",
+      "priority": "P1",
+      "title": "hydration 전 실패한 YouTube 이미지의 깨진 표시",
+      "pages": "See reproduction evidence",
+      "reproduce": "harness/reconstruction/R025.md",
+      "files": [
+        "src/components/youtube-image.tsx",
+        "tests/e2e/youtube-profile.spec.ts"
+      ],
+      "acceptance": [
+        "Original failure reproduced",
+        "Fix and meaningful regression verified",
+        "Hosted release remains separately gated"
+      ],
+      "status": "LOCAL_VERIFIED",
+      "figmaNodes": [],
+      "sourceImages": [],
+      "implementation": [
+        "src/components/youtube-image.tsx",
+        "tests/e2e/youtube-profile.spec.ts"
+      ],
+      "testCommands": [
+        "Media/legacy compatibility: 14 passed, 2 explicit live-topic skips"
+      ],
+      "evidence": [
+        "harness/reconstruction/R025.md"
+      ],
+      "remainingGates": [
+        "Fresh CI and actual production release verification"
+      ]
+    },
+    {
+      "id": "R026",
+      "priority": "P0",
+      "title": "인증 계정 결제 API가 실제 DB 비활성 게이트를 뒤늦게 검사",
+      "pages": "See reproduction evidence",
+      "reproduce": "harness/reconstruction/R026.md",
+      "files": [
+        "src/shared/server/http.ts",
+        "src/domains/billing/orders.server.ts",
+        "src/app/api/billing/confirm/route.ts",
+        "tests/billing-database-gate.test.ts"
+      ],
+      "acceptance": [
+        "Original failure reproduced",
+        "Fix and meaningful regression verified",
+        "Hosted release remains separately gated"
+      ],
+      "status": "LOCAL_VERIFIED",
+      "figmaNodes": [],
+      "sourceImages": [],
+      "implementation": [
+        "src/shared/server/http.ts",
+        "src/domains/billing/orders.server.ts",
+        "src/app/api/billing/confirm/route.ts",
+        "tests/billing-database-gate.test.ts"
+      ],
+      "testCommands": [
+        "619 full unit tests passed",
+        "Free authenticated order denial + public release boundary passed both viewports"
+      ],
+      "evidence": [
+        "harness/reconstruction/R026.md"
+      ],
+      "remainingGates": [
+        "Fresh CI and actual production release verification"
+      ]
+    },
+    {
+      "id": "R027",
+      "priority": "P1",
+      "title": "캠페인 이미지 라이선스 교체 및 기획 예시 공개 구분",
+      "pages": "홈·캠페인·브랜드·크리에이터 상세",
+      "reproduce": "생성형 인물 에셋과 예시 캠페인의 공개 문구/상태를 점검",
+      "files": [
+        "src/app/page.tsx",
+        "src/app/figma-theme.css",
+        "src/lib/campaign-showcase.ts",
+        "src/components/campaign-showcase-detail.tsx",
+        "docs/licenses/stock-images.json"
+      ],
+      "acceptance": [
+        "불필요한 생성형 인물 사진 제거",
+        "Unsplash 참고 이미지는 출처와 라이선스 고지",
+        "허구 캠페인은 기획 예시·모집 종료로 구분",
+        "홈/모바일 상품 중심 렌더링 확인"
+      ],
+      "status": "LOCAL_VERIFIED",
+      "figmaNodes": [
+        "45:1260"
+      ],
+      "sourceImages": [
+        "Unsplash (asset provenance recorded)"
+      ],
+      "implementation": [
+        "public/campaigns/stock/*.webp",
+        "src/app/page.tsx",
+        "src/app/figma-theme.css",
+        "src/components/campaign-showcase-detail.tsx",
+        "docs/licenses/stock-images.json"
+      ],
+      "testCommands": [
+        "npm run lint",
+        "npm run typecheck",
+        "npm test",
+        "npm run build",
+        "Production smoke after deployment"
+      ],
+      "evidence": [
+        "docs/licenses/stock-images.json",
+        "harness/reconstruction/VERIFICATION_20261130.md"
+      ],
+      "remainingGates": [
+        "Fresh GitHub CI and production deployment/browser verification"
+      ]
+    },
+    {
+      "id": "R028",
+      "priority": "P0",
+      "title": "공개 광고주 프로필이 없는 게시 캠페인 비노출",
+      "pages": "/jobs 목록·상세·공개 RPC",
+      "reproduce": "운영 /jobs에 광고주 프로필이 비공개/부재인데 published 상태인 세럼 공고가 노출됨",
+      "files": [
+        "supabase/migrations/20261130118000_require_public_advertiser_for_public_campaigns.sql",
+        "tests/local-campaign-showcases.mjs",
+        "deliverables/reconstruction-20261130/public-campaign-visibility-apply.sql"
+      ],
+      "acceptance": [
+        "공개 프로필 없는 캠페인은 익명 목록과 상세 RPC에서 비노출",
+        "소유자는 본인 캠페인에 계속 접근",
+        "게시 브랜드/기획 예시 기능은 보존",
+        "운영 마이그레이션 원자 적용 및 사후 검증"
+      ],
+      "status": "HOSTED_DB_VERIFIED",
+      "figmaNodes": [],
+      "sourceImages": [],
+      "implementation": [
+        "supabase/migrations/20261130118000_require_public_advertiser_for_public_campaigns.sql",
+        "tests/local-campaign-showcases.mjs"
+      ],
+      "testCommands": [
+        "backup clone: target campaign hidden publicly, owner sees it, 8 closed examples remain",
+        "production verify SQL: 3 result sets / 0 rows"
+      ],
+      "evidence": [
+        "deliverables/reconstruction-20261130/public-campaign-visibility-verify.sql",
+        "output/production-backup-20261130-post-release/post-visibility-smoke.out"
+      ],
+      "remainingGates": [
+        "Code deployment for updated production-schema fingerprint; browser smoke after alias activation"
+      ]
+    },
+    {
+      "id": "R029",
+      "priority": "P0",
+      "title": "최신 main 회귀 E2E 수정 및 재검증",
+      "pages": "캠페인 기획 예시·프로필·저장 목록·홈",
+      "reproduce": "GitHub run 46418641096 migrations job: 기존 회귀 4건(저장 후보 카탈로그 누락, 캠페인 카드 수를 CI seed 전체로 단정한 2건, 모바일 이미지 요청 ECONNRESET). 별도 run 46410098498에는 이전 문구·ownerless fixture·구 애니메이션 기대 7건이 있었음.",
+      "files": [
+        "src/app/campaigns/[id]/page.tsx",
+        "tests/e2e/demo-boundary.spec.ts",
+        "tests/e2e/light-surface.spec.ts",
+        "tests/e2e/lists.spec.ts",
+        "tests/e2e/reconstruction-campaigns.spec.ts",
+        "src/app/jobs/page.tsx",
+        "src/components/campaign-showcase-detail.tsx",
+        "tests/e2e/campaign-terms.spec.ts",
+        "src/components/auth-form.tsx",
+        "playwright.config.ts"
+      ],
+      "acceptance": [
+        "화면 문구와 회귀 검증 기대가 일치",
+        "공개 카탈로그 정책을 통과하는 소유자 연결 계정으로 저장 목록 영속성 검증",
+        "회귀를 skip/delete하지 않고 전체 migration/E2E CI 통과",
+        "고정 캠페인 상단 문구가 모집 상태와 일치"
+      ],
+      "status": "LOCAL_VERIFIED",
+      "figmaNodes": [],
+      "sourceImages": [],
+      "implementation": [
+        "기획 캠페인 상세에 모집이 없음을 명시",
+        "기존 UI에 없는 모션 동작 검사를 정적 제품 UI 기준으로 교체",
+        "저장 대시보드 fixture를 owner-linked published YouTube creator로 교체",
+        "모집 상태와 무관한 \"OPEN FOR COLLABORATION\" 제거",
+        "캠페인 E2E는 8개 showcase subset만 세어 독립 fixture와 분리",
+        "브라우저 저장 RPC catalog visibility를 검사하고 cleanup은 내부 creator ID 기준으로 복구",
+        "403 권한 테스트의 transient connection reset에만 제한 재시도 추가",
+        "기획 예시 캠페인의 상세 상태 문구를 실제 모집/계약/지급이 진행되지 않는다고 명시하고, 목록에는 반복 문구 대신 상태 전체 안내를 표시",
+        "저장 후보 E2E에 my_saved_lists 및 dashboard URL 계약을 추가해 카드 누락 원인을 구분",
+        "campaign terms E2E에 매 테스트마다 격리 계정을 생성하여 공유 QA 로그인 상태를 제거",
+        "가입 정책의 내부 beta 버전은 hidden policyVersion/hash로 유지하고 공개 legend에서는 제거; 필수 동의 체크박스는 미선택 상태 유지"
+      ],
+      "testCommands": [
+        "npm run lint",
+        "npm run typecheck",
+        "npm test",
+        "npm run build",
+        "GitHub migrations job / full Playwright"
+      ],
+      "evidence": [
+        "harness/reconstruction/R029.md",
+        "https://github.com/WooSungHyun03/AD-Me/actions/runs/46462530551"
+      ],
+      "remainingGates": [
+        "Production migration fingerprint verification and actual deployment SHA confirmation",
+        "Production browser confirmation of the updated campaign notice and saved-list flow"
+      ]
+    },
+    {
+      "id": "R030",
+      "priority": "P1",
+      "title": "운영자 YouTube 채널 정확한 ID 조회 및 OAuth 소유권 연결",
+      "pages": "/creators/youtube, /settings/youtube, creator claims",
+      "reproduce": "운영자가 이전에 제공한 https://www.youtube.com/@괘변브레이커 는 YouTube 직접 탐색 404이며 YouTube Data API channels.list forHandle에서도 채널을 반환하지 않았다. 공개 채널 검색 결과도 0건.",
+      "files": [
+        "src/app/settings/youtube",
+        "src/app/api/creators/youtube",
+        "src/app/api/claims"
+      ],
+      "acceptance": [
+        "올바른 canonical YouTube 채널 URL·ID 확인",
+        "공식 OAuth/claim 흐름으로 로그인 계정 소유권 연결",
+        "외부 검증 및 소유자 동의 상태 저장; 공개 채널 데이터와 가입 회원 구분"
+      ],
+      "status": "BLOCKED",
+      "figmaNodes": [],
+      "sourceImages": [],
+      "implementation": [
+        "현재 채널 연결/인증을 완료로 주장하지 않고 검색 결과와 근거를 기록"
+      ],
+      "testCommands": [
+        "Playwright production handle search: 0 public channels",
+        "YouTube API channels.list byHandle: items 0",
+        "Direct supplied channel URL: HTTP 404"
+      ],
+      "evidence": [
+        "docs/production-readiness/FINAL_AUDIT_20261130.md"
+      ],
+      "remainingGates": [
+        "소유자가 확인한 유효한 YouTube 채널 URL 또는 channel ID",
+        "해당 계정으로 OAuth를 직접 승인"
+      ]
+    },
+    {
+      "id": "R031",
+      "priority": "P2",
+      "title": "퍼플 테마의 저장 상태와 성공 상태 색상 의미 분리",
+      "pages": "공통 배지, 크리에이터 목록, 관리자·대시보드 상태",
+      "reproduce": "공통 --lime 토큰이 성공 상태와 저장된 채널 UI에 함께 사용되고, 사용하지 않는 이전 홈 art-note/steps 규칙이 남아 퍼플 테마 토큰 정리를 방해한다.",
+      "files": [
+        "src/app/globals.css",
+        "src/app/dashboard/page.tsx",
+        "src/components/catalog.tsx",
+        "src/components/admin-operations.tsx"
+      ],
+      "acceptance": [
+        "저장 상태는 퍼플/라벤더로 표시",
+        "정상적인 성공 상태에만 의미 있는 성공색 사용",
+        "구 --lime 토큰과 미사용 art-note/steps 스타일 제거",
+        "lint/typecheck/unit/build 및 프로덕션 배포 검증"
+      ],
+      "status": "IN_PROGRESS",
+      "figmaNodes": [],
+      "sourceImages": [],
+      "implementation": [
+        "--lime을 --status-success-bg 및 status-success 의미로 이름 변경",
+        "저장 아이콘 상태를 라벤더로 변경",
+        "미사용 랜딩 art-note/steps 스타일 제거"
+      ],
+      "testCommands": [
+        "npm run lint",
+        "npm run typecheck",
+        "npm test",
+        "npm run build",
+        "Playwright production visual smoke after deploy"
+      ],
+      "evidence": [
+        "docs/production-readiness/FINAL_AUDIT_20261130.md"
+      ],
+      "remainingGates": [
+        "변경사항 push",
+        "fresh CI 전체 통과",
+        "새 Production SHA·도메인 확인",
+        "저장 상태와 성공 배지의 화면 확인"
+      ]
+    },
+    {
+      "id": "R032",
+      "priority": "P0",
+      "title": "운영 grant reconciliation 이후 개인정보 내보내기 안전 열 복구",
+      "pages": "/settings/privacy, privacy export API",
+      "reproduce": "GitHub Actions run 46418641096의 tests/privacy.mjs에서 permission denied for table privacy_exports. 20261130100000 grant reconciliation이 authenticated의 전체 SELECT를 철회하며 기존 column-level safe SELECT도 제거함.",
+      "files": [
+        "supabase/migrations/20261130119000_restore_privacy_export_read_columns.sql",
+        "docs/handoff/RELEASE_MANIFEST.md",
+        "tests/privacy.mjs"
+      ],
+      "acceptance": [
+        "인증 사용자는 id/user_id/expires_at/consumed_at/created_at만 읽을 수 있음",
+        "token_hash 및 기타 열은 읽을 수 없음",
+        "격리 DB에서 기존 privacy regression suite 통과",
+        "운영 DB 백업 후 마이그레이션 적용 및 163개 migration fingerprint 반영"
+      ],
+      "status": "IN_PROGRESS",
+      "figmaNodes": [],
+      "sourceImages": [],
+      "implementation": [
+        "column-scoped SELECT만 복구하는 additive migration 작성",
+        "production restore clone에 migration 실행: 안전 열 5개 true, 전체 테이블과 token_hash SELECT false"
+      ],
+      "testCommands": [
+        "python3 harness/migration_check.py",
+        "npm test",
+        "docker isolated restore clone: has_table_privilege/has_column_privilege"
+      ],
+      "evidence": [
+        "docs/production-readiness/FINAL_AUDIT_20261130.md",
+        "output/production-backup-20261130-pre-119000/"
+      ],
+      "remainingGates": [
+        "fresh GitHub CI migrations job 통과",
+        "production schema fingerprint 갱신 및 새 배포 SHA 확인",
+        "운영 privacy export 사용자 흐름 검증"
+      ]
+    },
+    {
+      "id": "R033",
+      "priority": "P1",
+      "title": "Playwright 기본 브라우저 테스트가 운영 Supabase로 향하지 않도록 차단",
+      "pages": "Playwright test runner / local E2E server",
+      "reproduce": "로컬 .env.local의 Supabase URL이 운영 주소여도 테스트 서버 환경에 복사되지 않는지 검증. 원격 BASE_URL은 명시 허용 없이 거부.",
+      "files": [
+        "playwright.config.ts",
+        "tests/support/local-qa.mjs"
+      ],
+      "acceptance": [
+        "webServer는 localTestEnv()의 loopback Supabase를 사용",
+        "BASE_URL에 원격 URL을 주면 명확한 오류로 테스트 시작 전에 중단",
+        "기본 Playwright 설정은 테스트 목록을 정상 출력"
+      ],
+      "status": "LOCAL_VERIFIED",
+      "figmaNodes": [],
+      "sourceImages": [],
+      "implementation": [
+        "Playwright webServer env에 localTestEnv() 적용",
+        "명시 승인 변수 없이 원격 E2E target을 fail-closed 처리"
+      ],
+      "testCommands": [
+        "BASE_URL=https://be-celeb.org npx playwright test --list (guard rejection expected)",
+        "npx playwright test --list"
+      ],
+      "evidence": [
+        "Remote browser target rejected before test startup; default project lists 250 tests across 82 specs."
+      ],
+      "remainingGates": []
+    }
+  ],
+  "lastUpdated": "2026-11-30",
+  "verificationReport": "docs/production-readiness/FINAL_AUDIT_20261130.md"
+}

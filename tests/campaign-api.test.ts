@@ -5,6 +5,7 @@ const db = vi.hoisted(() => ({
   role: "brand",
   insert: vi.fn(),
   update: vi.fn(),
+  from: vi.fn(),
 }));
 vi.mock("@/lib/api", async (original) => {
   const api = await original<typeof import("@/lib/api")>();
@@ -13,7 +14,10 @@ vi.mock("@/lib/api", async (original) => {
     requireContext: async () => ({
       role: db.role,
       user: { id: "owner" },
-      db: { from: () => ({ insert: db.insert, update: db.update }) },
+      db: {
+        from: db.from,
+        rpc: async () => ({ data: { brand_name: "QA 브랜드", published: true }, error: null }),
+      },
     }),
   };
 });
@@ -53,15 +57,15 @@ const request = (data: unknown) =>
 beforeEach(() => {
   vi.resetAllMocks();
   db.role = "brand";
+  db.from.mockReturnValue({ insert: db.insert, update: db.update });
   db.insert.mockReturnValue({
     select: () => ({ single: async () => ({ data: { id }, error: null }) }),
   });
+  // PATCH filters by id only; RLS limits the update to the owner or a linked team member.
   db.update.mockReturnValue({
     eq: () => ({
-      eq: () => ({
-        select: () => ({
-          maybeSingle: async () => ({ data: { id }, error: null }),
-        }),
+      select: () => ({
+        maybeSingle: async () => ({ data: { id }, error: null }),
       }),
     }),
   });
@@ -97,6 +101,20 @@ it("preserves v1 input compatibility and rejects invalid nested terms before DB 
   ])
     expect((await POST(request({ ...brief, terms: bad }))).status).toBe(422);
   expect(db.insert).not.toHaveBeenCalled();
+});
+it("persists explicit recruitment columns without erasing absent legacy values", async () => {
+  const recruitment = {
+    recruit_until: "2027-01-10T09:00:00.000Z",
+    capacity: 2,
+  };
+  expect((await POST(request({ ...brief, ...recruitment }))).status).toBe(201);
+  expect(db.insert).toHaveBeenCalledWith(expect.objectContaining(recruitment));
+  expect(
+    (await PATCH(request({ id, brief: { ...brief, capacity: null } }))).status,
+  ).toBe(200);
+  expect(db.update).toHaveBeenCalledWith(
+    expect.objectContaining({ capacity: null }),
+  );
 });
 it("denies creator writes regardless of terms validity", async () => {
   db.role = "creator";

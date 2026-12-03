@@ -1,9 +1,15 @@
 "use client";
 import { creatorPlatforms } from "@/lib/service-catalog";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { categories, vibes } from "@/lib/catalog";
+import {
+  categories,
+  vibes,
+  matchingPolicySchema,
+  type Policy,
+} from "@/lib/catalog";
 import { Button } from "./ui/button";
+import { InlineStatus } from "./ui/form-field";
 import { ZodError } from "zod";
 import {
   campaignTermsFromForm,
@@ -11,6 +17,8 @@ import {
   type CampaignTerms,
 } from "@/lib/campaign-brief";
 import { CampaignTermsFields } from "./campaign-terms-fields";
+import { PostingFields } from "./posting-fields";
+import { detailsFromForm, type PostingDetails } from "@/lib/posting-details";
 type CampaignInput = {
   title: string;
   product: string;
@@ -25,21 +33,36 @@ type CampaignInput = {
   recruit_until?: string | null;
   capacity?: number | null;
   terms?: CampaignTerms;
+  details?: PostingDetails;
+  policy?: Partial<Policy>;
 };
 export function CampaignForm({
   id,
   initial,
   creatorId,
+  productName,
+  products = [],
 }: {
   id?: string;
   initial?: CampaignInput;
   creatorId?: string;
+  productName?: string;
+  products?: { id: string; name: string }[];
 }) {
   const [tags, setTags] = useState<string[]>(initial?.vibes ?? ["자연스러움"]),
-    [platforms, setPlatforms] = useState(initial?.platforms ?? ["youtube"]),
+    [platforms, setPlatforms] = useState(
+      (id && initial?.platforms) || ["youtube"],
+    ),
     [error, setError] = useState(""),
     [pending, setPending] = useState(false);
   const router = useRouter();
+  const errorBox = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (error) {
+      errorBox.current?.scrollIntoView({ block: "center", behavior: "smooth" });
+      errorBox.current?.focus();
+    }
+  }, [error]);
   const [structured, setStructured] = useState(!id || Boolean(initial?.terms));
   // QA-002: state updates lag behind rapid clicks, so a ref blocks the second submit synchronously.
   const busy = useRef(false);
@@ -76,7 +99,13 @@ export function CampaignForm({
         vibes: tags,
         platforms,
         budget_krw: Number(d.budget_krw),
+        policy: matchingPolicySchema.parse({
+          category: d.policy_category,
+          budget: d.policy_budget,
+          unknown: d.policy_unknown,
+        }),
         ...(structured ? { terms: campaignTermsFromForm(form) } : {}),
+        details: detailsFromForm(form),
       };
       const res = await fetch("/api/campaigns", {
         method: id ? "PATCH" : "POST",
@@ -93,10 +122,10 @@ export function CampaignForm({
     } catch (e) {
       setError(
         e instanceof ZodError
-          ? "일정 순서·제공 조건·산출물 항목을 확인해주세요."
+          ? "일정 순서·제공 조건·산출물 항목을 확인해주세요"
           : e instanceof Error
             ? e.message
-            : "네트워크 오류입니다.",
+            : "네트워크 오류입니다",
       );
       // Stay locked after success: the page is navigating away and a re-click would save twice.
       busy.current = false;
@@ -104,7 +133,7 @@ export function CampaignForm({
     }
   }
   return (
-    <form onSubmit={submit} className="panel">
+    <form onSubmit={submit} className="panel campaign-form">
       <div className="form-grid">
         <label className="field">
           캠페인 이름
@@ -121,11 +150,19 @@ export function CampaignForm({
           상품·서비스
           <input
             name="product"
-            defaultValue={initial?.product}
+            defaultValue={initial?.product ?? productName}
+            list={products.length ? "registered-campaign-products" : undefined}
             required
             maxLength={120}
             placeholder="함께 알리고 싶은 상품"
           />
+          {products.length > 0 && (
+            <datalist id="registered-campaign-products">
+              {products.map((p) => (
+                <option key={p.id} value={p.name} />
+              ))}
+            </datalist>
+          )}
         </label>
         <label className="field">
           콘텐츠 분야
@@ -225,11 +262,50 @@ export function CampaignForm({
           />
         </label>
       </div>
+      <fieldset style={{ marginTop: 24 }}>
+        <legend>추천 조건</legend>
+        <p>
+          필수 조건이 맞지 않는 후보는 제외합니다. 정보가 없는 후보는 아래
+          기준으로 처리합니다
+        </p>
+        <div className="form-grid">
+          <label className="field">
+            분야 조건
+            <select
+              name="policy_category"
+              defaultValue={initial?.policy?.category ?? "soft"}
+            >
+              <option value="soft">선호 조건으로 점수 반영</option>
+              <option value="hard">필수 일치</option>
+            </select>
+          </label>
+          <label className="field">
+            예산 조건
+            <select
+              name="policy_budget"
+              defaultValue={initial?.policy?.budget ?? "soft"}
+            >
+              <option value="soft">선호 조건으로 점수 반영</option>
+              <option value="hard">최소 견적이 예산 이내</option>
+            </select>
+          </label>
+          <label className="field">
+            필수 정보 미확인 후보
+            <select
+              name="policy_unknown"
+              defaultValue={initial?.policy?.unknown ?? "hold"}
+            >
+              <option value="hold">확인 전 보류로 구분</option>
+              <option value="exclude">추천에서 제외</option>
+            </select>
+          </label>
+        </div>
+      </fieldset>
       {id && !initial?.terms && (
         <div className="notice" style={{ marginTop: 24 }}>
           <p>
             이전 버전 캠페인입니다. 기존 정보를 유지하면서 상세 협업 조건을
-            추가할 수 있습니다.
+            추가할 수 있습니다
           </p>
           <label>
             <input
@@ -242,6 +318,7 @@ export function CampaignForm({
         </div>
       )}
       {structured && <CampaignTermsFields initial={initial?.terms} />}
+      <PostingFields initial={initial?.details} />
       <h3 style={{ marginTop: 30, fontSize: 15 }}>
         선호하는 이미지·분위기 (최대 8개)
       </h3>
@@ -268,28 +345,38 @@ export function CampaignForm({
       </div>
       <h3 style={{ marginTop: 30, fontSize: 15 }}>광고 플랫폼</h3>
       <div className="inline">
-        {creatorPlatforms.map((p) => (
-          <label key={p} className="inline">
-            <input
-              type="checkbox"
-              checked={platforms.includes(p)}
-              onChange={() =>
-                setPlatforms((s) =>
-                  s.includes(p) ? s.filter((x) => x !== p) : [...s, p],
-                )
-              }
-            />
-            {p}
-          </label>
-        ))}
+        {creatorPlatforms
+          .filter(
+            (platform) =>
+              platform === "youtube" ||
+              (id && initial?.platforms?.includes(platform)),
+          )
+          .map((p) => (
+            <label key={p} className="inline">
+              <input
+                type="checkbox"
+                checked={platforms.includes(p)}
+                onChange={() =>
+                  setPlatforms((s) =>
+                    s.includes(p) ? s.filter((x) => x !== p) : [...s, p],
+                  )
+                }
+              />
+              {p}
+            </label>
+          ))}
       </div>
-      {error && (
-        <p role="alert" className="error" style={{ marginTop: 22 }}>
-          {error}
+      <div ref={errorBox} tabIndex={-1} className="ui-status-slot" style={{ marginTop: 22 }}>
+        {error && <InlineStatus tone="error">{error}</InlineStatus>}
+      </div>
+      {(!tags.length || !platforms.length) && (
+        <p className="ui-field-hint" id="campaign-submit-hint">
+          {!tags.length ? "분위기 태그를 1개 이상" : "플랫폼을 1개 이상"} 선택하면 저장할 수 있습니다
         </p>
       )}
       <Button
         style={{ marginTop: 30 }}
+        aria-describedby={!tags.length || !platforms.length ? "campaign-submit-hint" : undefined}
         disabled={pending || !tags.length || !platforms.length}
       >
         {pending ? "저장 중…" : "캠페인 저장 →"}

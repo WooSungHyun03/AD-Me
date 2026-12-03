@@ -1,5 +1,7 @@
 // D006 direct REST + DB: pseudonymous funnel events — writes only via triggers/RPC, dedupe, opt-out erase,
 // account-deletion erase, admin-only aggregate, no raw identifiers stored.
+import { qaSignupConsent } from "./support/consent-fixture.mjs";
+import { totp } from "./support/local-qa.mjs";
 import { createClient } from "@supabase/supabase-js";
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -97,7 +99,16 @@ assert.ok(
 // Dedupe: explore twice the same day = one; shortlist re-add = one.
 await brand.rpc("track_explore");
 await brand.rpc("track_explore");
-assert.equal(events(a.brand.id, "explore"), 1, "explore counted once per day");
+// Count only today's (KST) key: the shared QA brand may carry explore events from earlier days.
+assert.equal(
+  Number(
+    sql(
+      `select count(*) from product_events where subject = '${subj(a.brand.id)}' and event = 'explore' and dedupe_key like '%:' || to_char(now() at time zone 'Asia/Seoul', 'YYYY-MM-DD')`,
+    ),
+  ),
+  1,
+  "explore counted once per day",
+);
 const cid = sql(`select id from creators where published limit 1`);
 const list = (await brand.rpc("ensure_default_list")).data;
 const before = events(a.brand.id, "shortlist");
@@ -141,7 +152,17 @@ for (const acc of [a.brand, a.creator, a.admin]) {
   );
 }
 
-// Admin aggregate.
+// The admin aggregate requires a fresh, real local TOTP verification.
+assert.ok((await admin.rpc("product_funnel")).error, "password-only admin is denied");
+const { data: factors, error: factorError } = await admin.auth.mfa.listFactors();
+assert.equal(factorError, null);
+const factor = factors.totp.find((item) => item.status === "verified");
+assert.ok(factor, "verified local test factor");
+const verified = await admin.auth.mfa.challengeAndVerify({
+  factorId: factor.id,
+  code: totp(a.admin.totpSecret),
+});
+assert.equal(verified.error, null);
 const { data: funnel, error } = await admin.rpc("product_funnel", {
   p_days: 30,
 });
@@ -189,7 +210,7 @@ const svc = createClient(
   env.SUPABASE_SERVICE_ROLE_KEY,
   opts,
 );
-const tmp = await svc.auth.admin.createUser({
+const tmp = await svc.auth.admin.createUser({ user_metadata: { ...qaSignupConsent },
   email: `qa-events-${Date.now()}@example.test`,
   password: crypto.randomUUID(),
   email_confirm: true,

@@ -27,16 +27,16 @@ export function ReviewCaseActions({ item }: { item: ReviewCase }) {
       if (!res.ok)
         throw new Error(
           body.error?.message ||
-            "처리하지 못했습니다. 새로고침 후 다시 시도해주세요.",
+            "처리하지 못했습니다. 새로고침 후 다시 시도해주세요",
         );
       form?.reset();
-      setResult("저장되었습니다.");
+      setResult("저장되었습니다");
       router.refresh();
     } catch (e) {
       setResult(
         e instanceof Error
           ? e.message
-          : "네트워크 오류입니다. 최신 내용을 확인해주세요.",
+          : "네트워크 오류입니다. 최신 내용을 확인해주세요",
       );
     } finally {
       sending.current = false;
@@ -155,7 +155,7 @@ export function ReviewCaseActions({ item }: { item: ReviewCase }) {
           >
             <p>
               답변은 새 버전을 만들고 다시 검토합니다. 검토 전에는 공개하지
-              않습니다.
+              않습니다
             </p>
             <label className="field">
               당사자 답변
@@ -167,7 +167,7 @@ export function ReviewCaseActions({ item }: { item: ReviewCase }) {
             </label>
             <label>
               <input name="publishConsent" type="checkbox" /> 검토 승인 시 이
-              답변의 공개에 동의합니다.
+              답변의 공개에 동의합니다
             </label>
             <button className="button outline small" disabled={pending}>
               입장 제출
@@ -225,11 +225,11 @@ export function ReviewCaseActions({ item }: { item: ReviewCase }) {
             </label>
             <label>
               <input name="publish" type="checkbox" /> 승인된 공개 정책에 따라
-              현재 버전을 공개합니다.
+              현재 버전을 공개합니다
             </label>
             <p>
               미확인 주장·원본 신고 본문·내부 메모는 공개하지 않습니다. 정책
-              승인 전에는 공개할 수 없습니다.
+              승인 전에는 공개할 수 없습니다
             </p>
             <button className="button primary small" disabled={pending}>
               검토 판정 저장

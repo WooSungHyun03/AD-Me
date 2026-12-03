@@ -1,3 +1,4 @@
+import { YoutubeOpsSummary } from "@/components/youtube-ops-summary";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { featuredYoutube } from "@/lib/featured-youtube";
@@ -48,7 +49,7 @@ export default async function Intelligence() {
   if (accessError)
     return (
       <section className="wrap">
-        <h1>운영 콘솔에 연결할 수 없습니다.</h1>
+        <h1>운영 콘솔에 연결할 수 없습니다</h1>
       </section>
     );
   if (!role) {
@@ -56,7 +57,7 @@ export default async function Intelligence() {
     if (enrollment) redirect("/admin/security");
     return (
       <section className="wrap">
-        <h1>관리자 권한이 필요합니다.</h1>
+        <h1>관리자 권한이 필요합니다</h1>
       </section>
     );
   }
@@ -64,8 +65,8 @@ export default async function Intelligence() {
   if (error || !data)
     return (
       <section className="wrap">
-        <h1>운영 데이터를 불러오지 못했습니다.</h1>
-        <p>잠시 후 새로고침해주세요.</p>
+        <h1>운영 데이터를 불러오지 못했습니다</h1>
+        <p>잠시 후 새로고침해주세요</p>
       </section>
     );
   const ops = data as Overview;
@@ -104,7 +105,7 @@ export default async function Intelligence() {
         <section id="chat-reports" className="ops-section">
           <h2>채팅 신고</h2>
           {reports.error ? (
-            <p role="alert">채팅 신고를 불러오지 못했습니다.</p>
+            <p role="alert">채팅 신고를 불러오지 못했습니다</p>
           ) : reportRows.length ? (
             reportRows.map((report) => (
               <article
@@ -116,16 +117,17 @@ export default async function Intelligence() {
               </article>
             ))
           ) : (
-            <p>접수한 채팅 신고가 없습니다.</p>
+            <p>접수한 채팅 신고가 없습니다</p>
           )}
         </section>
       )}
       {ops.channels && (
         <section id="youtube" className="ops-section">
           <h2>YouTube 수집</h2>
+          <YoutubeOpsSummary channels={ops.channels} jobs={ops.jobs} />
           <p>
             후보 채널의 검토 상태는 내부에서 관리합니다. 채널 소유권과 AD Me
-            가입 여부는 별도입니다.
+            가입 여부는 별도입니다
           </p>
           <div className="ops-grid">
             <div className="panel">
@@ -143,7 +145,7 @@ export default async function Intelligence() {
               </div>
             )}
           </div>
-          {!ops.channels.length && <p>수집된 채널이 없습니다.</p>}
+          {!ops.channels.length && <p>수집된 채널이 없습니다</p>}
           {ops.channels.map((channel) => (
             <details key={channel.channel_id} className="ops-row">
               <summary>
@@ -229,7 +231,7 @@ export default async function Intelligence() {
               </table>
             </div>
           ) : (
-            <p>등록된 작업이 없습니다.</p>
+            <p>등록된 작업이 없습니다</p>
           )}
         </section>
       )}

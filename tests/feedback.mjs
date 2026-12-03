@@ -4,6 +4,7 @@ import { createClient } from "@supabase/supabase-js";
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
+import { elevateAdmin } from "./support/admin-mfa.mjs";
 const env = Object.fromEntries(
   readFileSync(".env.local", "utf8")
     .trim()
@@ -44,7 +45,7 @@ const as = async (acc) => {
 };
 const brand = await as(a.brand),
   creator = await as(a.creator),
-  admin = await as(a.admin),
+  admin = await elevateAdmin(await as(a.admin), a.admin),
   anon = await as();
 const svc = createClient(
   env.NEXT_PUBLIC_SUPABASE_URL,
@@ -143,7 +144,7 @@ for (const db of [anon, brand, creator])
     "dataset admin-only",
   );
 sql(`insert into proposals(campaign_id, creator_id, brand_id, creator_user_id, kind, status, brief)
-     select '${camps[1]}', 'creator-002', '${a.brand.id}', '${a.creator.id}', 'proposal', 'accepted', '수락 라벨 검증용 제안입니다.'
+     select '${camps[1]}', 'creator-002', '${a.brand.id}', '${a.creator.id}', 'proposal', 'accepted', '수락 라벨 검증용 제안입니다'
      on conflict do nothing`);
 const { data, error } = await admin.rpc("matching_feedback_dataset");
 assert.equal(error, null);

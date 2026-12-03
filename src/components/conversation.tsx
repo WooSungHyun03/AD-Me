@@ -30,11 +30,11 @@ function MessageReport({ id }: { id: string }) {
             const data = await res.json();
             setResult(
               res.ok
-                ? "비공개 검토 요청이 접수되었습니다."
-                : data.error?.message || "신고를 저장하지 못했습니다.",
+                ? "비공개 검토 요청이 접수되었습니다"
+                : data.error?.message || "신고를 저장하지 못했습니다",
             );
           } catch {
-            setResult("네트워크 오류입니다. 다시 시도해주세요.");
+            setResult("네트워크 오류입니다. 다시 시도해주세요");
           } finally {
             setPending(false);
           }
@@ -90,10 +90,10 @@ function ConversationBody({
       });
       const data = await res.json();
       if (!res.ok)
-        throw new Error(data.error?.message || "메시지를 불러오지 못했습니다.");
+        throw new Error(data.error?.message || "메시지를 불러오지 못했습니다");
       const parsed = conversationPageSchema.safeParse(data);
       if (!parsed.success)
-        throw new Error("메시지 응답을 확인하지 못했습니다.");
+        throw new Error("메시지 응답을 확인하지 못했습니다");
       return parsed.data;
     },
     [proposalId],
@@ -133,7 +133,7 @@ function ConversationBody({
       } catch (e) {
         if (!controller.signal.aborted)
           setError(
-            e instanceof Error ? e.message : "메시지를 불러오지 못했습니다.",
+            e instanceof Error ? e.message : "메시지를 불러오지 못했습니다",
           );
       } finally {
         if (!controller.signal.aborted) setLoading(false);
@@ -151,7 +151,7 @@ function ConversationBody({
       .catch((e: unknown) => {
         if (!controller.signal.aborted)
           setError(
-            e instanceof Error ? e.message : "메시지를 불러오지 못했습니다.",
+            e instanceof Error ? e.message : "메시지를 불러오지 못했습니다",
           );
       })
       .finally(() => {
@@ -187,14 +187,14 @@ function ConversationBody({
               const data = await res.json();
               if (!res.ok)
                 throw new Error(
-                  data.error?.message || "차단 상태를 변경하지 못했습니다.",
+                  data.error?.message || "차단 상태를 변경하지 못했습니다",
                 );
               await load(null);
             } catch (e) {
               setError(
                 e instanceof Error
                   ? e.message
-                  : "차단 상태를 변경하지 못했습니다.",
+                  : "차단 상태를 변경하지 못했습니다",
               );
             } finally {
               setChanging(false);
@@ -209,7 +209,7 @@ function ConversationBody({
           {error}
         </p>
       )}
-      {loading && <p aria-live="polite">메시지를 불러오는 중입니다.</p>}
+      {loading && <p aria-live="polite">메시지를 불러오는 중입니다</p>}
       {cursor && (
         <button
           className="button outline small"
@@ -223,13 +223,13 @@ function ConversationBody({
         </button>
       )}
       {loaded && !items.length && (
-        <p className="notice">아직 메시지가 없습니다.</p>
+        <p className="notice">아직 메시지가 없습니다</p>
       )}
       {[...items].reverse().map((m) => {
         const link = safeHttpsLink(m.url ?? undefined);
         return (
           <div
-            className="notice"
+            className={`notice message-bubble ${m.senderId === viewerId ? "message-bubble-mine" : ""}`}
             key={m.id}
             data-testid="conversation-message"
             style={{ overflowWrap: "anywhere" }}
@@ -256,11 +256,8 @@ function ConversationBody({
       {blocked && (
         <p className="notice">
           대화가 차단되어 새 메시지를 보낼 수 없습니다. 기존 대화는 확인할 수
-          있습니다.
+          있습니다
         </p>
-      )}
-      {loaded && (
-        <RoomImages proposalId={proposalId} canUpload={!blocked && writable} />
       )}
       {loaded && !blocked && writable && (
         <MessageForm
@@ -268,6 +265,9 @@ function ConversationBody({
           deliverable={deliverable}
           onSent={() => void load(null)}
         />
+      )}
+      {loaded && (
+        <RoomImages proposalId={proposalId} canUpload={!blocked && writable} />
       )}
     </div>
   );
@@ -278,8 +278,11 @@ export function Conversation(props: {
   refreshVersion?: string;
   deliverable: boolean;
   writable: boolean;
+  expanded?: boolean;
 }) {
   const [open, setOpen] = useState(false);
+  if (props.expanded)
+    return <div data-live-chat="expanded"><ConversationBody {...props} /></div>;
   return (
     <details
       data-live-chat

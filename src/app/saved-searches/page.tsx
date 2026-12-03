@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { currentUser } from "@/lib/supabase";
 import { SavedSearches } from "@/components/saved-searches";
+import { SavedHeader } from "@/components/saved-tabs";
 import { parseCreatorFilters } from "@/lib/creator-filters";
 export default async function SavedSearchPage({
   searchParams,
@@ -14,9 +15,9 @@ export default async function SavedSearchPage({
     for (const value of Array.isArray(raw) ? raw : raw ? [raw] : [])
       params.append(key, value);
   return (
-    <section className="wrap">
-      <h1 className="page-title">내 저장 검색</h1>
+    <>
+      <SavedHeader active="searches" />
       <SavedSearches filters={parseCreatorFilters(params)} />
-    </section>
+    </>
   );
 }

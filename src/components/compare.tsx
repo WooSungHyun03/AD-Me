@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { InlineStatus } from "./ui/form-field";
 async function send(url: string, method: string, body: unknown) {
   const res = await fetch(url, {
     method,
@@ -9,7 +10,7 @@ async function send(url: string, method: string, body: unknown) {
   });
   const d = await res.json().catch(() => ({}));
   if (!res.ok)
-    throw new Error(d.error?.message ?? "요청을 처리하지 못했습니다.");
+    throw new Error(d.error?.message ?? "요청을 처리하지 못했습니다");
   return d;
 }
 // Private note: saved to the owner-only notes table, never into proposal messages or shared links.
@@ -33,10 +34,10 @@ export function NoteEditor({
             creatorId,
             body: new FormData(e.currentTarget).get("body"),
           });
-          setMessage("저장했습니다.");
+          setMessage("저장했습니다");
         } catch (err) {
           setMessage(
-            err instanceof Error ? err.message : "네트워크 오류입니다.",
+            err instanceof Error ? err.message : "네트워크 오류입니다",
           );
         }
       }}
@@ -45,8 +46,8 @@ export function NoteEditor({
         {name} 비공개 메모
         <textarea name="body" maxLength={2000} rows={3} defaultValue={body} />
       </label>
-      <button className="button outline small">메모 저장</button>
-      <span role="status">{message}</span>
+      <button className="button outline">메모 저장</button>
+      {message && <InlineStatus tone={message === "저장했습니다" ? "success" : "error"}>{message}</InlineStatus>}
     </form>
   );
 }
@@ -65,11 +66,11 @@ export function SaveCompare({ ids }: { ids: string }) {
             title: f.get("title"),
             share: f.get("share"),
           });
-          setMessage("비교를 저장했습니다.");
+          setMessage("비교를 저장했습니다");
           router.refresh();
         } catch (err) {
           setMessage(
-            err instanceof Error ? err.message : "네트워크 오류입니다.",
+            err instanceof Error ? err.message : "네트워크 오류입니다",
           );
         }
       }}
@@ -90,8 +91,8 @@ export function SaveCompare({ ids }: { ids: string }) {
           <option value="link">링크가 있는 사람(메모 제외)</option>
         </select>
       </label>
-      <button className="button primary small">비교 저장</button>
-      <span role="status">{message}</span>
+      <button className="button primary">비교 저장</button>
+      {message && <InlineStatus tone={message === "비교를 저장했습니다" ? "success" : "error"}>{message}</InlineStatus>}
     </form>
   );
 }

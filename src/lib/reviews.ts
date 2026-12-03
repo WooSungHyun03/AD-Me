@@ -9,7 +9,7 @@ export const evidenceKinds = [
 export const reviewSourceSchema = z
   .string()
   .max(1000)
-  .refine((s) => !!safeHttpsLink(s), "HTTPS 공개 출처가 필요합니다.")
+  .refine((s) => !!safeHttpsLink(s), "HTTPS 공개 출처가 필요합니다")
   .transform((s) => safeHttpsLink(s)!.href);
 export const issuePayloadSchema = z.strictObject({
   reason: z.string().trim().min(10).max(2000),
@@ -55,7 +55,7 @@ export const adPayloadSchema = z
   .strictObject({ ...adFields, ownershipConfirmed: z.literal(true) })
   .refine((v) => v.startedOn <= v.endedOn, {
     path: ["endedOn"],
-    message: "기간을 확인해주세요.",
+    message: "기간을 확인해주세요",
   });
 export const publicAdPayloadSchema = z
   .strictObject(adFields)
@@ -113,7 +113,7 @@ export const reviewCaseSchema = z
     )
       ctx.addIssue({
         code: "custom",
-        message: "검토 자료 종류가 일치하지 않습니다.",
+        message: "검토 자료 종류가 일치하지 않습니다",
       });
   });
 export const reviewCursorSchema = z.strictObject({
@@ -162,7 +162,7 @@ export const publicAdReviewSchema = publicReviewSchema
     )
       ctx.addIssue({
         code: "custom",
-        message: "확인 가능한 광고 근거가 필요합니다.",
+        message: "확인 가능한 광고 근거가 필요합니다",
       });
   });
 export const reviewActionSchema = z.discriminatedUnion("action", [
@@ -206,6 +206,6 @@ export const reviewDecisionSchema = z
       ctx.addIssue({
         code: "custom",
         path: ["publish"],
-        message: "미확인 주장은 공개할 수 없습니다.",
+        message: "미확인 주장은 공개할 수 없습니다",
       });
   });

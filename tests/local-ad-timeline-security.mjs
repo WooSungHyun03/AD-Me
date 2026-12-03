@@ -72,7 +72,7 @@ try {
         p_verdict: "approved",
         p_classification: "ad_evidence",
         p_note: "FICTIONAL_PRIVATE_CANARY",
-        p_summary: "가상 광고 근거 검토 요약입니다.",
+        p_summary: "가상 광고 근거 검토 요약입니다",
         p_publish: true,
       });
       assert.equal(d.error, null);

@@ -1,20 +1,15 @@
+import { localAccounts, localTestEnv } from "../support/local-qa.mjs";
 // D052 UI: live unread badge across two tabs, inbox, read cursor survives re-login.
 import { test, expect, type Page } from "@playwright/test";
 import { randomUUID } from "node:crypto";
-import { readFileSync } from "node:fs";
-const env = Object.fromEntries(
-  readFileSync(".env.local", "utf8")
-    .trim()
-    .split("\n")
-    .map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1)]),
-);
+const env = localTestEnv();
 test.skip(
   !/^http:\/\/(127\.0\.0\.1|localhost):/.test(
     env.NEXT_PUBLIC_SUPABASE_URL ?? "",
   ),
   "local Supabase only",
 );
-const accounts = JSON.parse(readFileSync(".accounts.local.json", "utf8"));
+const accounts = localAccounts();
 async function login(page: Page, who: "brand" | "creator") {
   await page.goto("/login");
   await page.getByLabel("이메일", { exact: true }).fill(accounts[who].email);
@@ -29,7 +24,14 @@ const LIVE = { timeout: 10_000 }; // below the 30s poll interval, so passing pro
 test("unread badge updates live in two tabs; read cursor persists after re-login", async ({
   page,
   browser,
-}) => {
+}, info) => {
+  const shot = async (p: typeof page, name: string) => {
+    if (process.env.ADME_EVIDENCE_DIR)
+      await p.screenshot({
+        path: `${process.env.ADME_EVIDENCE_DIR}/${name}-${info.project.name}.png`,
+        fullPage: true,
+      });
+  };
   await login(page, "brand");
   const unique = randomUUID().slice(0, 8);
   const made = await page.request.post("/api/campaigns", {
@@ -52,16 +54,20 @@ test("unread badge updates live in two tabs; read cursor persists after re-login
   expect((await page.request.post("/api/read", { data: {} })).ok()).toBe(true);
   const inbox = await page.context().newPage();
   await inbox.goto("/notifications");
-  await page.goto("/dashboard");
+  await page.goto("/dashboard/proposals");
   const badgeA = page.getByTestId("unread-count");
   const badgeB = inbox.getByTestId("unread-count");
   await expect(badgeA).toHaveText("새 알림 없음");
   await expect(badgeB).toHaveText("새 알림 없음");
+  // Start the event only after both rooms are subscribed; this proves realtime
+  // delivery instead of racing the initial websocket handshake.
+  await expect(badgeA).toHaveAttribute("data-realtime-state", "subscribed");
+  await expect(badgeB).toHaveAttribute("data-realtime-state", "subscribed");
 
   const cc = await browser.newContext();
   const cp = await cc.newPage();
   await login(cp, "creator");
-  await cp.goto("/settings");
+  await cp.goto("/settings/creator");
   await cp
     .getByLabel("크리에이터 이름", { exact: true })
     .fill(`알림검증 ${unique}`);
@@ -75,7 +81,7 @@ test("unread badge updates live in two tabs; read cursor persists after re-login
   await cp.goto(`/campaigns/${id}`);
   await cp
     .getByLabel("지원 메시지", { exact: true })
-    .fill(`QA 알림 지원 ${unique} 메시지입니다.`);
+    .fill(`QA 알림 지원 ${unique} 메시지입니다`);
   await cp.getByRole("button", { name: "캠페인 지원", exact: true }).click();
   await expect(cp.getByRole("status")).toContainText("전송되었습니다");
 
@@ -83,7 +89,7 @@ test("unread badge updates live in two tabs; read cursor persists after re-login
   await expect(badgeA).toHaveText("1개 안 읽음", LIVE);
   await expect(badgeB).toHaveText("1개 안 읽음", LIVE);
   // The creator (sender) is not notified of their own application.
-  await cp.goto("/dashboard");
+  await cp.goto("/dashboard/proposals");
   await expect(cp.getByTestId("unread-count")).toHaveText("새 알림 없음");
 
   await inbox.reload();
@@ -97,6 +103,8 @@ test("unread badge updates live in two tabs; read cursor persists after re-login
       .filter({ hasText: `QA 알림 지원 ${unique}` })
       .getByText("새 알림 1"),
   ).toBeVisible();
+  await shot(page, "dashboard");
+  await shot(inbox, "inbox");
   await inbox.getByRole("button", { name: "모두 읽음으로 표시" }).click();
   await expect(badgeB).toHaveText("새 알림 없음");
   await expect(inbox.getByTestId("notification").first()).toHaveAttribute(
@@ -105,9 +113,20 @@ test("unread badge updates live in two tabs; read cursor persists after re-login
   );
   await expect(badgeA).toHaveText("새 알림 없음", LIVE); // other tab follows the cursor
 
-  await page.getByRole("button", { name: "로그아웃" }).click();
+  await page.goto("/settings/account");
+  await page.locator("#main").getByRole("button", { name: "로그아웃" }).click();
   await login(page, "brand");
   await expect(page.getByTestId("unread-count")).toHaveText("새 알림 없음");
+  // A stale tab/retry sending an older cursor never resurrects read notifications.
+  expect(
+    (await page.request.post("/api/read", { data: { upto: 1 } })).ok(),
+  ).toBe(true);
+  await page.reload();
+  await expect(page.getByTestId("unread-count")).toHaveText("새 알림 없음");
+  // Unknown fields are rejected rather than silently treated as "read all".
+  expect(
+    (await page.request.post("/api/read", { data: { upto: "all" } })).status(),
+  ).toBe(422);
   await cc.close();
 });
 
@@ -137,12 +156,12 @@ test("polling fallback updates the badge when realtime is blocked", async ({
     })
   ).json();
   await page.request.post("/api/read", { data: {} });
-  await page.goto("/dashboard");
+  await page.goto("/dashboard/proposals");
   await expect(page.getByTestId("unread-count")).toHaveText("새 알림 없음");
   const cc = await browser.newContext();
   const cp = await cc.newPage();
   await login(cp, "creator");
-  await cp.goto("/settings");
+  await cp.goto("/settings/creator");
   await cp
     .getByLabel("크리에이터 이름", { exact: true })
     .fill(`폴링검증 ${unique}`);
@@ -156,7 +175,7 @@ test("polling fallback updates the badge when realtime is blocked", async ({
       kind: "application",
       campaignId: id,
       creatorId: `user-${accounts.creator.id}`,
-      brief: `QA 폴링 지원 ${unique} 메시지입니다.`,
+      brief: `QA 폴링 지원 ${unique} 메시지입니다`,
     },
   });
   expect(pr.ok()).toBe(true);

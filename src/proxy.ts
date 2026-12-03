@@ -1,11 +1,13 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { getConfig } from "@/lib/config";
+import { authCookieOptions } from "@/lib/auth-cookie";
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
   const config = getConfig().supabase;
   if (!config) return response;
   const db = createServerClient(config.url, config.key, {
+    cookieOptions: authCookieOptions(),
     cookies: {
       getAll: () => request.cookies.getAll(),
       setAll(values) {

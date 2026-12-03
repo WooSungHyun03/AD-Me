@@ -1,13 +1,15 @@
-import Link from "next/link";
+import { StatePanel } from "@/components/ui/state";
 export default function NotFound() {
   return (
-    <section className="wrap">
-      <span className="eyebrow">404 / Not found</span>
-      <h1 className="page-title">찾으시는 페이지가 없습니다.</h1>
-      <p>주소를 확인하거나 새로운 크리에이터를 만나보세요.</p>
-      <Link className="button primary" href="/creators">
-        크리에이터 탐색
-      </Link>
-    </section>
+    <StatePanel
+      eyebrow="404"
+      title="찾으시는 페이지가 없습니다"
+      description="주소가 바뀌었거나 삭제된 페이지일 수 있습니다. 아래에서 원하는 곳으로 이동하세요"
+      actions={[
+        { href: "/creators", label: "크리에이터 탐색", primary: true },
+        { href: "/jobs", label: "캠페인 보기" },
+        { href: "/", label: "홈으로" },
+      ]}
+    />
   );
 }

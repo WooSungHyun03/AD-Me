@@ -14,7 +14,7 @@ import { fail } from "@/lib/api";
     .string()
     .max(200)
     .safeParse(body?.token ?? url.searchParams.get("t"));
-  if (!t.success) return fail("잘못된 수신거부 링크입니다.");
+  if (!t.success) return fail("잘못된 수신거부 링크입니다");
   const db = createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
@@ -25,7 +25,7 @@ import { fail } from "@/lib/api";
   const { data, error } = await db.rpc("unsubscribe_email", {
     p_token: t.data,
   });
-  if (error) return fail("잘못되었거나 만료된 수신거부 링크입니다.");
+  if (error) return fail("잘못되었거나 만료된 수신거부 링크입니다");
   return NextResponse.json({ ok: true, purpose: data });
 }
 

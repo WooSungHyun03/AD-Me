@@ -13,7 +13,7 @@ export async function MetricHistory({ reference }: { reference: string }) {
   if (error || !parsed.success)
     return (
       <p className="notice">
-        지표 시계열을 불러오지 못했습니다. 새로고침해 다시 확인해주세요.
+        지표 시계열을 불러오지 못했습니다. 새로고침해 다시 확인해주세요
       </p>
     );
   const history = parsed.data;
@@ -27,16 +27,16 @@ export async function MetricHistory({ reference }: { reference: string }) {
       <p>
         최근 30일 관측 자료 · 기준 {time(history.asOf)} (KST). 관측 사이의
         미수집·미확인 구간은 0으로 채우지 않습니다. 과거 값은 당시 관측이며 현재
-        값이나 광고 성과를 보장하지 않습니다.
+        값이나 광고 성과를 보장하지 않습니다
       </p>
       <p>
         연령·성별·타깃 인구통계는 제공하지 않습니다. YouTube 파생 지표는 비활성
-        상태입니다.
+        상태입니다
       </p>
       {!history.identities.some((i) => i.points.length) && (
         <p>
           시계열 공개가 승인된 관측 자료가 없습니다. 자료 미확보는 실적 0을 뜻하지
-          않습니다.
+          않습니다
         </p>
       )}
       {history.identities.map((i) => (
@@ -112,7 +112,7 @@ export async function MetricHistory({ reference }: { reference: string }) {
                 <p className="muted">
                   관측 시각에 따른 선형 눈금 · 단위 {s.unit} · 관측 공백은
                   선으로 연결하지 않습니다. 값과 출처는 아래 표에서 확인할 수
-                  있습니다.
+                  있습니다
                 </p>
                 <div className="table-scroll">
                   <table className="data-table">
@@ -162,11 +162,11 @@ export async function MetricHistory({ reference }: { reference: string }) {
             );
           })}
           {i.pointsTruncated && (
-            <p>최신 200개 관측만 표시합니다. 전체 이력이 아닙니다.</p>
+            <p>최신 200개 관측만 표시합니다. 전체 이력이 아닙니다</p>
           )}
         </div>
       ))}
-      {history.truncated && <p>최대 10개 연결 자료를 표시합니다.</p>}
+      {history.truncated && <p>최대 10개 연결 자료를 표시합니다</p>}
     </section>
   );
 }

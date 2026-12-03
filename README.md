@@ -27,7 +27,7 @@
 - 브랜드 캠페인 저장·공개 모집, 가중치 기반 추천·근거·결측률
 - 크리에이터 본인 프로필, 양면 제안·지원·수락·거절, 메시지·결과물·검토
 - 역할별 대시보드, 관리자 신고 검토·회원·주문 조회·감사 로그
-- 규칙 기반 콘셉트/제안 초안. 외부 LLM 없이 작동
+- 공개 YouTube 채널과 등록 크리에이터의 캠페인 적합도 추천
 - Toss v2 SDK, 서버 상품 금액·소유권 검증, Edge Function 승인, 원자적 이용권 활성화/중복 방지
 
 ## 검증 상태
@@ -47,3 +47,5 @@
 실제 SNS 데이터 수집·검증, 카드 자동갱신·정산·실결제·전자계약, 팀 초대, 고급 AI 크레딧 소비, SNS API 연동은 구현 완료가 아닙니다. HOT 별도 노출 및 만료 필터는 구현되어 있으며, 실제 TEST 결제는 키 연결 전입니다. 유료 기능의 상세 상태는 작업 기록을 참고하세요. 운영 주체·문의처·정식 개인정보 처리방침은 정식 운영 전에 확정해야 합니다.
 
 원본 로고는 제공된 자산을 사용합니다. MIT 라이선스와 `ASSETS_NOTICE.md`를 참고하세요.
+
+[실서비스 출시 감사](docs/production-readiness/MASTER_AUDIT.md) · [개발자 A](docs/production-readiness/DEV_A_TICKETS.md) · [개발자 B](docs/production-readiness/DEV_B_TICKETS.md) · [운영자](docs/production-readiness/OPERATOR_TICKETS.md)

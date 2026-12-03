@@ -12,7 +12,7 @@ enableLocalDeletionIntake();
 const freeBeta = process.env.ADME_QA_MODE === "free_beta";
 // Exact marked loopback DB only; public source/env flags cannot enable this gate.
 sql(
-  `select adme_release.set_test_billing(${freeBeta ? "false" : "true"},'local-fictional-qa-only');`,
+  `begin; select adme_release.set_test_billing(${!freeBeta},'local-fictional-qa-only'); select adme_release.set_demo_catalog(${!freeBeta},'local-fictional-qa-only'); commit;`,
 );
 const env = {
   ...process.env,
@@ -23,12 +23,14 @@ const env = {
   SUPABASE_SERVICE_ROLE_KEY: runtime.SERVICE_ROLE_KEY,
   NEXT_PUBLIC_TOSS_CLIENT_KEY: freeBeta ? "" : "test_ck_local_fixture_only",
   ADME_SERVICE_MODE: freeBeta ? "free_beta" : "test_demo",
+  ADME_DIRECTORY_REVALIDATE_SECONDS: "0",
   ADME_FEATURE_MAIL: "on",
   ADME_FEATURE_TEST_BILLING: freeBeta ? "off" : "on",
   ADME_FEATURE_INGESTION: "on",
   ADME_FEATURE_LLM: "on",
 };
-const servers = startLocalTls();
+// The marked runtime names its own API port; never proxy to another checkout's stack.
+const servers = startLocalTls(Number(new URL(runtime.API_URL).port));
 // Build does not contact the Auth API except prerendered public data routes, which read request cookies.
 const build = spawnSync(
   process.execPath,

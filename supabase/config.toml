@@ -245,6 +245,19 @@ otp_expiry = 3600
 # admin_email = "admin@email.com"
 # sender_name = "Admin"
 
+# Token-hash links to the app's /auth/confirm (same files the replica setup uses); local stacks only.
+[auth.email.template.confirmation]
+subject = "AD Me local confirmation"
+content_path = "./supabase/templates/confirmation.html"
+
+[auth.email.template.recovery]
+subject = "AD Me local recovery"
+content_path = "./supabase/templates/recovery.html"
+
+[auth.email.template.email_change]
+subject = "AD Me local email change"
+content_path = "./supabase/templates/email_change.html"
+
 # Uncomment to customize email template
 # [auth.email.template.invite]
 # subject = "You have been invited"
@@ -303,8 +316,8 @@ max_enrolled_factors = 10
 
 # Control MFA via App Authenticator (TOTP)
 [auth.mfa.totp]
-enroll_enabled = false
-verify_enabled = false
+enroll_enabled = true
+verify_enabled = true
 
 # Configure MFA via Phone Messaging
 [auth.mfa.phone]
@@ -385,8 +398,12 @@ inspector_port = 8083
 # The Deno major version to use.
 deno_version = 2
 
-# [edge_runtime.secrets]
-# secret_key = "env(SECRET_VALUE)"
+# Local/CI disposable stack only (hosted functions use their own project secrets). These are
+# mode flags, not secrets: they let payment-confirm reach its keyless "secret_missing" path in
+# TEST demo mode instead of refusing every request. No Toss key is configured here.
+[edge_runtime.secrets]
+ADME_SERVICE_MODE = "test_demo"
+ADME_FEATURE_TEST_BILLING = "on"
 
 [analytics]
 enabled = true

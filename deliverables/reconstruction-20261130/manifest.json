@@ -1,0 +1,55 @@
+{
+  "date": "2026-11-30",
+  "baselineMigrations": 152,
+  "afterMigrations": 162,
+  "sources": [
+    {
+      "file": "supabase/migrations/20261130110000_restore_account_column_privileges.sql",
+      "sha256": "efda0bddf88046c8daa35cb88d114299a767596f2eb9f5336851ea062698c649"
+    },
+    {
+      "file": "supabase/migrations/20261130111000_saved_youtube_projection.sql",
+      "sha256": "cffa7677946572b9612fd9bf2c73c4893f201b2ab881457e1815abfd74d5c2e2"
+    },
+    {
+      "file": "supabase/migrations/20261130112000_private_account_avatars.sql",
+      "sha256": "6513eca93b75af7ca8670dabb70b7cdb2f899b4fcbeda800f10155a53e4a84e9"
+    },
+    {
+      "file": "supabase/migrations/20261130113000_marketplace_directory_search.sql",
+      "sha256": "5062b133d6fe3d04a032f7867765a9f90e87918b428401b62ef0125126b496b3"
+    },
+    {
+      "file": "supabase/migrations/20261130113100_campaign_route_kind.sql",
+      "sha256": "7ed67c1c65c10fbb1557d464d43da7cdaa3ab84fc9064e9c03153a2db677c266"
+    },
+    {
+      "file": "supabase/migrations/20261130114000_creator_collaboration_capabilities.sql",
+      "sha256": "d931c11fd6c740e08db3c2d88b959fc7ace0a1c866f27b95ebeb5d72d83c1eea"
+    },
+    {
+      "file": "supabase/migrations/20261130115000_curated_campaign_showcases.sql",
+      "sha256": "14b786efcd3385ac5a2f0279c65800037f0c73c9ec47b27a6950cf3e7eb7f872"
+    },
+    {
+      "file": "supabase/migrations/20261130116000_supported_test_product_purchases.sql",
+      "sha256": "a020726e615b3829dc4ba7d8947049456a8782058c648cdf549424f569f38520"
+    },
+    {
+      "file": "supabase/migrations/20261130117000_capability_contact_reason_contract.sql",
+      "sha256": "460e448a09b598355aff63282904dd1cf358b23175e877084558b7e7d196ee7c"
+    },
+    {
+      "file": "supabase/migrations/20261130118000_require_public_advertiser_for_public_campaigns.sql",
+      "sha256": "7d9449585ce51e9a39288a265f9e208ad51dadef9728840f159eefcadfdd9a37"
+    }
+  ],
+  "productionSchemaFingerprint": "d15f0eb875617926609b5b98cb90c4d28a4f49ddbf426670453e4ba08710e441",
+  "hostedApplied": true,
+  "packetRehearsal": "PASS",
+  "productionBaselineVersionSetSha256": "938bbe2373f39309462844d0c36d786778c4c636926d4f9546474f03c9c19c1a",
+  "baselineNote": "Exact 152-version set observed read-only in production on 2026-11-30; local migration history contains alternate identifiers, so this packet guards the observed production set instead of rewriting remote migration history.",
+  "supplementalPacket": "public-campaign-visibility-apply.sql",
+  "supplementalApplied": true,
+  "supplementalRehearsal": "PASS"
+}

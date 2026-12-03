@@ -9,6 +9,7 @@ import {
 import type { z } from "zod";
 import { Moderate } from "./moderate";
 import { AdminReview } from "./admin-review";
+import { AdminRestrict } from "./safety";
 const subscribe = () => () => {};
 export function AdminSearch({ role }: { role: string }) {
   const interactive = useSyncExternalStore(
@@ -25,7 +26,9 @@ export function AdminSearch({ role }: { role: string }) {
     [page, setPage] = useState<z.infer<typeof supportPageSchema> | null>(null),
     [pending, setPending] = useState(false),
     [error, setError] = useState(""),
-    [applied, setApplied] = useState({ kind, query, reason });
+    [applied, setApplied] = useState({ kind, query, reason }),
+    // When the shown page was fetched; deadlines are judged against it, not re-read during render.
+    [checkedAt, setCheckedAt] = useState(0);
   const seq = useRef(0);
   async function search(more = false) {
     const current = more ? applied : { kind, query, reason },
@@ -50,11 +53,12 @@ export function AdminSearch({ role }: { role: string }) {
         items: more ? [...page!.items, ...result.items] : result.items,
       });
       setApplied(current);
+      setCheckedAt(Date.now());
     } catch {
       if (seq.current === generation) {
         setPage(null);
         setError(
-          "검색을 수행하지 못했습니다. 권한·OTP·조회 사유를 확인하고 다시 시도해주세요.",
+          "검색을 수행하지 못했습니다. 권한·OTP·조회 사유를 확인하고 다시 시도해주세요",
         );
       }
     } finally {
@@ -67,7 +71,7 @@ export function AdminSearch({ role }: { role: string }) {
       <p>
         허가된 업무 범위에서 최대 20개씩 조회합니다. 이메일·인증정보·수집
         원문·결제 키는 제공하지 않습니다. 권한 변경과 대량 반출은 이 화면에서
-        제공하지 않습니다.
+        제공하지 않습니다
       </p>
       <form
         className="panel"
@@ -112,7 +116,7 @@ export function AdminSearch({ role }: { role: string }) {
         </label>
         <p>
           사유에 비밀번호나 불필요한 개인정보를 입력하지 마세요. 조회와 변경은
-          감사 기록으로 남습니다.
+          감사 기록으로 남습니다
         </p>
         <button
           className="button primary"
@@ -132,7 +136,7 @@ export function AdminSearch({ role }: { role: string }) {
             {supportLabels[page.kind]} {page.items.length}개 표시
             {page.nextCursor ? " · 다음 페이지 있음" : ""}
           </p>
-          {!page.items.length && <p className="empty">검색 결과가 없습니다.</p>}
+          {!page.items.length && <p className="empty">검색 결과가 없습니다</p>}
           {page.items.map((r) => (
             <article
               className="panel"
@@ -149,6 +153,19 @@ export function AdminSearch({ role }: { role: string }) {
                 (KST)
               </p>
               {r.details.isDemo && <span className="badge">DEMO</span>}
+              {r.details.dueAt && (
+                <p data-testid="admin-report-deadline">
+                  처리 기한{" "}
+                  {new Date(r.details.dueAt).toLocaleString("ko-KR", {
+                    timeZone: "Asia/Seoul",
+                  })}{" "}
+                  (KST)
+                  {["pending", "in_review"].includes(r.status) &&
+                    Date.parse(r.details.dueAt) < checkedAt &&
+                    " · 기한 초과"}
+                  {r.details.interimHidden && " · 임시 비공개 조치 중"}
+                </p>
+              )}
               {r.details.amount !== undefined && (
                 <p>TEST {r.details.amount.toLocaleString()}원</p>
               )}
@@ -182,6 +199,13 @@ export function AdminSearch({ role }: { role: string }) {
               {role === "super" && page.kind === "reports" && (
                 <AdminReview id={r.id} onChanged={() => void search()} />
               )}
+              {/* D062: temporary contact restriction for a report under review; restrict_contact
+                  re-checks the admin, the open status and that the profile has an account. */}
+              {role === "super" &&
+                page.kind === "reports" &&
+                ["pending", "in_review"].includes(r.status) && (
+                  <AdminRestrict reportId={r.id} />
+                )}
             </article>
           ))}
           {page.nextCursor && (

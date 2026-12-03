@@ -64,12 +64,12 @@ export function BrandAccountForm({
           if (response.ok) intent.current = null;
           setMessage(
             response.ok
-              ? "브랜드와 담당자 정보를 저장했습니다."
-              : result.error?.message || "저장하지 못했습니다.",
+              ? "브랜드와 담당자 정보를 저장했습니다"
+              : result.error?.message || "저장하지 못했습니다",
           );
           if (response.ok) router.refresh();
         } catch {
-          setMessage("네트워크 오류입니다. 다시 시도해주세요.");
+          setMessage("네트워크 오류입니다. 다시 시도해주세요");
         } finally {
           setPending(false);
         }
@@ -101,14 +101,14 @@ export function BrandAccountForm({
         </button>
         {logo === null && (
           <p role="status">
-            브랜드 정보를 저장하면 로고 공개 연결을 해제합니다.
+            브랜드 정보를 저장하면 로고 공개 연결을 해제합니다
           </p>
         )}
       </div>
       <h2>브랜드 소개와 담당자</h2>
       <p>
         브랜드 소개와 담당자 연락처는 따로 관리합니다. 사업자번호나 사업자
-        인증은 요구하지 않습니다.
+        인증은 요구하지 않습니다
       </p>
       <input type="hidden" name="name" value={name} />
       <label className="field">
@@ -149,11 +149,11 @@ export function BrandAccountForm({
         브랜드 소개 공개
       </label>
       <p className="notice">
-        공개 선택과 저장 결과를 정책 {policyDocument.version}에 기록합니다.{" "}
+        공개 선택과 저장 결과는 안내에 따라 기록됩니다.{" "}
         <Link href="/privacy">처리 안내</Link> ·{" "}
         <Link href="/terms">이용약관</Link>. 비공개로도 계정을 사용할 수
         있습니다. 업로드한 로고는 브랜드 정보 저장 시 적용되며, 소개 공개 설정에
-        따라 표시됩니다. 외부 이미지 주소는 받지 않습니다.
+        따라 표시됩니다. 외부 이미지 주소는 받지 않습니다
       </p>
       <label className="field">
         담당자 이름
@@ -187,7 +187,7 @@ export function BrandAccountForm({
       </label>
       <p>
         연락처는 공개 브랜드 소개에 포함하지 않습니다. 공유를 중단하면 이후
-        조회가 차단됩니다.
+        조회가 차단됩니다
       </p>
       <button className="button primary" disabled={pending}>
         {pending ? "저장 중…" : "브랜드 정보 저장"}

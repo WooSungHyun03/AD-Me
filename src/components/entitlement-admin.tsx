@@ -11,9 +11,9 @@ const post = async (body: object) => {
     });
     return res.ok
       ? null
-      : ((await res.json()).error?.message ?? "처리하지 못했습니다.");
+      : ((await res.json()).error?.message ?? "처리하지 못했습니다");
   } catch {
-    return "네트워크 오류입니다.";
+    return "네트워크 오류입니다";
   }
 };
 export function GrantEntitlement({
@@ -40,7 +40,7 @@ export function GrantEntitlement({
           credits: Number(f.get("credits")),
           note: f.get("note"),
         });
-        setMessage(err ?? "발급했습니다.");
+        setMessage(err ?? "발급했습니다");
         if (!err) router.refresh();
       }}
     >

@@ -1,8 +1,8 @@
+import { localAccounts } from "../support/local-qa.mjs";
 // D032: tag-based similar profiles (demo only beside demo, shared tags as the reason) and a per-profile
 // deletion request that survives sign-in.
 import { test, expect } from "@playwright/test";
-import { readFileSync } from "node:fs";
-const accounts = JSON.parse(readFileSync(".accounts.local.json", "utf8"));
+const accounts = localAccounts();
 test("similar profiles and deletion request entry", async ({ page }) => {
   await page.goto("/creators/creator-001");
   const links = page.getByTestId("similar").getByRole("link");

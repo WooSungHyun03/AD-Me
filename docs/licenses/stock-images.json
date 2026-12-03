@@ -1,0 +1,403 @@
+{
+  "provider": "Unsplash",
+  "license": "https://unsplash.com/license",
+  "downloadedAt": "2026-11-30",
+  "use": "Optimized local WebP files for campaign reference imagery only. They are labeled as reference images and do not represent the named products or brands.",
+  "assets": [
+    {
+      "file": "public/campaigns/stock/beauty.webp",
+      "author": "ibnu ihza",
+      "profile": "https://unsplash.com/@mahendra_10",
+      "photo": "https://unsplash.com/photos/cosmetic-serums-and-gels-on-a-soft-background-Sj1I3y550VA",
+      "imageId": "photo-1748543668643-1ada33167539"
+    },
+    {
+      "file": "public/campaigns/stock/tech.webp",
+      "author": "Mert Kahveci",
+      "profile": "https://unsplash.com/@mertkahveci",
+      "photo": "https://unsplash.com/photos/a-desk-with-a-laptop-keyboard-monitor-and-other-items-on-it-RFOI1WoTbKU",
+      "imageId": "photo-1673794864967-00cc64cb8ce4"
+    },
+    {
+      "file": "public/campaigns/stock/travel.webp",
+      "author": "Marissa Grootes",
+      "profile": "https://unsplash.com/@marissacristina",
+      "photo": "https://unsplash.com/photos/open-suitcase-with-travel-essentials-and-hat-TVllFyGaLEA",
+      "imageId": "photo-1502301197179-65228ab57f78"
+    },
+    {
+      "file": "public/campaigns/stock/education.webp",
+      "author": "Fiona Murray-deGraaff",
+      "profile": "https://unsplash.com/@fionamurrayphoto",
+      "photo": "https://unsplash.com/photos/a-notepad-sitting-on-top-of-a-laptop-computer-next-to-a-keyboard-91fyuCdgtsM",
+      "imageId": "photo-1683921045461-b8dc5ad37740"
+    }
+  ],
+  "openLicenseAssets": {
+    "downloadedAt": "2026-12-01",
+    "license": "CC0 1.0 / Public Domain Mark (via Openverse)",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "assets": [
+      {
+        "file": "public/photos/hero-creator.webp",
+        "title": "Recording Studio",
+        "author": "Kristin Hardwick",
+        "source": "stocksnap",
+        "license": "cc0",
+        "page": "https://stocksnap.io/photo/recording-studio-RWVETLWYA7",
+        "original": "https://cdn.stocksnap.io/img-thumbs/960w/RWVETLWYA7.jpg"
+      },
+      {
+        "file": "public/photos/auth-studio.webp",
+        "title": "Free recording microphone image",
+        "author": null,
+        "source": "rawpixel",
+        "license": "cc0",
+        "page": "https://www.rawpixel.com/image/5904919/photo-image-light-public-domain-shape",
+        "original": "https://images.rawpixel.com/editor_1024/czNmcy1wcml2YXRlL3Jhd3BpeGVsX2ltYWdlcy93ZWJzaXRlX2NvbnRlbnQvbHIvcHg4NDY4NTItaW1hZ2Uta3d2dXg4dDAuanBn.jpg"
+      },
+      {
+        "file": "public/photos/creator-filming.webp",
+        "title": null,
+        "author": null,
+        "source": "rawpixel",
+        "license": "cc0",
+        "page": "https://www.rawpixel.com/image/6049617/free-public-domain-cc0-photo",
+        "original": "https://images.rawpixel.com/editor_1024/czNmcy1wcml2YXRlL3Jhd3BpeGVsX2ltYWdlcy93ZWJzaXRlX2NvbnRlbnQvbHIvZnJzcG9ydF9maWxtX2F0aGxldGljc19jYW1lcmEtaW1hZ2Uta3ljZmRqcGYuanBn.jpg"
+      },
+      {
+        "file": "public/photos/brand-desk.webp",
+        "title": "Laptop Typing",
+        "author": "Kristin Hardwick",
+        "source": "stocksnap",
+        "license": "cc0",
+        "page": "https://stocksnap.io/photo/laptop-typing-XJMBMTYYN2",
+        "original": "https://cdn.stocksnap.io/img-thumbs/960w/XJMBMTYYN2.jpg"
+      },
+      {
+        "file": "public/campaigns/stock/fashion-2.webp",
+        "title": "Suwanee, United States",
+        "author": null,
+        "source": "rawpixel",
+        "license": "cc0",
+        "page": "https://www.rawpixel.com/image/3302726/free-photo-image-handbag-accessory-apparel",
+        "original": "https://images.rawpixel.com/editor_1024/cHJpdmF0ZS9sci9pbWFnZXMvd2Vic2l0ZS8yMDIyLTA2L3Vwd2s2MTc3NzI0NS13aWtpbWVkaWEtaW1hZ2Uta293cWpjbTIuanBn.jpg"
+      },
+      {
+        "file": "public/campaigns/stock/food-2.webp",
+        "title": "Free granola fruit bowl closeup",
+        "author": null,
+        "source": "rawpixel",
+        "license": "cc0",
+        "page": "https://www.rawpixel.com/image/5911411/image-public-domain-plant-fruit",
+        "original": "https://images.rawpixel.com/editor_1024/cHJpdmF0ZS9zdGF0aWMvaW1hZ2Uvd2Vic2l0ZS8yMDIyLTA0L2xyL3B4MTM2NTQ0Ni1pbWFnZS1rd3Z2eWZ4OC5qcGc.jpg"
+      },
+      {
+        "file": "public/campaigns/stock/home-2.webp",
+        "title": "Book Table",
+        "author": "Chuttersnap",
+        "source": "stocksnap",
+        "license": "cc0",
+        "page": "https://stocksnap.io/photo/book-table-Z33HMFDOF9",
+        "original": "https://cdn.stocksnap.io/img-thumbs/960w/Z33HMFDOF9.jpg"
+      },
+      {
+        "file": "public/campaigns/stock/fitness-2.webp",
+        "title": "Fitness programming Greenville Aquatics &",
+        "author": null,
+        "source": "rawpixel",
+        "license": "cc0",
+        "page": "https://www.rawpixel.com/image/9657877/image-face-people-public-domain",
+        "original": "https://images.rawpixel.com/editor_1024/cHJpdmF0ZS9sci9pbWFnZXMvd2Vic2l0ZS8yMDIyLTExL2ZsNDk0ODg2Mzc2MzgtaW1hZ2UuanBn.jpg"
+      },
+      {
+        "file": "public/campaigns/stock/coffee.webp",
+        "title": "Pouring Morning",
+        "author": "Burst",
+        "source": "stocksnap",
+        "license": "cc0",
+        "page": "https://stocksnap.io/photo/pouring-morning-FJJL3EKUR2",
+        "original": "https://cdn.stocksnap.io/img-thumbs/960w/FJJL3EKUR2.jpg"
+      },
+      {
+        "file": "public/campaigns/stock/pet.webp",
+        "title": "Smiling corgi dog, pet portrait",
+        "author": null,
+        "source": "rawpixel",
+        "license": "cc0",
+        "page": "https://www.rawpixel.com/image/8809346/photo-image-face-flower-plant",
+        "original": "https://images.rawpixel.com/editor_1024/cHJpdmF0ZS9sci9pbWFnZXMvd2Vic2l0ZS8yMDIyLTExL3B4MTQxODcyNS1pbWFnZS5qcGc.jpg"
+      },
+      {
+        "file": "public/campaigns/stock/camping.webp",
+        "title": "Camping Tent",
+        "author": "Julian Bialowas",
+        "source": "stocksnap",
+        "license": "cc0",
+        "page": "https://stocksnap.io/photo/camping-tent-177F2EBDDC",
+        "original": "https://cdn.stocksnap.io/img-thumbs/960w/177F2EBDDC.jpg"
+      },
+      {
+        "file": "public/campaigns/stock/kitchen.webp",
+        "title": "Food Cook",
+        "author": "ela haney",
+        "source": "stocksnap",
+        "license": "cc0",
+        "page": "https://stocksnap.io/photo/food-cook-R09NTYYS4U",
+        "original": "https://cdn.stocksnap.io/img-thumbs/960w/R09NTYYS4U.jpg"
+      },
+      {
+        "file": "public/campaigns/stock/perfume.webp",
+        "title": "Perfume Bottle",
+        "author": "Jessica Weiller",
+        "source": "stocksnap",
+        "license": "cc0",
+        "page": "https://stocksnap.io/photo/perfume-bottle-0BZ1W3NNQK",
+        "original": "https://cdn.stocksnap.io/img-thumbs/960w/0BZ1W3NNQK.jpg"
+      },
+      {
+        "file": "public/campaigns/stock/eyewear.webp",
+        "title": "Sunglasses Blue",
+        "author": "Dave Meier",
+        "source": "stocksnap",
+        "license": "cc0",
+        "page": "https://stocksnap.io/photo/sunglasses-blue-YUJAISV8PW",
+        "original": "https://cdn.stocksnap.io/img-thumbs/960w/YUJAISV8PW.jpg"
+      },
+      {
+        "file": "public/campaigns/stock/running.webp",
+        "title": "Running Shoes",
+        "author": "JESHOOTS.com",
+        "source": "stocksnap",
+        "license": "cc0",
+        "page": "https://stocksnap.io/photo/running-shoes-645GI8G1W4",
+        "original": "https://cdn.stocksnap.io/img-thumbs/960w/645GI8G1W4.jpg"
+      },
+      {
+        "file": "public/campaigns/stock/gaming.webp",
+        "title": "Free game controller image",
+        "author": null,
+        "source": "rawpixel",
+        "license": "cc0",
+        "page": "https://www.rawpixel.com/image/5922016/photo-image-public-domain-free-game",
+        "original": "https://images.rawpixel.com/editor_1024/czNmcy1wcml2YXRlL3Jhd3BpeGVsX2ltYWdlcy93ZWJzaXRlX2NvbnRlbnQvbHIvcHg2NTAzMjMtaW1hZ2Uta3d2eGttbnYuanBn.jpg"
+      },
+      {
+        "file": "public/campaigns/stock/bakery.webp",
+        "title": "Bread Baguette",
+        "author": "Krzysztof%20Puszczy%u0144ski",
+        "source": "stocksnap",
+        "license": "cc0",
+        "page": "https://stocksnap.io/photo/bread-baguette-9J9OUZYDZ3",
+        "original": "https://cdn.stocksnap.io/img-thumbs/960w/9J9OUZYDZ3.jpg"
+      },
+      {
+        "file": "public/campaigns/stock/bicycle.webp",
+        "title": "Bicycle Bike",
+        "author": "Alisa Anton",
+        "source": "stocksnap",
+        "license": "cc0",
+        "page": "https://stocksnap.io/photo/bicycle-bike-Y2KCFMGHD1",
+        "original": "https://cdn.stocksnap.io/img-thumbs/960w/Y2KCFMGHD1.jpg"
+      },
+      {
+        "file": "public/campaigns/stock/apparel.webp",
+        "title": "Minimal clothes rack",
+        "author": null,
+        "source": "rawpixel",
+        "license": "cc0",
+        "page": "https://www.rawpixel.com/image/3283850/free-photo-image-clothes-closet-dressing-room",
+        "original": "https://images.rawpixel.com/editor_1024/cHJpdmF0ZS9sci9pbWFnZXMvd2Vic2l0ZS8yMDIyLTA4L3Vwd2s2MTgwNjQ5NC13aWtpbWVkaWEtaW1hZ2UuanBn.jpg"
+      },
+      {
+        "file": "public/campaigns/stock/fruit.webp",
+        "title": "Healthy Fruit",
+        "author": "Healthy Living",
+        "source": "stocksnap",
+        "license": "cc0",
+        "page": "https://stocksnap.io/photo/healthy-fruit-Q0ZBYNJA8Q",
+        "original": "https://cdn.stocksnap.io/img-thumbs/960w/Q0ZBYNJA8Q.jpg"
+      },
+      {
+        "file": "public/brands/coffee.webp",
+        "title": "Coffee Cup",
+        "author": "phatonlaphat thongsriphong",
+        "source": "stocksnap",
+        "license": "cc0",
+        "page": "https://stocksnap.io/photo/coffee-cup-CQQMILRZPU",
+        "original": "https://cdn.stocksnap.io/img-thumbs/960w/CQQMILRZPU.jpg"
+      },
+      {
+        "file": "public/brands/pet.webp",
+        "title": "Dachshund Dog",
+        "author": "Studio 7042",
+        "source": "stocksnap",
+        "license": "cc0",
+        "page": "https://stocksnap.io/photo/dachshund-dog-4ZRQA6WGWF",
+        "original": "https://cdn.stocksnap.io/img-thumbs/960w/4ZRQA6WGWF.jpg"
+      },
+      {
+        "file": "public/brands/camping.webp",
+        "title": "Camp Tent",
+        "author": "Christopher Jolly",
+        "source": "stocksnap",
+        "license": "cc0",
+        "page": "https://stocksnap.io/photo/camp-tent-PTERNSNX0F",
+        "original": "https://cdn.stocksnap.io/img-thumbs/960w/PTERNSNX0F.jpg"
+      },
+      {
+        "file": "public/brands/kitchen.webp",
+        "title": "Pasta Flour",
+        "author": "Jorge Zapata",
+        "source": "stocksnap",
+        "license": "cc0",
+        "page": "https://stocksnap.io/photo/pasta-flour-I4MIIMHZ5M",
+        "original": "https://cdn.stocksnap.io/img-thumbs/960w/I4MIIMHZ5M.jpg"
+      },
+      {
+        "file": "public/brands/perfume.webp",
+        "title": "Free flower perfume bottle image",
+        "author": null,
+        "source": "rawpixel",
+        "license": "cc0",
+        "page": "https://www.rawpixel.com/image/5910911/image-flower-public-domain-floral",
+        "original": "https://images.rawpixel.com/editor_1024/cHJpdmF0ZS9zdGF0aWMvaW1hZ2Uvd2Vic2l0ZS8yMDIyLTA0L2xyL3B4MTQzMzY2NS1pbWFnZS1rd3Z2dnR3OC5qcGc.jpg"
+      },
+      {
+        "file": "public/brands/eyewear.webp",
+        "title": "Sunglasses Summer",
+        "author": "Caio Resende",
+        "source": "stocksnap",
+        "license": "cc0",
+        "page": "https://stocksnap.io/photo/sunglasses-summer-1V4XONID9H",
+        "original": "https://cdn.stocksnap.io/img-thumbs/960w/1V4XONID9H.jpg"
+      },
+      {
+        "file": "public/brands/running.webp",
+        "title": "Running shoes, footwear & apparel",
+        "author": null,
+        "source": "rawpixel",
+        "license": "cc0",
+        "page": "https://www.rawpixel.com/image/6042118/photo-image-public-domain-black-person",
+        "original": "https://images.rawpixel.com/editor_1024/czNmcy1wcml2YXRlL3Jhd3BpeGVsX2ltYWdlcy93ZWJzaXRlX2NvbnRlbnQvbHIvZmw1MTAyNjE2Nzg0Ny1pbWFnZS1reWJlZWJtbC5qcGc.jpg"
+      },
+      {
+        "file": "public/brands/gaming.webp",
+        "title": "Free game controller image",
+        "author": null,
+        "source": "rawpixel",
+        "license": "cc0",
+        "page": "https://www.rawpixel.com/image/5908275/image-public-domain-free-game",
+        "original": "https://images.rawpixel.com/editor_1024/czNmcy1wcml2YXRlL3Jhd3BpeGVsX2ltYWdlcy93ZWJzaXRlX2NvbnRlbnQvbHIvcHg1Njg3MjItaW1hZ2Uta3d2dmZoNXEuanBn.jpg"
+      },
+      {
+        "file": "public/brands/bakery.webp",
+        "title": "Freshly Baked",
+        "author": "Daria Shevtsova",
+        "source": "stocksnap",
+        "license": "cc0",
+        "page": "https://stocksnap.io/photo/freshly-baked-NKU48AAAWF",
+        "original": "https://cdn.stocksnap.io/img-thumbs/960w/NKU48AAAWF.jpg"
+      },
+      {
+        "file": "public/brands/bicycle.webp",
+        "title": "Cycling City",
+        "author": "Burst",
+        "source": "stocksnap",
+        "license": "cc0",
+        "page": "https://stocksnap.io/photo/cycling-city-E5BW2K6ZYK",
+        "original": "https://cdn.stocksnap.io/img-thumbs/960w/E5BW2K6ZYK.jpg"
+      },
+      {
+        "file": "public/brands/apparel.webp",
+        "title": "Racks men's apparel walls clothes",
+        "author": null,
+        "source": "rawpixel",
+        "license": "cc0",
+        "page": "https://www.rawpixel.com/image/3284475/free-photo-image-fashion-shop-clothes",
+        "original": "https://images.rawpixel.com/editor_1024/cHJpdmF0ZS9sci9pbWFnZXMvd2Vic2l0ZS8yMDIzLTA3L3Vwd2s2MTg0MzM0NC13aWtpbWVkaWEtaW1hZ2UtbGtocWw2YWIuanBn.jpg"
+      },
+      {
+        "file": "public/brands/fruit.webp",
+        "title": "Free fresh raspberry bowl flower",
+        "author": null,
+        "source": "rawpixel",
+        "license": "cc0",
+        "page": "https://www.rawpixel.com/image/5924315/photo-image-flower-public-domain-fruit",
+        "original": "https://images.rawpixel.com/editor_1024/czNmcy1wcml2YXRlL3Jhd3BpeGVsX2ltYWdlcy93ZWJzaXRlX2NvbnRlbnQvbHIvcHgxMTkzMzAyLWltYWdlLWt3dnkwcXN4LmpwZw.jpg"
+      },
+      {
+        "file": "public/brands/beauty.webp",
+        "title": "Sai Angel perfume bottle, Location",
+        "author": null,
+        "source": "rawpixel",
+        "license": "cc0",
+        "page": "https://www.rawpixel.com/image/6113206/photo-image-public-domain-pink-beauty",
+        "original": "https://images.rawpixel.com/editor_1024/cHJpdmF0ZS9zdGF0aWMvaW1hZ2Uvd2Vic2l0ZS8yMDIyLTA0L2xyL2ZycGVyZnVtZV9ib3R0bGVfZ2xhc3NfYm90dGxlcy1pbWFnZS1rejJlN2RtNi5qcGc.jpg"
+      },
+      {
+        "file": "public/brands/fashion.webp",
+        "title": "Blouses, jackets sweater hangers store",
+        "author": null,
+        "source": "rawpixel",
+        "license": "cc0",
+        "page": "https://www.rawpixel.com/image/3284712/free-photo-image-mannequin-shop-fashion",
+        "original": "https://images.rawpixel.com/editor_1024/czNmcy1wcml2YXRlL3Jhd3BpeGVsX2ltYWdlcy93ZWJzaXRlX2NvbnRlbnQvbHIvdXB3azYxODQzMDg2LXdpa2ltZWRpYS1pbWFnZS1rb3djOXZyeS5qcGc.jpg"
+      },
+      {
+        "file": "public/brands/food.webp",
+        "title": "Trendy smoothie bowl fresh fruit",
+        "author": null,
+        "source": "rawpixel",
+        "license": "cc0",
+        "page": "https://www.rawpixel.com/image/3283060/free-photo-image-healthy-food-breakfast-organic",
+        "original": "https://images.rawpixel.com/editor_1024/cHJpdmF0ZS9sci9pbWFnZXMvd2Vic2l0ZS8yMDIyLTA1L3Vwd2s2MTY2NzY4MC13aWtpbWVkaWEtaW1hZ2Uta293YjVyaWUuanBn.jpg"
+      },
+      {
+        "file": "public/brands/tech.webp",
+        "title": "Black keyboard working desk",
+        "author": null,
+        "source": "rawpixel",
+        "license": "cc0",
+        "page": "https://www.rawpixel.com/image/3302019/free-photo-image-display-table-computer-setup-keyboard-mouse",
+        "original": "https://images.rawpixel.com/editor_1024/cHJpdmF0ZS9sci9pbWFnZXMvd2Vic2l0ZS8yMDIyLTA0L3Vwd2s2MTgwMjg5My13aWtpbWVkaWEtaW1hZ2Uta293cTdzOTIuanBn.jpg"
+      },
+      {
+        "file": "public/brands/fitness.webp",
+        "title": "Closeup purple gym dumbbell",
+        "author": null,
+        "source": "rawpixel",
+        "license": "cc0",
+        "page": "https://www.rawpixel.com/image/6029751/photo-image-light-public-domain-purple",
+        "original": "https://images.rawpixel.com/editor_1024/czNmcy1wcml2YXRlL3Jhd3BpeGVsX2ltYWdlcy93ZWJzaXRlX2NvbnRlbnQvbHIvZnJ3ZWlnaHRfZXhlcmNpc2VfZml0bmVzc18xNjg0MjE4LWltYWdlLWt5YmNkNDFzLmpwZw.jpg"
+      },
+      {
+        "file": "public/brands/travel.webp",
+        "title": "Free passport suitcase photo",
+        "author": null,
+        "source": "rawpixel",
+        "license": "cc0",
+        "page": "https://www.rawpixel.com/image/5920367/photo-image-public-domain-business-free",
+        "original": "https://images.rawpixel.com/editor_1024/cHJpdmF0ZS9sci9pbWFnZXMvd2Vic2l0ZS8yMDIyLTA1L3NrMjQ3OC1pbWFnZS1rd3Z4Ymliby5qcGc.jpg"
+      },
+      {
+        "file": "public/brands/home.webp",
+        "title": "cat, sofa blue green cushions",
+        "author": null,
+        "source": "rawpixel",
+        "license": "cc0",
+        "page": "https://www.rawpixel.com/image/3283189/free-photo-image-living-room-home-decorations",
+        "original": "https://images.rawpixel.com/editor_1024/czNmcy1wcml2YXRlL3Jhd3BpeGVsX2ltYWdlcy93ZWJzaXRlX2NvbnRlbnQvbHIvdXB3azYxNzE0Mzc2LXdpa2ltZWRpYS1pbWFnZS1rb3diOG5zNC5qcGc.jpg"
+      },
+      {
+        "file": "public/brands/education.webp",
+        "title": "Reading Books",
+        "author": "Shopify",
+        "source": "stocksnap",
+        "license": "cc0",
+        "page": "https://stocksnap.io/photo/reading-books-PLRKIF9VCU",
+        "original": "https://cdn.stocksnap.io/img-thumbs/960w/PLRKIF9VCU.jpg"
+      }
+    ]
+  }
+}

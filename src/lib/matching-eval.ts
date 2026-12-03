@@ -74,7 +74,7 @@ export function evaluate(
       known.filter((b) => b.n >= 10).length >= 2 &&
       Math.max(...rates) - Math.min(...rates) >= 20,
     statement: sufficient
-      ? "평가자 피드백 기준 오프라인 지표입니다. 실제 캠페인 성과나 모델 우수성을 증명하지 않습니다."
+      ? "평가자 피드백 기준 오프라인 지표입니다. 실제 캠페인 성과나 모델 우수성을 증명하지 않습니다"
       : `데이터 부족(라벨 ${r.length}/${MIN_DATA.labels}, 캠페인 ${campaigns}/${MIN_DATA.campaigns}) — 성능 주장 불가`,
   };
 }

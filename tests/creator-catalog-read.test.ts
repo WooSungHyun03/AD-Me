@@ -59,7 +59,7 @@ it("rejects extra private fields, malformed DTO and private DB failures without 
   ])
     await expect(
       readPublicCreatorCatalog(client(vi.fn().mockResolvedValue(response))),
-    ).rejects.toThrow("크리에이터 목록을 불러오지 못했습니다.");
+    ).rejects.toThrow("크리에이터 목록을 불러오지 못했습니다");
 });
 it("rejects repeated/non-progressing/invalid cursors and never loops without a bound", async () => {
   const rpc = vi.fn().mockResolvedValue({

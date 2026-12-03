@@ -10,10 +10,10 @@ export async function requireSupportContext() {
     claims?.claims.sub !== c.user.id ||
     !hasRecentAdminMfa(claims?.claims)
   )
-    fail("운영자 OTP 재인증이 필요합니다.", 403);
+    fail("운영자 OTP 재인증이 필요합니다", 403);
   const { data: role, error: roleError } = await c.db.rpc("ops_current_role");
-  if (roleError) failDatabase(roleError, "운영 권한을 확인하지 못했습니다.");
+  if (roleError) failDatabase(roleError, "운영 권한을 확인하지 못했습니다");
   if (typeof role !== "string" || !supportScopes[role])
-    fail("운영 권한이 필요합니다.", 403);
+    fail("운영 권한이 필요합니다", 403);
   return { ...c, staffRole: role };
 }

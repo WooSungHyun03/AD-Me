@@ -1,7 +1,4 @@
+import { PageSkeleton } from "@/components/ui/state";
 export default function Loading() {
-  return (
-    <div className="loading" role="status">
-      다음 가능성을 불러오고 있습니다…
-    </div>
-  );
+  return <PageSkeleton kind="list" label="페이지를 불러오는 중" />;
 }

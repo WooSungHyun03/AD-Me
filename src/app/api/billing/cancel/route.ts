@@ -1,3 +1,4 @@
+import { privateActivityAllowed } from "@/lib/private-activity";
 import { compatibleApiRoute } from "@/lib/api";
 import { NextResponse } from "next/server";
 import { z } from "zod";
@@ -6,12 +7,12 @@ import { isDemoMode } from "@/lib/mode";
 import { cancelMessage } from "@/lib/billing";
 import { reportError } from "@/lib/observability";
 // D068: forwards to the Edge Function, which alone holds the Toss TEST secret. No paymentKey is accepted here.
- async function handlePOST(req: Request) {
-  if (!safeOrigin(req)) return fail("허용되지 않은 요청입니다.", 403);
-  if (!isDemoMode())
-    return fail("무료 베타에서는 결제·유료 이용권을 제공하지 않습니다.", 403);
+async function handlePOST(req: Request) {
+  if (!safeOrigin(req)) return fail("허용되지 않은 요청입니다", 403);
+  if (!isDemoMode() && !(await privateActivityAllowed()))
+    return fail("지금은 결제와 유료 이용권을 제공하지 않습니다", 403);
   const c = await context();
-  if (!c) return fail("로그인이 필요합니다.", 401);
+  if (!c) return fail("로그인이 필요합니다", 401);
   const p = z
     .object({
       orderId: z.uuid(),
@@ -23,9 +24,11 @@ import { reportError } from "@/lib/observability";
   const {
     data: { session },
   } = await c.db.auth.getSession();
-  if (!session) return fail("다시 로그인해주세요.", 401);
-  // fail() throws, so only the network call stays inside try; otherwise every mapped error became provider_retry.
-  let res: Response, data: { error?: unknown; ok?: unknown; status?: unknown };
+  if (!session) return fail("다시 로그인해주세요", 401);
+  // fail() throws: keep it outside the try so a specific provider/function error is not
+  // swallowed by the network-failure catch and rewritten as "provider_retry".
+  let res: Response;
+  let data: { ok?: boolean; status?: string; error?: string };
   try {
     res = await fetch(
       process.env.NEXT_PUBLIC_SUPABASE_URL + "/functions/v1/payment-confirm",
@@ -53,4 +56,7 @@ import { reportError } from "@/lib/observability";
   return NextResponse.json({ ok: data.ok === true, status: data.status });
 }
 
-export const POST=compatibleApiRoute("src/app/api/billing/cancel/route.ts.POST",handlePOST);
+export const POST = compatibleApiRoute(
+  "src/app/api/billing/cancel/route.ts.POST",
+  handlePOST,
+);

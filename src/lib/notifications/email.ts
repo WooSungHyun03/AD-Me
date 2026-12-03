@@ -1,6 +1,7 @@
 // D053: app notification email (service/marketing). NOT the Supabase Auth emails (signup confirm, password
 // reset) — those are sent by Supabase Auth through its own SMTP setting and are never queued here.
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { mask } from "@/lib/observability";
 
 export const MAX_ATTEMPTS = 5; // mirrored in finish_email(): the 5th failure is dead-lettered
 type Template = { subject: string; body: string };
@@ -10,25 +11,25 @@ export const TEMPLATES: Record<string, Record<string, Template>> = {
   notification_status: {
     v1: {
       subject: "[AD Me] 협업 상태가 바뀌었습니다",
-      body: "진행 중인 협업의 상태가 변경되었습니다. 로그인 후 대시보드에서 확인하세요.",
+      body: "진행 중인 협업의 상태가 변경되었습니다. 로그인 후 대시보드에서 확인하세요",
     },
   },
   notification_message: {
     v1: {
       subject: "[AD Me] 새 메시지가 있습니다",
-      body: "협업 상대가 메시지를 보냈습니다. 내용은 로그인 후 대시보드에서 확인하세요.",
+      body: "협업 상대가 메시지를 보냈습니다. 내용은 로그인 후 대시보드에서 확인하세요",
     },
   },
   notification_deliverable: {
     v1: {
       subject: "[AD Me] 결과물이 제출되었습니다",
-      body: "협업 결과물이 제출되었습니다. 로그인 후 확인하세요.",
+      body: "협업 결과물이 제출되었습니다. 로그인 후 확인하세요",
     },
   },
   marketing: {
     v1: {
       subject: "[AD Me·광고] 새 소식",
-      body: "AD Me 새 기능과 캠페인 소식입니다. 이 메일은 마케팅 수신에 동의한 분께만 발송됩니다.",
+      body: "AD Me 새 기능과 캠페인 소식입니다. 이 메일은 마케팅 수신에 동의한 분께만 발송됩니다",
     },
   },
 };
@@ -69,10 +70,62 @@ export function render(row: Claimed, appUrl: string): Mail {
   };
 }
 
-// shortcut: no provider adapter is wired — needs a chosen email API and its server-only key (U007).
-// Until then the worker refuses to claim anything and nothing is reported as sent.
-export function configuredSender(): Sender | null {
-  return null;
+// D053/U007: Resend HTTP API sender for app notification mail (Resend already serves Auth SMTP for
+// mail.be-celeb.org). Server-only RESEND_API_KEY and ADME_MAIL_FROM must both be set; otherwise the worker
+// refuses to claim anything and nothing is reported as sent. The idempotency key makes a retried POST
+// within 24h return the original result instead of sending again. Errors carry only the status and
+// Resend's fixed error name, never the response body (it can echo the recipient).
+export const RESEND_URL = "https://api.resend.com/emails";
+// "addr@domain" or "Name <addr@domain>"; no line breaks (header injection).
+const FROM =
+  /^(?:[^<>\r\n]{1,80} <[^\s<>@]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}>|[^\s<>@]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})$/;
+export function resendSender(
+  apiKey: string,
+  from: string,
+  fetchImpl: typeof fetch = fetch,
+): Sender {
+  return {
+    name: "resend",
+    async send(m) {
+      let res: Response;
+      try {
+        res = await fetchImpl(RESEND_URL, {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${apiKey}`,
+            "Content-Type": "application/json",
+            "Idempotency-Key": m.idempotencyKey.slice(0, 256),
+          },
+          body: JSON.stringify({
+            from,
+            to: [m.to],
+            subject: m.subject,
+            text: m.text,
+            headers: m.headers,
+          }),
+          signal: AbortSignal.timeout(10_000),
+        });
+      } catch {
+        throw new Error("resend_network");
+      }
+      if (res.ok) return;
+      let name = "";
+      try {
+        const body = (await res.json()) as { name?: unknown };
+        if (typeof body?.name === "string" && /^[a-z_]{1,60}$/.test(body.name))
+          name = `_${body.name}`;
+      } catch {}
+      throw new Error(`resend_${res.status}${name}`);
+    },
+  };
+}
+export function configuredSender(
+  env: Record<string, string | undefined> = process.env,
+): Sender | null {
+  const key = env.RESEND_API_KEY?.trim();
+  const from = env.ADME_MAIL_FROM?.trim();
+  if (!key || !from || !key.startsWith("re_") || !FROM.test(from)) return null;
+  return resendSender(key, from);
 }
 
 export async function runOutbox(
@@ -99,7 +152,11 @@ export async function runOutbox(
       await sender.send(render(row, appUrl));
       ok = true;
     } catch (e) {
-      err = String((e as Error)?.message ?? "send_error").slice(0, 200); // error code only, no addresses
+      // D078: provider text can echo the recipient or credential; store it only after the shared redaction.
+      err = String(mask(String((e as Error)?.message ?? "send_error"))).slice(
+        0,
+        200,
+      );
     }
     await svc.rpc("finish_email", { p_id: row.id, p_ok: ok, p_error: err });
     if (ok) sent++;

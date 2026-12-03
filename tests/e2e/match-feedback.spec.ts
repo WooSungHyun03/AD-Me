@@ -1,8 +1,9 @@
+import { localAccounts } from "../support/local-qa.mjs";
+import { verifyAdminOtp } from "./support/admin";
 // D046: the campaign owner rates shown recommendations with a reason; the server decides rank/version;
 // others cannot rate; the admin view refuses to claim performance on sparse data.
 import { test, expect, type Page } from "@playwright/test";
-import { readFileSync } from "node:fs";
-const accounts = JSON.parse(readFileSync(".accounts.local.json", "utf8"));
+const accounts = localAccounts();
 async function login(page: Page, acc: { email: string; password: string }) {
   await page.goto("/login");
   await page.getByLabel("이메일", { exact: true }).fill(acc.email);
@@ -35,7 +36,7 @@ test("matching feedback: owner rates with reason, others blocked, admin sees hon
   await form.getByLabel("적합 여부").selectOption("unfit");
   await form.getByLabel("사유").selectOption("budget_mismatch");
   await form.getByRole("button", { name: "평가 저장" }).click();
-  await expect(form.getByText("평가를 저장했습니다.")).toBeVisible();
+  await expect(form.getByText("평가를 저장했습니다")).toBeVisible();
   await page.reload();
   await expect(
     page.getByRole("form", { name: /추천 평가$/ }).first(),
@@ -82,6 +83,7 @@ test("matching feedback: owner rates with reason, others blocked, admin sees hon
 
   const admin = await (await browser.newContext()).newPage();
   await login(admin, accounts.admin);
+  await verifyAdminOtp(admin, accounts.admin.totpSecret);
   await admin.goto("/admin");
   await expect(admin.getByTestId("feedback-eval")).toContainText(
     "성능 주장 불가",

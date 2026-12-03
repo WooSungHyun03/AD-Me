@@ -13,6 +13,7 @@ export function YoutubeImage({
   eager?: boolean;
 }) {
   const [failed, setFailed] = useState<string>();
+  const [loaded, setLoaded] = useState<string>();
   return (
     <span className={`youtube-image youtube-image--${kind}`} aria-hidden="true">
       {kind === "avatar" && <UserRound />}
@@ -25,6 +26,15 @@ export function YoutubeImage({
           alt=""
           loading={eager ? "eager" : "lazy"}
           referrerPolicy="no-referrer"
+          style={{ opacity: loaded === src ? 1 : 0 }}
+          ref={(node) => {
+            // A cached failure can happen before hydration attaches onError.
+            if (node?.complete) {
+              const valid = node.naturalWidth > 0;
+              queueMicrotask(() => (valid ? setLoaded(src) : setFailed(src)));
+            }
+          }}
+          onLoad={() => setLoaded(src)}
           onError={() => setFailed(src)}
         />
       )}

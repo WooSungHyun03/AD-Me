@@ -1,9 +1,9 @@
+import { localAccounts } from "../support/local-qa.mjs";
 // D038: export carries ID + source; import is preview (no write) → confirm (valid rows only); another
 // account's list is unreachable through both import and export.
 import { test, expect, type Page } from "@playwright/test";
-import { readFileSync } from "node:fs";
 import { parseCsv } from "../../src/lib/csv";
-const accounts = JSON.parse(readFileSync(".accounts.local.json", "utf8"));
+const accounts = localAccounts();
 async function login(page: Page, acc: { email: string; password: string }) {
   await page.goto("/login");
   await page.getByLabel("이메일", { exact: true }).fill(acc.email);
@@ -61,7 +61,7 @@ test("csv import: preview, partial commit, export round-trip, other account bloc
   await panel.getByRole("button", { name: "미리보기" }).click();
   await panel.getByRole("button", { name: "확인 후 추가" }).click();
   await expect(panel.getByRole("status").last()).toContainText(
-    "1명을 추가했습니다. 오류 4행은 추가하지 않았습니다.",
+    "1명을 추가했습니다. 오류 4행은 추가하지 않았습니다",
   );
   await expect(
     page.getByTestId("saved-list").filter({ hasText: groupName }),

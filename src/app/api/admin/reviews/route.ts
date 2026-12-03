@@ -7,7 +7,7 @@ export const POST = apiRoute("reviews.decide", async (req) => {
     p = await parseBody(
       req,
       reviewDecisionSchema,
-      "판정·근거·공개 범위를 확인해주세요.",
+      "판정·근거·공개 범위를 확인해주세요",
     );
   const { data, error } = await c.db.rpc("review_decide", {
     p_id: p.id,
@@ -21,7 +21,7 @@ export const POST = apiRoute("reviews.decide", async (req) => {
   if (error)
     failDatabase(
       error,
-      "검토를 저장하지 못했습니다. 최신 버전과 공개 정책을 확인해주세요.",
+      "검토를 저장하지 못했습니다. 최신 버전과 공개 정책을 확인해주세요",
     );
   requireReviewResult(data);
   return Response.json(
