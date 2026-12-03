@@ -9,7 +9,7 @@ import { aiSourceFor, rankBrands, rankCollabs } from "@/lib/campaign-match";
 /** "나와 잘 맞는 협업공고 / 광고주": free, rule-based ranking from the channel's public facts. */
 export const POST = apiRoute("intelligence.creatorMatches.post", async (request) => {
   const context = await requireContext();
-  if (context.role !== "creator") return fail("인플루언서 계정에서 사용할 수 있습니다", 403);
+  if (context.role !== "creator" && context.role !== "brand") return fail("로그인한 광고주 또는 인플루언서 계정에서 사용할 수 있습니다", 403);
   const body = await parseBody(request, z.strictObject({ url: z.string().trim().min(3).max(240), kind: z.enum(["collabs", "brands"]), conditions: matchConditionsSchema.optional() }), "YouTube 채널 주소를 확인해주세요");
   const ref = parseChannelRef(body.url);
   if (!ref) return fail("youtube.com/@채널명 또는 youtube.com/channel/… 형태의 주소를 입력해주세요", 422);

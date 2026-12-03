@@ -27,11 +27,13 @@ export function PartnerSearch({
   mode,
   signedIn,
   isCreator,
+  canApply,
   children,
 }: {
   mode: "ad" | "creator";
   signedIn: boolean;
   isCreator: boolean;
+  canApply: boolean;
   children?: React.ReactNode;
 }) {
   const id = useId();
@@ -57,7 +59,7 @@ export function PartnerSearch({
   if (!isCreator)
     return (
       <section className="cm-shell">
-        <p>인플루언서 계정에서 사용할 수 있어요. 광고주 계정은 &lsquo;광고주&rsquo; 탭에서 파트너를 찾아보세요</p>
+        <p>광고주 또는 인플루언서 계정으로 로그인하면 사용할 수 있어요</p>
       </section>
     );
 
@@ -75,7 +77,7 @@ export function PartnerSearch({
           setRunKey((k) => k + 1);
         }}
       >
-        <label htmlFor={`${id}-url`}>내 YouTube 채널 주소</label>
+        <label htmlFor={`${id}-url`}>YouTube 채널 주소 <small>(내 채널 또는 기준이 될 채널)</small></label>
         <input id={`${id}-url`} className="cm-url" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://www.youtube.com/@내채널" required minLength={3} maxLength={240} autoComplete="off" />
         <fieldset className="cm-conditions">
           <legend>추천 조건 <small>선택한 조건에 맞는 목록 안에서만 AI가 추천해요</small></legend>
@@ -107,7 +109,7 @@ export function PartnerSearch({
       {mode === "ad" ? (
         <>
           <CreatorMatchList kind="brands" url={url} conditions={conditions} runKey={runKey} />
-          <CampaignMatcher url={url} conditions={conditions} runKey={runKey} />
+          <CampaignMatcher url={url} conditions={conditions} runKey={runKey} canApply={canApply} />
         </>
       ) : (
         <>

@@ -32,3 +32,4 @@
 .cm-conditions select{min-height:44px;padding:8px 10px;border:1px solid #c7ccd4;border-radius:10px;font:inherit;background:#fff;color:var(--ink)}
 .cm-note{margin:12px 0 0;padding:10px 14px;border-radius:10px;background:#fff8e1;color:#5c4400}
 .cm-bulk-link{margin:20px 0 0}
+.cm-list>li.cm-nopick{grid-template-columns:minmax(0,1fr) auto}

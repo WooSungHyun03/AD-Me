@@ -15,7 +15,7 @@ export async function creatorViewer() {
       role = data?.role ?? "";
     } catch { role = ""; }
   }
-  return { signedIn: Boolean(user), isCreator: role === "creator" };
+  return { signedIn: Boolean(user), isCreator: role === "creator" || role === "brand", canApply: role === "creator" };
 }
 
 /** Page frame shared by the four creator recommendation pages: title, AI note, and the tab bar. */

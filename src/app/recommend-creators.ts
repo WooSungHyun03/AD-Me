@@ -262,8 +262,8 @@ export async function recommendCreators(
   try {
     const actor = await context();
     if (!actor) signedOut = true;
-    else if (actor.role !== "brand") wrongRole = true;
-    else if (actor.role === "brand" && (registered.some((creator) => creator.status === "eligible") || channels.length)) {
+    else if (actor.role !== "brand" && actor.role !== "creator") wrongRole = true;
+    else if ( (registered.some((creator) => creator.status === "eligible") || channels.length)) {
       const refs = registered.filter((creator) => creator.status === "eligible");
       // Matched product/audience words let the AI explain candidates with the advertiser's own context.
       const keywordMap: Record<string, string[]> = {};

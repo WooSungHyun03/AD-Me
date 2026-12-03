@@ -15,7 +15,7 @@ const PAGES = 4;
  */
 export const POST = apiRoute("intelligence.campaignMatch.post", async (request) => {
   const context = await requireContext();
-  if (context.role !== "creator") return fail("인플루언서 계정에서 사용할 수 있습니다", 403);
+  if (context.role !== "creator" && context.role !== "brand") return fail("로그인한 광고주 또는 인플루언서 계정에서 사용할 수 있습니다", 403);
   const body = await parseBody(request, z.strictObject({ url: z.string().trim().min(3).max(240), conditions: matchConditionsSchema.optional() }), "YouTube 채널 주소를 확인해주세요");
   const ref = parseChannelRef(body.url);
   if (!ref) return fail("youtube.com/@채널명 또는 youtube.com/channel/… 형태의 주소를 입력해주세요", 422);
@@ -104,7 +104,7 @@ const outputSchema = z.strictObject({
 
 export const GET = apiRoute("intelligence.campaignMatch.get", async (request) => {
   const context = await requireContext();
-  if (context.role !== "creator") return fail("인플루언서 계정에서 사용할 수 있습니다", 403);
+  if (context.role !== "creator" && context.role !== "brand") return fail("로그인한 광고주 또는 인플루언서 계정에서 사용할 수 있습니다", 403);
   const id = parseInput(z.uuid(), new URL(request.url).searchParams.get("id"), "요청 번호를 확인해주세요");
   const { data, error } = await context.db.rpc("campaign_match_get", { p_id: id });
   if (error) failDatabase(error, "AI 분석 상태를 불러오지 못했습니다");

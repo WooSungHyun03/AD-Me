@@ -13,8 +13,8 @@ export const GET = apiRoute(
   "intelligence.recommendation.get",
   async (request) => {
     const actor = await requireContext();
-    if (actor.role !== "brand")
-      return fail("브랜드 계정에서 사용할 수 있습니다", 403);
+    if (actor.role !== "brand" && actor.role !== "creator")
+      return fail("광고주 또는 인플루언서 계정에서 사용할 수 있습니다", 403);
     const id = parseInput(
       z.uuid(),
       new URL(request.url).searchParams.get("id"),

@@ -39,7 +39,7 @@ const dday = (iso: string | null) => {
 };
 const people = (n: number | null) => (n === null ? "비공개" : n >= 10_000 ? `${(n / 10_000).toFixed(n >= 100_000 ? 0 : 1)}만 명` : `${n.toLocaleString("ko-KR")}명`);
 
-export function CampaignMatcher({ url, conditions, runKey }: { url: string; conditions: MatchConditions; runKey: number }) {
+export function CampaignMatcher({ url, conditions, runKey, canApply }: { url: string; conditions: MatchConditions; runKey: number; canApply: boolean }) {
   const id = useId();
   const [pitch, setPitch] = useState(defaultPitch);
   const [analysis, setAnalysis] = useState<Analysis | null>(null);
@@ -221,10 +221,10 @@ export function CampaignMatcher({ url, conditions, runKey }: { url: string; cond
                   const result = results.get(m.id);
                   const done = sentIds.has(m.id);
                   return (
-                    <li key={m.id} className={done ? "is-done" : undefined}>
-                      <label className="cm-pick">
+                    <li key={m.id} className={[done ? "is-done" : "", canApply ? "" : "cm-nopick"].join(" ").trim() || undefined}>
+                      {canApply && (<label className="cm-pick">
                         <input type="checkbox" checked={selected.has(m.id) || done} disabled={done || busy === "send"} onChange={() => toggle(m.id)} aria-label={`${m.campaign.brand} ${m.campaign.title} 선택`} />
-                      </label>
+                      </label>)}
                       <div className="cm-body">
                         <div className="cm-meta">{m.campaign.brand} · {m.campaign.category} · {m.campaign.format}</div>
                         <strong>{m.campaign.title}</strong>
@@ -240,7 +240,8 @@ export function CampaignMatcher({ url, conditions, runKey }: { url: string; cond
                   );
                 })}
               </ul>
-              <div className="cm-send">
+              {!canApply && <p className="cm-note">캠페인 지원은 인플루언서 계정에서 할 수 있어요. 마음에 드는 캠페인은 상세 보기로 확인해보세요</p>}
+              {canApply && <div className="cm-send">
                 <label htmlFor={`${id}-pitch`}>지원 메시지 <small>({"{채널} {브랜드} {캠페인} {상품}"}은 캠페인마다 자동으로 바뀌어요)</small></label>
                 <textarea id={`${id}-pitch`} value={pitch} onChange={(e) => setPitch(e.target.value)} rows={5} maxLength={1900} />
                 <div className="cm-actions">
@@ -250,7 +251,7 @@ export function CampaignMatcher({ url, conditions, runKey }: { url: string; cond
                   </button>
                 </div>
                 <small>무료 1회, 이후에는 <Link href="/pricing#bulk_apply">캠페인 일괄 지원권</Link>이 필요해요. 지원서는 캠페인별로 접수되며 워크스페이스에서 확인·취소할 수 있어요</small>
-              </div>
+              </div>}
             </>
           )}
         </div>
