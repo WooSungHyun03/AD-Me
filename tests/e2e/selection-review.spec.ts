@@ -4,6 +4,7 @@ import { test, expect, type Page } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
+import { qaSignupConsent } from "../support/consent-fixture.mjs";
 const accounts = JSON.parse(readFileSync(".accounts.local.json", "utf8"));
 const env = Object.fromEntries(
   readFileSync(".env.local", "utf8")
@@ -55,7 +56,11 @@ test("selection review: checklist + approval required before accepting; memo sta
   const { data: u } = await svc.auth.admin.createUser({
     ...acc,
     email_confirm: true,
-    user_metadata: { role: "brand", name: "선정 검토 브랜드" },
+    user_metadata: {
+      ...qaSignupConsent,
+      role: "brand",
+      name: "선정 검토 브랜드",
+    },
   });
   const uid = u.user!.id;
   sql(`update profiles set role = 'brand' where id = '${uid}'`);

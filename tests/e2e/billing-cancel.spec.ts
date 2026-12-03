@@ -5,6 +5,7 @@ import { test, expect } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
+import { qaSignupConsent } from "../support/consent-fixture.mjs";
 import { randomUUID } from "node:crypto";
 const env = Object.fromEntries(
   readFileSync(".env.local", "utf8")
@@ -43,6 +44,7 @@ test("TEST cancel is offered on paid orders and fails safely without provider ke
     email,
     password,
     email_confirm: true,
+    user_metadata: qaSignupConsent,
   });
   const uid = data.user!.id;
   try {
