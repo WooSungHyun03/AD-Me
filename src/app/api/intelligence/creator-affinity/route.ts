@@ -7,14 +7,13 @@ import {
   parseBody,
   parseInput,
   requireContext,
-  requireFeature,
 } from "@/lib/api";
 import { creatorAffinityOutputSchema } from "@/lib/ai-review";
 
 export const POST = apiRoute(
   "intelligence.creatorAffinity.post",
   async (request) => {
-    requireFeature("llm");
+    // The database switch (resource_controls.llm_enabled) is the authority, like the advertiser recommendation.
     const context = await requireContext();
     if (context.role !== "creator" && context.role !== "brand")
       return fail("로그인한 계정에서 사용할 수 있습니다", 403);
