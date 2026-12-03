@@ -110,15 +110,7 @@ begin
  execute replace(d,needle,$n$'creator_affinity','brand_recommendation','campaign_match') then llm_enabled$n$);
 end $do$;
 
-do $do$
-declare d text; needle text:=$n$elsif new.kind='brand_recommendation' then$n$;
-begin
- d:=pg_get_functiondef('adme_ops.limit_job_enqueue()'::regprocedure);
- if position('campaign_match' in d)>0 then return; end if;
- if position(needle in d)=0 then raise exception 'STOP: limit_job_enqueue changed'; end if;
- execute replace(d,needle,$n$elsif new.kind='campaign_match' then perform adme_ops.require_quota('campaign_match_day',new.owner_id::text,30,86400);
-  elsif new.kind='brand_recommendation' then$n$);
-end $do$;
+-- No per-user enqueue quota: local-model features are uncapped (see 20261201150000_unlimited_local_ai).
 
 do $do$
 declare d text; changed int:=0; needle text:=$n$job.kind in('marketing_draft','creator_affinity','brand_recommendation') then 'local_llm'$n$;
