@@ -24,8 +24,10 @@ import { reportError } from "@/lib/observability";
     data: { session },
   } = await c.db.auth.getSession();
   if (!session) return fail("다시 로그인해주세요.", 401);
+  // fail() throws, so only the network call stays inside try; otherwise every mapped error became provider_retry.
+  let res: Response, data: { error?: unknown; ok?: unknown; status?: unknown };
   try {
-    const res = await fetch(
+    res = await fetch(
       process.env.NEXT_PUBLIC_SUPABASE_URL + "/functions/v1/payment-confirm",
       {
         method: "POST",
@@ -38,17 +40,17 @@ import { reportError } from "@/lib/observability";
         signal: AbortSignal.timeout(25000),
       },
     );
-    const data = await res.json().catch(() => ({}));
-    // A non-JSON error means the Edge Function itself is not deployed/served.
-    if (!res.ok)
-      return data.error
-        ? fail(cancelMessage(data.error), res.status)
-        : fail(cancelMessage("function_unavailable"), 503);
-    return NextResponse.json({ ok: data.ok === true, status: data.status });
+    data = await res.json().catch(() => ({}));
   } catch (e) {
     await reportError(e, { route: "/api/billing/cancel" });
     return fail(cancelMessage("provider_retry"), 503);
   }
+  // A non-JSON error means the Edge Function itself is not deployed/served.
+  if (!res.ok)
+    return data.error
+      ? fail(cancelMessage(data.error), res.status)
+      : fail(cancelMessage("function_unavailable"), 503);
+  return NextResponse.json({ ok: data.ok === true, status: data.status });
 }
 
 export const POST=compatibleApiRoute("src/app/api/billing/cancel/route.ts.POST",handlePOST);
