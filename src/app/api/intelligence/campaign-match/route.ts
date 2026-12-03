@@ -1,16 +1,16 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { apiRoute, fail, failDatabase, parseBody, requireContext } from "@/lib/api";
+import { apiRoute, fail, failDatabase, parseBody, parseInput, requireContext } from "@/lib/api";
 import { LookupError, lookupChannel, parseChannelRef } from "@/lib/youtube-channel-lookup";
 import { jobAccepting, jobDeadline, jobsSchema } from "@/app/jobs/model";
-import { rankCampaigns, type MatchCampaign } from "@/lib/campaign-match";
+import { AI_CANDIDATES, aiSource, rankCampaigns, type MatchCampaign } from "@/lib/campaign-match";
 
 const PAGES = 4;
 
 /**
- * Finds open campaigns that suit one YouTube channel. The channel's public facts (name, description, topics,
- * subscriber count) are compared with every open campaign; nothing is stored. A matching counts as one use of
- * the "AI 캠페인 매칭" service (3 free uses, then the pass).
+ * Finds open campaigns that suit one YouTube channel in two steps. Rules rank every open campaign at once and the
+ * answer comes back immediately; the best few are also queued for the local language model, which re-ranks them and
+ * explains each choice (poll with GET). One matching counts as one use of "AI 캠페인 매칭" (3 free, then the pass).
  */
 export const POST = apiRoute("intelligence.campaignMatch.post", async (request) => {
   const context = await requireContext();
@@ -25,10 +25,6 @@ export const POST = apiRoute("intelligence.campaignMatch.post", async (request) 
     if (error instanceof LookupError) return fail(error.message, error.kind === "not_found" ? 404 : error.kind === "quota" ? 429 : 503);
     throw error;
   }
-  // The run is counted only after the channel was found.
-  const gate = await context.db.rpc("creator_feature_authorize", { p_sku: "campaign_match" });
-  if (gate.error?.message === "AI_ENTITLEMENT_REQUIRED") return fail("무료 매칭 3회를 모두 사용했습니다. AI 캠페인 매칭권을 구매해주세요", 402);
-  if (gate.error) failDatabase(gate.error, "캠페인 매칭을 시작하지 못했습니다. 잠시 후 다시 시도해주세요");
 
   const campaigns: MatchCampaign[] = [];
   let cursor: string | null = null;
@@ -62,12 +58,56 @@ export const POST = apiRoute("intelligence.campaignMatch.post", async (request) 
   }
   const matches = rankCampaigns(channel, campaigns, 12);
   const byId = new Map(campaigns.map((c) => [c.id, c]));
+
+  // Queue the model step; the run is counted here, after the channel and the campaigns were found.
+  let runId: string | null = null;
+  let ai: "queued" | "unavailable" = "unavailable";
+  const candidates = matches.slice(0, AI_CANDIDATES).map((m) => byId.get(m.id)!);
+  if (candidates.length) {
+    const created = await context.db.rpc("campaign_match_create", { p_source: aiSource(channel, candidates) });
+    if (!created.error && typeof created.data === "string") {
+      runId = z.uuid().parse(created.data);
+      ai = "queued";
+    } else if (created.error?.message === "AI_ENTITLEMENT_REQUIRED") {
+      return fail("무료 매칭 3회를 모두 사용했습니다. AI 캠페인 매칭권을 구매해주세요", 402);
+    } else {
+      // Model step switched off or not installed yet: the rule-based answer still counts as one use.
+      const gate = await context.db.rpc("creator_feature_authorize", { p_sku: "campaign_match" });
+      if (gate.error?.message === "AI_ENTITLEMENT_REQUIRED") return fail("무료 매칭 3회를 모두 사용했습니다. AI 캠페인 매칭권을 구매해주세요", 402);
+      if (gate.error) failDatabase(gate.error, "캠페인 매칭을 시작하지 못했습니다. 잠시 후 다시 시도해주세요");
+    }
+  }
   return NextResponse.json(
     {
       channel: { title: channel.title, avatar: channel.avatar, subscribers: channel.subscribers, topics: channel.topics, url: channel.url },
       scanned: campaigns.length,
+      ai,
+      runId,
+      aiOrder: candidates.map((c) => c.id),
       matches: matches.map((m) => ({ ...m, campaign: byId.get(m.id)! })),
     },
-    { headers: { "Cache-Control": "private, no-store" } },
+    { status: 200, headers: { "Cache-Control": "private, no-store" } },
   );
+});
+
+const outputSchema = z.strictObject({
+  matches: z.array(z.strictObject({ n: z.number().int().min(1).max(8), score: z.number().int().min(0).max(100), reason: z.string().min(10).max(200) })).min(1).max(8),
+  model: z.enum(["qwen3:1.7b-q4_K_M", "qwen3:14b-q4_K_M"]),
+  promptVersion: z.literal("campaign-match-v1"),
+  runtimeVersion: z.enum(["ollama-qwen3-local-v2", "ollama-qwen3-14b-gpu-v3"]),
+  sourceVersion: z.string().regex(/^[a-f0-9]{64}$/),
+  usage: z.strictObject({ inputTokens: z.number().int(), outputTokens: z.number().int(), durationNs: z.number().int() }),
+});
+
+export const GET = apiRoute("intelligence.campaignMatch.get", async (request) => {
+  const context = await requireContext();
+  if (context.role !== "creator") return fail("인플루언서 계정에서 사용할 수 있습니다", 403);
+  const id = parseInput(z.uuid(), new URL(request.url).searchParams.get("id"), "요청 번호를 확인해주세요");
+  const { data, error } = await context.db.rpc("campaign_match_get", { p_id: id });
+  if (error) failDatabase(error, "AI 분석 상태를 불러오지 못했습니다");
+  const parsed = z
+    .strictObject({ id: z.uuid(), status: z.enum(["queued", "running", "done", "failed"]), output: outputSchema.nullable() })
+    .safeParse(data);
+  if (!parsed.success) fail("AI 분석 응답을 확인할 수 없습니다", 503);
+  return NextResponse.json(parsed.data, { headers: { "Cache-Control": "private, no-store" } });
 });

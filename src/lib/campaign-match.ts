@@ -111,3 +111,38 @@ export function rankCampaigns(channel: MatchChannel, campaigns: readonly MatchCa
 export function draftPitch(channelTitle: string, campaign: Pick<MatchCampaign, "brand" | "title" | "product">): string {
   return `안녕하세요, ${channelTitle} 채널을 운영하고 있습니다. ${campaign.brand}의 '${campaign.title}' 캠페인이 제 채널의 방향과 잘 맞는다고 생각해 지원합니다. ${campaign.product}을(를) 제 시청자 분들께 솔직한 사용 경험 중심으로 소개하고, 광고 표시와 제작 가이드를 지키겠습니다. 편하게 연락 주세요`.slice(0, 1900);
 }
+
+/** Most campaigns sent to the model; the rest keep their rule-based ranking. */
+export const AI_CANDIDATES = 6;
+
+const clean = (text: string, max: number) =>
+  text
+    .replace(/https?:\/\/\S+|www\.\S+|[\w.+-]+@[\w-]+\.[\w.-]+/gi, " ")
+    .replace(/[<>\u0000-\u001f\u007f]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, max);
+
+/**
+ * The bounded, text-only description of one channel and its best rule-ranked campaigns that the local model
+ * receives. Numbers are rounded and every text is cut short; the model never sees anything private.
+ */
+export function aiSource(channel: MatchChannel, campaigns: readonly MatchCampaign[]) {
+  const items = campaigns.slice(0, AI_CANDIDATES).map((campaign, index) => ({
+    n: index + 1,
+    t: clean(campaign.title, 40) || "캠페인",
+    p: clean(campaign.product, 24) || "상품",
+    c: clean(campaign.category, 8) || "기타",
+    b: Math.min(999_999, Math.max(0, Math.round(campaign.budget / 10_000))),
+    g: clean(campaign.goal, 40) || "목표",
+  }));
+  return {
+    channel: {
+      name: clean(channel.title, 40) || "채널",
+      topics: channel.topics.slice(0, 6).map((topic) => clean(topic, 12)),
+      subs: channel.subscribers,
+      about: clean(channel.description ?? "", 120),
+    },
+    items,
+  };
+}

@@ -1,20 +1,25 @@
 "use client";
 
 import Link from "next/link";
-import { useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import "./campaign-matcher.css";
 
 type Match = {
   id: string;
   score: number;
   reasons: string[];
+  aiReason?: string;
   campaign: { id: string; title: string; product: string; category: string; format: string; budget: number; brand: string; deadline: string | null };
 };
 type Analysis = {
   channel: { title: string; avatar: string | null; subscribers: number | null; topics: string[]; url: string };
   scanned: number;
+  ai: "queued" | "unavailable";
+  runId: string | null;
+  aiOrder: string[];
   matches: Match[];
 };
+type AiState = "idle" | "running" | "done" | "failed";
 type SendResult = { campaign: string; ok: boolean; message: string };
 
 const MAX_BATCH = 10;
@@ -38,10 +43,55 @@ export function CampaignMatcher({ signedIn, isCreator }: { signedIn: boolean; is
   const [busy, setBusy] = useState<"" | "match" | "send">("");
   const [error, setError] = useState<{ text: string; pricing?: string } | null>(null);
   const [results, setResults] = useState<Map<string, SendResult>>(new Map());
+  const [aiState, setAiState] = useState<AiState>("idle");
   const alertRef = useRef<HTMLParagraphElement>(null);
 
   const sentIds = useMemo(() => new Set([...results.values()].filter((r) => r.ok).map((r) => r.campaign)), [results]);
   const pending = [...selected].filter((cid) => !sentIds.has(cid));
+
+  useEffect(() => {
+    if (!analysis?.runId || aiState !== "running") return;
+    const runId = analysis.runId;
+    let stopped = false;
+    const started = Date.now();
+    const tick = async () => {
+      if (stopped) return;
+      try {
+        const response = await fetch(`/api/intelligence/campaign-match?id=${runId}`, { cache: "no-store" });
+        const data = await response.json().catch(() => null);
+        if (stopped) return;
+        if (response.ok && data?.status === "done" && data.output) {
+          const picks = new Map<string, { score: number; reason: string }>();
+          for (const pick of data.output.matches as { n: number; score: number; reason: string }[]) {
+            const cid = analysis.aiOrder[pick.n - 1];
+            if (cid) picks.set(cid, { score: pick.score, reason: pick.reason });
+          }
+          setAnalysis((current) => {
+            if (!current) return current;
+            const merged = current.matches.map((m) => {
+              const pick = picks.get(m.id);
+              return pick ? { ...m, score: pick.score, aiReason: pick.reason } : m;
+            });
+            merged.sort((a, b) => Number(Boolean(b.aiReason)) - Number(Boolean(a.aiReason)) || b.score - a.score);
+            return { ...current, matches: merged };
+          });
+          setSelected(new Set([...picks.entries()].sort((a, b) => b[1].score - a[1].score).slice(0, 5).map(([cid]) => cid)));
+          setAiState("done");
+          return;
+        }
+        if (response.ok && data?.status === "failed") return setAiState("failed");
+      } catch {
+        /* keep polling */
+      }
+      if (Date.now() - started > 8 * 60_000) return setAiState("failed");
+      timer = setTimeout(tick, 4000);
+    };
+    let timer = setTimeout(tick, 3000);
+    return () => {
+      stopped = true;
+      clearTimeout(timer);
+    };
+  }, [analysis?.runId, aiState]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const fail = (text: string, pricing?: string) => {
     setError({ text, pricing });
@@ -54,6 +104,7 @@ export function CampaignMatcher({ signedIn, isCreator }: { signedIn: boolean; is
     setBusy("match");
     setError(null);
     setResults(new Map());
+    setAiState("idle");
     try {
       const response = await fetch("/api/intelligence/campaign-match", {
         method: "POST",
@@ -67,6 +118,7 @@ export function CampaignMatcher({ signedIn, isCreator }: { signedIn: boolean; is
       }
       const next = data as Analysis;
       setAnalysis(next);
+      setAiState(next.ai === "queued" && next.runId ? "running" : "failed");
       setSelected(new Set(next.matches.slice(0, 5).map((m) => m.id)));
     } catch {
       fail("네트워크 오류로 캠페인을 찾지 못했어요");
@@ -171,6 +223,9 @@ export function CampaignMatcher({ signedIn, isCreator }: { signedIn: boolean; is
             </div>
             <span className="cm-scanned">모집 중 {analysis.scanned}개 캠페인 분석</span>
           </div>
+          {aiState === "running" && <p className="cm-ai" role="status">AI가 채널과 상위 캠페인을 분석 중이에요… 보통 1~3분 걸리고, 그동안 기본 분석 결과를 먼저 보여드려요</p>}
+          {aiState === "done" && <p className="cm-ai" role="status">AI 분석 완료 — “AI 추천” 표시가 붙은 캠페인이 맨 위에 있어요</p>}
+          {aiState === "failed" && <p className="cm-ai" role="status">AI 분석을 지금은 받을 수 없어 기본 분석 결과만 보여드려요</p>}
           {analysis.matches.length === 0 ? (
             <p>지금 모집 중인 캠페인 중 잘 맞는 곳을 찾지 못했어요. 채널 소개를 보강하거나 나중에 다시 시도해보세요</p>
           ) : (
@@ -188,6 +243,7 @@ export function CampaignMatcher({ signedIn, isCreator }: { signedIn: boolean; is
                         <div className="cm-meta">{m.campaign.brand} · {m.campaign.category} · {m.campaign.format}</div>
                         <strong>{m.campaign.title}</strong>
                         <div className="cm-meta">{m.campaign.product} · 예산 {won(m.campaign.budget)} · {dday(m.campaign.deadline)}</div>
+                        {m.aiReason && <p className="cm-aireason"><b>AI 추천</b> {m.aiReason}</p>}
                         <ul className="cm-reasons">{m.reasons.map((r) => <li key={r}>{r}</li>)}</ul>
                         {result && <p className={result.ok ? "cm-ok" : "cm-bad"} role="status">{result.ok ? "✓ " : "✕ "}{result.message}</p>}
                       </div>

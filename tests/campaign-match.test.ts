@@ -32,3 +32,15 @@ describe("campaign matching", () => {
     expect(draftPitch("채널", { brand: "오뚜기", title: "집밥", product: "소스" }).length).toBeLessThanOrEqual(2000);
   });
 });
+
+import { aiSource, AI_CANDIDATES } from "@/lib/campaign-match";
+describe("aiSource", () => {
+  it("bounds and sanitizes what the model receives", () => {
+    const c = { id: "1", title: "t".repeat(90) + " https://x.com", product: "p", category: "뷰티", format: "쇼츠", budget: 1_234_567, goal: "g", audience: "a", brand: "b", deadline: null };
+    const src = aiSource({ title: "채널 <b>", topics: ["뷰티"], subscribers: 1000, description: "mail a@b.com 소개" } as never, Array(10).fill(c));
+    expect(src.items).toHaveLength(AI_CANDIDATES);
+    expect(src.items[0].t.length).toBeLessThanOrEqual(40);
+    expect(src.items[0].b).toBe(123);
+    expect(JSON.stringify(src)).not.toMatch(/https?:|@b\.com|<b>/);
+  });
+});
