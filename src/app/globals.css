@@ -80,6 +80,13 @@ nav {
 nav a:hover {
   color: #547000;
 }
+.header-account {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  font-size: 14px;
+  font-weight: 600;
+}
 .button {
   display: inline-flex;
   align-items: center;
@@ -686,7 +693,11 @@ footer span {
     gap: 10px;
     padding: 12px 0 2px;
   }
-  header > .button {
+  .header-account {
+    gap: 12px;
+    font-size: 12px;
+  }
+  .header-account .button {
     font-size: 12px;
     padding: 8px 12px;
   }

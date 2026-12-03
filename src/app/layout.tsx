@@ -4,6 +4,7 @@ import Image from "next/image";
 import "./globals.css";
 import { isDemoMode } from "@/lib/mode";
 import { siteUrl } from "@/lib/seo";
+import { HeaderAccount } from "@/components/header-account";
 export async function generateMetadata(): Promise<Metadata> {
   return {
     metadataBase: new URL(siteUrl()),
@@ -54,9 +55,7 @@ export default function RootLayout({
             <Link href="/tools">AI 스튜디오</Link>
             <Link href="/pricing">요금제</Link>
           </nav>
-          <Link className="button outline small" href="/dashboard">
-            내 워크스페이스 <span>↗</span>
-          </Link>
+          <HeaderAccount />
         </header>
         <main id="main" tabIndex={-1}>
           {children}
