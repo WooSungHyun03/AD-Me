@@ -16,17 +16,25 @@ export const POST = apiRoute(
   async (request) => {
     requireFeature("llm");
     const context = await requireContext();
-    if (context.role !== "creator")
-      return fail("크리에이터 계정에서 사용할 수 있습니다", 403);
+    if (context.role !== "creator" && context.role !== "brand")
+      return fail("로그인한 계정에서 사용할 수 있습니다", 403);
+    const tags = z.array(z.string().trim().min(1).max(50)).max(8).default([]);
     const body = await parseBody(
       request,
-      z.strictObject({ candidate: z.string().trim().min(1).max(120) }),
+      z.strictObject({
+        candidate: z.string().trim().min(1).max(120),
+        requester: z.strictObject({ categories: tags, vibes: tags, formats: tags }).optional(),
+      }),
       "크리에이터 후보를 확인해주세요",
     );
-    const { data, error } = await context.db.rpc(
-      "creator_affinity_idea_create",
-      { p_candidate: body.candidate },
-    );
+    // Creators with a saved profile use it; other accounts describe themselves with the form tags.
+    const { data, error } =
+      context.role === "creator" && !body.requester
+        ? await context.db.rpc("creator_affinity_idea_create", { p_candidate: body.candidate })
+        : await context.db.rpc("creator_affinity_idea_create_for", {
+            p_candidate: body.candidate,
+            p_requester: body.requester ?? {},
+          });
     if (error?.message === "AI_ENTITLEMENT_REQUIRED")
       fail("무료 체험 3회를 모두 사용했습니다. AI 파트너 탐색권을 구매해주세요", 402);
     if (error)
@@ -47,8 +55,8 @@ export const GET = apiRoute(
   "intelligence.creatorAffinity.get",
   async (request) => {
     const context = await requireContext();
-    if (context.role !== "creator")
-      return fail("크리에이터 계정에서 사용할 수 있습니다", 403);
+    if (context.role !== "creator" && context.role !== "brand")
+      return fail("로그인한 계정에서 사용할 수 있습니다", 403);
     const id = parseInput(
       z.uuid(),
       new URL(request.url).searchParams.get("id"),

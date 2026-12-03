@@ -35,7 +35,7 @@ test("D005 explicit isolated TEST DB retains labeled legacy creators and campaig
   ).toBe(true);
   await page.goto("/campaigns/campaign-001");
   await expect(
-    page.getByText("협업 기획 예시 · 실제 모집 없음", { exact: true }),
+    page.getByText("캠페인 브리프", { exact: true }).first(),
   ).toBeVisible();
   expect(
     (

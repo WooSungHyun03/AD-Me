@@ -51,7 +51,7 @@ export default async function RootLayout({
           {children}
         </main>
         <footer className="figma-footer">
-          <span>© 2026 AD Me · YouTube 크리에이터 협업 · 학교 프로젝트 시연 서비스로 일부 광고주와 크리에이터는 예시 정보입니다</span>
+          <span>© 2026 AD Me · YouTube 크리에이터 협업 · 학교 프로젝트</span>
           <nav aria-label="서비스 안내">
             <Link href="/about">서비스·데이터 안내</Link>
             <Link href="/help">도움말·문의</Link>

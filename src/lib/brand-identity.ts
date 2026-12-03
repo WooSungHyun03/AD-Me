@@ -1,11 +1,11 @@
-// App-level identity layer for the example advertisers. The database still stores the first placeholder
-// names; every display surface maps them to realistic company names here. Once the database holds the new
-// names (docs/handoff/pending-sql/20261202900008_rename_example_advertisers.sql) every function is a no-op.
+// App-level identity layer for the advertisers. The database now stores the real company names; the earlier
+// placeholder names (the `legacy` column) are still translated so old links, searches and cached text keep
+// working. Once nothing refers to the placeholders every function is a no-op.
 
 export type BrandIdentity = {
-  /** Name currently stored in the database. */
+  /** Placeholder name that older rows, links and searches may still use. */
   legacy: string;
-  /** Name shown in the product. */
+  /** Name shown in the product (the brand's real Korean name). */
   name: string;
   /** Registered company name, shown in the company facts. */
   legalName: string;
@@ -18,26 +18,26 @@ export type BrandIdentity = {
 const row = (legacy: string, name: string, legalName: string, english: string, slug: string): BrandIdentity => ({ legacy, name, legalName, english, slug });
 
 export const brandIdentities: readonly BrandIdentity[] = [
-  row("모브 스킨 스튜디오", "다온코스메틱", "주식회사 다온코스메틱", "Daon Cosmetic Co., Ltd.", "daon-cosmetic"),
-  row("위브 린넨", "소담패브릭", "소담패브릭㈜", "Sodam Fabric Inc.", "sodam-fabric"),
-  row("오트모닝", "한결푸드", "㈜한결푸드", "Hangyeol Food Co., Ltd.", "hangyeol-food"),
-  row("키랩 데스크", "에이치원테크", "주식회사 에이치원테크", "H1 Tech Co., Ltd.", "h1-tech"),
-  row("플로우 웰니스", "바른핏헬스", "바른핏헬스㈜", "BarunFit Health Inc.", "barunfit-health"),
-  row("캐리데이", "가온트래블", "주식회사 가온트래블", "Gaon Travel Co., Ltd.", "gaon-travel"),
-  row("포즈 라이트", "루미노리빙", "루미노리빙㈜", "Lumino Living Inc.", "lumino-living"),
-  row("노트플랜", "스터디온", "주식회사 스터디온", "StudyOn Co., Ltd.", "studyon"),
-  row("아침결 커피", "다린커피로스터스", "㈜다린커피로스터스", "Darin Coffee Roasters Co., Ltd.", "darin-coffee"),
-  row("멍냥 산책소", "포근펫케어", "주식회사 포근펫케어", "Pogeun Petcare Co., Ltd.", "pogeun-petcare"),
-  row("느린숲 캠핑", "솔숲아웃도어", "솔숲아웃도어㈜", "Solsup Outdoor Inc.", "solsup-outdoor"),
-  row("오늘의 팬", "도담키친웨어", "주식회사 도담키친웨어", "Dodam Kitchenware Co., Ltd.", "dodam-kitchenware"),
-  row("잔향 공방", "향온퍼퓸", "㈜향온퍼퓸", "Hyangon Perfume Co., Ltd.", "hyangon-perfume"),
-  row("온빛 아이웨어", "루센아이웨어", "주식회사 루센아이웨어", "Lucen Eyewear Co., Ltd.", "lucen-eyewear"),
-  row("발걸음 러닝랩", "스텝업스포츠", "스텝업스포츠㈜", "StepUp Sports Inc.", "stepup-sports"),
-  row("플레이모먼트", "모먼트게임즈", "주식회사 모먼트게임즈", "Moment Games Co., Ltd.", "moment-games"),
-  row("새벽오븐 베이커리", "밀온베이커리", "㈜밀온베이커리", "Milon Bakery Co., Ltd.", "milon-bakery"),
-  row("둘레바퀴", "페달링크모빌리티", "주식회사 페달링크모빌리티", "PedalLink Mobility Co., Ltd.", "pedallink"),
-  row("하루옷장", "모던로브어패럴", "㈜모던로브어패럴", "Modern Robe Apparel Co., Ltd.", "modernrobe"),
-  row("과수원 한그릇", "청과담농원", "농업회사법인 ㈜청과담", "Cheonggwadam Farm Corp.", "cheonggwadam-farm"),
+  row("다온코스메틱", "이니스프리", "주식회사 이니스프리", "innisfree Corporation", "innisfree"),
+  row("소담패브릭", "무신사 스탠다드", "주식회사 무신사", "MUSINSA Co., Ltd.", "musinsa-standard"),
+  row("한결푸드", "오뚜기", "주식회사 오뚜기", "OTTOGI Co., Ltd.", "ottogi"),
+  row("에이치원테크", "삼성전자", "삼성전자주식회사", "Samsung Electronics Co., Ltd.", "samsung-electronics"),
+  row("바른핏헬스", "안다르", "주식회사 안다르", "ANDAR Co., Ltd.", "andar"),
+  row("가온트래블", "야놀자", "주식회사 야놀자", "Yanolja Co., Ltd.", "yanolja"),
+  row("루미노리빙", "한샘", "주식회사 한샘", "Hanssem Co., Ltd.", "hanssem"),
+  row("스터디온", "클래스101", "주식회사 클래스101", "CLASS101 Inc.", "class101"),
+  row("다린커피로스터스", "이디야커피", "주식회사 이디야", "EDIYA Co., Ltd.", "ediya-coffee"),
+  row("포근펫케어", "펫프렌즈", "주식회사 펫프렌즈", "Pet Friends Inc.", "petfriends"),
+  row("솔숲아웃도어", "블랙야크", "주식회사 비와이엔블랙야크", "BYN Blackyak Co., Ltd.", "blackyak"),
+  row("도담키친웨어", "락앤락", "주식회사 락앤락", "LOCK&LOCK Co., Ltd.", "locknlock"),
+  row("향온퍼퓸", "탬버린즈", "주식회사 아이아이컴바인드", "IICOMBINED Co., Ltd.", "tamburins"),
+  row("루센아이웨어", "젠틀몬스터", "주식회사 아이아이컴바인드", "IICOMBINED Co., Ltd.", "gentlemonster"),
+  row("스텝업스포츠", "휠라", "휠라코리아 주식회사", "FILA Korea Ltd.", "fila"),
+  row("모먼트게임즈", "넥슨", "주식회사 넥슨코리아", "NEXON Korea Corporation", "nexon"),
+  row("밀온베이커리", "파리바게뜨", "주식회사 파리크라상", "PARIS CROISSANT Co., Ltd.", "paris-baguette"),
+  row("페달링크모빌리티", "삼천리자전거", "주식회사 삼천리자전거", "Samchully Bicycle Co., Ltd.", "samchuly"),
+  row("모던로브어패럴", "스파오", "주식회사 이랜드월드", "E-LAND WORLD Ltd.", "spao"),
+  row("청과담농원", "마켓컬리", "컬리 주식회사", "Kurly Inc.", "kurly"),
 ];
 
 const byLegacy = new Map(brandIdentities.map((b) => [b.legacy, b]));
@@ -57,14 +57,8 @@ export const displayBrandName = (name: string): string => byLegacy.get(name.trim
 /** Square avatar logo (emblem only). */
 export const brandLogoPath = (name: string | null | undefined): string | null => {
   const identity = brandIdentity(name);
-  return identity ? `/brand-logos/${identity.slug}.svg` : null;
+  return identity ? `/brand-logos/${identity.slug}.png` : null;
 };
-/** Wide lockup (emblem + Korean name + English name) for company pages. */
-export const brandWordmarkPath = (name: string | null | undefined): string | null => {
-  const identity = brandIdentity(name);
-  return identity ? `/brand-logos/${identity.slug}-wordmark.svg` : null;
-};
-
 /** Replaces stored names inside free text (titles, products, intros). */
 export function brandizeText(text: string): string {
   let out = text;

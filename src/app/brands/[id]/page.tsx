@@ -7,7 +7,7 @@ import { CampaignCards } from "@/components/campaign-cards";
 import { ArrowUpRight, PackageOpen } from "lucide-react";
 import { PostingLayout, PostingSections } from "@/components/posting-layout";
 import { jobAccepting } from "@/app/jobs/model";
-import { BrandMark, BrandWordmark } from "@/components/brand-mark";
+import { BrandMark } from "@/components/brand-mark";
 import { brandIdentity, directoryQuery } from "@/lib/brand-identity";
 import "../brands.css";
 import { companyDetailsSchema } from "@/lib/company-info";
@@ -102,7 +102,6 @@ export default async function Brand({
       <PostingSections lead={[{ title: "기업 소개", body: b.introduction || "공개된 기업 소개가 없습니다" }]} />
       <section className="posting-block" aria-label="기업 정보">
         <h2>기업 정보</h2>
-        <BrandWordmark name={b.brandName} height={64} />
         <dl className="company-facts">
           {facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
           {site && <div><dt>홈페이지</dt><dd><a href={site.href} target="_blank" rel="noreferrer noopener">{site.href.replace(/^https:\/\//, "")}</a></dd></div>}
