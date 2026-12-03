@@ -116,9 +116,9 @@ export function NotificationBadge({
     <Link
       href="/notifications"
       className="nav-notification"
-      aria-label={unread ? `알림, ${unread}개 안 읽음` : "알림, 새 알림 없음"}
     >
       <Bell size={21} aria-hidden="true" />
+      <span className="sr-only">알림, </span>
       {unread > 0 && (
         <span className="nav-notification-count" aria-hidden="true">
           {unread > 99 ? "99+" : unread}

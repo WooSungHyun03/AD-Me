@@ -138,7 +138,7 @@ export default async function WorkspaceCampaigns({
                     <th className="num">예산</th>
                     <th className="num">지원·제안</th>
                     <th>등록일</th>
-                    <th />
+                    <th><span className="sr-only">작업</span></th>
                   </tr>
                 </thead>
                 <tbody>

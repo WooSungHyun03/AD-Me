@@ -36,7 +36,7 @@ export default async function Lists() {
           data-testid="saved-list"
         >
           <div className="inline" style={{ justifyContent: "space-between" }}>
-            <h3 style={{ margin: 0 }}>
+            <h2 style={{ margin: 0 }}>
               {l.name} {l.is_default && <span className="badge">기본</span>}
               {l.campaign_id && (
                 <Link
@@ -46,7 +46,7 @@ export default async function Lists() {
                   캠페인 후보
                 </Link>
               )}
-            </h3>
+            </h2>
             <ListControls id={l.id} name={l.name} locked={l.is_default} />
           </div>
           {l.items.length ? (

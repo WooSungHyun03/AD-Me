@@ -22,6 +22,21 @@ import { ChecklistEditor, ReviewForm } from "@/components/selection-review";
 import { MatchFeedback } from "@/components/match-feedback";
 import { SHOWN, type Verdict } from "@/lib/matching-eval";
 import { StartChatButton } from "@/components/start-chat-button";
+import { z } from "zod";
+import { jobsSchema } from "@/app/jobs/model";
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
+  const id = z.uuid().safeParse((await params).id);
+  if (!id.success) return {};
+  try {
+    const { data } = await (await supabase()).rpc("marketplace_board", { p_id: id.data });
+    const row = jobsSchema.safeParse(data);
+    const b = row.success ? row.data[0]?.brief : undefined;
+    return b ? { title: b.title, description: `${b.product} · ${b.category} 캠페인 모집 정보` } : {};
+  } catch {
+    return {};
+  }
+}
 
 // D061: brand-private selection review state per candidate, addressed by public reference.
 type ReviewCandidate = {

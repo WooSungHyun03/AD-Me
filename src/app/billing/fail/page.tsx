@@ -3,6 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getConfig } from "@/lib/config";
 
+export const metadata = { title: "결제가 완료되지 않았습니다", robots: { index: false } };
+
 export const dynamic = "force-dynamic";
 
 const reasons: Readonly<Record<string, string>> = {

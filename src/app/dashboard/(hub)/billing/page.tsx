@@ -67,7 +67,7 @@ export default async function WorkspaceBilling() {
             <th className="num">금액</th>
             <th>상태</th>
             <th>주문일</th>
-            <th />
+            <th><span className="sr-only">작업</span></th>
           </tr>
         </thead>
         <tbody>

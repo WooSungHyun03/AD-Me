@@ -26,7 +26,8 @@ export default async function NewCollab({
   if (data?.role !== "creator")
     return (
       <section className="figma-width collab-page">
-        크리에이터 계정에서 협업 모집을 작성할 수 있습니다
+        <h1>크리에이터 협업 모집</h1>
+        <p>크리에이터 계정에서 협업 모집을 작성할 수 있습니다</p>
       </section>
     );
   return (

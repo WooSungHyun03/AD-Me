@@ -163,7 +163,7 @@ form.campaign-form { border: 0; padding: 0; background: transparent; }
 form.campaign-form .form-grid { gap: 20px 24px; }
 form.campaign-form fieldset { border: 0; border-top: 1px solid var(--border); padding: 24px 0 0; margin: 28px 0 0; min-width: 0; }
 form.campaign-form fieldset > legend { font-size: 18px; font-weight: 750; padding: 0 12px 0 0; }
-form.campaign-form > .button, form.campaign-form > button { position: sticky; bottom: 12px; }
+form.campaign-form > .button, form.campaign-form > button { position: static; justify-self: start; } /* QA: a floating sticky save button covered inputs on phones and tablets */
 form.campaign-form > [role="alert"] { padding: 12px 14px; border: 1px solid #fecdca; background: #fef3f2; color: #912018; font-weight: 600; font-size: 14px; }
 
 /* ---------- Compare ---------- */

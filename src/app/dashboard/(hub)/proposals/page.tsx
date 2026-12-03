@@ -263,9 +263,9 @@ export default async function WorkspaceProposals({
               <span className="badge">새 알림 {newBy.get(p.id)}</span>
             )}
             <ReadButton proposalId={p.id} unread={unread.get(p.id) ?? 0} />
-            <h3 style={{ marginTop: 18 }}>
+            <h2 style={{ marginTop: 18 }}>
               {p.kind === "application" ? "캠페인 지원" : "브랜드 제안"}
-            </h3>
+            </h2>
             <p style={{ whiteSpace: "pre-wrap" }}>{p.brief}</p>
             {p.kind === "application" && p.channel_snapshot && (
               <article className="application-channel-preview">

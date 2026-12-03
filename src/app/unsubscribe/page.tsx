@@ -1,4 +1,6 @@
 import { Unsubscribe } from "@/components/unsubscribe";
+
+export const metadata = { title: "메일 수신 거부", robots: { index: false } };
 export default async function Page({
   searchParams,
 }: {

@@ -178,7 +178,7 @@ export function CampaignMatcher({ signedIn, isCreator }: { signedIn: boolean; is
   if (!signedIn)
     return (
       <section className="cm-shell" aria-labelledby={`${id}-t`}>
-        <h3 id={`${id}-t`}>내 채널에 맞는 광고 캠페인 찾기</h3>
+        <h2 id={`${id}-t`}>내 채널에 맞는 광고 캠페인 찾기</h2>
         <p>내 YouTube 채널을 분석해 알맞은 캠페인을 추천받고 한 번에 지원할 수 있어요</p>
         <Link className="button primary" href="/login?next=/recommendations?mode=creator">로그인하고 시작하기</Link>
       </section>
@@ -186,7 +186,7 @@ export function CampaignMatcher({ signedIn, isCreator }: { signedIn: boolean; is
   if (!isCreator)
     return (
       <section className="cm-shell" aria-labelledby={`${id}-t`}>
-        <h3 id={`${id}-t`}>내 채널에 맞는 광고 캠페인 찾기</h3>
+        <h2 id={`${id}-t`}>내 채널에 맞는 광고 캠페인 찾기</h2>
         <p>인플루언서 계정에서 사용할 수 있어요. 광고주 계정은 &lsquo;광고주&rsquo; 탭에서 파트너를 찾아보세요</p>
       </section>
     );
@@ -195,15 +195,15 @@ export function CampaignMatcher({ signedIn, isCreator }: { signedIn: boolean; is
     <section className="cm-shell" aria-labelledby={`${id}-t`}>
       <div className="cm-head">
         <p className="figma-eyebrow">CAMPAIGN MATCH</p>
-        <h3 id={`${id}-t`}>내 채널에 맞는 광고 캠페인 찾기</h3>
-        <p>채널의 분야, 소개글, 규모를 분석해 지금 모집 중인 캠페인 중 잘 맞는 곳을 골라드려요. 결과에서 여러 곳을 골라 한 번에 지원할 수 있어요</p>
+        <h2 id={`${id}-t`}>내 채널에 맞는 광고 캠페인 찾기</h2>
+        <p>AI가 채널의 분야, 소개글, 규모를 분석해 지금 모집 중인 캠페인 중 잘 맞는 곳을 골라드려요. 결과에서 여러 곳을 골라 한 번에 지원할 수 있어요</p>
       </div>
       <form className="cm-form" onSubmit={analyze}>
         <label htmlFor={`${id}-url`}>내 YouTube 채널 주소</label>
         <div className="cm-row">
           <input id={`${id}-url`} value={url} onChange={(e) => setUrl(e.target.value)} placeholder="youtube.com/@채널명" required maxLength={240} autoComplete="off" />
           <button className="button primary" type="submit" disabled={busy !== "" || url.trim().length < 3}>
-            {busy === "match" ? "분석 중…" : "캠페인 찾기"}
+            {busy === "match" ? "AI 분석 중…" : "AI 추천 받기"}
           </button>
         </div>
         <small>공개된 채널 정보만 사용하고 저장하지 않아요. 무료 3회, 이후에는 <Link href="/pricing#campaign_match">AI 맞춤 추천권</Link>이 필요해요</small>
@@ -245,7 +245,6 @@ export function CampaignMatcher({ signedIn, isCreator }: { signedIn: boolean; is
                         <strong>{m.campaign.title}</strong>
                         <div className="cm-meta">{m.campaign.product} · 예산 {won(m.campaign.budget)} · {dday(m.campaign.deadline)}</div>
                         {m.aiReason && <p className="cm-aireason"><b>AI 추천</b> {m.aiReason}</p>}
-                        <ul className="cm-reasons">{m.reasons.map((r) => <li key={r}>{r}</li>)}</ul>
                         {result && <p className={result.ok ? "cm-ok" : "cm-bad"} role="status">{result.ok ? "✓ " : "✕ "}{result.message}</p>}
                       </div>
                       <div className="cm-score" aria-label={`적합도 ${m.score}점`}>

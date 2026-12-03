@@ -33,7 +33,9 @@ export function CampaignCards({
             <Link
               className="campaign-gallery-image"
               href={"/jobs/" + row.id}
-              aria-label={statusLabel + " · " + row.brief.title}
+              // Decorative duplicate of the title link below (same destination): keeps one tab stop and one accessible name per card.
+              aria-hidden="true"
+              tabIndex={-1}
             >
               {cover ? (
                 <Image

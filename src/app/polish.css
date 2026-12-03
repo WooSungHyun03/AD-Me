@@ -136,3 +136,11 @@ main > .wrap + .wrap { padding-block-start: 0; }
 
 .verified-mark { display: inline-flex; vertical-align: -2px; margin-left: 6px; color: var(--accent, #5b3fd1); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* QA: grid/flex form items must be able to shrink to the viewport (inputs' intrinsic width pushed pages ~6-30px wide on phones). */
+fieldset { min-width: 0; }
+.form-stack, .campaign-form { grid-template-columns: minmax(0, 1fr); }
+.form-stack > *, .field { min-width: 0; }
+.field input:not([type="checkbox"]):not([type="radio"]), .field select, .field textarea { width: 100%; min-width: 0; }
+.panel form > input:not([type="checkbox"]):not([type="radio"]) { width: 100%; min-width: 0; }
+.ia-recommendations { padding-top: clamp(28px, 5vw, 56px); padding-bottom: 56px; }

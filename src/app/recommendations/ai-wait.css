@@ -22,3 +22,5 @@
 .aiw-pop{animation:aiw-in .45s ease both}@keyframes aiw-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media(max-width:640px){.aiw-steps{grid-template-columns:1fr 1fr}}
 @media(prefers-reduced-motion:reduce){.aiw *,.aiw-pop{animation:none!important}}
+.aiw-steps li{word-break:keep-all;line-height:1.3}
+@media(max-width:640px){.aiw-steps li{font-size:13px;padding:9px 10px}}

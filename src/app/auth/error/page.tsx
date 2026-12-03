@@ -1,4 +1,6 @@
 import Link from "next/link";
+
+export const metadata = { title: "인증을 완료하지 못했습니다", robots: { index: false } };
 export default function AuthError() {
   return (
     <section className="auth">

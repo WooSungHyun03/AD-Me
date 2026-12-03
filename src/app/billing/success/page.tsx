@@ -3,6 +3,8 @@ import { PaymentConfirm } from "@/components/payment-confirm";
 import { notFound } from "next/navigation";
 import { getConfig } from "@/lib/config";
 
+export const metadata = { title: "결제 인증 결과 확인", robots: { index: false } };
+
 export const dynamic = "force-dynamic";
 
 export default async function Success({

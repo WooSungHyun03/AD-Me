@@ -97,6 +97,7 @@ test("job posting pass and all primary pricing actions have visible, readable ta
 
 test("home navigation links reach the discovery and recommendation sections", async ({
   page,
+  isMobile,
 }) => {
   await page.goto("/");
   const hero = page.locator(".premium-hero");
@@ -109,6 +110,8 @@ test("home navigation links reach the discovery and recommendation sections", as
   await page.goto('/');
   await hero.getByRole("link", { name: "채널 둘러보기" }).click();
   await expect(page).toHaveURL(/\/creators$/);
+  // The detailed filters are collapsed behind a disclosure on phones.
+  if (isMobile) await page.locator("summary", { hasText: "상세 필터" }).click();
   await expect(page.getByRole("group", { name: "주제" })).toBeVisible();
   await expect(
     page.getByRole("navigation", { name: "메인 메뉴", includeHidden: true }),
@@ -117,16 +120,27 @@ test("home navigation links reach the discovery and recommendation sections", as
 
 test("official topic and sort persist in the public directory results", async ({
   page,
+  isMobile,
 }) => {
   await page.goto("/creators");
   const cards = page.getByTestId("youtube-channel");
   await expect(cards.filter({ hasText: channels[0].name })).toBeVisible();
+  // On phones the disclosure closes itself after hydration; wait for that, then open it.
+  const openFilters = async () => {
+    if (!isMobile) return;
+    const details = page.locator("details.cd-filters-details");
+    if (await details.evaluate((d: HTMLDetailsElement) => d.open)) await expect.poll(() => details.evaluate((d: HTMLDetailsElement) => d.open)).toBe(false);
+    await page.locator("summary", { hasText: "상세 필터" }).click();
+    await expect(details).toHaveJSProperty("open", true);
+  };
+  await openFilters();
   await page.getByLabel("음식", { exact: true }).check();
   await page.getByLabel("정렬").selectOption("subscribers");
   await page.getByRole("button", { name: "필터 적용" }).click();
   await expect(page).toHaveURL(/topic=%EC%9D%8C%EC%8B%9D|topic=음식/);
   await expect(cards.first()).toContainText(channels[0].name);
   await expect(cards.filter({ hasText: channels[1].name })).toHaveCount(0);
+  await openFilters();
   await page.getByLabel("음식", { exact: true }).uncheck();
   await page.getByLabel("테크·게임", { exact: true }).check();
   await page.getByRole("button", { name: "필터 적용" }).click();
