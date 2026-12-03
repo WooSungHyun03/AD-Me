@@ -13,11 +13,6 @@ import {
 import { Button } from "./ui/button";
 import { FormField, InlineStatus } from "./ui/form-field";
 
-const roles = [
-  { value: "brand", label: "브랜드", desc: "캠페인을 만들고 크리에이터에게 제안합니다" },
-  { value: "creator", label: "크리에이터", desc: "채널을 등록하고 캠페인에 지원합니다" },
-] as const;
-
 export function AuthForm({
   mode,
   policy,
@@ -32,7 +27,6 @@ export function AuthForm({
   const errorRef = useRef<HTMLDivElement>(null);
   // Server actions reset uncontrolled inputs after every submit, so keep the typed values ourselves.
   const [values, setValues] = useState({ name: "", email: "", password: "" });
-  const [role, setRole] = useState<"brand" | "creator">("brand");
   const [show, setShow] = useState(false);
   const [errors, setErrors] = useState<AuthFieldErrors>({});
   useEffect(() => {
@@ -136,27 +130,12 @@ export function AuthForm({
           <em>비밀번호 강도: {strength.label}</em>
         </div>
       )}
-      {mode === "login" ? (
-        <input type="hidden" name="role" value="brand" />
-      ) : (
-        <fieldset className="ui-roles">
-          <legend>이용 역할</legend>
-          {roles.map((r) => (
-            <label key={r.value} className="ui-role" data-checked={role === r.value}>
-              <input
-                type="radio"
-                name="role"
-                value={r.value}
-                checked={role === r.value}
-                onChange={() => setRole(r.value)}
-              />
-              <span>
-                <strong>{r.label}</strong>
-                <small>{r.desc}</small>
-              </span>
-            </label>
-          ))}
-        </fieldset>
+      {/* One account is both: everyone can run campaigns and apply as a creator; the active mode is switched after sign-in. */}
+      <input type="hidden" name="role" value="brand" />
+      {mode === "signup" && (
+        <p className="ui-hint">
+          하나의 계정으로 광고주와 크리에이터를 모두 쓸 수 있어요. 가입 후 상단의 모드 전환에서 언제든 바꿀 수 있습니다.
+        </p>
       )}
       {mode === "signup" && policy && (
         <fieldset className="consent-fields">

@@ -9,6 +9,7 @@ import { createBrowserClient } from "@supabase/ssr";
 import { browserCookieOptions } from "@/lib/browser-auth-cookie";
 import { NotificationBadge } from "./notifications";
 import { ChatUnreadBadge } from "./chat-unread-badge";
+import { ModeSwitch } from "./mode-switch";
 
 const pages = [
   { href: "/creators", label: "탐색" },
@@ -96,6 +97,7 @@ export function FigmaNavigation({
               <Link href="/settings">
                 <UserRound size={16} aria-hidden="true" /> 내 정보
               </Link>
+              <ModeSwitch role={user.role} />
               {user.role === "admin" && <Link href="/admin">운영 관리</Link>}
             </>
           ) : (
@@ -133,6 +135,7 @@ export function FigmaNavigation({
               <Link className="button outline" href="/settings">
                 내 정보
               </Link>
+              <ModeSwitch role={user.role} className="mode-switch--mobile" />
               {user.role === "admin" && (
                 <Link className="button outline" href="/admin">
                   운영 관리

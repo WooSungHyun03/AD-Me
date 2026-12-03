@@ -33,6 +33,7 @@
 .ui-status-slot:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .ui-status-slot:empty { display: none; }
 
+.ui-hint { margin: 0 0 16px; padding: 12px 14px; border-radius: 10px; background: #f3f0ff; color: #3b2a8c; font-size: 14px; line-height: 1.5; }
 .ui-roles { border: 0; padding: 0; margin: 0 0 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; min-width: 0; }
 .ui-roles legend { font-size: 14px; font-weight: 650; margin-bottom: 6px; padding: 0; }
 .ui-role { display: flex; gap: 10px; align-items: flex-start; min-height: 44px; padding: 12px; border: 1px solid var(--border-strong); background: #fff; cursor: pointer; }

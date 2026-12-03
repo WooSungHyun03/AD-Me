@@ -28,6 +28,14 @@ button, input, select, textarea { font-family: inherit; }
 .figma-logo { position: relative; width: 160px; height: 54px; overflow: hidden; flex: 0 0 auto; }
 .figma-logo img { position: absolute; width: 207px; max-width: none; height: auto; inset: -10px auto auto -23px; }
 .figma-nav-links, .figma-nav-account { display: flex; align-items: center; gap: clamp(16px, 2vw, 36px); font-size: 15px; }
+.mode-switch { display: inline-flex; align-items: center; gap: 4px; padding: 3px; border: 1px solid var(--line, #d9d9d3); border-radius: 999px; background: #fff; font-size: 13px; }
+.mode-switch-active, .mode-switch button { min-height: 32px; padding: 0 12px; border-radius: 999px; display: inline-flex; align-items: center; white-space: nowrap; font: inherit; font-weight: 600; }
+.mode-switch-active { background: var(--figma-purple, #6d4cff); color: #fff; }
+.mode-switch button { border: 0; background: transparent; color: var(--text-2, #444); cursor: pointer; }
+.mode-switch button:hover { color: var(--figma-purple, #6d4cff); }
+.mode-switch button:focus-visible { outline: 2px solid var(--figma-purple, #6d4cff); outline-offset: 2px; }
+.mode-switch--mobile { display: flex; width: 100%; justify-content: space-between; font-size: 15px; }
+.mode-switch--mobile .mode-switch-active, .mode-switch--mobile button { flex: 1; justify-content: center; min-height: 44px; }
 .figma-nav a:not(.figma-logo) { display: inline-flex; align-items: center; min-height: 44px; white-space: nowrap; }
 .figma-mobile-menu { display: none; }
 .figma-nav-tools { display: flex; align-items: center; gap: 20px; margin-left: auto; }

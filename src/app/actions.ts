@@ -113,6 +113,18 @@ export async function logout() {
   redirect("/");
 }
 
+const modeSchema = z.enum(["brand", "creator"]);
+/** One account, two modes: switches the active advertiser/creator mode, then lands on that mode's workspace. */
+export async function switchMode(form: FormData) {
+  const mode = modeSchema.safeParse(form.get("mode"));
+  const user = await currentUser();
+  if (!user) redirect("/login?next=%2Fdashboard");
+  if (!mode.success) redirect("/dashboard");
+  const { error } = await (await supabase()).rpc("switch_my_mode", { p_mode: mode.data });
+  if (error) redirect("/dashboard?mode=error");
+  redirect("/dashboard");
+}
+
 type FormState = { error?: string; message?: string } | null;
 export async function changePassword(
   _: FormState,

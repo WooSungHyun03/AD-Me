@@ -20,3 +20,5 @@
 | 20261203900020_ai_recommendations_open_to_both_roles.sql | NOT APPLIED (tested locally). Widens the role checks of campaign_match, brand_recommendation and their free-run gates so advertiser AND creator accounts can use every AI recommendation. Needs 0018 + 0019. Until it runs, the other role gets a server error from the model step. |
 
 None of these are in supabase/migrations (production schema fingerprint gate).
+
+| 20261203900021_account_mode_switch.sql | APPLIED 2026-12-03 (`public.switch_my_mode`: one account can switch between advertiser and creator mode; security definer, authenticated only, staff accounts not switchable) |
