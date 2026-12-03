@@ -2,7 +2,7 @@ import { switchMode } from "@/app/actions";
 
 const modes = [
   { value: "brand", label: "광고주" },
-  { value: "creator", label: "크리에이터" },
+  { value: "creator", label: "인플루언서" },
 ] as const;
 
 /** One account, two modes. The active mode is a static label; the other one is a submit button. Staff accounts see nothing. */

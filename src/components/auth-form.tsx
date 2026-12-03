@@ -134,7 +134,7 @@ export function AuthForm({
       <input type="hidden" name="role" value="brand" />
       {mode === "signup" && (
         <p className="ui-hint">
-          하나의 계정으로 광고주와 크리에이터를 모두 쓸 수 있어요. 가입 후 상단의 모드 전환에서 언제든 바꿀 수 있습니다.
+          하나의 계정으로 광고주와 인플루언서를 모두 쓸 수 있어요. 가입 후 상단의 모드 전환에서 언제든 바꿀 수 있습니다.
         </p>
       )}
       {mode === "signup" && policy && (
