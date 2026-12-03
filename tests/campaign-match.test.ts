@@ -44,3 +44,21 @@ describe("aiSource", () => {
     expect(JSON.stringify(src)).not.toMatch(/https?:|@b\.com|<b>/);
   });
 });
+
+import { rankBrands, rankCollabs } from "@/lib/campaign-match";
+describe("collab and brand ranking", () => {
+  const channel = { title: "맛집 탐방", description: "서울 맛집 리뷰", subscribers: 5000, topics: ["음식"] as never };
+  it("puts same-field collabs and brands first", () => {
+    const c = rankCollabs(channel, [
+      { id: "a", title: "게임 합방", description: "게임", categories: ["게임"] },
+      { id: "b", title: "맛집 투어 콜라보", description: "서울 맛집", categories: ["푸드"] },
+    ]);
+    expect(c[0].id).toBe("b");
+    expect(c.find((m) => m.id === "a")).toBeUndefined();
+    const b = rankBrands(channel, [
+      { id: "x", industry: "IT·테크", introduction: "기기", products: [], campaignCount: 3 },
+      { id: "y", industry: "푸드", introduction: "맛집 간편식", products: ["도시락"], campaignCount: 1 },
+    ]);
+    expect(b[0].id).toBe("y");
+  });
+});

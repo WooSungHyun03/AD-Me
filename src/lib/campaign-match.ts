@@ -146,3 +146,71 @@ export function aiSource(channel: MatchChannel, campaigns: readonly MatchCampaig
     items,
   };
 }
+
+const topicFit = (channel: MatchChannel, field: string) => {
+  let best = 0;
+  let topic: PublicTopic | null = null;
+  for (const t of channel.topics) {
+    const v = affinity[t]?.[field] ?? 0;
+    if (v > best) {
+      best = v;
+      topic = t;
+    }
+  }
+  return { best, topic };
+};
+const overlap = (channel: MatchChannel, text: string) => {
+  const own = `${channel.title} ${channel.description ?? ""}`.toLowerCase();
+  return words(text).filter((w) => own.includes(w));
+};
+
+export type SimpleMatch = { id: string; score: number; reasons: string[] };
+
+/** Ranks open collaboration calls (their `categories` use the same field names as campaigns). */
+export function rankCollabs(
+  channel: MatchChannel,
+  collabs: readonly { id: string; title: string; description: string; categories: readonly string[] }[],
+  limit = 8,
+): SimpleMatch[] {
+  return collabs
+    .map((c) => {
+      let field = 0;
+      let reason = "";
+      for (const category of c.categories) {
+        const { best, topic } = topicFit(channel, category);
+        if (best > field) {
+          field = best;
+          reason = `채널 분야(${topic})와 ${category} 협업이 잘 맞아요`;
+        }
+      }
+      const hits = overlap(channel, `${c.title} ${c.description} ${c.categories.join(" ")}`);
+      const reasons = [reason, hits.length ? `채널 소개와 겹치는 키워드: ${hits.slice(0, 3).join(", ")}` : ""].filter(Boolean);
+      return { id: c.id, score: Math.round(100 * (0.7 * field + 0.3 * Math.min(hits.length, 4) / 4)), reasons: reasons.length ? reasons : ["분야 기준 후보예요"] };
+    })
+    .filter((m) => m.score >= 20)
+    .sort((a, b) => b.score - a.score || a.id.localeCompare(b.id))
+    .slice(0, limit);
+}
+
+/** Ranks brands by industry fit, shared words with their products, and how many campaigns they run. */
+export function rankBrands(
+  channel: MatchChannel,
+  brands: readonly { id: string; industry: string; introduction: string; products: readonly string[]; campaignCount: number }[],
+  limit = 8,
+): SimpleMatch[] {
+  return brands
+    .map((b) => {
+      const { best, topic } = topicFit(channel, b.industry);
+      const hits = overlap(channel, `${b.introduction} ${b.products.join(" ")} ${b.industry}`);
+      const active = Math.min(b.campaignCount, 3) / 3;
+      const reasons = [
+        best >= 0.3 ? `채널 분야(${topic})와 ${b.industry} 업종이 ${best >= 0.8 ? "잘 맞아요" : "이어져요"}` : "",
+        hits.length ? `채널 소개와 겹치는 키워드: ${hits.slice(0, 3).join(", ")}` : "",
+        b.campaignCount ? `모집 중인 캠페인 ${b.campaignCount}개` : "",
+      ].filter(Boolean);
+      return { id: b.id, score: Math.round(100 * (0.6 * best + 0.25 * Math.min(hits.length, 4) / 4 + 0.15 * active)), reasons: reasons.length ? reasons : ["업종 기준 후보예요"] };
+    })
+    .filter((m) => m.score >= 20)
+    .sort((a, b) => b.score - a.score || a.id.localeCompare(b.id))
+    .slice(0, limit);
+}

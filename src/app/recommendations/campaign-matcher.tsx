@@ -177,7 +177,7 @@ export function CampaignMatcher({ signedIn, isCreator }: { signedIn: boolean; is
   if (!signedIn)
     return (
       <section className="cm-shell" aria-labelledby={`${id}-t`}>
-        <h2 id={`${id}-t`}>내 채널에 맞는 광고 캠페인 찾기</h2>
+        <h3 id={`${id}-t`}>내 채널에 맞는 광고 캠페인 찾기</h3>
         <p>내 YouTube 채널을 분석해 알맞은 캠페인을 추천받고 한 번에 지원할 수 있어요</p>
         <Link className="button primary" href="/login?next=/recommendations?mode=creator">로그인하고 시작하기</Link>
       </section>
@@ -185,7 +185,7 @@ export function CampaignMatcher({ signedIn, isCreator }: { signedIn: boolean; is
   if (!isCreator)
     return (
       <section className="cm-shell" aria-labelledby={`${id}-t`}>
-        <h2 id={`${id}-t`}>내 채널에 맞는 광고 캠페인 찾기</h2>
+        <h3 id={`${id}-t`}>내 채널에 맞는 광고 캠페인 찾기</h3>
         <p>인플루언서 계정에서 사용할 수 있어요. 광고주 계정은 &lsquo;광고주&rsquo; 탭에서 파트너를 찾아보세요</p>
       </section>
     );
@@ -194,7 +194,7 @@ export function CampaignMatcher({ signedIn, isCreator }: { signedIn: boolean; is
     <section className="cm-shell" aria-labelledby={`${id}-t`}>
       <div className="cm-head">
         <p className="figma-eyebrow">CAMPAIGN MATCH</p>
-        <h2 id={`${id}-t`}>내 채널에 맞는 광고 캠페인 찾기</h2>
+        <h3 id={`${id}-t`}>내 채널에 맞는 광고 캠페인 찾기</h3>
         <p>채널의 분야, 소개글, 규모를 분석해 지금 모집 중인 캠페인 중 잘 맞는 곳을 골라드려요. 결과에서 여러 곳을 골라 한 번에 지원할 수 있어요</p>
       </div>
       <form className="cm-form" onSubmit={analyze}>
