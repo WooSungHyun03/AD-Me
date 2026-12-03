@@ -1,6 +1,6 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 type Item = { id: string; label: string };
 const send = async (url: string, method: string, body: object) => {
   try {
@@ -19,6 +19,9 @@ export function ChecklistEditor({ items }: { items: Item[] }) {
   const router = useRouter();
   const [label, setLabel] = useState("");
   const [message, setMessage] = useState("");
+  // QA-001: ref blocks a double-click synchronously; state drives the disabled button.
+  const busy = useRef(false);
+  const [pending, setPending] = useState(false);
   return (
     <div aria-label="검토 체크리스트" role="group">
       {items.map((i) => (
@@ -43,7 +46,12 @@ export function ChecklistEditor({ items }: { items: Item[] }) {
         className="inline"
         onSubmit={async (e) => {
           e.preventDefault();
+          if (busy.current) return;
+          busy.current = true;
+          setPending(true);
           const err = await send("/api/notes/checklist", "POST", { label });
+          busy.current = false;
+          setPending(false);
           setMessage(
             err ??
               "추가했습니다. 기존 승인은 새 항목을 확인할 때까지 효력이 없습니다.",
@@ -62,7 +70,9 @@ export function ChecklistEditor({ items }: { items: Item[] }) {
           placeholder="예: 광고 표기 이행 이력 확인"
           onChange={(e) => setLabel(e.target.value)}
         />
-        <button className="button outline small">항목 추가</button>
+        <button className="button outline small" disabled={pending}>
+          항목 추가
+        </button>
       </form>
       <p role="status" style={{ fontSize: 13 }}>
         {message}

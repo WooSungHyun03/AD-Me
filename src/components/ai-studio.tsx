@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Button } from "./ui/button";
 type Draft = {
   text: string;
@@ -19,6 +19,8 @@ export function AiStudio() {
   const [text, setText] = useState("");
   const [approved, setApproved] = useState(false);
   const [message, setMessage] = useState("");
+  const [pending, setPending] = useState(false);
+  const busy = useRef(false);
   const fieldsFor = (k: string) =>
     k === "summary"
       ? ["text"]
@@ -38,6 +40,10 @@ export function AiStudio() {
           const input = Object.fromEntries(
             fieldsFor(kind).map((k) => [k, String(f.get(k) ?? "")]),
           );
+          // A double-click would spend two AI quota units; the ref blocks it before state re-renders.
+          if (busy.current) return;
+          busy.current = true;
+          setPending(true);
           setMessage("초안을 만드는 중입니다.");
           try {
             const res = await fetch("/api/ai/draft", {
@@ -56,6 +62,9 @@ export function AiStudio() {
             setMessage("");
           } catch {
             setMessage("네트워크 오류입니다.");
+          } finally {
+            busy.current = false;
+            setPending(false);
           }
         }}
       >
@@ -115,7 +124,7 @@ export function AiStudio() {
             )}
           </>
         )}
-        <Button>초안 만들기 ↗</Button>
+        <Button disabled={pending}>초안 만들기 ↗</Button>
         <span role="status">{message}</span>
       </form>
       <div className="panel">

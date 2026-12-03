@@ -1,7 +1,7 @@
 "use client";
 import { creatorPlatforms, platformLabels } from "@/lib/service-catalog";
 import Link from "next/link";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Heart, ArrowUpRight } from "lucide-react";
 import { creators as fixtures } from "@/lib/catalog";
 import type { PublicCatalogCreator } from "@/lib/creator-public-profile";
@@ -86,6 +86,7 @@ export function Catalog({
   const [saved, setSaved] = useState<string[]>(initialSaved),
     [selected, setSelected] = useState<string[]>([]),
     [error, setError] = useState("");
+  const saving = useRef(new Set<string>());
   const issues = creatorFilterIssues(filters);
   const [store] = useState(() =>
     createCreatorSearchStore(initialPage, initialFilters),
@@ -125,12 +126,21 @@ export function Catalog({
     }));
   }
   async function save(id: string) {
+    // The endpoint toggles, so a double-click would save then immediately unsave.
+    if (saving.current.has(id)) return;
+    saving.current.add(id);
     setError("");
     const res = await fetch("/api/saved", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ creatorId: id }),
-    });
+    })
+      .catch(() => null)
+      .finally(() => saving.current.delete(id));
+    if (!res) {
+      setError("네트워크 오류입니다. 잠시 후 다시 시도해주세요.");
+      return;
+    }
     if (!res.ok) {
       setError(
         res.status === 401

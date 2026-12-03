@@ -249,11 +249,18 @@ export function ProfileForm({ initial = {} }: { initial?: Profile }) {
             )
           )
             return;
-          const res = await fetch("/api/profile", { method: "DELETE" });
-          const d = await res.json();
-          setMessage(
-            res.ok ? "프로필을 삭제했습니다." : d.error?.message || "삭제 실패",
-          );
+          try {
+            const res = await fetch("/api/profile", { method: "DELETE" });
+            // A gateway error page is HTML, not JSON; fall back to the generic message.
+            const d = await res.json().catch(() => ({}));
+            setMessage(
+              res.ok
+                ? "프로필을 삭제했습니다."
+                : d.error?.message || "삭제 실패",
+            );
+          } catch {
+            setMessage("네트워크 오류입니다. 잠시 후 다시 시도해주세요.");
+          }
         }}
       >
         프로필 삭제
