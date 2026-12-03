@@ -5,6 +5,7 @@ import { currentUser, configured, supabase } from "@/lib/supabase";
 import { ChatRoom } from "@/components/chat-room";
 import { listTime } from "@/lib/chat-format";
 import "../../chat.css";
+export const metadata = { title: "채팅", robots: { index: false } };
 export default async function ChatRoomPage({
   params,
 }: {

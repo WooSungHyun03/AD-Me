@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { context } from "@/lib/api";
 import { ProductForm } from "@/app/jobs/forms";
 
+export const metadata = { title: "광고 상품", robots: { index: false } };
 export default async function BrandProducts() {
   const c = await context();
   if (!c) redirect("/login");

@@ -4,6 +4,7 @@ import { context } from "@/lib/api";
 import { ReviewInbox } from "@/components/review-inbox";
 import { PageHeader } from "@/components/ws-ui";
 import { MyRequests } from "@/components/my-requests";
+export const metadata = { title: "신고·자료 요청", robots: { index: false } };
 export default async function Reports({
   searchParams,
 }: {
