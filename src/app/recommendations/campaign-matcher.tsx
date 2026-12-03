@@ -138,7 +138,7 @@ export function CampaignMatcher({ url, conditions, runKey }: { url: string; cond
   }
 
   useEffect(() => {
-    if (runKey > 0) void analyze();
+    if (runKey > 0) queueMicrotask(() => void analyze());
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [runKey]);
 

@@ -5,7 +5,7 @@ import { MarkAllRead } from "@/components/notifications";
 
 /** The notification inbox, shown as a feed at the bottom of the workspace overview (there is no separate inbox page). */
 export async function NotificationFeed({ db }: { db: Awaited<ReturnType<typeof supabase>> }) {
-  const { items, lastReadId } = await loadNotifications(db, 50);
+  const { items, lastReadId } = await loadNotifications(db, 20);
   return (
     <section className="ws-section ws-feed" id="notifications" aria-labelledby="ws-notifications">
       <header>

@@ -99,7 +99,7 @@ export default async function WorkspaceBilling() {
   return (
     <>
       <PageHeader
-        title="결제·이용권"
+        title="이용권과 주문 내역"
         description="보유 이용권과 주문 내역을 확인합니다"
         actions={
           <Link className="button outline small" href="/pricing">

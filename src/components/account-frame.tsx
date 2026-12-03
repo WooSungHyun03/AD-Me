@@ -35,7 +35,7 @@ export async function AccountFrame({ children }: { children: React.ReactNode }) 
         <span className="acct-avatar" aria-hidden="true">{name.slice(0, 1)}</span>
         <div>
           <p className="acct-eyebrow">계정 설정{role && roleLabel[role] ? ` · ${roleLabel[role]}` : ""}</p>
-          <h1>{name}</h1>
+          <p className="acct-name">{name}</p>
           <p>{user.email}</p>
         </div>
         <Link className="button outline small" href="/dashboard">워크스페이스로 돌아가기</Link>

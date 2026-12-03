@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import type { MatchConditions } from "@/lib/match-conditions";
 import { saveAiPicks } from "@/lib/ai-picks-store";
 import { AiWait } from "./ai-wait";
@@ -53,11 +53,12 @@ export function CreatorMatchList({ kind, url, conditions, runKey }: { kind: Kind
   }, [poll.status, poll.picks, started, kind]);
 
   useEffect(() => {
-    if (runKey > 0) void run();
+    if (runKey > 0) queueMicrotask(() => void run());
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [runKey]);
 
   const waiting = starting || (started?.runId && poll.status === "running");
+  if (!waiting && !started && !error) return null;
   return (
     <section className="cm-shell" aria-label={text.label}>
       {error && <p role="alert" className="cm-error">{error.text} {error.pricing && <Link href="/pricing#campaign_match">요금제 보기</Link>}</p>}
