@@ -34,6 +34,10 @@ button, input, select, textarea { font-family: inherit; }
 .mode-switch button { border: 0; background: transparent; color: var(--text-2, #444); cursor: pointer; }
 .mode-switch button:hover { color: var(--figma-purple, #6d4cff); }
 .mode-switch button:focus-visible { outline: 2px solid var(--figma-purple, #6d4cff); outline-offset: 2px; }
+.mode-required { display: grid; gap: 10px; justify-items: start; max-width: 560px; margin: 24px 0; padding: 22px 24px; border: 1px solid var(--line, #d9d9d3); border-radius: 14px; background: #f3f0ff; }
+.mode-required-title { margin: 0; font-size: 20px; line-height: 1.35; word-break: keep-all; }
+.mode-required p { margin: 0; color: var(--text-2, #444); word-break: keep-all; }
+.mode-required form { margin-top: 4px; }
 .mode-switch--mobile { display: flex; width: 100%; justify-content: space-between; font-size: 15px; }
 .mode-switch--mobile .mode-switch-active, .mode-switch--mobile button { flex: 1; justify-content: center; min-height: 44px; }
 .figma-nav a:not(.figma-logo) { display: inline-flex; align-items: center; min-height: 44px; white-space: nowrap; }

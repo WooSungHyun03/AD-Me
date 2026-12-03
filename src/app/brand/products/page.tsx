@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { context } from "@/lib/api";
 import { ProductForm } from "@/app/jobs/forms";
+import { ModeRequired } from "@/components/mode-switch";
 
 export const metadata = { title: "광고 상품", robots: { index: false } };
 export default async function BrandProducts() {
@@ -11,7 +12,12 @@ export default async function BrandProducts() {
     <section className="wrap">
       <h1 className="page-title">광고 상품</h1>
       {c.role !== "brand" ? (
-        <p>브랜드 계정으로 이용할 수 있습니다</p>
+        <ModeRequired
+          need="brand"
+          next="/brand/products"
+          title="광고 상품은 광고주 모드에서 관리할 수 있어요"
+          description="같은 계정으로 모드만 바꾸면 상품을 등록하고 캠페인에 연결할 수 있습니다."
+        />
       ) : (
         <ProductList db={c.db} />
       )}

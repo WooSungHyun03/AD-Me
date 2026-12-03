@@ -20,6 +20,7 @@ const allowedNext = [
   "/settings/youtube",
   "/dashboard",
   "/campaigns/new",
+  "/brand/products",
   "/admin",
   "/reports",
   "/team/join",

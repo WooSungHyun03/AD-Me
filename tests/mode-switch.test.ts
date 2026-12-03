@@ -52,6 +52,20 @@ describe("one account, two modes", () => {
     expect(mocks.rpc).toHaveBeenCalledExactlyOnceWith("switch_my_mode", { p_mode: mode });
   });
 
+  it("returns to an allow-listed screen after switching, never to an arbitrary path", async () => {
+    mocks.user.mockResolvedValue({ id: "u1" });
+    mocks.rpc.mockResolvedValue({ data: "brand", error: null });
+    const withNext = (next: string) => {
+      const f = form("brand");
+      f.set("next", next);
+      return f;
+    };
+    await expect(switchMode(withNext("/campaigns/new"))).rejects.toThrow("REDIRECT:/campaigns/new");
+    await expect(switchMode(withNext("/brand/products"))).rejects.toThrow("REDIRECT:/brand/products");
+    for (const bad of ["https://evil.example/x", "//evil.example", "/admin/../x", "/unknown"])
+      await expect(switchMode(withNext(bad))).rejects.toThrow("REDIRECT:/dashboard");
+  });
+
   it("reports a rejected switch (e.g. staff accounts) instead of pretending it worked", async () => {
     mocks.user.mockResolvedValue({ id: "u1" });
     mocks.rpc.mockResolvedValue({ data: null, error: { message: "mode_not_switchable" } });

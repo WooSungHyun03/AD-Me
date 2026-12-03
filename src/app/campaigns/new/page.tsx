@@ -3,6 +3,7 @@ import { CampaignForm } from "@/components/campaign-form";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { context } from "@/lib/api";
+import { ModeRequired } from "@/components/mode-switch";
 export default async function NewCampaign({
   searchParams,
 }: {
@@ -17,8 +18,13 @@ export default async function NewCampaign({
   if (c.role !== "brand")
     return (
       <section className="wrap">
-        <h1>광고주 계정으로 캠페인을 작성할 수 있습니다</h1>
-        <Link href="/jobs">캠페인 탐색</Link>
+        <ModeRequired
+          need="brand"
+          next="/campaigns/new"
+          title="캠페인은 광고주 모드에서 작성할 수 있어요"
+          description="같은 계정으로 모드만 바꾸면 바로 캠페인을 만들 수 있습니다."
+        />
+        <p><Link href="/jobs">캠페인 탐색</Link></p>
       </section>
     );
   if (!(await myAdvertiser(c.db)).registered)

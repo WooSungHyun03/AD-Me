@@ -122,7 +122,8 @@ export async function switchMode(form: FormData) {
   if (!mode.success) redirect("/dashboard");
   const { error } = await (await supabase()).rpc("switch_my_mode", { p_mode: mode.data });
   if (error) redirect("/dashboard?mode=error");
-  redirect("/dashboard");
+  // Land back on the screen that needed the other mode; only allow-listed paths, everything else goes to the workspace.
+  redirect(safeNext(form.get("next")?.toString()));
 }
 
 type FormState = { error?: string; message?: string } | null;
