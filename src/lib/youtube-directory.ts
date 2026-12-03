@@ -54,7 +54,7 @@ export async function readYoutubeDirectory(
   const { data, error } = await db.rpc("youtube_directory_page", {
     p_filters: filters,
     p_cursor: cursor,
-    p_limit: 24,
+    p_limit: 50,
   });
   const parsed = youtubeDirectoryPage.safeParse(data);
   if (error || !parsed.success) throw Error("공개 채널을 불러오지 못했습니다");
@@ -64,7 +64,7 @@ export async function readYoutubeDirectory(
 /** Loads the whole (small) public directory by following cursors; bounded and de-duplicated. */
 export async function readAllYoutubeDirectory(
   db: Parameters<typeof readYoutubeDirectory>[0],
-  maxPages = 20,
+  maxPages = 50,
 ) {
   const seen = new Map<string, YoutubeDirectoryPage["items"][number]>();
   let cursor: string | null = null;
