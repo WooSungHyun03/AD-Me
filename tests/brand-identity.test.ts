@@ -7,22 +7,29 @@ import { jobsSchema } from "@/app/jobs/model";
 import { brandDirectoryPage } from "@/lib/marketplace-directory";
 
 describe("brand identity mapping", () => {
-  it("has 20 unique companies whose names never contain another stored name", () => {
-    expect(brandIdentities).toHaveLength(20);
-    expect(new Set(brandIdentities.map((b) => b.name)).size).toBe(20);
-    expect(new Set(brandIdentities.map((b) => b.slug)).size).toBe(20);
-    for (const b of brandIdentities) for (const o of brandIdentities) expect(b.name.includes(o.legacy)).toBe(false);
+  const originals = brandIdentities.filter((b) => b.legacy !== b.name);
+  it("has unique companies; the 20 renamed ones never contain another stored name", () => {
+    expect(originals).toHaveLength(20);
+    expect(brandIdentities.length).toBeGreaterThanOrEqual(63);
+    expect(new Set(brandIdentities.map((b) => b.name)).size).toBe(brandIdentities.length);
+    expect(new Set(brandIdentities.map((b) => b.slug)).size).toBe(brandIdentities.length);
+    for (const b of originals) for (const o of originals) expect(b.name.includes(o.legacy)).toBe(false);
   });
-  it("ships a logo file for every company", () => {
+  it("ships a logo file for every company that has one and none for the rest", () => {
+    let missing = 0;
     for (const b of brandIdentities) {
-      expect(existsSync(`public/brand-logos/${b.slug}.png`)).toBe(true);
-      expect(statSync(`public/brand-logos/${b.slug}.png`).size).toBeLessThan(60_000);
+      const path = `public/brand-logos/${b.slug}.png`;
+      if (brandLogoPath(b.name)) {
+        expect(existsSync(path)).toBe(true);
+        expect(statSync(path).size).toBeLessThan(60_000);
+      } else missing++;
     }
+    expect(missing).toBeLessThanOrEqual(5);
   });
   it("gives every company a Korean legal name and an English name", () => {
     for (const b of brandIdentities) {
-      expect(b.legalName).toMatch(/(주식회사|㈜|컬리|삼성전자주식회사|휠라코리아)/);
-      expect(b.english).toMatch(/^[A-Za-z0-9][A-Za-z0-9 .,&-]+$/);
+      expect(b.legalName).toMatch(/(주식회사|㈜|컬리|삼성전자주식회사|휠라코리아|코웨이|쏘카|쿠팡|풀무원|네이버|넷마블|CJ제일제당|동원에프앤비|롯데웰푸드|쿠쿠전자|메가스터디교육)/);
+      expect(b.english).toMatch(/^[A-Za-z0-9][A-Za-z0-9 .,&'-]+$/);
     }
     expect(brandIdentities.find((b) => b.slug === "kurly")?.name).toBe("마켓컬리");
   });

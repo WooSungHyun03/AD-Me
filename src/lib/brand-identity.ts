@@ -17,6 +17,12 @@ export type BrandIdentity = {
 
 const row = (legacy: string, name: string, legalName: string, english: string, slug: string): BrandIdentity => ({ legacy, name, legalName, english, slug });
 
+/** Advertisers added later were stored under their real names from the start, so the legacy name is the name. */
+const same = (name: string, legalName: string, english: string, slug: string): BrandIdentity => ({ legacy: name, name, legalName, english, slug });
+
+/** Companies whose official logo could not be obtained at usable quality; they show the industry icon instead. */
+const withoutLogo: ReadonlySet<string> = new Set(["romand", "binggrae", "cuckoo", "korean-air", "ohouse"]);
+
 export const brandIdentities: readonly BrandIdentity[] = [
   row("다온코스메틱", "이니스프리", "주식회사 이니스프리", "innisfree Corporation", "innisfree"),
   row("소담패브릭", "무신사 스탠다드", "주식회사 무신사", "MUSINSA Co., Ltd.", "musinsa-standard"),
@@ -38,6 +44,49 @@ export const brandIdentities: readonly BrandIdentity[] = [
   row("페달링크모빌리티", "삼천리자전거", "주식회사 삼천리자전거", "Samchully Bicycle Co., Ltd.", "samchuly"),
   row("모던로브어패럴", "스파오", "주식회사 이랜드월드", "E-LAND WORLD Ltd.", "spao"),
   row("청과담농원", "마켓컬리", "컬리 주식회사", "Kurly Inc.", "kurly"),
+  same("라네즈", "주식회사 아모레퍼시픽", "Amorepacific Corporation", "laneige"),
+  same("설화수", "주식회사 아모레퍼시픽", "Amorepacific Corporation", "sulwhasoo"),
+  same("롬앤", "주식회사 아이패밀리에스씨", "I'M FAMILY SC Co., Ltd.", "romand"),
+  same("마몽드", "주식회사 아모레퍼시픽", "Amorepacific Corporation", "mamonde"),
+  same("농심", "주식회사 농심", "NONGSHIM Co., Ltd.", "nongshim"),
+  same("풀무원", "풀무원 주식회사", "Pulmuone Co., Ltd.", "pulmuone"),
+  same("오리온", "주식회사 오리온", "ORION Corporation", "orion"),
+  same("롯데웰푸드", "롯데웰푸드 주식회사", "Lotte Wellfood Co., Ltd.", "lotte-wellfood"),
+  same("빙그레", "주식회사 빙그레", "Binggrae Co., Ltd.", "binggrae"),
+  same("하림", "주식회사 하림", "Harim Co., Ltd.", "harim"),
+  same("CJ제일제당", "CJ제일제당 주식회사", "CJ CheilJedang Corporation", "cj-cheiljedang"),
+  same("동원F&B", "동원에프앤비 주식회사", "Dongwon F&B Co., Ltd.", "dongwon-fnb"),
+  same("스타벅스 코리아", "주식회사 에스씨케이컴퍼니", "SCK Company Co., Ltd.", "starbucks-korea"),
+  same("투썸플레이스", "주식회사 투썸플레이스", "A TWOSOME PLACE Co., Ltd.", "twosome-place"),
+  same("컴포즈커피", "주식회사 컴포즈커피", "Compose Coffee Co., Ltd.", "compose-coffee"),
+  same("배달의민족", "주식회사 우아한형제들", "Woowa Brothers Corp.", "baemin"),
+  same("LG전자", "주식회사 엘지전자", "LG Electronics Inc.", "lg-electronics"),
+  same("카카오", "주식회사 카카오", "Kakao Corp.", "kakao"),
+  same("네이버", "네이버 주식회사", "NAVER Corporation", "naver"),
+  same("토스", "주식회사 비바리퍼블리카", "Viva Republica Inc.", "toss"),
+  same("당근", "주식회사 당근마켓", "Danggeun Market Inc.", "daangn"),
+  same("오늘의집", "주식회사 버킷플레이스", "Bucketplace Co., Ltd.", "ohouse"),
+  same("쏘카", "쏘카 주식회사", "SOCAR Co., Ltd.", "socar"),
+  same("쿠팡", "쿠팡 주식회사", "Coupang Corp.", "coupang"),
+  same("직방", "주식회사 직방", "Zigbang Co., Ltd.", "zigbang"),
+  same("제주항공", "주식회사 제주항공", "Jeju Air Co., Ltd.", "jeju-air"),
+  same("에어부산", "주식회사 에어부산", "Air Busan Co., Ltd.", "air-busan"),
+  same("대한항공", "주식회사 대한항공", "Korean Air Lines Co., Ltd.", "korean-air"),
+  same("마이리얼트립", "주식회사 마이리얼트립", "MYREALTRIP Inc.", "myrealtrip"),
+  same("롯데호텔", "주식회사 호텔롯데", "Hotel Lotte Co., Ltd.", "lotte-hotel"),
+  same("젝시믹스", "주식회사 브랜드엑스코퍼레이션", "BRANDX Corporation", "xexymix"),
+  same("네파", "네파 주식회사", "NEPA Co., Ltd.", "nepa"),
+  same("코베아", "주식회사 코베아", "KOVEA Co., Ltd.", "kovea"),
+  same("넷마블", "넷마블 주식회사", "Netmarble Corporation", "netmarble"),
+  same("크래프톤", "주식회사 크래프톤", "KRAFTON, Inc.", "krafton"),
+  same("엔씨소프트", "주식회사 엔씨소프트", "NCSOFT Corporation", "ncsoft"),
+  same("컴투스", "주식회사 컴투스", "Com2uS Corporation", "com2us"),
+  same("메가스터디", "메가스터디교육 주식회사", "Megastudy Edu Co., Ltd.", "megastudy"),
+  same("야나두", "주식회사 야나두", "Yanadoo Inc.", "yanadoo"),
+  same("교보문고", "주식회사 교보문고", "Kyobo Book Centre Co., Ltd.", "kyobo-book"),
+  same("쿠쿠", "쿠쿠전자 주식회사", "CUCKOO Electronics Co., Ltd.", "cuckoo"),
+  same("코웨이", "코웨이 주식회사", "Coway Co., Ltd.", "coway"),
+  same("일룸", "주식회사 일룸", "ILOOM Co., Ltd.", "iloom"),
 ];
 
 const byLegacy = new Map(brandIdentities.map((b) => [b.legacy, b]));
@@ -57,7 +106,7 @@ export const displayBrandName = (name: string): string => byLegacy.get(name.trim
 /** Square avatar logo (emblem only). */
 export const brandLogoPath = (name: string | null | undefined): string | null => {
   const identity = brandIdentity(name);
-  return identity ? `/brand-logos/${identity.slug}.png` : null;
+  return identity && !withoutLogo.has(identity.slug) ? `/brand-logos/${identity.slug}.png` : null;
 };
 /** Replaces stored names inside free text (titles, products, intros). */
 export function brandizeText(text: string): string {

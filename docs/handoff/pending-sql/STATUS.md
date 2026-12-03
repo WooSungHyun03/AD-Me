@@ -11,5 +11,9 @@
 
 | 20261203900013_affinity_authorize_brands.sql | APPLIED 2026-12-03 (`adme_release.authorize_ai_run` accepts advertiser accounts for the partner search; they use the brand_ai allowance, 3 free runs) |
 | 20261203900014_lift_ai_free_run_cap.sql | NOT APPLIED: the editor change was blocked by the permission classifier. Raises the free-run cap from 3 to 100000 (billing gate, needs the owner's explicit go-ahead). Until then the advertiser account answers 'free trial used up' |
+| 20261203900015_bulk_advertisers_postings.sql | APPLIED 2026-12-03 (43 more real Korean advertisers with example accounts `adme-public-example-bNN@example.com`, profiles and 86 postings; 63 published advertisers, 146 postings in total) |
+| 20261203900016_bulk_existing_advertiser_postings.sql | APPLIED 2026-12-03 (two more postings for each of the first 20 advertisers; their first posting got a new deadline and timeline) |
+| 20261203900017_bulk_creator_collabs.sql | APPLIED 2026-12-03 (52 example creator accounts `adme-public-example-cNN@example.com`, each with one collaboration call; 62 calls in total) |
+| (channels, not saved) | APPLIED 2026-12-03 (500 YouTube channels added through four insert chunks; directory shows 599 featured channels) |
 
 None of these are in supabase/migrations (production schema fingerprint gate).
