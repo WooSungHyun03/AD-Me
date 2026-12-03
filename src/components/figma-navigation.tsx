@@ -27,6 +27,14 @@ export function FigmaNavigation({
 }) {
   const mobileMenu = useRef<HTMLDetailsElement>(null);
   const [user, setUser] = useState(initialUser);
+  // The server value is authoritative: when the layout re-renders with a different account/mode (e.g. after a mode
+  // switch that lands on the same path), adopt it instead of keeping the first render's copy.
+  const serverKey = initialUser ? `${initialUser.id}:${initialUser.role}:${initialUser.name}` : "";
+  const [seenServerKey, setSeenServerKey] = useState(serverKey);
+  if (serverKey !== seenServerKey) {
+    setSeenServerKey(serverKey);
+    setUser(initialUser);
+  }
   const pathname = usePathname();
   useEffect(() => {
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
