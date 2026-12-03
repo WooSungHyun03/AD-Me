@@ -6,6 +6,8 @@ describe("parseChannelRef", () => {
   it("accepts channel ids, handles and youtube urls", () => {
     expect(parseChannelRef(id)).toEqual({ kind: "id", value: id });
     expect(parseChannelRef("@tzuyang")).toEqual({ kind: "handle", value: "@tzuyang" });
+    expect(parseChannelRef("https://www.youtube.com/@%EA%B6%A4%EB%B3%80%EB%B8%8C%EB%A0%88%EC%9D%B4%EC%BB%A4")).toEqual({ kind: "handle", value: "@궤변브레이커" });
+    expect(parseChannelRef("@한글채널")).toEqual({ kind: "handle", value: "@한글채널" });
     expect(parseChannelRef("https://www.youtube.com/@tzuyang/videos")).toEqual({ kind: "handle", value: "@tzuyang" });
     expect(parseChannelRef(`youtube.com/channel/${id}/`)).toEqual({ kind: "id", value: id });
   });

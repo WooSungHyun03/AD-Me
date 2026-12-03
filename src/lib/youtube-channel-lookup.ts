@@ -2,7 +2,8 @@ import { publicTopicOptions, publishedTopicMatch, type PublicTopic } from "@/dom
 
 const API = "https://www.googleapis.com/youtube/v3/channels";
 const CHANNEL_ID = /^UC[A-Za-z0-9_-]{22}$/;
-const HANDLE = /^@[A-Za-z0-9._-]{3,30}$/;
+// YouTube handles can contain Unicode letters and numbers, including Korean.
+const HANDLE = /^@[\p{L}\p{M}\p{N}._-]{1,30}$/u;
 
 export type ChannelRef = { kind: "id"; value: string } | { kind: "handle"; value: string };
 
@@ -18,8 +19,8 @@ export function parseChannelRef(input: string): ChannelRef | null {
     const path = decodeURIComponent(url.pathname).replace(/\/+$/, "");
     const id = /^\/channel\/(UC[A-Za-z0-9_-]{22})$/.exec(path);
     if (id) return { kind: "id", value: id[1] };
-    const handle = /^\/(@[A-Za-z0-9._-]{3,30})(\/[a-z]+)?$/.exec(path);
-    if (handle) return { kind: "handle", value: handle[1] };
+    const handle = /^\/([^/]+)(?:\/(?:videos|shorts|streams|playlists|community|about))?$/.exec(path);
+    if (handle && HANDLE.test(handle[1])) return { kind: "handle", value: handle[1] };
   } catch {
     /* fall through */
   }
