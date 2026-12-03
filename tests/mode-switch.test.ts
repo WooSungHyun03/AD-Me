@@ -1,12 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const mocks = vi.hoisted(() => ({ user: vi.fn(), rpc: vi.fn() }));
+const mocks = vi.hoisted(() => ({ user: vi.fn(), rpc: vi.fn(), revalidate: vi.fn() }));
 vi.mock("@/lib/supabase", () => ({
   configured: () => true,
   currentUser: mocks.user,
   supabase: async () => ({ rpc: mocks.rpc, auth: {} }),
 }));
 vi.mock("@/lib/request-budget", () => ({ reserveRequestBudget: vi.fn() }));
+vi.mock("next/cache", () => ({ revalidatePath: mocks.revalidate }));
 vi.mock("next/navigation", () => ({
   redirect: (path: string) => {
     throw new Error(`REDIRECT:${path}`);
@@ -25,6 +26,18 @@ describe("one account, two modes", () => {
   beforeEach(() => {
     mocks.user.mockReset();
     mocks.rpc.mockReset();
+    mocks.revalidate.mockReset();
+  });
+
+  it("refreshes the layout (header shows the active mode) only after a successful switch", async () => {
+    mocks.user.mockResolvedValue({ id: "u1" });
+    mocks.rpc.mockResolvedValue({ data: "creator", error: null });
+    await expect(switchMode(form("creator"))).rejects.toThrow("REDIRECT:/dashboard");
+    expect(mocks.revalidate).toHaveBeenCalledExactlyOnceWith("/", "layout");
+    mocks.revalidate.mockReset();
+    mocks.rpc.mockResolvedValue({ data: null, error: { message: "mode_not_switchable" } });
+    await expect(switchMode(form("creator"))).rejects.toThrow("REDIRECT:/dashboard?mode=error");
+    expect(mocks.revalidate).not.toHaveBeenCalled();
   });
 
   it("sends signed-out visitors to login without touching the database", async () => {

@@ -1,4 +1,5 @@
 "use server";
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { configured, currentUser, supabase } from "@/lib/supabase";
@@ -122,6 +123,8 @@ export async function switchMode(form: FormData) {
   if (!mode.success) redirect("/dashboard");
   const { error } = await (await supabase()).rpc("switch_my_mode", { p_mode: mode.data });
   if (error) redirect("/dashboard?mode=error");
+  // The header (root layout) shows the active mode, so drop its cached render before navigating.
+  revalidatePath("/", "layout");
   // Land back on the screen that needed the other mode; only allow-listed paths, everything else goes to the workspace.
   redirect(safeNext(form.get("next")?.toString()));
 }
