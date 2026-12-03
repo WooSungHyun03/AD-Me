@@ -71,10 +71,7 @@ export const POST = apiRoute("intelligence.campaignMatch.post", async (request) 
     } else if (created.error?.message === "AI_ENTITLEMENT_REQUIRED") {
       return fail("무료 매칭 3회를 모두 사용했습니다. AI 캠페인 매칭권을 구매해주세요", 402);
     } else {
-      // Model step switched off or not installed yet: the rule-based answer still counts as one use.
-      const gate = await context.db.rpc("creator_feature_authorize", { p_sku: "campaign_match" });
-      if (gate.error?.message === "AI_ENTITLEMENT_REQUIRED") return fail("무료 매칭 3회를 모두 사용했습니다. AI 캠페인 매칭권을 구매해주세요", 402);
-      if (gate.error) failDatabase(gate.error, "캠페인 매칭을 시작하지 못했습니다. 잠시 후 다시 시도해주세요");
+      return fail("AI 분석을 시작하지 못했습니다. 잠시 후 다시 시도해주세요", 503);
     }
   }
   return NextResponse.json(

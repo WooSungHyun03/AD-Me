@@ -54,7 +54,7 @@ const benefits: Record<SaleSku, { unit: string; points: string[] }> = {
   },
   campaign_match: {
     unit: "무제한 · 30일",
-    points: ["내 YouTube 채널을 분석해 맞는 캠페인 추천", "적합도 점수와 추천 이유 제공", "첫 3회는 계정당 무료"],
+    points: ["AI가 내 채널을 분석해 협업공고·광고주·캠페인 추천", "AI 적합도 점수와 추천 이유 제공", "첫 3회는 계정당 무료"],
   },
   bulk_apply: {
     unit: "무제한 · 30일",
@@ -82,7 +82,7 @@ export function PricingPlans({
           <div>
             <h1>협업에 필요한 만큼</h1>
             <p>
-              AI 탐색과 캠페인 매칭은 각 3회, 일괄 지원은 1회 무료이며 캠페인과 협업 글은 30일마다 한 건 무료예요
+              AI 탐색과 AI 맞춤 추천은 각 3회, 일괄 지원은 1회 무료이며 캠페인과 협업 글은 30일마다 한 건 무료예요
             </p>
             <p>기간형 이용권은 30일 동안 유효하며 자동 갱신되지 않습니다</p>
           </div>

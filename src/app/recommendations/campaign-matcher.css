@@ -23,3 +23,4 @@
 .cm-aireason{margin:.25rem 0;font-size:.9rem}
 .cm-aireason b{background:#d7ff45;color:#111312;border-radius:4px;padding:0 .4rem;margin-right:.3rem;font-size:.75rem}
 .cm-head h3,.cm-sub{margin:6px 0 8px;font-size:clamp(18px,2.5vw,22px)}
+.cm-list.cm-two>li{grid-template-columns:minmax(0,1fr) auto}

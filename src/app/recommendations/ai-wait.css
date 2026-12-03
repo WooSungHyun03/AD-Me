@@ -1,0 +1,24 @@
+.aiw{margin-top:22px;display:grid;gap:16px;padding:20px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(180deg,#fbfdf2,#fff)}
+.aiw-head{display:flex;align-items:center;gap:14px}.aiw-head div{display:grid;gap:2px;min-width:0}.aiw-head small{color:var(--muted)}
+.aiw-time{margin-left:auto;font-variant-numeric:tabular-nums;font-weight:800;font-size:20px;color:#111312}
+.aiw-orb{position:relative;width:44px;height:44px;flex:none;border-radius:50%;background:#111312;display:grid;place-items:center}
+.aiw-orb i{position:absolute;width:8px;height:8px;border-radius:50%;background:#d7ff45;animation:aiw-orbit 1.6s linear infinite}
+.aiw-orb i:nth-child(2){animation-delay:-.53s;opacity:.7}.aiw-orb i:nth-child(3){animation-delay:-1.06s;opacity:.4}
+@keyframes aiw-orbit{0%{transform:rotate(0) translateX(14px) rotate(0)}100%{transform:rotate(360deg) translateX(14px) rotate(-360deg)}}
+.aiw-bar{height:6px;border-radius:99px;background:#eceee3;overflow:hidden}
+.aiw-bar span{display:block;width:35%;height:100%;border-radius:99px;background:#d7ff45;box-shadow:0 0 0 1px #111312 inset;animation:aiw-slide 1.4s ease-in-out infinite}
+@keyframes aiw-slide{0%{transform:translateX(-100%)}100%{transform:translateX(300%)}}
+.aiw-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.aiw-steps li{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;background:#f3f4ee;color:#6b7280;font-size:14px;transition:background .3s,color .3s}
+.aiw-steps b{display:grid;place-items:center;width:22px;height:22px;flex:none;border-radius:50%;background:#dfe2d5;color:#111312;font-size:12px}
+.aiw-steps li.is-active{background:#111312;color:#fff}.aiw-steps li.is-active b{background:#d7ff45;animation:aiw-pulse 1.2s ease-in-out infinite}
+.aiw-steps li.is-done{color:#111312;background:#eef9c9}.aiw-steps li.is-done b{background:#111312;color:#d7ff45}
+@keyframes aiw-pulse{50%{transform:scale(1.18)}}
+.aiw-note{margin:0;padding:10px 12px;border-radius:10px;background:#fff7e0;color:#6b4a00;font-size:14px}
+.aiw-skel{display:grid;gap:10px}.aiw-skel>div{display:grid;gap:8px;padding:14px;border:1px solid var(--line);border-radius:14px;background:#fff}
+.aiw-skel span{display:block;height:12px;border-radius:6px;background:linear-gradient(90deg,#eceee3 25%,#f6f7ef 50%,#eceee3 75%);background-size:200% 100%;animation:aiw-shimmer 1.4s linear infinite}
+.aiw-skel span:nth-child(1){width:35%}.aiw-skel span:nth-child(2){width:70%}.aiw-skel span:nth-child(3){width:50%}
+@keyframes aiw-shimmer{to{background-position:-200% 0}}
+.aiw-pop{animation:aiw-in .45s ease both}@keyframes aiw-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(max-width:640px){.aiw-steps{grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:reduce){.aiw *,.aiw-pop{animation:none!important}}

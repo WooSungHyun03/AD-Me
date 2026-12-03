@@ -113,7 +113,7 @@ export function draftPitch(channelTitle: string, campaign: Pick<MatchCampaign, "
 }
 
 /** Most campaigns sent to the model; the rest keep their rule-based ranking. */
-export const AI_CANDIDATES = 6;
+export const AI_CANDIDATES = 8;
 
 const clean = (text: string, max: number) =>
   text
@@ -171,6 +171,7 @@ export function rankCollabs(
   channel: MatchChannel,
   collabs: readonly { id: string; title: string; description: string; categories: readonly string[] }[],
   limit = 8,
+  loose = false,
 ): SimpleMatch[] {
   return collabs
     .map((c) => {
@@ -187,7 +188,7 @@ export function rankCollabs(
       const reasons = [reason, hits.length ? `채널 소개와 겹치는 키워드: ${hits.slice(0, 3).join(", ")}` : ""].filter(Boolean);
       return { id: c.id, score: Math.round(100 * (0.7 * field + 0.3 * Math.min(hits.length, 4) / 4)), reasons: reasons.length ? reasons : ["분야 기준 후보예요"] };
     })
-    .filter((m) => m.score >= 20)
+    .filter((m) => loose || m.score >= 20)
     .sort((a, b) => b.score - a.score || a.id.localeCompare(b.id))
     .slice(0, limit);
 }
@@ -197,6 +198,7 @@ export function rankBrands(
   channel: MatchChannel,
   brands: readonly { id: string; industry: string; introduction: string; products: readonly string[]; campaignCount: number }[],
   limit = 8,
+  loose = false,
 ): SimpleMatch[] {
   return brands
     .map((b) => {
@@ -210,7 +212,30 @@ export function rankBrands(
       ].filter(Boolean);
       return { id: b.id, score: Math.round(100 * (0.6 * best + 0.25 * Math.min(hits.length, 4) / 4 + 0.15 * active)), reasons: reasons.length ? reasons : ["업종 기준 후보예요"] };
     })
-    .filter((m) => m.score >= 20)
+    .filter((m) => loose || m.score >= 20)
     .sort((a, b) => b.score - a.score || a.id.localeCompare(b.id))
     .slice(0, limit);
+}
+
+export type GenericItem = { title: string; detail: string; field: string; number: number; note: string };
+export type AiKind = "협업공고" | "광고주";
+
+/** Same bounded model input for any kind of candidate; the kind travels as a prefix of the channel's `about`. */
+export function aiSourceFor(kind: AiKind, channel: MatchChannel, items: readonly GenericItem[]) {
+  return {
+    channel: {
+      name: clean(channel.title, 40) || "채널",
+      topics: channel.topics.slice(0, 6).map((topic) => clean(topic, 12)),
+      subs: channel.subscribers,
+      about: `[종류:${kind}]${clean(channel.description ?? "", 110)}`,
+    },
+    items: items.slice(0, 8).map((item, index) => ({
+      n: index + 1,
+      t: clean(item.title, 40) || "후보",
+      p: clean(item.detail, 40) || "정보 없음",
+      c: clean(item.field, 20) || "기타",
+      b: Math.min(999_999, Math.max(0, Math.round(item.number))),
+      g: clean(item.note, 60) || "정보 없음",
+    })),
+  };
 }

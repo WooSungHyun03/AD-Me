@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { AiWait } from "./ai-wait";
 import "./campaign-matcher.css";
 
 type Match = {
@@ -72,8 +73,8 @@ export function CampaignMatcher({ signedIn, isCreator }: { signedIn: boolean; is
               const pick = picks.get(m.id);
               return pick ? { ...m, score: pick.score, aiReason: pick.reason } : m;
             });
-            merged.sort((a, b) => Number(Boolean(b.aiReason)) - Number(Boolean(a.aiReason)) || b.score - a.score);
-            return { ...current, matches: merged };
+            const picked = merged.filter((m) => m.aiReason).sort((a, b) => b.score - a.score);
+            return { ...current, matches: picked };
           });
           setSelected(new Set([...picks.entries()].sort((a, b) => b[1].score - a[1].score).slice(0, 5).map(([cid]) => cid)));
           setAiState("done");
@@ -119,7 +120,7 @@ export function CampaignMatcher({ signedIn, isCreator }: { signedIn: boolean; is
       const next = data as Analysis;
       setAnalysis(next);
       setAiState(next.ai === "queued" && next.runId ? "running" : "failed");
-      setSelected(new Set(next.matches.slice(0, 5).map((m) => m.id)));
+      setSelected(new Set());
     } catch {
       fail("네트워크 오류로 캠페인을 찾지 못했어요");
     } finally {
@@ -205,15 +206,18 @@ export function CampaignMatcher({ signedIn, isCreator }: { signedIn: boolean; is
             {busy === "match" ? "분석 중…" : "캠페인 찾기"}
           </button>
         </div>
-        <small>공개된 채널 정보만 사용하고 저장하지 않아요. 무료 3회, 이후에는 <Link href="/pricing#campaign_match">AI 캠페인 매칭권</Link>이 필요해요</small>
+        <small>공개된 채널 정보만 사용하고 저장하지 않아요. 무료 3회, 이후에는 <Link href="/pricing#campaign_match">AI 맞춤 추천권</Link>이 필요해요</small>
       </form>
       {error && (
         <p className="cm-error" role="alert" tabIndex={-1} ref={alertRef}>
           {error.text} {error.pricing && <Link href={`/pricing#${error.pricing}`}>요금제 보기</Link>}
         </p>
       )}
-      {analysis && (
-        <div className="cm-results" aria-live="polite">
+      {busy === "match" && <AiWait phase="lookup" label="AI가 내 채널에 맞는 캠페인을 고르는 중" />}
+      {analysis && aiState === "running" && <AiWait phase="analyze" count={analysis.aiOrder.length} label="AI가 내 채널에 맞는 캠페인을 고르는 중" />}
+      {analysis && aiState === "failed" && <p role="alert" className="cm-error">AI 분석을 끝내지 못했어요. 잠시 후 다시 시도해주세요 (사용 횟수는 다시 차감되지 않아요)</p>}
+      {analysis && aiState === "done" && (
+        <div className="cm-results aiw-pop" aria-live="polite">
           <div className="cm-channel">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             {analysis.channel.avatar && <img src={analysis.channel.avatar} alt="" width={44} height={44} />}
@@ -221,11 +225,8 @@ export function CampaignMatcher({ signedIn, isCreator }: { signedIn: boolean; is
               <strong>{analysis.channel.title}</strong>
               <span>구독자 {people(analysis.channel.subscribers)}{analysis.channel.topics.length ? ` · ${analysis.channel.topics.join(", ")}` : ""}</span>
             </div>
-            <span className="cm-scanned">모집 중 {analysis.scanned}개 캠페인 분석</span>
+            <span className="cm-scanned">모집 중 {analysis.scanned}개 중 AI가 {analysis.matches.length}개 선택</span>
           </div>
-          {aiState === "running" && <p className="cm-ai" role="status">AI가 채널과 상위 캠페인을 분석 중이에요… 보통 1~3분 걸리고, 그동안 기본 분석 결과를 먼저 보여드려요</p>}
-          {aiState === "done" && <p className="cm-ai" role="status">AI 분석 완료 — “AI 추천” 표시가 붙은 캠페인이 맨 위에 있어요</p>}
-          {aiState === "failed" && <p className="cm-ai" role="status">AI 분석을 지금은 받을 수 없어 기본 분석 결과만 보여드려요</p>}
           {analysis.matches.length === 0 ? (
             <p>지금 모집 중인 캠페인 중 잘 맞는 곳을 찾지 못했어요. 채널 소개를 보강하거나 나중에 다시 시도해보세요</p>
           ) : (
