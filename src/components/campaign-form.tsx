@@ -33,7 +33,7 @@ export function CampaignForm({
   creatorId?: string;
 }) {
   const [tags, setTags] = useState<string[]>(initial?.vibes ?? ["자연스러움"]),
-    [platforms, setPlatforms] = useState(initial?.platforms ?? ["instagram"]),
+    [platforms, setPlatforms] = useState(initial?.platforms ?? ["youtube"]),
     [error, setError] = useState(""),
     [pending, setPending] = useState(false);
   const router = useRouter();
