@@ -85,7 +85,7 @@
 .ws-chip.tone-success { background: #ecfdf3; border-color: #bfe8cf; color: #166534; }
 .ws-chip.tone-warn { background: #fff7e6; border-color: #f3dca6; color: #8a5300; }
 .ws-chip.tone-danger { background: #fef2f2; border-color: #f5c2c2; color: #b91c1c; }
-.ws-tabs { display: flex; gap: 0; overflow-x: auto; border-bottom: 1px solid var(--border); scrollbar-width: thin; }
+.ws-tabs { display: flex; gap: 0; overflow-x: auto; overflow-y: hidden; border-bottom: 1px solid var(--border); scrollbar-width: thin; }
 .ws-tab { display: inline-flex; align-items: center; gap: 6px; padding: 10px 14px; font-size: 14px; font-weight: 500; color: var(--text-2); text-decoration: none; white-space: nowrap; border-bottom: 2px solid transparent; margin-bottom: -1px; border-radius: 0 !important; }
 .ws-tab strong { font-size: 12px; font-weight: 700; padding: 0 6px; min-width: 20px; text-align: center; background: var(--bg-subtle); color: var(--text-2); border-radius: 10px !important; }
 .ws-tab:hover { color: var(--text); }

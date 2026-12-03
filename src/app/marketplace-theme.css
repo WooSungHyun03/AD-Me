@@ -88,6 +88,9 @@ body {
 .discovery-results { padding-block: clamp(2rem, 4vw, 3.4rem); }
 .discovery-registered { padding-top: 2rem; border-top: 1px solid var(--line); scroll-margin-top: 1rem; }
 .discovery-text-link { color: var(--action-text); font-weight: 650; text-decoration: underline; text-underline-offset: 3px; }
+@media (pointer: coarse) {
+  .discovery-text-link { display: inline-flex; align-items: center; min-height: 44px; }
+}
 .discovery-toolbar {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .55rem 1rem; margin-bottom: 1.25rem;
   border: 1px solid var(--line); border-radius: .9rem; background: var(--surface);
