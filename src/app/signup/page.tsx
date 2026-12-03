@@ -7,7 +7,7 @@ import { readCurrentPolicy, type PolicyStatus } from "@/lib/consent";
 
 export const metadata = {
   title: "회원가입",
-  description: "광고주 또는 크리에이터로 AD Me에 가입하세요.",
+  description: "하나의 계정으로 광고주와 인플루언서를 모두 쓸 수 있는 AD Me에 가입하세요.",
   robots: { index: false, follow: true },
 };
 export const dynamic = "force-dynamic";
@@ -25,7 +25,7 @@ export default async function Signup() {
   return (
     <FigmaAuthShell>
       <h1>처음 만나는 가능성</h1>
-      <p>브랜드 또는 크리에이터로 함께하세요</p>
+      <p>광고주로도 인플루언서로도, 하나의 계정으로 함께하세요</p>
       <p>
         만 19세 이상 이용할 수 있습니다. 연령·신원 검증을 위한 생년월일,
         주민등록번호, 신분증은 받지 않습니다

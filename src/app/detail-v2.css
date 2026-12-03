@@ -77,7 +77,7 @@
 .figma-auth-panel input:not([type="checkbox"], [type="radio"]) { border-radius: var(--radius) !important; }
 .consent-fields { border: 1px solid var(--border); padding: 14px 16px; margin: 0 0 16px; display: grid; gap: 4px; }
 .consent-fields legend { font-size: 14px; font-weight: 650; padding: 0 6px; }
-.consent-fields label { display: flex; align-items: flex-start; gap: 10px; min-height: 44px; padding-block: 8px; font-size: 14px; line-height: 1.5; cursor: pointer; }
+.consent-fields label { display: flex; align-items: flex-start; gap: 10px; min-height: 44px; padding-block: 8px; font-size: 14px; line-height: 1.5; cursor: pointer; word-break: keep-all; }
 .consent-fields input[type=checkbox] { width: 20px; height: 20px; flex-shrink: 0; margin-top: 1px; }
 .consent-fields p { margin: 4px 0 0; font-size: 12px; color: var(--text-3); }
 @media (max-width: 900px) {
