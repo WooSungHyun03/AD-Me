@@ -1,6 +1,5 @@
+import Link from "next/link";
 import { currentUser, supabase } from "@/lib/supabase";
-import { isDemoMode } from "@/lib/mode";
-import { privateActivityAllowed } from "@/lib/private-activity";
 import { LiveMessages } from "@/components/live-chat";
 import {
   WorkspaceNav,
@@ -28,19 +27,14 @@ export async function WorkspaceFrame({
     .eq("id", user.id)
     .maybeSingle();
   const role = profile?.role as string | undefined;
-  const billing = isDemoMode() || (await privateActivityAllowed());
 
   const overview = { href: "/dashboard", label: "개요", exact: true };
-  const chat = { href: "/chats", label: "채팅", kind: "chat" as const };
   const saved = {
     href: "/dashboard/saved",
     label: "저장·후보",
     also: ["/lists", "/saved-searches"],
   };
-  const pass = billing
-    ? [{ href: "/dashboard/billing", label: role === "creator" ? "이용권" : "결제·이용권" }]
-    : [];
-  const settings = { href: "/settings", label: "설정", not: ["/settings/youtube"] };
+  const bulk = { href: "/dashboard/bulk-message", label: "일괄 발송" };
   const requests = { href: "/reports", label: "신고·자료 요청" };
 
   // Delegated operations staff keep their brand/creator role; the ops links follow the ops role, not the profile role.
@@ -54,33 +48,13 @@ export async function WorkspaceFrame({
     ],
   };
 
+  // Work only: account, billing and profile settings live under /settings. Chat and discovery are in the top bar.
   let groups: WorkspaceNavGroup[];
   if (role === "creator") {
     groups = [
       { items: [overview] },
-      {
-        label: "업무",
-        items: [
-          { href: "/dashboard/proposals", label: "지원·제안" },
-          { href: "/collabs", label: "협업 모집" },
-          chat,
-        ],
-      },
-      {
-        label: "내 프로필",
-        items: [
-          { href: "/settings/youtube", label: "프로필·채널" },
-          { href: "/ad-history/new", label: "광고 이력 제출" },
-        ],
-      },
-      {
-        label: "탐색",
-        items: [
-          { href: "/recommendations?mode=creator", label: "AI 파트너 탐색" },
-          saved,
-        ],
-      },
-      { label: "계정", items: [...pass, settings, requests] },
+      { label: "업무", items: [{ href: "/dashboard/proposals", label: "지원·제안" }, bulk, saved] },
+      { label: "기록", items: [{ href: "/ad-history/new", label: "광고 이력 제출" }, requests] },
     ];
   } else if (role === "brand") {
     groups = [
@@ -90,39 +64,14 @@ export async function WorkspaceFrame({
         items: [
           { href: "/dashboard/campaigns", label: "캠페인" },
           { href: "/dashboard/proposals", label: "제안·지원" },
-          chat,
-          { href: "/dashboard/bulk-message", label: "메시지 일괄 발송" },
-        ],
-      },
-      {
-        label: "탐색",
-        items: [
-          { href: "/recommendations?mode=advertiser", label: "AI 크리에이터 탐색" },
+          bulk,
           saved,
         ],
       },
-      {
-        label: "브랜드",
-        items: [
-          { href: "/brand/products", label: "광고 상품" },
-          { href: "/settings/team", label: "팀" },
-        ],
-      },
-      {
-        label: "계정",
-        items: [
-          ...pass,
-          { ...settings, not: ["/settings/team"] },
-          requests,
-        ],
-      },
+      { label: "브랜드", items: [{ href: "/brand/products", label: "광고 상품" }, requests] },
     ];
   } else {
-    groups = [
-      { items: [overview] },
-      opsGroup,
-      { label: "계정", items: [settings] },
-    ];
+    groups = [{ items: [overview] }, opsGroup];
   }
   if ((role === "creator" || role === "brand") && ops) groups.splice(1, 0, opsGroup);
 
@@ -131,6 +80,7 @@ export async function WorkspaceFrame({
       <LiveMessages />
       <aside className="ws-side">
         <WorkspaceNav groups={groups} />
+        <Link className="ws-account-link" href="/settings">계정 설정 →</Link>
       </aside>
       <div className="ws-main">{children}</div>
     </section>

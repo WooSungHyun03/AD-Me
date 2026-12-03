@@ -94,7 +94,7 @@ test("admin manual grant needs a reason; member sees it; revoke removes it", asy
     const ctx = await browser.newContext();
     const mp = await ctx.newPage();
     await login(mp, acc);
-    await mp.goto("/dashboard/billing");
+    await mp.goto("/settings/billing");
     await expect(
       mp.getByRole("row").filter({ hasText: "AI 분석 크레딧" }),
     ).toContainText("분석 7크레딧 남음");

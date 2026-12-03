@@ -15,6 +15,7 @@ import {
   groupPasses,
   summarizeWork,
 } from "@/lib/workspace-overview";
+import { NotificationFeed } from "@/components/notification-feed";
 import { RestrictionNotices } from "@/components/restriction-notices";
 import {
   Chip,
@@ -55,11 +56,20 @@ export default async function WorkspaceOverview({
     .select("role,name")
     .eq("id", user.id)
     .single();
-  if (profile?.role === "brand")
-    return <BrandOverview db={db} userId={user.id} name={profile.name} />;
-  if (profile?.role === "creator")
-    return <CreatorOverview db={db} userId={user.id} name={profile.name} />;
-  return <AdminOverview db={db} name={profile?.name} />;
+  const overview =
+    profile?.role === "brand" ? (
+      <BrandOverview db={db} userId={user.id} name={profile.name} />
+    ) : profile?.role === "creator" ? (
+      <CreatorOverview db={db} userId={user.id} name={profile.name} />
+    ) : (
+      <AdminOverview db={db} name={profile?.name} />
+    );
+  return (
+    <>
+      {overview}
+      <NotificationFeed db={db} />
+    </>
+  );
 }
 
 async function loadProposals(db: Db, userId: string) {
@@ -164,7 +174,7 @@ function PassSummary({
     <section className="ws-section" aria-labelledby="ws-pass">
       <header>
         <h2 id="ws-pass">남은 이용권</h2>
-        <Link href="/dashboard/billing">이용권 관리</Link>
+        <Link href="/settings/billing">이용권 관리</Link>
       </header>
       {passes.length ? (
         <ul className="ws-queue">

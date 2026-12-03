@@ -2,10 +2,8 @@ import Link from "next/link";
 import { currentUser, supabase } from "@/lib/supabase";
 
 export const creatorPages = [
-  { href: "/recommendations/influencers", key: "influencers", title: "나와 잘 맞는 인플루언서", note: "협업 파트너 추천" },
-  { href: "/recommendations/collabs", key: "collabs", title: "나와 잘 맞는 협업공고", note: "크리에이터 협업 모집" },
-  { href: "/recommendations/brands", key: "brands", title: "나와 잘 맞는 광고주", note: "브랜드·업종 매칭" },
-  { href: "/recommendations/campaigns", key: "campaigns", title: "나와 잘 맞는 캠페인 공고", note: "지원서 일괄 발송" },
+  { href: "/recommendations/ad-partners", key: "ad", title: "AI기반 광고사 및 캠페인 추천", note: "조건에 맞는 광고주·캠페인 공고를 내 채널 기준으로 추천" },
+  { href: "/recommendations/creator-partners", key: "creator", title: "AI기반 인플루언서 및 협업 추천", note: "조건에 맞는 크리에이터·협업 모집을 내 채널 기준으로 추천" },
 ] as const;
 
 export async function creatorViewer() {

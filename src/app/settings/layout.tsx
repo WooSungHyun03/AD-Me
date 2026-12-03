@@ -1,5 +1,5 @@
-import { WorkspaceFrame } from "@/components/workspace-frame";
+import { AccountFrame } from "@/components/account-frame";
 
 export default function Layout({ children }: { children: React.ReactNode }) {
-  return <WorkspaceFrame>{children}</WorkspaceFrame>;
+  return <AccountFrame>{children}</AccountFrame>;
 }

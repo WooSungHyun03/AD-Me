@@ -36,12 +36,10 @@ export default async function Recommendations({
         <div className="ia-recommend-heading"><h2>1. 해당 광고 아이템과 잘 맞는 인플루언서</h2><p>상품 설명과 타깃만 입력하면 알맞은 채널과 추천 이유를 살펴볼 수 있어요</p></div>
         <div className="figma-matching-layout"><RecommendationBrief /><aside aria-label="추천 기준" className="figma-matching-aside"><div className="figma-workspace-panel"><h2>추천 기준</h2><ul className="matching-criteria" role="list"><li><Check size={18} /><span>상품·타깃과 채널 콘텐츠의 주제 일치</span></li><li><Check size={18} /><span>채널 소유권을 인증한 크리에이터 우선</span></li><li><Check size={18} /><span>공개 프로필과 콘텐츠 제작 조건</span></li></ul><Link href="/creators" className="button outline">크리에이터 둘러보기</Link></div></aside></div>
       </> : <>
-        <div className="ia-recommend-heading"><h2>인플루언서 AI 추천</h2><p>내 채널에 맞춰 AI가 골라드려요. 원하는 항목을 선택하세요</p></div>
+        <div className="ia-recommend-heading"><h2>인플루언서 AI 추천</h2><p>조건을 정하면 그 조건에 맞는 목록 안에서 AI가 내 채널 기준으로 골라드려요</p></div>
         <nav className="ia-mode-switch" aria-label="인플루언서 추천 항목">
-          <Link href="/recommendations/influencers"><strong>1. 나와 잘 맞는 인플루언서</strong><span>기존 협업 파트너 추천</span></Link>
-          <Link href="/recommendations/collabs"><strong>2. 나와 잘 맞는 협업공고</strong><span>내 채널 분야에 맞는 협업 모집</span></Link>
-          <Link href="/recommendations/brands"><strong>3. 나와 잘 맞는 광고주</strong><span>업종·상품·캠페인으로 브랜드 추천</span></Link>
-          <Link href="/recommendations/campaigns"><strong>4. 나와 잘 맞는 캠페인 공고</strong><span>AI 분석 + 지원서 일괄 발송</span></Link>
+          <Link href="/recommendations/ad-partners"><strong>1. AI기반 광고사 및 캠페인 추천</strong><span>조건에 맞는 광고주·캠페인 공고 중 내 채널과 맞는 곳</span></Link>
+          <Link href="/recommendations/creator-partners"><strong>2. AI기반 인플루언서 및 협업 추천</strong><span>조건에 맞는 크리에이터·협업 모집 중 내 채널과 맞는 곳</span></Link>
         </nav>
       </>}
     </section>

@@ -29,10 +29,10 @@ test("account settings saves and notification has one entry while logout is conf
     const nav = await page.request.get("/api/navigation");
     expect(nav.status(), await nav.text()).toBe(200);
     await page.goto("/dashboard");
-    await expect(page.locator('header a[href="/notifications"]')).toHaveCount(
+    await expect(page.locator('header a[href="/dashboard#notifications"]')).toHaveCount(
       1,
     );
-    await expect(page.locator('main a[href="/notifications"]')).toHaveCount(0);
+    await expect(page.locator('main a[href="/dashboard#notifications"]')).toHaveCount(0);
     await expect(
       page.getByRole("button", { name: "로그아웃", exact: true }),
     ).toHaveCount(0);
@@ -50,7 +50,7 @@ test("account settings saves and notification has one entry while logout is conf
     await expect(
       page.getByLabel("계정 표시 이름", { exact: true }),
     ).toHaveValue("내 정보 저장 검증");
-    await expect(page.locator('main a[href="/notifications"]')).toHaveCount(0);
+    await expect(page.locator('main a[href="/dashboard#notifications"]')).toHaveCount(0);
     await expect(
       page.getByRole("button", { name: "로그아웃", exact: true }),
     ).toHaveCount(1);
@@ -60,7 +60,7 @@ test("account settings saves and notification has one entry while logout is conf
     });
     await page.getByRole("button", { name: "로그아웃", exact: true }).click();
     await expect(page).toHaveURL(baseURL! + "/");
-    await expect(page.locator('header a[href="/notifications"]')).toHaveCount(
+    await expect(page.locator('header a[href="/dashboard#notifications"]')).toHaveCount(
       0,
     );
     await page.goto("/dashboard");

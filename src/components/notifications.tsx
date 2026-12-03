@@ -114,7 +114,7 @@ export function NotificationBadge({
   }, [userId, refresh]);
   return (
     <Link
-      href="/notifications"
+      href="/dashboard#notifications"
       className="nav-notification"
     >
       <Bell size={21} aria-hidden="true" />

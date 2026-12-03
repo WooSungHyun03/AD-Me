@@ -71,7 +71,7 @@ test("TEST cancel is offered on paid orders and fails safely without provider ke
     await page.getByLabel("비밀번호", { exact: true }).fill(password);
     await page.getByRole("button", { name: "로그인", exact: true }).click();
     await expect(page).toHaveURL(/dashboard/);
-    await page.goto("/dashboard/billing");
+    await page.goto("/settings/billing");
     const row = page
       .getByRole("row")
       .filter({ hasText: "브랜드 Pro" })

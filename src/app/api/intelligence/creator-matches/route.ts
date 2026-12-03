@@ -3,13 +3,14 @@ import { z } from "zod";
 import { apiRoute, fail, failDatabase, parseBody, requireContext } from "@/lib/api";
 import { LookupError, lookupChannel, parseChannelRef } from "@/lib/youtube-channel-lookup";
 import { brandDirectoryPage } from "@/lib/marketplace-directory";
+import { applyConditions, brandFits, collabFits, matchConditionsSchema, noConditions, relaxationNote, type Relaxation } from "@/lib/match-conditions";
 import { aiSourceFor, rankBrands, rankCollabs } from "@/lib/campaign-match";
 
 /** "나와 잘 맞는 협업공고 / 광고주": free, rule-based ranking from the channel's public facts. */
 export const POST = apiRoute("intelligence.creatorMatches.post", async (request) => {
   const context = await requireContext();
   if (context.role !== "creator") return fail("인플루언서 계정에서 사용할 수 있습니다", 403);
-  const body = await parseBody(request, z.strictObject({ url: z.string().trim().min(3).max(240), kind: z.enum(["collabs", "brands"]) }), "YouTube 채널 주소를 확인해주세요");
+  const body = await parseBody(request, z.strictObject({ url: z.string().trim().min(3).max(240), kind: z.enum(["collabs", "brands"]), conditions: matchConditionsSchema.optional() }), "YouTube 채널 주소를 확인해주세요");
   const ref = parseChannelRef(body.url);
   if (!ref) return fail("youtube.com/@채널명 또는 youtube.com/channel/… 형태의 주소를 입력해주세요", 422);
   let channel;
@@ -21,6 +22,8 @@ export const POST = apiRoute("intelligence.creatorMatches.post", async (request)
   }
 
   const kind = body.kind;
+  const conditions = body.conditions ?? noConditions;
+  let relaxed: Relaxation = "none";
   const today = new Date().toISOString().slice(0, 10);
   // Retrieval only: the rules choose which 8 candidates the model reads; the shown ranking, scores and reasons are the model's.
   let candidates: { id: string; view: Record<string, unknown>; source: { title: string; detail: string; field: string; number: number; note: string } }[] = [];
@@ -39,7 +42,9 @@ export const POST = apiRoute("intelligence.creatorMatches.post", async (request)
       format: String(c.format ?? ""), recruitUntil: String(c.recruit_until ?? ""),
     }));
     const by = new Map(list.map((c) => [c.id, c]));
-    candidates = rankCollabs(channel, list, 8, true).map((m) => {
+    const fitted = applyConditions(list, conditions, collabFits);
+    relaxed = fitted.relaxed;
+    candidates = rankCollabs(channel, fitted.items, 8, true).map((m) => {
       const c = by.get(m.id)!;
       return { id: c.id, view: { id: c.id, title: c.title, categories: c.categories, format: c.format, recruitUntil: c.recruitUntil }, source: { title: c.title, detail: c.format || "영상", field: c.categories.join("·") || "기타", number: 0, note: c.description } };
     });
@@ -56,7 +61,9 @@ export const POST = apiRoute("intelligence.creatorMatches.post", async (request)
       if (!cursor) break;
     }
     const by = new Map(brands.map((b) => [b.id, b]));
-    candidates = rankBrands(channel, brands, 8, true).map((m) => {
+    const fitted = applyConditions(brands, conditions, (b, c) => brandFits({ industry: b.industry, campaignFits: true }, c));
+    relaxed = fitted.relaxed;
+    candidates = rankBrands(channel, fitted.items, 8, true).map((m) => {
       const b = by.get(m.id)!;
       return { id: b.id, view: { id: b.id, name: b.brandName, industry: b.industry, introduction: b.introduction, campaignCount: b.campaignCount }, source: { title: b.brandName, detail: b.products.join(", ") || "상품 정보 없음", field: b.industry, number: b.campaignCount, note: b.introduction } };
     });
@@ -70,6 +77,7 @@ export const POST = apiRoute("intelligence.creatorMatches.post", async (request)
     {
       channel: { title: channel.title, avatar: channel.avatar, subscribers: channel.subscribers, topics: channel.topics },
       runId: z.uuid().parse(created.data),
+      relaxedNote: relaxationNote(relaxed, conditions),
       candidates: candidates.map((c) => c.view),
     },
     { headers: { "Cache-Control": "private, no-store" } },

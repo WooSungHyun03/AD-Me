@@ -30,18 +30,16 @@ test("signed-out visitors can switch between advertiser and creator recommendati
   await page.getByRole("link", { name: /^인플루언서/ }).click();
   await expect(page).toHaveURL(/mode=creator/);
   await expect(page.getByRole("heading", { name: "인플루언서 AI 추천" })).toBeVisible();
-  // The four creator recommendations are separate pages.
+  // The creator recommendations are two pages: advertisers + campaigns, influencers + collabs.
   for (const [name, path] of [
-    ["1. 나와 잘 맞는 인플루언서", "/recommendations/influencers"],
-    ["2. 나와 잘 맞는 협업공고", "/recommendations/collabs"],
-    ["3. 나와 잘 맞는 광고주", "/recommendations/brands"],
-    ["4. 나와 잘 맞는 캠페인 공고", "/recommendations/campaigns"],
+    ["1. AI기반 광고사 및 캠페인 추천", "/recommendations/ad-partners"],
+    ["2. AI기반 인플루언서 및 협업 추천", "/recommendations/creator-partners"],
   ] as const)
     await expect(page.getByRole("link", { name: new RegExp(name) })).toHaveAttribute("href", path);
 });
 
 test("each creator recommendation is its own page with a sign-in prompt for visitors", async ({ page }) => {
-  for (const path of ["influencers", "collabs", "brands", "campaigns"]) {
+  for (const path of ["ad-partners", "creator-partners"]) {
     const response = await page.goto(`/recommendations/${path}`);
     expect(response?.status()).toBe(200);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();

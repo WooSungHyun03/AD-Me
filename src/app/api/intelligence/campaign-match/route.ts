@@ -3,6 +3,7 @@ import { z } from "zod";
 import { apiRoute, fail, failDatabase, parseBody, parseInput, requireContext } from "@/lib/api";
 import { LookupError, lookupChannel, parseChannelRef } from "@/lib/youtube-channel-lookup";
 import { jobAccepting, jobDeadline, jobsSchema } from "@/app/jobs/model";
+import { applyConditions, campaignFits, matchConditionsSchema, noConditions, relaxationNote } from "@/lib/match-conditions";
 import { AI_CANDIDATES, aiSource, rankCampaigns, type MatchCampaign } from "@/lib/campaign-match";
 
 const PAGES = 4;
@@ -15,7 +16,7 @@ const PAGES = 4;
 export const POST = apiRoute("intelligence.campaignMatch.post", async (request) => {
   const context = await requireContext();
   if (context.role !== "creator") return fail("인플루언서 계정에서 사용할 수 있습니다", 403);
-  const body = await parseBody(request, z.strictObject({ url: z.string().trim().min(3).max(240) }), "YouTube 채널 주소를 확인해주세요");
+  const body = await parseBody(request, z.strictObject({ url: z.string().trim().min(3).max(240), conditions: matchConditionsSchema.optional() }), "YouTube 채널 주소를 확인해주세요");
   const ref = parseChannelRef(body.url);
   if (!ref) return fail("youtube.com/@채널명 또는 youtube.com/channel/… 형태의 주소를 입력해주세요", 422);
   let channel;
@@ -56,7 +57,10 @@ export const POST = apiRoute("intelligence.campaignMatch.post", async (request) 
     cursor = listing?.nextCursor ?? null;
     if (!cursor) break;
   }
-  const matches = rankCampaigns(channel, campaigns, 12);
+  // The creator's conditions are a hard filter: the rules and the model only see campaigns that satisfy them.
+  const conditions = body.conditions ?? noConditions;
+  const fitted = applyConditions(campaigns, conditions, campaignFits);
+  const matches = rankCampaigns(channel, fitted.items, 12);
   const byId = new Map(campaigns.map((c) => [c.id, c]));
 
   // Queue the model step; the run is counted here, after the channel and the campaigns were found.
@@ -78,6 +82,8 @@ export const POST = apiRoute("intelligence.campaignMatch.post", async (request) 
     {
       channel: { title: channel.title, avatar: channel.avatar, subscribers: channel.subscribers, topics: channel.topics, url: channel.url },
       scanned: campaigns.length,
+      fitted: fitted.items.length,
+      relaxedNote: relaxationNote(fitted.relaxed, conditions),
       ai,
       runId,
       aiOrder: candidates.map((c) => c.id),

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { saveAiPicks } from "@/lib/ai-picks-store";
 import { BadgeCheck, RotateCw } from "lucide-react";
 import Link from "next/link";
 import { StartChatButton } from "@/components/start-chat-button";
@@ -309,6 +310,10 @@ export function AffinityExplorer({
     () => splitCreatorList(results.map(({ candidate }) => candidate), reviews),
     [results, reviews],
   );
+  useEffect(() => {
+    if (!split.recommended.length) return;
+    saveAiPicks("influencers", split.recommended.map((c) => ({ id: c.id, name: c.name, note: c.registered ? "등록 크리에이터" : "YouTube 채널" })));
+  }, [split.recommended]);
   const phase = creatorReviewPhase(autoIds, reviews);
   const fitOf = useMemo(() => new Map(results.map(({ candidate, fit }) => [candidate.id, fit])), [results]);
   function retryAll() {

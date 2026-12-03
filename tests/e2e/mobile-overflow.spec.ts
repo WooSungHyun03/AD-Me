@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 // QA regression: grid/flex form items once let inputs' intrinsic width push the page wider than the phone (6-30px).
-const routes = ["/help", "/login", "/signup", "/pricing", "/jobs", "/brands", "/collabs", "/recommendations/influencers", "/recommendations/collabs", "/recommendations/brands", "/recommendations/campaigns"];
+const routes = ["/help", "/login", "/signup", "/pricing", "/jobs", "/brands", "/collabs", "/recommendations/ad-partners", "/recommendations/creator-partners"];
 
 for (const width of [320, 390, 768]) {
   test(`public pages have no horizontal overflow at ${width}px`, async ({ page }) => {

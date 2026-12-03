@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
+import type { MatchConditions } from "@/lib/match-conditions";
+import { saveAiPicks } from "@/lib/ai-picks-store";
 import { AiWait } from "./ai-wait";
 import "./campaign-matcher.css";
 
@@ -15,6 +17,8 @@ type Match = {
 type Analysis = {
   channel: { title: string; avatar: string | null; subscribers: number | null; topics: string[]; url: string };
   scanned: number;
+  fitted?: number;
+  relaxedNote?: string | null;
   ai: "queued" | "unavailable";
   runId: string | null;
   aiOrder: string[];
@@ -35,9 +39,8 @@ const dday = (iso: string | null) => {
 };
 const people = (n: number | null) => (n === null ? "비공개" : n >= 10_000 ? `${(n / 10_000).toFixed(n >= 100_000 ? 0 : 1)}만 명` : `${n.toLocaleString("ko-KR")}명`);
 
-export function CampaignMatcher({ signedIn, isCreator }: { signedIn: boolean; isCreator: boolean }) {
+export function CampaignMatcher({ url, conditions, runKey }: { url: string; conditions: MatchConditions; runKey: number }) {
   const id = useId();
-  const [url, setUrl] = useState("");
   const [pitch, setPitch] = useState(defaultPitch);
   const [analysis, setAnalysis] = useState<Analysis | null>(null);
   const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -77,6 +80,13 @@ export function CampaignMatcher({ signedIn, isCreator }: { signedIn: boolean; is
             return { ...current, matches: picked };
           });
           setSelected(new Set([...picks.entries()].sort((a, b) => b[1].score - a[1].score).slice(0, 5).map(([cid]) => cid)));
+          saveAiPicks(
+            "campaigns",
+            [...picks.keys()].flatMap((cid) => {
+              const m = analysis.matches.find((x) => x.id === cid);
+              return m ? [{ id: cid, name: `${m.campaign.brand} · ${m.campaign.title}`, note: m.campaign.product }] : [];
+            }),
+          );
           setAiState("done");
           return;
         }
@@ -99,8 +109,7 @@ export function CampaignMatcher({ signedIn, isCreator }: { signedIn: boolean; is
     queueMicrotask(() => alertRef.current?.focus());
   };
 
-  async function analyze(event: React.FormEvent) {
-    event.preventDefault();
+  async function analyze() {
     if (busy) return;
     setBusy("match");
     setError(null);
@@ -110,7 +119,7 @@ export function CampaignMatcher({ signedIn, isCreator }: { signedIn: boolean; is
       const response = await fetch("/api/intelligence/campaign-match", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ url }),
+        body: JSON.stringify({ url, conditions }),
       });
       const data = await response.json().catch(() => null);
       if (!response.ok) {
@@ -127,6 +136,12 @@ export function CampaignMatcher({ signedIn, isCreator }: { signedIn: boolean; is
       setBusy("");
     }
   }
+
+  const latest = useRef(analyze);
+  latest.current = analyze;
+  useEffect(() => {
+    if (runKey > 0) void latest.current();
+  }, [runKey]);
 
   function toggle(cid: string) {
     setSelected((current) => {
@@ -175,45 +190,16 @@ export function CampaignMatcher({ signedIn, isCreator }: { signedIn: boolean; is
     }
   }
 
-  if (!signedIn)
-    return (
-      <section className="cm-shell" aria-labelledby={`${id}-t`}>
-        <h2 id={`${id}-t`}>내 채널에 맞는 광고 캠페인 찾기</h2>
-        <p>내 YouTube 채널을 분석해 알맞은 캠페인을 추천받고 한 번에 지원할 수 있어요</p>
-        <Link className="button primary" href="/login?next=/recommendations?mode=creator">로그인하고 시작하기</Link>
-      </section>
-    );
-  if (!isCreator)
-    return (
-      <section className="cm-shell" aria-labelledby={`${id}-t`}>
-        <h2 id={`${id}-t`}>내 채널에 맞는 광고 캠페인 찾기</h2>
-        <p>인플루언서 계정에서 사용할 수 있어요. 광고주 계정은 &lsquo;광고주&rsquo; 탭에서 파트너를 찾아보세요</p>
-      </section>
-    );
-
   return (
     <section className="cm-shell" aria-labelledby={`${id}-t`}>
-      <div className="cm-head">
-        <p className="figma-eyebrow">CAMPAIGN MATCH</p>
-        <h2 id={`${id}-t`}>내 채널에 맞는 광고 캠페인 찾기</h2>
-        <p>AI가 채널의 분야, 소개글, 규모를 분석해 지금 모집 중인 캠페인 중 잘 맞는 곳을 골라드려요. 결과에서 여러 곳을 골라 한 번에 지원할 수 있어요</p>
-      </div>
-      <form className="cm-form" onSubmit={analyze}>
-        <label htmlFor={`${id}-url`}>내 YouTube 채널 주소</label>
-        <div className="cm-row">
-          <input id={`${id}-url`} value={url} onChange={(e) => setUrl(e.target.value)} placeholder="youtube.com/@채널명" required maxLength={240} autoComplete="off" />
-          <button className="button primary" type="submit" disabled={busy !== "" || url.trim().length < 3}>
-            {busy === "match" ? "AI 분석 중…" : "AI 추천 받기"}
-          </button>
-        </div>
-        <small>공개된 채널 정보만 사용하고 저장하지 않아요. 무료 3회, 이후에는 <Link href="/pricing#campaign_match">AI 맞춤 추천권</Link>이 필요해요</small>
-      </form>
+      <div className="cm-head"><h2 id={`${id}-t`} className="cm-sub">AI 추천 캠페인 공고</h2><p>조건에 맞는 모집 중 캠페인 가운데 내 채널과 잘 맞는 곳을 AI가 골랐어요. 여러 곳을 골라 한 번에 지원할 수 있어요</p></div>
       {error && (
         <p className="cm-error" role="alert" tabIndex={-1} ref={alertRef}>
           {error.text} {error.pricing && <Link href={`/pricing#${error.pricing}`}>요금제 보기</Link>}
         </p>
       )}
       {busy === "match" && <AiWait phase="lookup" label="AI가 내 채널에 맞는 캠페인을 고르는 중" />}
+      {analysis?.relaxedNote && <p className="cm-note" role="status">{analysis.relaxedNote}</p>}
       {analysis && aiState === "running" && <AiWait phase="analyze" count={analysis.aiOrder.length} label="AI가 내 채널에 맞는 캠페인을 고르는 중" />}
       {analysis && aiState === "failed" && <p role="alert" className="cm-error">AI 분석을 끝내지 못했어요. 잠시 후 다시 시도해주세요 (사용 횟수는 다시 차감되지 않아요)</p>}
       {analysis && aiState === "done" && (

@@ -1,13 +1,6 @@
-import { CreatorCollabExperience } from "@/app/creators/collab/experience";
-import "@/app/creators/collab/collab.css";
-import { CreatorShell } from "../creator-shell";
+import { permanentRedirect } from "next/navigation";
 
-export const metadata = { title: "나와 잘 맞는 인플루언서", alternates: { canonical: "/recommendations/influencers" } };
-
+// Merged into one page per side (광고사·캠페인 / 인플루언서·협업).
 export default function Page() {
-  return (
-    <CreatorShell active="influencers" title="나와 잘 맞는 인플루언서" lead="분야와 스타일이 비슷한 크리에이터를 AI가 검토해 협업 아이디어와 함께 추천해요">
-      <CreatorCollabExperience forceCreator />
-    </CreatorShell>
-  );
+  permanentRedirect("/recommendations/creator-partners");
 }

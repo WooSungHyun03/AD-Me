@@ -25,3 +25,10 @@
 .cm-head h2,.cm-sub{margin:6px 0 8px;font-size:clamp(18px,2.5vw,22px)}
 .cm-list.cm-two>li{grid-template-columns:minmax(0,1fr) auto}
 .cm-form{grid-template-columns:minmax(0,1fr)}.cm-form>*{min-width:0}
+.cm-url{width:100%;min-height:46px;padding:10px 12px;border:1px solid #c7ccd4;border-radius:10px;font:inherit;color:var(--ink)}
+.cm-conditions{display:flex;flex-wrap:wrap;gap:12px;margin:8px 0 0;padding:14px;border:1px solid var(--line);border-radius:14px;min-width:0}
+.cm-conditions legend{font-weight:700;padding:0 6px}.cm-conditions legend small{font-weight:400;margin-left:6px}
+.cm-conditions label{display:grid;gap:4px;font-weight:600;flex:1 1 180px;min-width:0}
+.cm-conditions select{min-height:44px;padding:8px 10px;border:1px solid #c7ccd4;border-radius:10px;font:inherit;background:#fff;color:var(--ink)}
+.cm-note{margin:12px 0 0;padding:10px 14px;border-radius:10px;background:#fff8e1;color:#5c4400}
+.cm-bulk-link{margin:20px 0 0}

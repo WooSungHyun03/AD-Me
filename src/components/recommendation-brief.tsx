@@ -9,6 +9,7 @@ import { publicTopicOptions } from "@/lib/public-youtube-topics";
 import { YoutubeImage } from "./youtube-image";
 import { formats } from "@/lib/catalog";
 import { validateRecommendationAiResult, type RecommendationAiResult } from "@/lib/brand-recommendation-ai";
+import { saveAiPicks } from "@/lib/ai-picks-store";
 import { aiPhaseCopy, aiRankedList, aiReviewPhase, NON_AI_LIST_LABEL, type AiPollOutcome } from "@/lib/ai-review";
 import type { RecommendationState } from "@/app/recommend-creators";
 import type { FeaturedChannel } from "@/lib/featured-youtube";
@@ -85,6 +86,10 @@ export function RecommendationBrief({
     outcome: current?.outcome ?? null,
   });
   const phase = basePhase === "ready" && !aiRanked ? "failed" : basePhase;
+  useEffect(() => {
+    if (!aiRanked?.length) return;
+    saveAiPicks("influencers", aiRanked.map(({ item }) => ({ id: item.id, name: item.kind === "registered" ? item.r.name : item.channel.title, note: item.kind === "registered" ? "등록 크리에이터" : "YouTube 채널" })));
+  }, [aiRanked]);
   useEffect(() => {
     if (!pending) return;
     const timer = window.setInterval(() => setStep((value) => Math.min(value + 1, steps.length - 1)), 1500);
