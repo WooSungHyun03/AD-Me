@@ -57,7 +57,6 @@ test("direct chat delivers both ways, blocks outsider and fits mobile", async ({
     await requesterPage.getByRole("button", { name: "채팅 문의" }).click();
     await expect(requesterPage).toHaveURL(/\/chats\/[a-f0-9-]{36}/);
     thread = requesterPage.url().split("/").at(-1)!;
-    await requesterPage.waitForLoadState("networkidle");
     await expect(requesterPage.locator(".chat-composer")).toBeVisible();
     await requesterPage.locator('.chat-composer input[type="file"]').setInputFiles({ name: "beauty.webp", mimeType: "image/webp", buffer: readFileSync("public/brands/beauty.webp") });
     await expect(requesterPage.getByText("beauty.webp")).toBeVisible();
@@ -85,9 +84,11 @@ test("direct chat delivers both ways, blocks outsider and fits mobile", async ({
     await ownerPage.setViewportSize({ width: 360, height: 780 });
     await ownerPage.screenshot({ path: "output/dev-a-db/evidence/jobs-360.png", fullPage: true });
     await ownerPage.setViewportSize({ width: 1280, height: 800 });
+    // Wait for hydration (the client's first thread fetch); typing into the server-rendered textarea is
+    // discarded, and networkidle never settles because the page polls for new messages.
+    const hydrated = ownerPage.waitForResponse((r) => r.url().includes(`/api/direct-threads/${thread}`));
     await ownerPage.goto(`/chats/${thread}`);
-    // Wait for hydration; typing into the server-rendered textarea is discarded.
-    await ownerPage.waitForLoadState("networkidle");
+    await hydrated;
     await ownerPage
       .getByLabel("메시지")
       .fill("일정과 아이디어를 이야기 나눠요");
