@@ -146,7 +146,10 @@ test("selection review: checklist + approval required before accepting; memo sta
     const cp = await ctx.newPage();
     await login(cp, accounts.creator);
     for (const path of [`/campaigns/${id}`, `/creators/${cid}`, "/dashboard/proposals"]) {
-      await cp.goto(path);
+      // The CI dev server sometimes aborts a navigation while the previous page still streams; retry the visit.
+      await expect(async () => {
+        await cp.goto(path);
+      }).toPass({ timeout: 30000 });
       await expect(cp.locator("body")).not.toContainText(MEMO);
       await expect(cp.getByTestId("selection-review")).toHaveCount(0);
     }

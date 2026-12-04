@@ -74,9 +74,14 @@ assert.ok(
     })
   ).error,
 );
-const { data: orders } = await brand
+// Provisioning grants a paid local-qa job_post pass (tests/support/local-qa.mjs ensureAdvertiser); skip that fixture.
+const { data: allOrders } = await brand
   .from("orders")
-  .select("id,sku,amount,status");
+  .select("id,sku,amount,status,payment_key");
+const fixtureOrders = allOrders
+  .filter((o) => o.payment_key?.startsWith("local-qa-"))
+  .map((o) => o.id);
+const orders = allOrders.filter((o) => !fixtureOrders.includes(o.id));
 const { data: prices } = await brand.from("products").select("sku,amount");
 const price = Object.fromEntries(prices.map((p) => [p.sku, p.amount]));
 assert.ok(orders.length);
@@ -84,7 +89,12 @@ assert.ok(orders.length);
 assert.ok(
   orders.every((o) => o.amount === price[o.sku] && o.status === "pending"),
 );
-assert.equal((await brand.from("entitlements").select("*")).data.length, 0);
+assert.equal(
+  (await brand.from("entitlements").select("order_id")).data.filter(
+    (e) => !fixtureOrders.includes(e.order_id),
+  ).length,
+  0,
+);
 assert.equal(
   (await other.from("orders").select("*").eq("owner_id", a.brand.id)).data
     .length,

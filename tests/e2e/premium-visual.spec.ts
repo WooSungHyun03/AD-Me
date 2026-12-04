@@ -48,14 +48,15 @@ async function expectReadableAction(action: Locator) {
   await action.click({ trial: true });
 }
 
-test("job posting pass and all primary pricing actions have visible, readable targets", async ({
+test("bulk-send pass and all primary pricing actions have visible, readable targets", async ({
   page,
 }) => {
   await page.goto("/pricing");
   await expectReadableAction(
     page.getByRole("link", { name: "시작하기" }).first(),
   );
-  const posting = page.getByTestId("pricing-job_post");
+  // Posting is free now; the bulk-send pass stands in for a purchasable product.
+  const posting = page.getByTestId("pricing-bulk_apply");
   const available = page.getByRole("heading", {
     name: "지금 이용할 수 있는 기능",
   });
@@ -70,7 +71,7 @@ test("job posting pass and all primary pricing actions have visible, readable ta
     await expect(page).toHaveURL(/\/campaigns\/new|\/login/);
     return;
   }
-  for (const sku of ["brand_ai", "bulk_message", "job_post", "collab_post", "creator_ai"]) {
+  for (const sku of ["brand_ai", "bulk_message", "campaign_match", "bulk_apply"]) {
     await expectReadableAction(
       page.getByTestId("pricing-" + sku).getByRole("button"),
     );

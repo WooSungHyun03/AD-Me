@@ -2,7 +2,7 @@ import { privateActivityAllowed } from "@/lib/private-activity";
 import { getConfig } from "@/lib/config";
 import { getPublicPrices, getTestProducts } from "@/lib/test-products";
 import { PricingPlans } from "@/components/pricing-plans";
-import { supabase } from "@/lib/supabase";
+import { currentUser, supabase } from "@/lib/supabase";
 
 // D002: prices must match the DB snapshot used by server orders, not a build-time render.
 export const dynamic = "force-dynamic";
@@ -26,5 +26,6 @@ export default async function Pricing() {
   } catch {
     billingOpen = false;
   }
-  return <PricingPlans test={test} catalog={catalog} billingOpen={billingOpen} />;
+  const signedIn = Boolean(await currentUser().catch(() => null));
+  return <PricingPlans test={test} catalog={catalog} billingOpen={billingOpen} signedIn={signedIn} />;
 }

@@ -220,6 +220,11 @@ for (
   i++
 )
   await new Promise((r) => setTimeout(r, 1000));
+// The schema also includes the handoff SQL kept outside migrations; the data dump expects it.
+execFileSync("bash", [join(import.meta.dirname, "..", "tests", "support", "apply-pending-sql.sh")], {
+  stdio: "inherit",
+  env: { ...process.env, ADME_DB_CONTAINER: database },
+});
 
 const schemaSecs = secs(z0, t());
 // 3. Restore (RTO clock).
