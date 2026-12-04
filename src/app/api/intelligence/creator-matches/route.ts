@@ -52,10 +52,16 @@ export const POST = apiRoute("intelligence.creatorMatches.post", async (request)
     const brands: z.infer<typeof brandDirectoryPage>["items"] = [];
     let cursor: string | null = null;
     for (let page = 0; page < 4; page++) {
-      const { data, error } = await context.db.rpc("brand_directory_page", { p_filters: { query: "", industry: "", sort: "latest", id: "" }, p_cursor: cursor, p_limit: 50 });
-      // A later page can hit the directory rate limit; keep the brands already loaded instead of failing the run.
+      const load = () => context.db.rpc("brand_directory_page", { p_filters: { query: "", industry: "", sort: "latest", id: "" }, p_cursor: cursor, p_limit: 50 });
+      let { data, error } = await load();
+      // The directory is rate limited per minute: wait briefly and retry once before giving up.
+      if (error) {
+        await new Promise((resolve) => setTimeout(resolve, 1500));
+        ({ data, error } = await load());
+      }
+      // Keep the brands already loaded instead of failing the whole run.
       if (error && brands.length > 0) break;
-      if (error) failDatabase(error, "광고주 목록을 불러오지 못했습니다");
+      if (error) return fail("광고주 목록이 잠시 혼잡해요. 1분 뒤에 다시 시도해주세요", 429);
       const parsed = brandDirectoryPage.safeParse(data);
       if (!parsed.success) fail("광고주 목록을 확인할 수 없습니다", 503);
       brands.push(...parsed.data.items);

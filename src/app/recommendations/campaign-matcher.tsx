@@ -116,7 +116,7 @@ export function CampaignMatcher({ url, conditions, runKey }: { url: string; cond
       }
       const next = data as Analysis;
       setAnalysis(next);
-      setAiState(next.ai === "queued" && next.runId ? "running" : "failed");
+      setAiState(next.ai === "queued" && next.runId ? "running" : "done");
     } catch {
       fail("네트워크 오류로 캠페인을 찾지 못했어요");
     } finally {
