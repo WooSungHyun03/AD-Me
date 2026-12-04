@@ -6,7 +6,6 @@ import { ChatRoom } from "@/components/chat-room";
 import { listTime } from "@/lib/chat-format";
 import { ChatPartner, type PartnerProfile } from "@/components/chat-partner";
 import { publicCreator } from "@/lib/data";
-import { loadCollabAuthors, pickCollabAuthor } from "@/lib/collab-authors";
 import { brandDirectoryPage } from "@/lib/marketplace-directory";
 import "../../chat.css";
 export const metadata = { title: "채팅", robots: { index: false } };
@@ -62,17 +61,7 @@ export default async function ChatRoomPage({
         db.rpc("creator_collab_poster", { p_id: data.thread.contextId }),
       ]);
       const who = (poster ?? {}) as { name?: string; ref?: string | null };
-      // Same presentation as the post page: the post is shown under its verified channel (lib/collab-authors).
-      const { data: post } = owned ? { data: null } : await db.from("creator_collabs").select("id,title,description,categories,format").eq("id", data.thread.contextId).maybeSingle();
-      const author = post ? pickCollabAuthor(post, await loadCollabAuthors()) : undefined;
-      if (author && post) {
-        partner.name = brandizeText(author.title);
-        partner.role = "크리에이터";
-        partner.avatar = author.metadata?.avatar ?? null;
-        partner.intro = brandizeText(String(post.description ?? ""));
-        partner.facts = [...(post.categories ?? []), `구독자 ${people(author.subscriber_count ?? 0)}`, post.format].filter(Boolean).slice(0, 6) as string[];
-        partner.profileUrl = `/creators/youtube/${author.channel_id}`;
-      } else if (!owned && who.name) {
+      if (!owned && who.name) {
         partner.name = brandizeText(who.name);
         partner.role = "크리에이터";
         if (who.ref) {

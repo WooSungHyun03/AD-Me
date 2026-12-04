@@ -125,5 +125,3 @@
 .kk-row.theirs .kk-bubble, .kk-row.theirs .kk-bubble p { color:var(--kk-ink); }
 .kk-bubble { font-size:15px; }
 @media (max-width:720px) { .kk-partner-body { grid-template-columns:40px minmax(0,1fr); } .kk-partner-link { grid-column:1 / -1; text-align:center; } }
-.kk-avatar:has(.youtube-image) { overflow:hidden; background:#eee; }
-.kk-avatar .youtube-image { width:100%; height:100%; border-radius:inherit; }
