@@ -93,7 +93,7 @@ function CandidateCard({
       )}
       {review?.state === "needs_pass" && (
         <p role="status" className="affinity-note">
-          무료 체험 3회를 모두 사용했어요 ·{" "}
+          AI 탐색권이 필요해요 ·{" "}
           <a href="/pricing#creator_ai">AI 파트너 탐색권 보기</a>
         </p>
       )}

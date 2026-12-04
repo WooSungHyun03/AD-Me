@@ -34,7 +34,7 @@ const audiences: {
 const benefits: Record<SaleSku, { unit: string; points: string[] }> = {
   brand_ai: {
     unit: "무제한 · 30일",
-    points: ["등록된 크리에이터를 AI로 탐색", "첫 3회는 계정당 무료", "AI가 검토한 후보만 추천으로 표시"],
+    points: ["등록된 크리에이터를 AI로 탐색", "이용권이 있어야 사용할 수 있어요", "AI가 검토한 후보만 추천으로 표시"],
   },
   bulk_message: {
     unit: "수신자 50명 · 30일",
@@ -42,23 +42,23 @@ const benefits: Record<SaleSku, { unit: string; points: string[] }> = {
   },
   job_post: {
     unit: "게시 1회 · 30일",
-    points: ["캠페인 한 건 등록", "30일마다 한 건 무료", "초안 작성과 수정은 무료"],
+    points: ["캠페인 한 건 등록", "등록마다 이용권이 필요해요", "초안 작성과 수정은 무료"],
   },
   collab_post: {
     unit: "모집 글 1건",
-    points: ["협업 모집 글 한 건 등록 또는 재개", "30일마다 한 건 무료", "지원 관리와 채팅은 무료"],
+    points: ["협업 모집 글 한 건 등록 또는 재개", "등록마다 이용권이 필요해요", "지원 관리와 채팅은 무료"],
   },
   creator_ai: {
     unit: "무제한 · 30일",
-    points: ["등록된 파트너 후보를 AI로 탐색", "첫 3회는 계정당 무료", "AI가 검토한 후보만 추천으로 표시"],
+    points: ["등록된 파트너 후보를 AI로 탐색", "이용권이 있어야 사용할 수 있어요", "AI가 검토한 후보만 추천으로 표시"],
   },
   campaign_match: {
     unit: "무제한 · 30일",
-    points: ["AI가 내 채널을 분석해 협업공고·광고주·캠페인 추천", "AI 적합도 점수와 추천 이유 제공", "첫 3회는 계정당 무료"],
+    points: ["AI가 내 채널을 분석해 협업공고·광고주·캠페인 추천", "AI 적합도 점수와 추천 이유 제공", "이용권이 있어야 사용할 수 있어요"],
   },
   bulk_apply: {
     unit: "무제한 · 30일",
-    points: ["추천 결과에서 고른 캠페인에 한 번에 지원", "한 번에 최대 10건, 캠페인별 지원 메시지 자동 작성", "첫 1회는 계정당 무료"],
+    points: ["추천 결과에서 고른 캠페인에 한 번에 지원", "한 번에 최대 10건, 캠페인별 지원 메시지 자동 작성", "이용권이 있어야 사용할 수 있어요"],
   },
 };
 
@@ -82,7 +82,7 @@ export function PricingPlans({
           <div>
             <h1>협업에 필요한 만큼</h1>
             <p>
-              AI 탐색과 AI 맞춤 추천은 각 3회, 일괄 지원은 1회 무료이며 캠페인과 협업 글은 30일마다 한 건 무료예요
+              AI 탐색·AI 맞춤 추천·일괄 발송과 캠페인·협업 글 등록은 모두 이용권을 구매해야 사용할 수 있어요
             </p>
             <p>기간형 이용권은 30일 동안 유효하며 자동 갱신되지 않습니다</p>
           </div>
@@ -99,7 +99,7 @@ export function PricingPlans({
               ))}
             </ul>
             <Link className="button primary" href="/signup">
-              무료로 시작하기 <ArrowUpRight aria-hidden="true" size={16} />
+              시작하기 <ArrowUpRight aria-hidden="true" size={16} />
             </Link>
           </div>
         </div>

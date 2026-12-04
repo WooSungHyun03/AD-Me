@@ -148,7 +148,7 @@ export default async function JobPage({
               <h2>캠페인 게시</h2>
               <p>
                 공개 모집 기간은 30일입니다.
-                {requiresCredit && " 30일에 한 건은 무료이고, 추가 게시는 캠페인 등록권을 사용합니다"}
+                {requiresCredit && " 게시할 때마다 캠페인 등록권을 사용합니다"}
               </p>
               {requiresCredit && <Checkout sku="job_post" />}
               <JobForm kind="publish" id={row.id} />

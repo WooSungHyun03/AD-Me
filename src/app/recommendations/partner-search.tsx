@@ -108,7 +108,7 @@ export function PartnerSearch({
           )}
         </fieldset>
         <div className="cm-actions">
-          <small>AI 맞춤 추천 무료 3회, 이후에는 <Link href="/pricing#campaign_match">AI 맞춤 추천권</Link>이 필요해요. 공개된 채널 정보만 사용하고 저장하지 않아요</small>
+          <small>AI 맞춤 추천은 <Link href="/pricing#campaign_match">AI 맞춤 추천권</Link>이 있어야 사용할 수 있어요. 공개된 채널 정보만 사용하고 저장하지 않아요</small>
           <button className="button primary" type="submit">AI 추천 받기</button>
         </div>
       </form>

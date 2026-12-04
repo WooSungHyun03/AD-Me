@@ -21,8 +21,7 @@ export default async function NewCampaign({
         <ModeRequired
           need="brand"
           next="/campaigns/new"
-          title="캠페인은 광고주 모드에서 작성할 수 있어요"
-          description="같은 계정으로 모드만 바꾸면 바로 캠페인을 만들 수 있습니다."
+          title="캠페인 작성 화면을 여는 중이에요"
         />
         <p><Link href="/jobs">캠페인 탐색</Link></p>
       </section>

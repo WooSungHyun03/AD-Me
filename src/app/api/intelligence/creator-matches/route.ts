@@ -73,7 +73,7 @@ export const POST = apiRoute("intelligence.creatorMatches.post", async (request)
   if (!candidates.length) return NextResponse.json({ channel: { title: channel.title, avatar: channel.avatar, subscribers: channel.subscribers, topics: channel.topics }, runId: null, candidates: [] });
 
   const created = await context.db.rpc("campaign_match_create", { p_source: aiSourceFor(kind === "collabs" ? "협업공고" : "광고주", channel, candidates.map((c) => c.source)) });
-  if (created.error?.message === "AI_ENTITLEMENT_REQUIRED") return fail("무료 AI 추천 3회를 모두 사용했습니다. AI 맞춤 추천권을 구매해주세요", 402);
+  if (created.error?.message === "AI_ENTITLEMENT_REQUIRED") return fail("AI 맞춤 추천권이 필요합니다. 요금제에서 구매해주세요", 402);
   if (created.error || typeof created.data !== "string") return fail("AI 분석을 시작하지 못했습니다. 잠시 후 다시 시도해주세요", 503);
   return NextResponse.json(
     {

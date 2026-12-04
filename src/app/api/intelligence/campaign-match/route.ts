@@ -73,7 +73,7 @@ export const POST = apiRoute("intelligence.campaignMatch.post", async (request) 
       runId = z.uuid().parse(created.data);
       ai = "queued";
     } else if (created.error?.message === "AI_ENTITLEMENT_REQUIRED") {
-      return fail("무료 매칭 3회를 모두 사용했습니다. AI 캠페인 매칭권을 구매해주세요", 402);
+      return fail("AI 캠페인 매칭권이 필요합니다. 요금제에서 구매해주세요", 402);
     } else {
       return fail("AI 분석을 시작하지 못했습니다. 잠시 후 다시 시도해주세요", 503);
     }

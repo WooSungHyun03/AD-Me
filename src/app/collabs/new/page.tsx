@@ -35,7 +35,7 @@ export default async function NewCollab({
       <h1>크리에이터 협업 모집</h1>
       {need === "collab_post" && (
         <p role="alert" className="notice">
-          이번 30일의 무료 협업 모집을 사용했습니다 ·{" "}
+          협업 모집을 등록하려면 등록권이 필요합니다 ·{" "}
           <a href="/pricing#collab_post">협업 모집 등록권 보기</a>
         </p>
       )}
