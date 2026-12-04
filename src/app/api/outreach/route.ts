@@ -43,11 +43,10 @@ export const POST = apiRoute("outreach.post", async (request) => {
     z.strictObject({ targets: z.array(targetSchema).min(1).max(MAX_BATCH), message: z.string().trim().min(5).max(2000) }),
     `받는 대상과 메시지(5자 이상)를 확인해주세요 (한 번에 최대 ${MAX_BATCH}곳)`,
   );
-  if (context.role === "creator") {
-    const gate = await context.db.rpc("creator_feature_authorize", { p_sku: "bulk_apply" });
-    if (gate.error?.message === "AI_ENTITLEMENT_REQUIRED") fail("무료 일괄 발송 1회를 사용했습니다. 캠페인 일괄 지원권을 구매해주세요", 402);
-    if (gate.error) failDatabase(gate.error, "일괄 발송을 시작하지 못했습니다. 잠시 후 다시 시도해주세요");
-  }
+  // Same entitlement for every account: one free batch, then the bulk-send pass (no role gets an unmetered path).
+  const gate = await context.db.rpc("creator_feature_authorize", { p_sku: "bulk_apply" });
+  if (gate.error?.message === "AI_ENTITLEMENT_REQUIRED") fail("무료 일괄 발송 1회를 사용했습니다. 일괄 발송권을 구매해주세요", 402);
+  if (gate.error) failDatabase(gate.error, "일괄 발송을 시작하지 못했습니다. 잠시 후 다시 시도해주세요");
 
   const seen = new Set<string>();
   const results: { kind: string; id: string; name: string; ok: boolean; message: string }[] = [];
