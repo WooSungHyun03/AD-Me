@@ -199,7 +199,14 @@ export function ensureVerifiedChannel(ownerId, title = "가상 QA 채널") {
   if (!/^[0-9a-f-]{36}$/.test(ownerId))
     throw new Error("ensureVerifiedChannel needs a local account UUID");
   const channel = "UC" + ownerId.replaceAll("-", "").slice(0, 22);
-  sql(`insert into adme_ops.channels(channel_id,title,review) values('${channel}','${title.replaceAll("'", "''")}','rejected') on conflict(channel_id) do nothing`);
+  // The cache guard needs an enabled YouTube policy; provisioning runs before the CI fixture policy exists,
+  // so borrow a disabled-after-use one (only one policy may be enabled per provider).
+  sql(`do $do$ declare temp boolean := not exists(select 1 from adme_ops.source_runtime_policies where provider='youtube' and enabled); begin
+    if temp then insert into adme_ops.source_runtime_policies(version,provider,enabled,cache_seconds,job_seconds,tombstone_seconds,daily_units,max_attempts,review_ref)
+      values('local-qa-channel-fixture','youtube',true,3600,3600,3600,1000,3,'LOCAL QA ONLY') on conflict(version) do update set enabled=true; end if;
+    insert into adme_ops.channels(channel_id,title,review) values('${channel}','${title.replaceAll("'", "''")}','rejected') on conflict(channel_id) do nothing;
+    if temp then update adme_ops.source_runtime_policies set enabled=false where version='local-qa-channel-fixture'; end if;
+  end $do$`);
   sql(`insert into adme_ops.channel_claims(channel_id,owner_id,verified_at,consent_at)
     select '${channel}','${ownerId}',now(),now() where not exists(select 1 from adme_ops.channel_claims where owner_id='${ownerId}' and verified_at is not null)`);
   return channel;
