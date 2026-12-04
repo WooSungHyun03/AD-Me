@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { currentUser, supabase } from "@/lib/supabase";
 
 export const creatorPages = [
@@ -19,21 +18,13 @@ export async function creatorViewer() {
   return { signedIn: Boolean(user), isCreator: role === "creator" || role === "brand" };
 }
 
-/** Page frame shared by the four creator recommendation pages: title, AI note, and the tab bar. */
+/** Page frame shared by the four creator recommendation pages: title and AI note. */
 export function CreatorShell({ active, title, lead, children }: { active: (typeof creatorPages)[number]["key"]; title: string; lead: string; children: React.ReactNode }) {
   return (
     <section className="figma-width ia-recommendations">
       <p className="figma-eyebrow">AD ME AI MATCHING</p>
       <h1 className="page-title">{title}</h1>
       <p>{lead}</p>
-      <nav className="ia-mode-switch" aria-label="AI 추천 항목">
-        {creatorPages.map((page, i) => (
-          <Link key={page.key} href={page.href} aria-current={page.key === active ? "page" : undefined}>
-            <strong>{i + 1}. {page.title}</strong>
-            <span>{page.note}</span>
-          </Link>
-        ))}
-      </nav>
       {children}
     </section>
   );

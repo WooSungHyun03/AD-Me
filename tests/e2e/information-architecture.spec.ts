@@ -42,6 +42,5 @@ test("each creator recommendation is its own page with a sign-in prompt for visi
     const response = await page.goto(`/recommendations/${path}`);
     expect(response?.status()).toBe(200);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    await expect(page.getByRole("navigation", { name: "인플루언서 추천 항목" }).locator("[aria-current=page]")).toHaveCount(1);
   }
 });
