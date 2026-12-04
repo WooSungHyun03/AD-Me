@@ -5,8 +5,8 @@ declare def text; patched text;
 begin
  def:=pg_get_functiondef('adme_release.marketplace_order75(text)'::regprocedure);
  patched:=replace(def,'if not found or public.my_role()is distinct from item.role then raise insufficient_privilege;end if;','if not found then raise insufficient_privilege;end if;');
- if patched=def then raise exception 'marketplace_order75: role check not found'; end if;
- execute patched;
+ if patched<>def then execute patched; end if;
+ if pg_get_functiondef('adme_release.marketplace_order75(text)'::regprocedure) like '%item.role%' then raise exception 'marketplace_order75: role check still present'; end if;
 
  -- The older order function is only patched where it still carries the role check (it may already be replaced in production).
  if to_regprocedure('adme_release.create_order_legacy(text)') is not null then
