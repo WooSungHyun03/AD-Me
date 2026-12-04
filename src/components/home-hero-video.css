@@ -1,0 +1,25 @@
+.hv { position: relative; isolation: isolate; overflow: clip; background: #15121f; border-bottom: 0; color: #fff; min-height: clamp(600px, 94svh, 900px); display: flex; align-items: flex-end; }
+.hv-media { position: absolute; inset: 0; z-index: -2; background: #15121f url("/hero/poster.jpg") center / cover no-repeat; }
+.hv-media video { width: 100%; height: 100%; object-fit: cover; display: block; opacity: 0; transition: opacity .8s ease; }
+.hv-media video.is-ready { opacity: 1; }
+.hv::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, #0d0a18e6 0%, #0d0a18a6 38%, #0d0a1800 70%); pointer-events: none; }
+.hv-copy { width: 100%; text-align: center; padding-block: clamp(40px, 7vw, 88px) clamp(32px, 4.5vw, 56px); display: flex; flex-direction: column; align-items: center; }
+.hv-copy .figma-eyebrow { color: #e9e3ff; letter-spacing: .08em; margin: 0 0 14px; }
+.hv .hv-copy h1 { color: #fff; font-size: clamp(1.9rem, 3.8vw, 3.1rem); line-height: 1.25; margin: 0 0 16px; text-wrap: balance; text-shadow: 0 2px 24px #0006; }
+.hv-copy .home-lead { max-width: 40ch; margin: 0 auto; color: #f1eefc; font-size: clamp(1rem, 1.4vw, 1.2rem); text-shadow: 0 1px 14px #0008; }
+.hv-copy .figma-actions { margin-top: 22px; justify-content: center; }
+.hv-copy .button.outline { background: transparent; color: #fff; border-color: #ffffffcc; }
+.hv-copy .button.outline:hover { background: #ffffff1f; }
+.hv-copy .home-hero-note { display: none; margin: 18px auto 0; color: #e4dff5; max-width: 52ch; font-size: 14px; }
+.hv-copy > * { opacity: 0; transform: translateY(18px); animation: hv-rise .8s cubic-bezier(.2,.7,.2,1) forwards; }
+.hv-copy > :nth-child(1) { animation-delay: .15s; } .hv-copy > :nth-child(2) { animation-delay: .25s; } .hv-copy > :nth-child(3) { animation-delay: .38s; } .hv-copy > :nth-child(4) { animation-delay: .5s; } .hv-copy > :nth-child(5) { animation-delay: .62s; }
+@keyframes hv-rise { to { opacity: 1; transform: none; } }
+@media (max-width: 700px) { .hv { min-height: clamp(540px, 86svh, 720px); } }
+@media (prefers-reduced-motion: reduce) {
+  .hv-media video { display: none; }
+  .hv-copy > * { animation: none; opacity: 1; transform: none; }
+}
+.hv :focus-visible { outline-color: #fff; }
+.hv-toggle { position: absolute; right: clamp(14px, 3vw, 32px); bottom: clamp(14px, 3vw, 28px); z-index: 2; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; border: 1px solid #ffffff99; background: #0d0a1880; color: #fff; cursor: pointer; transition: background .2s; }
+.hv-toggle:hover { background: #0d0a18c0; }
+@media (prefers-reduced-motion: reduce) { .hv-toggle { display: none; } }

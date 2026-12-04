@@ -1,4 +1,4 @@
-import { HomeHeroReel } from "@/components/home-hero-reel";
+import { HeroVideo } from "@/components/home-hero-video";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { RecommendationBrief } from "@/components/recommendation-brief";
@@ -64,31 +64,30 @@ export default async function Home() {
   ]);
   return (
     <>
-      <section className="premium-hero home-hero">
-        <div className="figma-width home-hero-grid">
-          <div>
-            <p className="figma-eyebrow">YOUTUBE CREATORS, BETTER TOGETHER</p>
-            <h1>
-              브랜드의 다음 장면,
-              <br />딱 맞는 크리에이터와
-            </h1>
-            <p className="home-lead">
-              상품을 소개할 YouTube 크리에이터를 찾고, 조건을 비교해 다음
-              캠페인을 시작하세요
-            </p>
-            <div className="figma-actions">
-              <Link className="button primary" href="/recommendations">
-                AI 추천 받기 <ArrowRight size={16} aria-hidden="true" />
-              </Link>
-              <Link className="button outline" href="/creators">
-                채널 둘러보기
-              </Link>
-            </div>
-            <p className="home-hero-note">
-              캠페인을 올리고 싶은 광고주도, 협업을 찾는 크리에이터도 바로 시작할 수 있어요
-            </p>
+      <section className="premium-hero home-hero hv">
+        <HeroVideo />
+        <div className="figma-width hv-copy">
+          <p className="figma-eyebrow">YOUTUBE CREATORS, BETTER TOGETHER</p>
+          <h1>
+            브랜드의 다음 장면,
+            <br />딱 맞는 크리에이터와
+          </h1>
+          <p className="home-lead">
+            상품을 소개할 YouTube 크리에이터를 찾고, 조건을 비교해 다음
+            캠페인을 시작하세요
+          </p>
+          <div className="figma-actions">
+            <Link className="button primary" href="/recommendations">
+              AI 추천 받기 <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+            <Link className="button outline" href="/creators">
+              채널 둘러보기
+            </Link>
           </div>
-          <HomeHeroReel />
+          <p className="home-hero-note">
+            캠페인을 올리고 싶은 광고주도, 협업을 찾는 크리에이터도
+            바로 시작할 수 있어요
+          </p>
         </div>
       </section>
 
