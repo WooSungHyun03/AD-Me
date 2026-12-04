@@ -1,27 +1,22 @@
 import Image from "next/image";
 import Link from "next/link";
-import { featuredYoutube } from "@/lib/featured-youtube";
-import { youtubeCount } from "@/lib/featured-youtube";
+import { featuredYoutube, youtubeCount } from "@/lib/featured-youtube";
 import "./home-hero-reel.css";
 
-type Tile = { key: string; href: string; thumb: string; channel: string; avatar?: string; subs: string; title: string };
+type Chan = { id: string; name: string; avatar: string; subs: string };
 
-async function tiles(): Promise<Tile[]> {
+const size = (url: string, px: number) => url.replace(/=s\d+/, `=s${px}`);
+
+async function channels(): Promise<Chan[]> {
   try {
     const { items } = await featuredYoutube("", null, 24);
-    const out: Tile[] = [];
+    const seen = new Set<string>();
+    const out: Chan[] = [];
     for (const c of items) {
-      for (const v of c.videos.filter((x) => x.thumbnail).slice(0, 2)) {
-        out.push({
-          key: `${c.channel_id}-${v.id}`,
-          href: `/creators/youtube/${c.channel_id}`,
-          thumb: v.thumbnail!,
-          channel: c.title,
-          avatar: c.metadata?.avatar,
-          subs: c.subscriber_count ? `구독자 ${youtubeCount(c.subscriber_count)}` : "YouTube 공개 채널",
-          title: v.title,
-        });
-      }
+      const avatar = c.metadata?.avatar;
+      if (!avatar || seen.has(c.channel_id)) continue;
+      seen.add(c.channel_id);
+      out.push({ id: c.channel_id, name: c.title, avatar, subs: c.subscriber_count ? `구독자 ${youtubeCount(c.subscriber_count)}` : "YouTube 공개 채널" });
     }
     return out;
   } catch {
@@ -29,47 +24,45 @@ async function tiles(): Promise<Tile[]> {
   }
 }
 
-function Card({ t, hidden, eager }: { t: Tile; hidden?: boolean; eager?: boolean }) {
-  return (
-    <Link href={t.href} className="hr-tile" aria-hidden={hidden || undefined} tabIndex={hidden ? -1 : undefined} aria-label={hidden ? undefined : `${t.channel} 채널 보기`}>
-      {/* Official YouTube thumbnails, shown at fixed 16:9 so nothing shifts while loading. */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={t.thumb} alt="" width={320} height={180} loading={eager ? "eager" : "lazy"} decoding="async" referrerPolicy="no-referrer" />
-      <span className="hr-chip">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        {t.avatar ? <img src={t.avatar} alt="" width={28} height={28} loading="lazy" referrerPolicy="no-referrer" /> : <i aria-hidden="true" />}
-        <b>{t.channel}</b>
-        <small>{t.subs}</small>
-      </span>
-    </Link>
-  );
-}
-
 const fallback = ["/photos/hero-creator.webp", "/photos/creator-filming.webp", "/photos/brand-desk.webp"];
+const FEATURED = 6;
 
 export async function HomeHeroReel() {
-  const all = await tiles();
+  const all = await channels();
   if (all.length < 9) {
     return (
       <div className="hr-fallback" aria-hidden="true">
         {fallback.map((src, i) => (
-          <Image key={src} src={src} alt="" width={700} height={525} sizes="(max-width: 900px) 50vw, 320px" priority={i === 0} />
+          <Image key={src} src={src} alt="" width={700} height={525} sizes="(max-width: 900px) 33vw, 200px" priority={i === 0} />
         ))}
       </div>
     );
   }
-  const per = Math.min(8, Math.floor(all.length / 3));
-  const cols = [0, 1, 2].map((i) => all.slice(i * per, (i + 1) * per));
+  const featured = all.slice(0, FEATURED);
+  const floaters = all.slice(FEATURED, FEATURED + 7);
   return (
-    <div className="hr-stage" role="group" aria-label="AD Me에 등록된 YouTube 크리에이터의 공개 영상">
-      {cols.map((col, ci) => (
-        <div key={ci} className={`hr-col hr-col-${ci}`}>
-          <div className="hr-track">
-            {col.map((t, i) => <Card key={t.key} t={t} eager={i < 2} />)}
-            {col.map((t) => <Card key={`${t.key}-dup`} t={t} hidden />)}
-          </div>
-        </div>
+    <div className="hr-stage" role="group" aria-label="AD Me에 등록된 YouTube 크리에이터">
+      {floaters.map((c, i) => (
+        <Link key={c.id} href={`/creators/youtube/${c.id}`} className={`hr-fl hr-fl-${i}`} aria-label={`${c.name} 채널 보기`}>
+          {/* Official YouTube channel images at a fixed ratio, so nothing shifts while they load. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={size(c.avatar, 240)} alt="" width={240} height={240} loading={i < 3 ? "eager" : "lazy"} decoding="async" referrerPolicy="no-referrer" />
+          <span>{c.name}</span>
+        </Link>
       ))}
+      <div className="hr-feat-wrap">
+        {featured.map((c, i) => (
+          <Link key={c.id} href={`/creators/youtube/${c.id}`} className="hr-feat" style={{ animationDelay: `${0.7 + i * 3.8}s` }} aria-hidden={i > 0 || undefined} tabIndex={i > 0 ? -1 : undefined} aria-label={`${c.name} 채널 보기`}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={size(c.avatar, 480)} alt="" width={480} height={480} loading="eager" decoding="async" referrerPolicy="no-referrer" />
+            <span className="hr-cap">
+              <b>{c.name}</b>
+              <small>{c.subs}</small>
+              <i style={{ animationDelay: `${0.7 + i * 3.8}s` }} />
+            </span>
+          </Link>
+        ))}
+      </div>
     </div>
   );
 }
