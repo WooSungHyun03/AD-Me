@@ -1,0 +1,28 @@
+.hr-stage, .hr-fallback { position: relative; height: clamp(340px, 40vw, 560px); }
+.hr-stage { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(10px, 1.4vw, 18px); overflow: hidden; border-radius: 12px;
+  -webkit-mask-image: linear-gradient(#0000, #000 12%, #000 88%, #0000); mask-image: linear-gradient(#0000, #000 12%, #000 88%, #0000); }
+.hr-col { overflow: hidden; opacity: 0; transform: translateY(40px); animation: hr-in .9s cubic-bezier(.2,.7,.2,1) forwards; }
+.hr-col-1 { animation-delay: .12s; margin-top: clamp(24px, 4vw, 56px); }
+.hr-col-2 { animation-delay: .24s; }
+.hr-track { display: flex; flex-direction: column; gap: clamp(10px, 1.4vw, 18px); will-change: transform; animation: hr-up 56s linear infinite; }
+.hr-col-1 .hr-track { animation-name: hr-down; animation-duration: 64s; }
+.hr-col-2 .hr-track { animation-duration: 48s; }
+.hr-stage:hover .hr-track, .hr-stage:focus-within .hr-track { animation-play-state: paused; }
+.hr-tile { position: relative; display: block; aspect-ratio: 9 / 13; flex: none; border-radius: 10px; overflow: hidden; background: #d9d5ee; transition: transform .35s cubic-bezier(.2,.7,.2,1); }
+.hr-tile > img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .6s cubic-bezier(.2,.7,.2,1); }
+.hr-tile:hover > img, .hr-tile:focus-visible > img { transform: scale(1.06); }
+.hr-chip { position: absolute; left: 8px; right: 8px; bottom: 8px; display: grid; grid-template-columns: auto 1fr; column-gap: 8px; align-items: center; padding: 6px 8px; border-radius: 8px; background: #fffffff2; color: #111312; }
+.hr-chip img, .hr-chip i { grid-row: span 2; width: 28px; height: 28px; border-radius: 50%; object-fit: cover; background: #d9d5ee; }
+.hr-chip b { font-size: 12px; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hr-chip small { font-size: 11px; color: #4b4b57; line-height: 1.2; }
+.hr-fallback { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.hr-fallback img { width: 100%; height: 100%; object-fit: cover; border-radius: 10px; }
+@keyframes hr-in { to { opacity: 1; transform: none; } }
+@keyframes hr-up { to { transform: translateY(-50%); } }
+@keyframes hr-down { from { transform: translateY(-50%); } to { transform: none; } }
+@media (max-width: 900px) { .hr-stage { height: 340px; } .hr-stage { grid-template-columns: repeat(2, minmax(0, 1fr)); } .hr-col-2 { display: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .hr-col { animation: none; opacity: 1; transform: none; }
+  .hr-track { animation: none !important; }
+  .hr-tile, .hr-tile > img { transition: none; }
+}

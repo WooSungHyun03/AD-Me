@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { HomeHeroReel } from "@/components/home-hero-reel";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { RecommendationBrief } from "@/components/recommendation-brief";
@@ -88,15 +88,7 @@ export default async function Home() {
               캠페인을 올리고 싶은 광고주도, 협업을 찾는 크리에이터도 바로 시작할 수 있어요
             </p>
           </div>
-          <Image
-            className="home-hero-photo"
-            src="/photos/hero-creator.webp"
-            alt="헤드폰을 쓰고 마이크 앞에서 녹음하는 크리에이터"
-            width={1400}
-            height={1050}
-            sizes="(max-width: 900px) 100vw, 620px"
-            priority
-          />
+          <HomeHeroReel />
         </div>
       </section>
 
