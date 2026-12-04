@@ -35,7 +35,13 @@ export async function authAction(_: unknown, form: FormData) {
     })
     .safeParse(Object.fromEntries(form));
   if (!parsed.success)
-    return { error: "이름, 이메일과 10자 이상의 비밀번호를 확인해주세요" };
+    return {
+      // Login must not reveal the password rule; reuse the generic wrong-credentials message.
+      error:
+        form.get("mode") === "signup"
+          ? "이름, 이메일과 10자 이상의 비밀번호를 확인해주세요"
+          : "이메일 또는 비밀번호를 확인해주세요",
+    };
   const d = parsed.data;
   const { appOrigin, features } = getConfig();
   if (d.mode === "signup" && features.mail !== "enabled")
