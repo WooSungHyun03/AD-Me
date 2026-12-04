@@ -1,0 +1,15 @@
+-- Every account can buy every pass: the purchase no longer depends on the account's current mode (role).
+-- Patches the live function bodies in place (aborts if an expected statement is missing).
+do $do$
+declare def text; patched text;
+begin
+ def:=pg_get_functiondef('adme_release.marketplace_order75(text)'::regprocedure);
+ patched:=replace(def,'if not found or public.my_role()is distinct from item.role then raise insufficient_privilege;end if;','if not found then raise insufficient_privilege;end if;');
+ if patched=def then raise exception 'marketplace_order75: role check not found'; end if;
+ execute patched;
+
+ def:=pg_get_functiondef('adme_release.create_order_legacy(text)'::regprocedure);
+ patched:=replace(def,'or my_role()<>item.role then','then');
+ if patched=def then raise exception 'create_order_legacy: role check not found'; end if;
+ execute patched;
+end $do$;

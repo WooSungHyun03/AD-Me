@@ -3,7 +3,7 @@ import { PaymentConfirm } from "@/components/payment-confirm";
 import { notFound } from "next/navigation";
 import { getConfig } from "@/lib/config";
 
-export const metadata = { title: "결제 인증 결과 확인", robots: { index: false } };
+export const metadata = { title: "결제 확인", robots: { index: false } };
 
 export const dynamic = "force-dynamic";
 
@@ -20,7 +20,7 @@ export default async function Success({
   const p = await searchParams;
   return (
     <section className="wrap prose">
-      <h1 className="page-title">결제 인증 결과 확인</h1>
+      <h1 className="page-title">결제 확인</h1>
       <PaymentConfirm
         orderId={p.orderId ?? ""}
         paymentKey={p.paymentKey ?? ""}

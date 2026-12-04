@@ -266,16 +266,12 @@ test("independent D067: fixture HTTP200 is not paid; retry keeps same order then
   await page.goto(
     `/billing/success?orderId=${randomUUID()}&paymentKey=fictional-test-only&amount=4900`,
   );
-  await page
-    .getByRole("button", { name: "결제 결과 확인", exact: true })
-    .click();
+  // The result is confirmed automatically on arrival; the first (malformed) answer asks to retry the same order.
   await expect(page.getByRole("status")).toContainText("같은 주문");
   expect(await page.getByRole("status").textContent()).not.toContain(
     "승인되었습니다",
   );
-  await page
-    .getByRole("button", { name: "결제 결과 확인", exact: true })
-    .click();
+  await page.getByRole("button", { name: "다시 확인", exact: true }).click();
   await expect(page.getByRole("status")).toContainText(
     "체험 결제가 확인되었습니다. 실제로 청구되지 않았습니다",
   );
