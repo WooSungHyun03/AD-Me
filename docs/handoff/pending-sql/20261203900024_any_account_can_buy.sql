@@ -8,8 +8,10 @@ begin
  if patched=def then raise exception 'marketplace_order75: role check not found'; end if;
  execute patched;
 
- def:=pg_get_functiondef('adme_release.create_order_legacy(text)'::regprocedure);
- patched:=replace(def,'or my_role()<>item.role then','then');
- if patched=def then raise exception 'create_order_legacy: role check not found'; end if;
- execute patched;
+ -- The older order function is only patched where it still carries the role check (it may already be replaced in production).
+ if to_regprocedure('adme_release.create_order_legacy(text)') is not null then
+  def:=pg_get_functiondef('adme_release.create_order_legacy(text)'::regprocedure);
+  patched:=regexp_replace(def,'\s*or\s+(public\.)?my_role\(\)\s*(<>|is distinct from)\s*item\.role','','i');
+  if patched<>def then execute patched; end if;
+ end if;
 end $do$;
