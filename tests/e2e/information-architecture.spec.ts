@@ -24,18 +24,17 @@ test("navigation and explore destinations use the requested labels and order", a
   }
 });
 
-test("one set of AI recommendations for every account, no advertiser/creator mode switch", async ({ page }) => {
+test("recommendations keep the advertiser and influencer choice, open to every account", async ({ page }) => {
   await page.goto("/recommendations");
-  await expect(page).toHaveURL(/\/recommendations\/ad-partners/);
-  await expect(page.locator(".ia-mode-switch a")).toHaveCount(3);
+  await expect(page.getByRole("heading", { name: "1. 해당 광고 아이템과 잘 맞는 인플루언서" })).toBeVisible();
+  await page.getByRole("link", { name: /^인플루언서/ }).click();
+  await expect(page).toHaveURL(/mode=creator/);
+  await expect(page.getByRole("heading", { name: "인플루언서 AI 추천" })).toBeVisible();
   for (const [name, path] of [
     ["1. AI기반 광고사 및 캠페인 추천", "/recommendations/ad-partners"],
     ["2. AI기반 인플루언서 및 협업 추천", "/recommendations/creator-partners"],
-    ["3. 광고 상품에 맞는 인플루언서 추천", "/recommendations/product-influencers"],
   ] as const)
     await expect(page.getByRole("link", { name: new RegExp(name) })).toHaveAttribute("href", path);
-  await page.goto("/recommendations?mode=advertiser");
-  await expect(page).toHaveURL(/product-influencers/);
 });
 
 test("each creator recommendation is its own page with a sign-in prompt for visitors", async ({ page }) => {
