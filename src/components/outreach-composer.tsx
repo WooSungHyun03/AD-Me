@@ -93,7 +93,7 @@ export function OutreachComposer({ recipients, defaultChannelUrl = "", autoDraft
       const d = await r.json().catch(() => null);
       if (!r.ok) return setSend({ busy: false, note: d?.error?.message ?? "발송하지 못했어요", results: [] });
       setSend({ busy: false, note: `${d.sent}곳에 보냈고 ${d.failed}곳은 보내지 못했어요`, results: d.results });
-      addSendRecord({ at: new Date().toISOString(), sent: d.sent, failed: d.failed, names: usable.map((c) => c.name).slice(0, 5), preview: message.trim().slice(0, 80) });
+      addSendRecord(String(d.owner), { at: new Date().toISOString(), sent: d.sent, failed: d.failed, names: usable.map((c) => c.name).slice(0, 5), preview: message.trim().slice(0, 80) });
     } catch {
       setSend({ busy: false, note: "네트워크 오류로 발송하지 못했어요", results: [] });
     }

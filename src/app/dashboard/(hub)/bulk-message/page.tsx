@@ -10,5 +10,5 @@ export default async function BulkMessagePage() {
   if (!user) redirect("/login?next=/dashboard/bulk-message");
   const { data } = await (await supabase()).from("profiles").select("role").eq("id", user.id).maybeSingle();
   if (data?.role !== "brand" && data?.role !== "creator") redirect("/dashboard");
-  return <section className="bulk-message-page"><BulkOutreach /></section>;
+  return <section className="bulk-message-page"><BulkOutreach userId={user.id} /></section>;
 }

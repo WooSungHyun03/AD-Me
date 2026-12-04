@@ -12,18 +12,18 @@ type Filter = "all" | "creator" | "brand-collab";
  * Bulk send to what the account saved: saved influencers and saved advertisers / collaboration posts, in one list.
  * Pick any of them, let the AI write the first draft, edit it, and send. Same screen for every account.
  */
-export function BulkOutreach() {
+export function BulkOutreach({ userId }: { userId: string }) {
   const [sources, setSources] = useState<Sources | null>(null);
   const [filter, setFilter] = useState<Filter>("all");
   const [selected, setSelected] = useState<Set<string>>(new Set());
 
   const [history, setHistory] = useState<SendRecord[]>([]);
   useEffect(() => {
-    const load = () => setHistory(readSendHistory());
+    const load = () => setHistory(readSendHistory(userId));
     load();
     window.addEventListener("adme-outreach-history", load);
     return () => window.removeEventListener("adme-outreach-history", load);
-  }, []);
+  }, [userId]);
 
   useEffect(() => {
     let live = true;

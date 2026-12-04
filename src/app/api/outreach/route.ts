@@ -92,7 +92,7 @@ export const POST = apiRoute("outreach.post", async (request) => {
     }
   }
   return NextResponse.json(
-    { sent: results.filter((r) => r.ok).length, failed: results.filter((r) => !r.ok).length, results },
+    { owner: context.user.id, sent: results.filter((r) => r.ok).length, failed: results.filter((r) => !r.ok).length, results },
     { status: 201, headers: { "Cache-Control": "private, no-store" } },
   );
 });
