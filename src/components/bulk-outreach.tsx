@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { KIND_LABEL, MAX_RECIPIENTS, OutreachComposer, type Recipient } from "./outreach-composer";
+import { readSendHistory, type SendRecord } from "@/lib/outreach-history";
 import "./bulk-outreach.css";
 
 type Sources = { creators: { kind: "creator"; id: string; name: string }[]; interests: { kind: "brand" | "collab"; id: string; name: string }[]; interestsReady: boolean };
@@ -15,6 +16,14 @@ export function BulkOutreach() {
   const [sources, setSources] = useState<Sources | null>(null);
   const [filter, setFilter] = useState<Filter>("all");
   const [selected, setSelected] = useState<Set<string>>(new Set());
+
+  const [history, setHistory] = useState<SendRecord[]>([]);
+  useEffect(() => {
+    const load = () => setHistory(readSendHistory());
+    load();
+    window.addEventListener("adme-outreach-history", load);
+    return () => window.removeEventListener("adme-outreach-history", load);
+  }, []);
 
   useEffect(() => {
     let live = true;
@@ -61,6 +70,19 @@ export function BulkOutreach() {
           </>
         )}
         <OutreachComposer recipients={chosen} autoDraft onRemove={(key) => toggle(key)} />
+        {history.length > 0 && (
+          <section aria-label="최근 발송 기록">
+            <h2 className="bo-step">최근 발송 기록</h2>
+            <ul className="bo-results">
+              {history.map((h) => (
+                <li key={h.at} data-ok={h.failed === 0}>
+                  {new Date(h.at).toLocaleString("ko-KR", { timeZone: "Asia/Seoul" })} · {h.sent}곳 발송{h.failed ? `, ${h.failed}곳 실패` : ""} · {h.names.join(", ")} · “{h.preview}”
+                </li>
+              ))}
+            </ul>
+            <p className="bo-empty">이 기기의 브라우저에만 최근 20건이 저장돼요</p>
+          </section>
+        )}
       </section>
     </div>
   );
