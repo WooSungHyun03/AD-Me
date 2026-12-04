@@ -54,8 +54,10 @@ export function PricingPlans({
   test,
   catalog = [],
   billingOpen = false,
+  signedIn = false,
 }: {
   billingOpen?: boolean;
+  signedIn?: boolean;
   test: TestCatalog;
   catalog?: Pick<TestProduct, "sku" | "amount">[];
 }) {
@@ -86,7 +88,7 @@ export function PricingPlans({
                 </li>
               ))}
             </ul>
-            <Link className="button primary" href="/signup">
+            <Link className="button primary" href={signedIn ? "/dashboard" : "/signup"}>
               시작하기 <ArrowUpRight aria-hidden="true" size={16} />
             </Link>
           </div>
