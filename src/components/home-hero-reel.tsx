@@ -14,8 +14,10 @@ async function channels(): Promise<Chan[]> {
     const out: Chan[] = [];
     for (const c of items) {
       const avatar = c.metadata?.avatar;
-      if (!avatar || seen.has(c.channel_id)) continue;
+      const key = avatar?.replace(/=s\d+.*$/, "");
+      if (!avatar || !key || seen.has(c.channel_id) || seen.has(key)) continue;
       seen.add(c.channel_id);
+      seen.add(key);
       out.push({ id: c.channel_id, name: c.title, avatar, subs: c.subscriber_count ? `구독자 ${youtubeCount(c.subscriber_count)}` : "YouTube 공개 채널" });
     }
     return out;
