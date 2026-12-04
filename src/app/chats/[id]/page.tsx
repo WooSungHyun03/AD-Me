@@ -54,6 +54,38 @@ export default async function ChatRoomPage({
         partner.facts = [b.industry, ...(b.campaignCount ? [`모집 중 캠페인 ${b.campaignCount}개`] : []), ...b.products.slice(0, 2)].filter(Boolean);
       }
     }
+    // The person who wrote the post the conversation started from: show their profile first.
+    if (data.thread.context === "collab") {
+      const [{ data: owned }, { data: poster }] = await Promise.all([
+        db.rpc("creator_collab_owned", { p_id: data.thread.contextId }),
+        db.rpc("creator_collab_poster", { p_id: data.thread.contextId }),
+      ]);
+      const who = (poster ?? {}) as { name?: string; ref?: string | null };
+      if (!owned && who.name) {
+        partner.name = brandizeText(who.name);
+        partner.role = "크리에이터";
+        if (who.ref) {
+          const c = await publicCreator(who.ref);
+          if (c) {
+            partner.intro = brandizeText(c.bio);
+            partner.facts = [...c.categories, ...(c.followers ? [`구독자 ${people(c.followers)}`] : []), ...c.formats.slice(0, 2)].slice(0, 6);
+          }
+          partner.profileUrl = `/creators/${encodeURIComponent(who.ref)}`;
+        }
+      }
+    } else if (data.thread.context === "campaign" && !partner.intro) {
+      const { data: job } = await db.from("campaigns").select("owner_id").eq("id", data.thread.contextId).maybeSingle();
+      if (job?.owner_id && job.owner_id !== user.id) {
+        const { data: brand } = await db.from("brand_profiles").select("id,brand_name,industry,introduction").eq("owner_id", job.owner_id).eq("published", true).maybeSingle();
+        if (brand) {
+          partner.name = brandizeText(String(brand.brand_name));
+          partner.role = "광고주";
+          partner.intro = brandizeText(String(brand.introduction ?? ""));
+          partner.facts = [brand.industry].filter(Boolean) as string[];
+          partner.profileUrl = `/brands/${brand.id}`;
+        }
+      }
+    }
     // No public profile (unregistered or unpublished account): describe the post the conversation started from.
     if (!partner.intro && data.thread.context === "collab") {
       const { data: post } = await db.from("creator_collabs").select("title,description,categories,format").eq("id", data.thread.contextId).maybeSingle();
