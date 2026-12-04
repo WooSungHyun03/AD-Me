@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 import assert from "node:assert/strict";
 import { publishCreator } from "./support/creator-publication.mjs";
+import { ensureVerifiedChannel } from "./support/local-qa.mjs";
 const env = Object.fromEntries(
   readFileSync(".env.local", "utf8")
     .trim()
@@ -43,6 +44,8 @@ async function newCreator(tag) {
   assert.equal(error, null);
   const uid = data.user.id,
     id = `user-${uid}`;
+  // Applications need a verified YouTube channel.
+  ensureVerifiedChannel(uid);
   const profile = {
     name: `D043 ${tag}`,
     bio: "",

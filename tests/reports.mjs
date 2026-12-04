@@ -376,16 +376,14 @@ assert.match(
   psqlErr(`update creators set published = true where id='${cid}'`),
   /suppressed_source/,
 );
-assert.match(
-  err(
-    await admin.rpc("moderate_entity", {
-      p_kind: "creator",
-      p_id: cid,
-      p_published: true,
-    }),
-  ),
-  /suppressed_source/,
-);
+// Moderation only sets moderation_status now; lifting it must not republish a suppressed source.
+await admin.rpc("moderate_entity", {
+  p_kind: "creator",
+  p_id: cid,
+  p_published: true,
+  p_reason: "QA 재수집 차단 검증",
+});
+assert.equal(psql(`select published from creators where id='${cid}'`), "f");
 assert.equal(
   psqlErr(
     `insert into creators(id, owner_id, published, profile) values ('qa-unrelated-${randomUUID().slice(0, 6)}', null, false, '${JSON.stringify({ ...JSON.parse(profile("무관")), handle: "unrelated_h", social_url: "" })}'::jsonb)`,
