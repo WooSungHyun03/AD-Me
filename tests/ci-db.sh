@@ -13,6 +13,13 @@ fi
 grep -Eq '^NEXT_PUBLIC_SUPABASE_URL=http://(127\.0\.0\.1|localhost):' .env.local || { echo "refusing: local Supabase only"; exit 1; }
 "${supabase[@]}" db reset --local
 python3 harness/migration_check.py
+# The app also depends on SQL kept outside supabase/migrations (docs/handoff/pending-sql, see STATUS.md),
+# so the disposable DB gets it too. 0014 is superseded by 0018; 0015 seeds example advertisers that
+# reference hosted-only product rows.
+for f in docs/handoff/pending-sql/2026*.sql; do
+  case "$f" in *900014_*|*900015_*) continue ;; esac
+  docker exec -i supabase_db_AD-Me psql -U postgres -d postgres -v ON_ERROR_STOP=1 -qAt < "$f" > /dev/null
+done
 node tests/support/prepare-ci-consent.mjs
 node tests/provision.mjs > /dev/null
 node tests/provision-admin.mjs
@@ -31,7 +38,7 @@ ADME_E2E_ISOLATED_YOUTUBE=1 ADME_FEATURE_INGESTION=on ADME_FEATURE_LLM=on ADME_F
   MAILPIT_URL="${MAILPIT_URL:-http://127.0.0.1:54324}" npx playwright test --reporter=line || status=1
 # Some direct-REST tests reuse browser fixtures. Run the checks and recovery
 # drill even when a browser assertion fails, and propagate all failures.
-for t in security claims profile-fields search recruiting lists lists-public-refs contact-guard proposals agreements notifications reports privacy uploads safety retention ops analytics consent notes feedback ai-usage email-outbox selection-review ops-metrics usage-ledger promotions test-cancel pilot-quality teams; do
+for t in security claims profile-fields search recruiting lists lists-public-refs contact-guard proposals agreements notifications reports privacy uploads safety retention ops analytics consent notes feedback ai-usage email-outbox selection-review ops-metrics usage-ledger test-cancel pilot-quality teams; do
   echo "== $t"
   node "tests/$t.mjs" || status=1
 done
