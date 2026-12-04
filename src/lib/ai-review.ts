@@ -74,7 +74,7 @@ export const aiPhaseCopy: Record<
     retry: true,
   },
   needs_pass: {
-    title: "무료 체험 3회를 모두 사용했어요",
+    title: "AI 탐색권이 필요해요",
     detail: "AI 탐색권을 구매하면 AI 검토를 계속 받을 수 있어요",
     retry: false,
   },

@@ -10,7 +10,7 @@ function message(error: { message: string; code: string }) {
   if (error.code === "PT409" && error.message === "RECRUITMENT_NOT_OPEN")
     return "현재 모집 기간 또는 모집 인원을 확인해주세요";
   if (error.message === "MARKETPLACE_CREDIT_REQUIRED")
-    return "이번 30일의 무료 게시를 사용했습니다. 캠페인 등록권을 구매해주세요";
+    return "캠페인을 등록하지 못했어요. 잠시 후 다시 시도해주세요";
   if (error.code === "PT429")
     return "요청 횟수를 초과했습니다. 잠시 후 다시 시도해주세요";
   if (error.code === "42501")

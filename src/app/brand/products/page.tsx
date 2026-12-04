@@ -15,8 +15,7 @@ export default async function BrandProducts() {
         <ModeRequired
           need="brand"
           next="/brand/products"
-          title="광고 상품은 광고주 모드에서 관리할 수 있어요"
-          description="같은 계정으로 모드만 바꾸면 상품을 등록하고 캠페인에 연결할 수 있습니다."
+          title="광고 상품 화면을 여는 중이에요"
         />
       ) : (
         <ProductList db={c.db} />

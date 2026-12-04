@@ -1,10 +1,9 @@
 import { z } from "zod";
 
 export const freeFeatures = [
-  "AI 크리에이터·파트너 탐색 각 3회",
-  "AI 맞춤 추천(협업공고·광고주·캠페인) 3회와 일괄 지원 1회",
-  "30일마다 캠페인 1건 공개",
-  "30일마다 협업 모집 1건 등록",
+  "캠페인 등록과 공개",
+  "협업 모집 글 등록",
+  "채널 탐색과 캠페인 초안 작성",
   "채팅과 캠페인 지원은 무료",
 ] as const;
 
@@ -30,9 +29,6 @@ export const testSkuSchema = z.enum(testSkus);
 export const purchasableTestSkus = [
   "brand_ai",
   "bulk_message",
-  "job_post",
-  "collab_post",
-  "creator_ai",
   "campaign_match",
   "bulk_apply",
 ] as const;
@@ -55,15 +51,15 @@ export const productNames: Record<TestProduct["sku"], string> = {
   creator_hot: "HOT 부스트(판매 종료)",
   ai_credits: "AI 분석 크레딧",
   search_run: "고급 검색권",
-  job_post: "캠페인 등록권",
+  job_post: "캠페인 등록(무료)",
   job_application: "캠페인 지원권",
   chat_pass: "대화 이용권",
   brand_ai: "AI 크리에이터 탐색권",
   bulk_message: "광고 메시지 발송권",
-  collab_post: "협업 모집 등록권",
-  creator_ai: "AI 파트너 탐색권",
+  collab_post: "협업 모집 등록(무료)",
+  creator_ai: "AI 맞춤 추천권",
   campaign_match: "AI 맞춤 추천권",
-  bulk_apply: "캠페인 일괄 지원권",
+  bulk_apply: "지원서 및 메시지 발송권",
 };
 export function productName(sku: string) {
   return Object.hasOwn(productNames, sku)
@@ -96,13 +92,13 @@ export const testProductDescriptions = {
   job_application:
     "소유권을 확인한 YouTube 채널로 캠페인 1건에 지원할 때 사용합니다. 같은 지원의 재시도는 다시 차감하지 않습니다",
   chat_pass:
-    "무료 한도를 넘어 크리에이터에게 새 대화를 열 때 1건씩 사용합니다. 답장과 기존 대화, 중복 제안은 차감하지 않습니다",
-  brand_ai: "광고주가 등록 채널을 AI로 탐색합니다. 총 3회 무료 이용 뒤에는 기간형 이용권으로 무제한 이용할 수 있습니다",
+    "크리에이터에게 새 대화를 열 때 1건씩 사용합니다. 답장과 기존 대화, 중복 제안은 차감하지 않습니다",
+  brand_ai: "광고주가 등록 채널을 AI로 탐색합니다. 기간형 이용권으로 무제한 이용할 수 있습니다",
   bulk_message: "등록된 크리에이터에게 한 번에 메시지를 보냅니다. 실제 전달된 수신자마다 1건을 사용합니다",
-  collab_post: "협업 모집 글 한 건을 등록하거나 다시 열 때 사용합니다. 30일마다 한 건은 무료입니다",
-  creator_ai: "등록 크리에이터가 AI로 협업 파트너를 탐색합니다. 총 3회 무료 이용 뒤에는 기간형 이용권으로 무제한 이용할 수 있습니다",
-  campaign_match: "내 YouTube 채널을 AI가 분석해 알맞은 협업공고·광고주·광고 캠페인을 추천합니다. 3회 무료 이용 뒤에는 기간형 이용권으로 무제한 이용할 수 있습니다",
-  bulk_apply: "추천 결과에서 고른 캠페인(한 번에 최대 10건)에 지원서를 한꺼번에 보냅니다. 1회 무료 이용 뒤에는 기간형 이용권으로 무제한 이용할 수 있습니다",
+  collab_post: "협업 모집 글 한 건을 등록하거나 다시 열 때 사용합니다. 한 건마다 이용권이 필요합니다",
+  creator_ai: "AI 맞춤 추천권으로 통합되었습니다. 기간형 이용권으로 무제한 이용할 수 있습니다",
+  campaign_match: "내 YouTube 채널을 AI가 분석해 알맞은 협업공고·광고주·광고 캠페인·파트너를 추천합니다. 기간형 이용권으로 무제한 이용할 수 있습니다",
+  bulk_apply: "추천 결과나 저장·후보에서 고른 곳에 지원서와 메시지를 한꺼번에 보냅니다. 기간형 이용권으로 무제한 이용할 수 있습니다",
 } satisfies Record<TestProduct["sku"], string>;
 
 export function testProductTerms(product: TestProduct) {

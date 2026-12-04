@@ -53,7 +53,7 @@ test("job posting pass and all primary pricing actions have visible, readable ta
 }) => {
   await page.goto("/pricing");
   await expectReadableAction(
-    page.getByRole("link", { name: "무료로 시작하기" }).first(),
+    page.getByRole("link", { name: "시작하기" }).first(),
   );
   const posting = page.getByTestId("pricing-job_post");
   const available = page.getByRole("heading", {

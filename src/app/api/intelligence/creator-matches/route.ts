@@ -52,8 +52,16 @@ export const POST = apiRoute("intelligence.creatorMatches.post", async (request)
     const brands: z.infer<typeof brandDirectoryPage>["items"] = [];
     let cursor: string | null = null;
     for (let page = 0; page < 4; page++) {
-      const { data, error } = await context.db.rpc("brand_directory_page", { p_filters: { query: "", industry: "", sort: "latest", id: "" }, p_cursor: cursor, p_limit: 50 });
-      if (error) failDatabase(error, "광고주 목록을 불러오지 못했습니다");
+      const load = () => context.db.rpc("brand_directory_page", { p_filters: { query: "", industry: "", sort: "latest", id: "" }, p_cursor: cursor, p_limit: 50 });
+      let { data, error } = await load();
+      // The directory is rate limited per minute: wait briefly and retry once before giving up.
+      if (error) {
+        await new Promise((resolve) => setTimeout(resolve, 1500));
+        ({ data, error } = await load());
+      }
+      // Keep the brands already loaded instead of failing the whole run.
+      if (error && brands.length > 0) break;
+      if (error) return fail("광고주 목록이 잠시 혼잡해요. 1분 뒤에 다시 시도해주세요", 429);
       const parsed = brandDirectoryPage.safeParse(data);
       if (!parsed.success) fail("광고주 목록을 확인할 수 없습니다", 503);
       brands.push(...parsed.data.items);
@@ -71,7 +79,7 @@ export const POST = apiRoute("intelligence.creatorMatches.post", async (request)
   if (!candidates.length) return NextResponse.json({ channel: { title: channel.title, avatar: channel.avatar, subscribers: channel.subscribers, topics: channel.topics }, runId: null, candidates: [] });
 
   const created = await context.db.rpc("campaign_match_create", { p_source: aiSourceFor(kind === "collabs" ? "협업공고" : "광고주", channel, candidates.map((c) => c.source)) });
-  if (created.error?.message === "AI_ENTITLEMENT_REQUIRED") return fail("무료 AI 추천 3회를 모두 사용했습니다. AI 맞춤 추천권을 구매해주세요", 402);
+  if (created.error?.message === "AI_ENTITLEMENT_REQUIRED") return fail("AI 맞춤 추천권이 필요합니다. 요금제에서 구매해주세요", 402);
   if (created.error || typeof created.data !== "string") return fail("AI 분석을 시작하지 못했습니다. 잠시 후 다시 시도해주세요", 503);
   return NextResponse.json(
     {

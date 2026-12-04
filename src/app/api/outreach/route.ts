@@ -31,20 +31,21 @@ function reasonOf(error: { message: string; code?: string }) {
 }
 
 /**
- * Creator bulk outreach: one introduction/application text to many recommended or saved recipients.
+ * Bulk outreach (any signed-in account): one introduction/application text to many recommended or saved recipients.
  * Campaigns receive a formal application; brands, collaboration posts and other creators receive a chat message
  * in a conversation tied to that item. One batch counts once as a "일괄 지원" use; every recipient succeeds or fails alone.
  */
 export const POST = apiRoute("outreach.post", async (request) => {
   const context = await requireContext();
-  if (context.role !== "creator") fail("인플루언서 계정에서 이용할 수 있습니다", 403);
+  if (context.role !== "creator" && context.role !== "brand") fail("로그인한 계정에서 이용할 수 있습니다", 403);
   const body = await parseBody(
     request,
     z.strictObject({ targets: z.array(targetSchema).min(1).max(MAX_BATCH), message: z.string().trim().min(5).max(2000) }),
     `받는 대상과 메시지(5자 이상)를 확인해주세요 (한 번에 최대 ${MAX_BATCH}곳)`,
   );
+  // Same entitlement for every account: the bulk-send pass is required (no role gets an unmetered path).
   const gate = await context.db.rpc("creator_feature_authorize", { p_sku: "bulk_apply" });
-  if (gate.error?.message === "AI_ENTITLEMENT_REQUIRED") fail("무료 일괄 발송 1회를 사용했습니다. 캠페인 일괄 지원권을 구매해주세요", 402);
+  if (gate.error?.message === "AI_ENTITLEMENT_REQUIRED") fail("일괄 발송권이 필요합니다. 요금제에서 구매해주세요", 402);
   if (gate.error) failDatabase(gate.error, "일괄 발송을 시작하지 못했습니다. 잠시 후 다시 시도해주세요");
 
   const seen = new Set<string>();
@@ -69,13 +70,13 @@ export const POST = apiRoute("outreach.post", async (request) => {
           continue;
         }
       }
-      if (target.kind === "campaign") {
+      if (target.kind === "campaign" && context.role === "creator") {
         const { error } = await context.db.rpc("marketplace_action", { p_action: "apply", p_campaign: campaign, p_pitch: text });
         if (error?.code === "PT429") stopped = true;
         results.push(error ? { ...row, ok: false, message: reasonOf(error) } : { ...row, ok: true, message: "지원서를 보냈어요" });
         continue;
       }
-      const ctx = target.kind === "brand" ? "campaign" : target.kind;
+      const ctx = target.kind === "brand" ? "campaign" : target.kind;  // campaigns: non-creator accounts reach the owner by chat instead of an application
       const ctxId = target.kind === "brand" ? campaign! : target.id;
       const thread = await context.db.rpc("direct_thread_start", { p_context: ctx, p_context_id: ctxId });
       if (thread.error || typeof thread.data !== "string") {
@@ -91,7 +92,7 @@ export const POST = apiRoute("outreach.post", async (request) => {
     }
   }
   return NextResponse.json(
-    { sent: results.filter((r) => r.ok).length, failed: results.filter((r) => !r.ok).length, results },
+    { owner: context.user.id, sent: results.filter((r) => r.ok).length, failed: results.filter((r) => !r.ok).length, results },
     { status: 201, headers: { "Cache-Control": "private, no-store" } },
   );
 });

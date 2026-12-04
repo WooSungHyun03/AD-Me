@@ -5,6 +5,7 @@ import { saveAiPicks } from "@/lib/ai-picks-store";
 import { BadgeCheck, RotateCw } from "lucide-react";
 import Link from "next/link";
 import { StartChatButton } from "@/components/start-chat-button";
+import { PickBox } from "@/components/outreach-selection";
 import {
   scoreCreatorAffinity,
   type AffinityProfile,
@@ -92,8 +93,8 @@ function CandidateCard({
       )}
       {review?.state === "needs_pass" && (
         <p role="status" className="affinity-note">
-          무료 체험 3회를 모두 사용했어요 ·{" "}
-          <a href="/pricing#creator_ai">AI 파트너 탐색권 보기</a>
+          AI 탐색권이 필요해요 ·{" "}
+          <a href="/pricing#campaign_match">AI 맞춤 추천권 보기</a>
         </p>
       )}
       <div className="affinity-actions">
@@ -464,7 +465,7 @@ export function AffinityExplorer({
         <p className="affinity-note">
           공개 정보로 겹치는 후보를 보여드려요. AI 검토는{" "}
           <>
-            <Link href={`/login?next=${encodeURIComponent("/recommendations?mode=creator")}`}>로그인</Link>
+            <Link href={`/login?next=${encodeURIComponent("/recommendations/ad-partners")}`}>로그인</Link>
             하면 받을 수 있어요
           </>
         </p>
@@ -494,20 +495,22 @@ export function AffinityExplorer({
               )}
               {phase === "needs_pass" && (
                 <p role="status" className="affinity-note">
-                  <strong>{aiPhaseCopy.needs_pass.title}</strong> · <a href="/pricing#creator_ai">AI 파트너 탐색권 보기</a>
+                  <strong>{aiPhaseCopy.needs_pass.title}</strong> · <a href="/pricing#campaign_match">AI 맞춤 추천권 보기</a>
                 </p>
               )}
               {!!split.recommended.length && (
                 <>
                   <h2 className="affinity-section">AI가 검토한 추천 후보</h2>
                   {split.recommended.map((candidate) => (
-                    <CandidateCard
-                      candidate={candidate}
-                      fit={fitOf.get(candidate.id)!}
-                      review={reviews[candidate.id]}
-                      onReview={canReview ? (retry) => reviewCandidate(candidate.id, retry) : undefined}
-                      key={candidate.id}
-                    />
+                    <div key={candidate.id}>
+                      <PickBox recipient={{ key: `creator:${candidate.id}`, kind: "creator", id: candidate.id, name: candidate.name, blocked: candidate.registered ? undefined : "등록 전 채널이라 메시지를 보낼 수 없어요" }} />
+                      <CandidateCard
+                        candidate={candidate}
+                        fit={fitOf.get(candidate.id)!}
+                        review={reviews[candidate.id]}
+                        onReview={canReview ? (retry) => reviewCandidate(candidate.id, retry) : undefined}
+                      />
+                    </div>
                   ))}
                 </>
               )}

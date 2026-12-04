@@ -24,13 +24,12 @@ test("navigation and explore destinations use the requested labels and order", a
   }
 });
 
-test("signed-out visitors can switch between advertiser and creator recommendations", async ({ page }) => {
+test("recommendations keep the advertiser and influencer choice, open to every account", async ({ page }) => {
   await page.goto("/recommendations");
   await expect(page.getByRole("heading", { name: "1. 해당 광고 아이템과 잘 맞는 인플루언서" })).toBeVisible();
   await page.getByRole("link", { name: /^인플루언서/ }).click();
   await expect(page).toHaveURL(/mode=creator/);
   await expect(page.getByRole("heading", { name: "인플루언서 AI 추천" })).toBeVisible();
-  // The creator recommendations are two pages: advertisers + campaigns, influencers + collabs.
   for (const [name, path] of [
     ["1. AI기반 광고사 및 캠페인 추천", "/recommendations/ad-partners"],
     ["2. AI기반 인플루언서 및 협업 추천", "/recommendations/creator-partners"],
@@ -39,10 +38,9 @@ test("signed-out visitors can switch between advertiser and creator recommendati
 });
 
 test("each creator recommendation is its own page with a sign-in prompt for visitors", async ({ page }) => {
-  for (const path of ["ad-partners", "creator-partners"]) {
+  for (const path of ["ad-partners", "creator-partners", "product-influencers"]) {
     const response = await page.goto(`/recommendations/${path}`);
     expect(response?.status()).toBe(200);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    await expect(page.getByRole("navigation", { name: "인플루언서 추천 항목" }).locator("[aria-current=page]")).toHaveCount(1);
   }
 });

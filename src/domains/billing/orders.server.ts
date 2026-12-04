@@ -31,12 +31,11 @@ export const createOrder = apiRoute("billing.orders.post", async (req) => {
     fail("현재 신규 구매를 제공하지 않는 이용권입니다", 422);
   const { data: item, error: itemError } = await c.db
     .from("products")
-    .select("name,role,amount")
+    .select("name,amount")
     .eq("sku", body.sku)
     .maybeSingle();
   if (itemError) failDatabase(itemError, "상품을 불러오지 못했습니다");
   if (!item) fail("상품을 선택해주세요", 422);
-  if (item.role !== c.role) fail("역할에 맞는 상품을 선택해주세요", 403);
   if (body.expectedAmount !== undefined && item.amount !== body.expectedAmount)
     fail("상품 금액이 변경되었습니다. 요금제를 새로고침해주세요", 409);
   const { data, error } = await c.db.rpc("create_test_order", {

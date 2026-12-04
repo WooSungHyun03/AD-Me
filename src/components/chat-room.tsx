@@ -38,11 +38,13 @@ export function ChatRoom({
   otherRole = "",
   contextTitle = "",
   links = [],
+  partnerCard = null,
 }: {
   otherName?: string;
   otherRole?: string;
   contextTitle?: string;
   links?: { href: string; label: string }[];
+  partnerCard?: React.ReactNode;
   threadId: string;
   initial: Message[];
   userId: string;
@@ -240,6 +242,7 @@ export function ChatRoom({
           )}
         </div>
       </header>
+      {partnerCard}
       {searching && (
         <div className="kk-search" role="search">
           <input autoFocus value={query} onChange={(e) => { setQuery(e.target.value); setMatchIndex(0); }} placeholder="대화 내용 검색" aria-label="대화 내용 검색" />

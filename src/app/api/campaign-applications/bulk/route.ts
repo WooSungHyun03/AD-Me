@@ -31,7 +31,7 @@ export const POST = apiRoute("campaignApplications.bulk.post", async (request) =
   );
   const unique = new Map(body.applications.map((a) => [a.campaign, a]));
   const gate = await context.db.rpc("creator_feature_authorize", { p_sku: "bulk_apply" });
-  if (gate.error?.message === "AI_ENTITLEMENT_REQUIRED") return fail("무료 일괄 지원 1회를 사용했습니다. 캠페인 일괄 지원권을 구매해주세요", 402);
+  if (gate.error?.message === "AI_ENTITLEMENT_REQUIRED") return fail("캠페인 일괄 지원권이 필요합니다. 요금제에서 구매해주세요", 402);
   if (gate.error) failDatabase(gate.error, "일괄 지원을 시작하지 못했습니다. 잠시 후 다시 시도해주세요");
 
   const results: { campaign: string; ok: boolean; message: string }[] = [];

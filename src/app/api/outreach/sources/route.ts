@@ -10,7 +10,7 @@ export const GET = apiRoute("outreach.sources.get", async () => {
   const creators = saved.flatMap((row) => (row.creator ? [{ kind: "creator" as const, id: row.creator_id, name: row.creator.name }] : []));
   let interests: { kind: "brand" | "collab"; id: string; name: string }[] = [];
   let interestsReady = true;
-  if (context.role === "creator") {
+  {
     const { data, error } = await context.db.from("creator_interests").select("kind,ref,label").order("created_at", { ascending: false }).limit(200);
     if (error) interestsReady = false;
     else interests = (data ?? []).map((row) => ({ kind: row.kind as "brand" | "collab", id: String(row.ref), name: String(row.label) }));

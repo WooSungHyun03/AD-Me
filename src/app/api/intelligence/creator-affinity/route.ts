@@ -35,7 +35,7 @@ export const POST = apiRoute(
             p_requester: body.requester ?? {},
           });
     if (error?.message === "AI_ENTITLEMENT_REQUIRED")
-      fail("무료 체험 3회를 모두 사용했습니다. AI 파트너 탐색권을 구매해주세요", 402);
+      fail("AI 파트너 탐색권이 필요합니다. 요금제에서 구매해주세요", 402);
     if (error)
       failDatabase(
         error,

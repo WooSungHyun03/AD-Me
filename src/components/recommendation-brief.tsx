@@ -10,6 +10,7 @@ import { YoutubeImage } from "./youtube-image";
 import { formats } from "@/lib/catalog";
 import { validateRecommendationAiResult, type RecommendationAiResult } from "@/lib/brand-recommendation-ai";
 import { saveAiPicks } from "@/lib/ai-picks-store";
+import { PickBox } from "./outreach-selection";
 import { aiPhaseCopy, aiRankedList, aiReviewPhase, NON_AI_LIST_LABEL, type AiPollOutcome } from "@/lib/ai-review";
 import type { RecommendationState } from "@/app/recommend-creators";
 import type { FeaturedChannel } from "@/lib/featured-youtube";
@@ -248,6 +249,7 @@ export function RecommendationBrief({
               <ul className="brief-registered rec-cards">
                 {aiRanked.map(({ item, reason }, index) => (
                   <li key={item.id} className={`rec-card${item.kind === "registered" && item.r.verified ? " verified" : ""}`} style={{ animationDelay: `${index * 70}ms` }}>
+                    <PickBox recipient={{ key: `creator:${item.id}`, kind: "creator", id: item.id, name: item.kind === "registered" ? item.r.name : item.channel.title, blocked: item.kind === "registered" ? undefined : "등록 전 채널이라 메시지를 보낼 수 없어요" }} />
                     {item.kind === "registered"
                       ? <RegisteredCard r={item.r} rank={index + 1} />
                       : <ChannelCard channel={item.channel} rank={index + 1} hits={result.channelHits?.[item.channel.channel_id] ?? []} />}

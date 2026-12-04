@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { MatchConditions } from "@/lib/match-conditions";
 import { saveAiPicks } from "@/lib/ai-picks-store";
+import { PickBox } from "@/components/outreach-selection";
 import { AiWait } from "./ai-wait";
 import { useAiPoll } from "./use-ai-poll";
 import "./campaign-matcher.css";
@@ -76,6 +77,7 @@ export function CreatorMatchList({ kind, url, conditions, runKey }: { kind: Kind
               return (
                 <li key={c.id}>
                   <div className="cm-body">
+                    <PickBox recipient={{ key: `${kind === "collabs" ? "collab" : "brand"}:${c.id}`, kind: kind === "collabs" ? "collab" : "brand", id: c.id, name: (kind === "collabs" ? c.title : c.name) ?? "" }} />
                     <div className="cm-meta">{kind === "collabs" ? `${(c.categories ?? []).join("·")} · ${c.format ?? ""} · ~${c.recruitUntil ?? ""}` : `${c.industry ?? ""}${c.campaignCount ? ` · 모집 중 캠페인 ${c.campaignCount}개` : ""}`}</div>
                     <strong>{kind === "collabs" ? c.title : c.name}</strong>
                     <p className="cm-aireason"><b>AI 추천</b> {pick.reason}</p>

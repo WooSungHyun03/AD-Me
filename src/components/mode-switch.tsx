@@ -1,3 +1,6 @@
+"use client";
+
+import { useEffect, useRef } from "react";
 import { switchMode } from "@/app/actions";
 
 const modes = [
@@ -25,7 +28,11 @@ export function ModeSwitch({ role, className = "" }: { role: string; className?:
   );
 }
 
-/** Shown where a screen needs the other mode: one click switches and returns here (next must be an allow-listed path). */
+/**
+ * Shown where a screen needs the other mode. There is no choice for the user to make, so it switches by itself and
+ * returns here; the button only appears if that automatic switch already ran a moment ago and did not stick
+ * (for example staff accounts), which also prevents a redirect loop.
+ */
 export function ModeRequired({
   need,
   next,
@@ -37,17 +44,25 @@ export function ModeRequired({
   title: string;
   description?: string;
 }) {
-  const label = need === "brand" ? "광고주" : "인플루언서";
+  const form = useRef<HTMLFormElement>(null);
+  const stuck = useRef(false);
+  useEffect(() => {
+    const key = `adme:auto-mode:${next}`;
+    let last = 0;
+    try { last = Number(sessionStorage.getItem(key) ?? 0); } catch { /* optional */ }
+    if (Date.now() - last < 30_000) { stuck.current = true; return; }
+    try { sessionStorage.setItem(key, String(Date.now())); } catch { /* optional */ }
+    form.current?.requestSubmit();
+  }, [next]);
   return (
     <div className="mode-required" role="status">
       <h2 className="mode-required-title">{title}</h2>
       {description && <p>{description}</p>}
-      <form action={switchMode}>
+      <form action={switchMode} ref={form}>
         <input type="hidden" name="mode" value={need} />
         <input type="hidden" name="next" value={next} />
-        <button type="submit" className="button primary">
-          {label} 모드로 전환하고 계속하기
-        </button>
+        <p>계정 설정을 맞추는 중이에요. 잠시만 기다려 주세요</p>
+        <button type="submit" className="button outline">바로 이어서 하기</button>
       </form>
     </div>
   );

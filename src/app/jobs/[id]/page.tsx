@@ -6,8 +6,6 @@ import { privateActivityAllowed } from "@/lib/private-activity";
 import { z } from "zod";
 import { supabase } from "@/lib/supabase";
 import { context } from "@/lib/api";
-import { isDemoMode } from "@/lib/mode";
-import { TestCheckout as Checkout } from "@/components/test-checkout";
 import { JobForm } from "../forms";
 import {
   jobAccepting,
@@ -78,7 +76,6 @@ export default async function JobPage({
   const open = jobAccepting(row);
   const deadline = jobDeadline(row);
   const scheduled = jobScheduled(row);
-  const requiresCredit = isDemoMode();
   const { completed } = await searchParams;
   const publishedNow = completed === "publish" && row.owned && open;
   const appliedNow = completed === "apply" && row.applied;
@@ -146,11 +143,7 @@ export default async function JobPage({
           {row.owned && row.status === "draft" && (
             <section className="ops-section">
               <h2>캠페인 게시</h2>
-              <p>
-                공개 모집 기간은 30일입니다.
-                {requiresCredit && " 30일에 한 건은 무료이고, 추가 게시는 캠페인 등록권을 사용합니다"}
-              </p>
-              {requiresCredit && <Checkout sku="job_post" />}
+              <p>공개 모집 기간은 30일이며 등록은 무료입니다</p>
               <JobForm kind="publish" id={row.id} />
             </section>
           )}
