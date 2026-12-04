@@ -20,7 +20,7 @@ drop policy if exists creator_interests_add on public.creator_interests;
 drop policy if exists creator_interests_remove on public.creator_interests;
 create policy creator_interests_read on public.creator_interests for select to authenticated using(owner_id=auth.uid());
 create policy creator_interests_add on public.creator_interests for insert to authenticated
- with check(owner_id=auth.uid() and public.my_role()='creator' and (select count(*) from public.creator_interests i where i.owner_id=auth.uid())<200);
+ with check(owner_id=auth.uid() and public.my_role() in('creator','brand') and (select count(*) from public.creator_interests i where i.owner_id=auth.uid())<200);
 create policy creator_interests_remove on public.creator_interests for delete to authenticated using(owner_id=auth.uid());
 
 -- job kind
@@ -100,7 +100,7 @@ begin
  if p_source is null or jsonb_typeof(p_source)<>'object' or (select count(*) from jsonb_object_keys(p_source))<>7
   or exists(select 1 from jsonb_object_keys(p_source) k where k<>all(array['who','name','about','topics','subs','goal','extra']))
   or octet_length(p_source::text)>2500 or p_source::text ~ '[<>]|[[:cntrl:]]' then raise invalid_parameter_value; end if;
- if p_source->>'who' is distinct from public.my_role() then raise invalid_parameter_value; end if;
+ if p_source->>'who' not in('creator','brand') then raise invalid_parameter_value; end if;
  foreach field in array array['name','about','goal','extra'] loop
   max_len:=(case field when 'name' then 120 when 'about' then 400 when 'goal' then 60 else 160 end);
   if jsonb_typeof(p_source->field)<>'string' or length(p_source->>field)>max_len then raise invalid_parameter_value; end if;

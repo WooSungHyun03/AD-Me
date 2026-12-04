@@ -1,11 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useId, useState } from "react";
+import { useCallback, useId, useMemo, useState } from "react";
 import { categories } from "@/lib/catalog";
 import { noConditions, type MatchConditions } from "@/lib/match-conditions";
 import { CreatorMatchList } from "./creator-match-list";
 import { CampaignMatcher } from "./campaign-matcher";
+import { OutreachComposer, MAX_RECIPIENTS, type Recipient } from "@/components/outreach-composer";
+import { OutreachSelectionContext } from "@/components/outreach-selection";
 import "./campaign-matcher.css";
 
 const formats = ["숏폼", "제품 리뷰", "브이로그", "언박싱", "튜토리얼", "PPL", "화보", "라이브 방송"];
@@ -27,13 +29,11 @@ export function PartnerSearch({
   mode,
   signedIn,
   isCreator,
-  canApply,
   children,
 }: {
   mode: "ad" | "creator";
   signedIn: boolean;
   isCreator: boolean;
-  canApply: boolean;
   children?: React.ReactNode;
 }) {
   const id = useId();
@@ -46,6 +46,12 @@ export function PartnerSearch({
   });
   const [conditions, setConditions] = useState<MatchConditions>(noConditions);
   const [runKey, setRunKey] = useState(0);
+  const [picked, setPicked] = useState<Map<string, Recipient>>(new Map());
+  const selection = useMemo(() => ({
+    has: (key: string) => picked.has(key),
+    toggle: (r: Recipient) => setPicked((cur) => { const n = new Map(cur); if (n.has(r.key)) n.delete(r.key); else if (n.size < MAX_RECIPIENTS) n.set(r.key, r); return n; }),
+  }), [picked]);
+  const remove = useCallback((key: string) => setPicked((cur) => { const n = new Map(cur); n.delete(key); return n; }), []);
   const set = <K extends keyof MatchConditions>(key: K, value: MatchConditions[K]) => setConditions((c) => ({ ...c, [key]: value }));
 
   if (!signedIn)
@@ -53,18 +59,18 @@ export function PartnerSearch({
       <section className="cm-shell">
         <h2 className="cm-sub">로그인하고 내 채널에 맞는 추천 받기</h2>
         <p>내 YouTube 채널을 분석해 알맞은 곳을 추천해드려요</p>
-        <Link className="button primary" href="/login?next=/recommendations?mode=creator">로그인하고 시작하기</Link>
+        <Link className="button primary" href="/login?next=/recommendations/ad-partners">로그인하고 시작하기</Link>
       </section>
     );
   if (!isCreator)
     return (
       <section className="cm-shell">
-        <p>광고주 또는 인플루언서 계정으로 로그인하면 사용할 수 있어요</p>
+        <p>이 기능은 일반 계정으로 로그인하면 사용할 수 있어요</p>
       </section>
     );
 
   return (
-    <>
+    <OutreachSelectionContext.Provider value={selection}>
       <form
         className="cm-shell cm-form"
         onSubmit={(event) => {
@@ -109,7 +115,7 @@ export function PartnerSearch({
       {mode === "ad" ? (
         <>
           <CreatorMatchList kind="brands" url={url} conditions={conditions} runKey={runKey} />
-          <CampaignMatcher url={url} conditions={conditions} runKey={runKey} canApply={canApply} />
+          <CampaignMatcher url={url} conditions={conditions} runKey={runKey} />
         </>
       ) : (
         <>
@@ -117,7 +123,8 @@ export function PartnerSearch({
           {children}
         </>
       )}
-      <p className="cm-bulk-link"><Link className="button outline" href="/dashboard/bulk-message">AI 추천 결과로 일괄 메시지 보내기</Link></p>
-    </>
+      {picked.size > 0 && <OutreachComposer recipients={[...picked.values()]} defaultChannelUrl={url} autoDraft onRemove={remove} />}
+      <p className="cm-bulk-link"><Link className="button outline" href="/dashboard/bulk-message">저장·후보로 일괄 발송하러 가기</Link></p>
+    </OutreachSelectionContext.Provider>
   );
 }

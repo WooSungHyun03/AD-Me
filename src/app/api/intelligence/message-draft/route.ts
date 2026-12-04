@@ -18,9 +18,9 @@ const body = z.union([
 export const POST = apiRoute("intelligence.messageDraft.post", async (request) => {
   const context = await requireContext();
   const input = await parseBody(request, body, "문안을 만들 정보를 확인해주세요");
+  if (context.role !== "creator" && context.role !== "brand") return fail("로그인한 계정에서 이용할 수 있습니다", 403);
   let facts: DraftFacts;
   if (input.source === "channel") {
-    if (context.role !== "creator") return fail("인플루언서 계정에서 YouTube 채널로 작성할 수 있습니다", 403);
     const ref = parseChannelRef(input.url);
     if (!ref) return fail("youtube.com/@채널명 또는 youtube.com/channel/… 형태의 주소를 입력해주세요", 422);
     try {
@@ -31,7 +31,6 @@ export const POST = apiRoute("intelligence.messageDraft.post", async (request) =
       throw error;
     }
   } else {
-    if (context.role !== "brand") return fail("광고주 계정에서 광고 상품으로 작성할 수 있습니다", 403);
     facts = { who: "brand", name: input.product, about: input.description, topics: input.category ? [input.category] : [], subs: null, goal: input.target, extra: input.category };
   }
   const created = await context.db.rpc("message_draft_create", { p_source: draftSource(facts) });

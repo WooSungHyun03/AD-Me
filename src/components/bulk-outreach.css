@@ -26,3 +26,11 @@
 .bo-history{display:grid;gap:12px;padding:20px;border:1px solid var(--border);border-radius:20px;background:#fff;min-width:0}
 .bo-history h2{margin:0;font-size:17px}.bo-history article{display:grid;gap:2px;padding-top:10px;border-top:1px solid var(--border)}.bo-history article p{margin:0;overflow-wrap:anywhere}.bo-history time{color:#4b5563;font-size:13px}
 @media(max-width:640px){.bo-tabs button{flex:1 1 100%}}
+.bo-composer{display:grid;gap:12px;margin-top:24px;padding:20px;border:2px solid var(--accent);border-radius:18px;background:#fff}
+.bo-composer textarea{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #c7ccd4;border-radius:10px;font:inherit;color:var(--text);background:#fff}
+.bo-tabs button[aria-checked=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.bo-chosen{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.bo-chosen li{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:var(--accent-bg);font-size:14px}
+.bo-chosen button{border:0;background:none;cursor:pointer;font-size:16px;color:#4a31b0}
+.bo-pick{display:inline-flex;align-items:center;gap:8px;margin:0 0 8px;padding:6px 12px;border-radius:999px;background:var(--accent-bg);color:#4a31b0;font-size:14px;font-weight:700;cursor:pointer}
+.bo-pick input{width:18px;height:18px;accent-color:var(--accent)}
