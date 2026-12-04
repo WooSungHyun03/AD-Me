@@ -13,13 +13,7 @@ fi
 grep -Eq '^NEXT_PUBLIC_SUPABASE_URL=http://(127\.0\.0\.1|localhost):' .env.local || { echo "refusing: local Supabase only"; exit 1; }
 "${supabase[@]}" db reset --local
 python3 harness/migration_check.py
-# The app also depends on SQL kept outside supabase/migrations (docs/handoff/pending-sql, see STATUS.md),
-# so the disposable DB gets it too. 0014 is superseded by 0018; 0015 seeds example advertisers that
-# reference hosted-only product rows.
-for f in docs/handoff/pending-sql/2026*.sql; do
-  case "$f" in *900014_*|*900015_*) continue ;; esac
-  docker exec -i supabase_db_AD-Me psql -U postgres -d postgres -v ON_ERROR_STOP=1 -qAt < "$f" > /dev/null
-done
+bash tests/support/apply-pending-sql.sh
 node tests/support/prepare-ci-consent.mjs
 node tests/provision.mjs > /dev/null
 node tests/provision-admin.mjs
