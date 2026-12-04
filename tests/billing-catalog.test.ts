@@ -40,7 +40,7 @@ describe("TEST product display contract", () => {
       "utf8",
     );
     expect(page).toContain('export const dynamic = "force-dynamic"');
-    expect(freeFeatures.join(" ")).toContain("각 3회");
+    expect(freeFeatures.join(" ")).toContain("캠페인 등록");
   });
   it("offers only connected benefits with a stated free conversation allowance", () => {
     for (const sku of ["brand_pro", "agency", "ai_credits", "search_run", "job_application", "chat_pass"])
@@ -48,11 +48,12 @@ describe("TEST product display contract", () => {
     for (const sku of [
       "brand_ai",
       "bulk_message",
-      "job_post",
-      "collab_post",
-      "creator_ai",
+      "campaign_match",
+      "bulk_apply",
     ])
       expect(canPurchaseTestProduct(sku)).toBe(true);
+    for (const sku of ["job_post", "collab_post", "creator_ai"])
+      expect(canPurchaseTestProduct(sku)).toBe(false);
     expect(canPurchaseTestProduct("creator_hot")).toBe(false);
     expect(canPurchaseTestProduct("contact_100")).toBe(false);
     expect(freeFeatures.join(" ")).toContain("채팅과 캠페인 지원은 무료");

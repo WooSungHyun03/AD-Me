@@ -26,3 +26,4 @@ None of these are in supabase/migrations (production schema fingerprint gate).
 | 20261203900023_no_free_runs.sql | NOT APPLIED (tested locally). Removes every free allowance: AI recommendation runs, campaign_match/bulk_apply (also no free pass for advertisers), the 30-day free campaign and collaboration post, and the 20 free new conversations. Needs 0018 + 0020. The billing boundary is unchanged: while `adme_release.billing_enabled()` is false nothing can be bought, so calls still pass; enable TEST billing to make purchase mandatory. |
 
 - 20261203900024_any_account_can_buy.sql: PENDING in production (lets any account buy any pass; applied locally only)
+- 20261203900025_free_posts_one_ai_pass.sql: PENDING in production (campaign/collab posting free, one AI pass; applied locally only)

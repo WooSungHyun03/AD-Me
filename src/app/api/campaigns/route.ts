@@ -18,7 +18,7 @@ function failCampaignWrite(
 ): never {
   if (error.message === "MARKETPLACE_CREDIT_REQUIRED")
     fail(
-      "캠페인 등록권이 필요합니다. 요금제에서 구매해주세요",
+      "캠페인을 등록하지 못했어요. 잠시 후 다시 시도해주세요",
       402,
     );
   if (error.code === "P0001" && Object.hasOwn(recruitingErrors, error.message))

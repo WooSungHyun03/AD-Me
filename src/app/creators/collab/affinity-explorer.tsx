@@ -94,7 +94,7 @@ function CandidateCard({
       {review?.state === "needs_pass" && (
         <p role="status" className="affinity-note">
           AI 탐색권이 필요해요 ·{" "}
-          <a href="/pricing#creator_ai">AI 파트너 탐색권 보기</a>
+          <a href="/pricing#campaign_match">AI 맞춤 추천권 보기</a>
         </p>
       )}
       <div className="affinity-actions">
@@ -495,7 +495,7 @@ export function AffinityExplorer({
               )}
               {phase === "needs_pass" && (
                 <p role="status" className="affinity-note">
-                  <strong>{aiPhaseCopy.needs_pass.title}</strong> · <a href="/pricing#creator_ai">AI 파트너 탐색권 보기</a>
+                  <strong>{aiPhaseCopy.needs_pass.title}</strong> · <a href="/pricing#campaign_match">AI 맞춤 추천권 보기</a>
                 </p>
               )}
               {!!split.recommended.length && (
