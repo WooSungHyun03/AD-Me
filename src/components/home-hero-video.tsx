@@ -13,6 +13,8 @@ export function HeroVideo() {
     if (!video || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const show = () => video.classList.add("is-ready");
     video.addEventListener("playing", show, { once: true });
+    // Phones get the lighter 720p cut; the file is chosen before anything is downloaded.
+    video.src = window.matchMedia("(max-width: 700px)").matches ? "/hero/hero-m.mp4" : "/hero/hero.mp4";
     void video.play().catch(() => undefined);
     return () => video.removeEventListener("playing", show);
   }, []);
@@ -30,9 +32,7 @@ export function HeroVideo() {
   return (
     <>
       <div className="hv-media" aria-hidden="true">
-        <video ref={ref} muted loop playsInline preload="auto" poster="/hero/poster.jpg" tabIndex={-1}>
-          <source src="/hero/hero.mp4" type="video/mp4" />
-        </video>
+        <video ref={ref} muted loop playsInline preload="auto" poster="/hero/poster.jpg" tabIndex={-1} />
       </div>
       <button type="button" className="hv-toggle" onClick={toggle} aria-label={playing ? "배경 영상 일시정지" : "배경 영상 재생"}>
         {playing ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}

@@ -23,3 +23,4 @@
 .hv-toggle { position: absolute; right: clamp(14px, 3vw, 32px); bottom: clamp(14px, 3vw, 28px); z-index: 2; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; border: 1px solid #ffffff99; background: #0d0a1880; color: #fff; cursor: pointer; transition: background .2s; }
 .hv-toggle:hover { background: #0d0a18c0; }
 @media (prefers-reduced-motion: reduce) { .hv-toggle { display: none; } }
+@media (max-width: 700px) { .hv-toggle { top: 14px; bottom: auto; width: 36px; height: 36px; } }
