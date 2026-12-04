@@ -48,6 +48,8 @@ export default defineConfig({
         ADME_LOCAL_APP_ORIGIN: baseURL,
         ADME_E2E_ISOLATED_YOUTUBE: process.env.ADME_E2E_ISOLATED_YOUTUBE ?? "1",
         SERVICE_MODE: process.env.SERVICE_MODE ?? "test_demo",
+        // Tests insert channels and expect to see them at once (same as scripts/serve-local-qa.mjs).
+        ADME_DIRECTORY_REVALIDATE_SECONDS: "0",
       },
     }
     : undefined,
