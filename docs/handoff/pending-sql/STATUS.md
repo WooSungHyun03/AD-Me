@@ -27,3 +27,4 @@ None of these are in supabase/migrations (production schema fingerprint gate).
 
 - 20261203900024_any_account_can_buy.sql: PENDING in production (lets any account buy any pass; applied locally only)
 - 20261203900025_free_posts_one_ai_pass.sql: PENDING in production (campaign/collab posting free, one AI pass; applied locally only)
+- 20261203900026_repair_worker_finish_chain.sql: PENDING in production (repairs looped worker finish chain caused by applying 0019 twice; applied nowhere yet needed in prod)
