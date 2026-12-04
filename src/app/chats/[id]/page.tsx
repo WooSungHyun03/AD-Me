@@ -54,6 +54,25 @@ export default async function ChatRoomPage({
         partner.facts = [b.industry, ...(b.campaignCount ? [`모집 중 캠페인 ${b.campaignCount}개`] : []), ...b.products.slice(0, 2)].filter(Boolean);
       }
     }
+    // No public profile (unregistered or unpublished account): describe the post the conversation started from.
+    if (!partner.intro && data.thread.context === "collab") {
+      const { data: post } = await db.from("creator_collabs").select("title,description,categories,format").eq("id", data.thread.contextId).maybeSingle();
+      if (post) {
+        partner.intro = brandizeText(String(post.description ?? ""));
+        partner.facts = [...(post.categories ?? []), post.format].filter(Boolean).slice(0, 6);
+        partner.profileUrl = partner.profileUrl ?? `/collabs/${data.thread.contextId}`;
+        partner.linkLabel = "협업 모집 글 보기";
+      }
+    } else if (!partner.intro && data.thread.context === "campaign") {
+      const { data: job } = await db.from("campaigns").select("brief").eq("id", data.thread.contextId).maybeSingle();
+      const brief = (job?.brief ?? {}) as { title?: string; product?: string; category?: string; format?: string };
+      if (brief.product || brief.title) {
+        partner.intro = brandizeText([brief.title, brief.product].filter(Boolean).join(" · "));
+        partner.facts = [brief.category, brief.format].filter((x): x is string => Boolean(x));
+        partner.profileUrl = partner.profileUrl ?? `/jobs/${data.thread.contextId}`;
+        partner.linkLabel = "캠페인 보기";
+      }
+    }
   } catch {
     /* the card still shows the name and role */
   }

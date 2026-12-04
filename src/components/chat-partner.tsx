@@ -8,6 +8,7 @@ export type PartnerProfile = {
   intro: string;
   profileUrl: string | null;
   context: string;
+  linkLabel?: string;
 };
 
 /** Who the conversation is with: avatar, name, role, short introduction and a link to the full profile. */
@@ -24,7 +25,7 @@ export function ChatPartner({ partner }: { partner: PartnerProfile }) {
           <p className="kk-partner-intro">{partner.intro || "아직 소개가 등록되지 않았어요. 대화로 직접 알아보세요."}</p>
           {partner.context && <p className="kk-partner-context">대화 시작 계기 · {partner.context}</p>}
         </div>
-        {partner.profileUrl && <Link className="kk-partner-link" href={partner.profileUrl}>프로필 전체 보기</Link>}
+        {partner.profileUrl && <Link className="kk-partner-link" href={partner.profileUrl}>{partner.linkLabel ?? "프로필 전체 보기"}</Link>}
       </div>
     </details>
   );
