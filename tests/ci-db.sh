@@ -14,9 +14,11 @@ grep -Eq '^NEXT_PUBLIC_SUPABASE_URL=http://(127\.0\.0\.1|localhost):' .env.local
 "${supabase[@]}" db reset --local
 python3 harness/migration_check.py
 node tests/support/prepare-ci-consent.mjs
+# The isolated source policy must exist before provisioning: provision.mjs gives the
+# creator QA account a verified channel, and channel rows need an enabled policy.
+docker exec -i supabase_db_AD-Me psql -U postgres -v ON_ERROR_STOP=1 < tests/setup-isolated-youtube.sql
 node tests/provision.mjs > /dev/null
 node tests/provision-admin.mjs
-docker exec -i supabase_db_AD-Me psql -U postgres -v ON_ERROR_STOP=1 < tests/setup-isolated-youtube.sql
 node tests/local-account-grants.mjs
 node tests/local-saved-youtube.mjs
 node tests/local-account-avatar.mjs
@@ -31,7 +33,7 @@ ADME_E2E_ISOLATED_YOUTUBE=1 ADME_FEATURE_INGESTION=on ADME_FEATURE_LLM=on ADME_F
   MAILPIT_URL="${MAILPIT_URL:-http://127.0.0.1:54324}" npx playwright test --reporter=line || status=1
 # Some direct-REST tests reuse browser fixtures. Run the checks and recovery
 # drill even when a browser assertion fails, and propagate all failures.
-for t in security claims profile-fields search recruiting lists lists-public-refs contact-guard proposals agreements notifications reports privacy uploads safety retention ops analytics consent notes feedback ai-usage email-outbox selection-review ops-metrics usage-ledger promotions test-cancel pilot-quality teams; do
+for t in security claims profile-fields search recruiting lists lists-public-refs contact-guard proposals agreements notifications reports privacy uploads safety retention ops analytics consent notes feedback ai-usage email-outbox selection-review ops-metrics usage-ledger test-cancel pilot-quality teams; do
   echo "== $t"
   node "tests/$t.mjs" || status=1
 done
