@@ -851,13 +851,15 @@
     },
     "D085": {
       "owner": "DEV-B",
-      "status": "LOCAL_VERIFIED",
+      "status": "IN_PROGRESS",
       "evidence": [
+        "harness/evidence/D085/20261205/README.md",
+        "docs/handoff/release-20261205/README.md",
         "harness/evidence/D085/20261201/README.md",
         "harness/evidence/D085/20261130/README.md",
         "docs/handoff/release-20261129/RELEASE_PACKET.md"
       ],
-      "blocker": null
+      "blocker": "Migration-move push awaits the user (changes production fingerprint); hosted ledger rows + fingerprint registration are U004/U005; 29 E2E + 3 DB suite failures belong to 12-02~04 feature owners"
     },
     "D086": {
       "owner": "DEV-B",
