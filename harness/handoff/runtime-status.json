@@ -59,9 +59,12 @@
     },
     "D006": {
       "owner": "DEV-B",
-      "status": "OPEN",
-      "evidence": [],
-      "blocker": null
+      "status": "LOCAL_VERIFIED",
+      "evidence": [
+        "harness/evidence/DEV-B-LEDGER-20261206/README.md"
+      ],
+      "blocker": "격리 로컬 DB·합성 데이터 기준 CI(1c4e0a0, 실행 47374092346/47374102019) 통과로 현재 코드 재확인. DONE/VERIFIED 아님. 운영 DB 적용 대기.",
+      "last_checked_at": "2026-12-06T00:00:00.000Z"
     },
     "D007": {
       "owner": "DEV-A",
@@ -118,9 +121,12 @@
     },
     "D011": {
       "owner": "DEV-B",
-      "status": "OPEN",
-      "evidence": [],
-      "blocker": null
+      "status": "LOCAL_VERIFIED",
+      "evidence": [
+        "harness/evidence/DEV-B-LEDGER-20261206/README.md"
+      ],
+      "blocker": "격리 로컬 DB·합성 데이터 기준 CI(1c4e0a0, 실행 47374092346/47374102019) 통과로 현재 코드 재확인. DONE/VERIFIED 아님. 운영 배포 후 확인 대기.",
+      "last_checked_at": "2026-12-06T00:00:00.000Z"
     },
     "D012": {
       "owner": "DEV-A",
@@ -158,9 +164,12 @@
     },
     "D015": {
       "owner": "DEV-B",
-      "status": "OPEN",
-      "evidence": [],
-      "blocker": null
+      "status": "LOCAL_VERIFIED",
+      "evidence": [
+        "harness/evidence/DEV-B-LEDGER-20261206/README.md"
+      ],
+      "blocker": "격리 로컬 DB·합성 데이터 기준 CI(1c4e0a0, 실행 47374092346/47374102019) 통과로 현재 코드 재확인. DONE/VERIFIED 아님. 운영 DB 적용·실제 메일 발송(U007) 대기.",
+      "last_checked_at": "2026-12-06T00:00:00.000Z"
     },
     "D016": {
       "owner": "DEV-A",
@@ -177,9 +186,12 @@
     },
     "D017": {
       "owner": "DEV-B",
-      "status": "OPEN",
-      "evidence": [],
-      "blocker": null
+      "status": "BLOCKED_EXTERNAL",
+      "evidence": [
+        "harness/evidence/DEV-B-LEDGER-20261206/README.md"
+      ],
+      "blocker": "U001 약관·권리 검토 전까지 YouTube·TikTok 정책 pending으로 실제 수집 근거 없음. 정책 게이트 단위 테스트만 통과.",
+      "last_checked_at": "2026-12-06T00:00:00.000Z"
     },
     "D018": {
       "owner": "DEV-A",
@@ -244,9 +256,12 @@
     },
     "D023": {
       "owner": "DEV-B",
-      "status": "OPEN",
-      "evidence": [],
-      "blocker": null
+      "status": "BLOCKED_EXTERNAL",
+      "evidence": [
+        "harness/evidence/DEV-B-LEDGER-20261206/README.md"
+      ],
+      "blocker": "U013 TikTok 앱 승인·DEV-A D018 선행 필요. 순수 함수 단위 테스트만 통과.",
+      "last_checked_at": "2026-12-06T00:00:00.000Z"
     },
     "D024": {
       "owner": "DEV-B",
@@ -266,15 +281,21 @@
     },
     "D026": {
       "owner": "DEV-B",
-      "status": "OPEN",
-      "evidence": [],
-      "blocker": null
+      "status": "LOCAL_VERIFIED",
+      "evidence": [
+        "harness/evidence/DEV-B-LEDGER-20261206/README.md"
+      ],
+      "blocker": "격리 로컬 DB·합성 데이터 기준 CI(1c4e0a0, 실행 47374092346/47374102019) 통과로 현재 코드 재확인. DONE/VERIFIED 아님. 운영 DB 적용 대기.",
+      "last_checked_at": "2026-12-06T00:00:00.000Z"
     },
     "D027": {
       "owner": "DEV-B",
-      "status": "OPEN",
-      "evidence": [],
-      "blocker": null
+      "status": "LOCAL_VERIFIED",
+      "evidence": [
+        "harness/evidence/DEV-B-LEDGER-20261206/README.md"
+      ],
+      "blocker": "격리 로컬 DB·합성 데이터 기준 CI(1c4e0a0, 실행 47374092346/47374102019) 통과로 현재 코드 재확인. DONE/VERIFIED 아님. 운영 Storage 버킷·정책(U004/U006) 대기.",
+      "last_checked_at": "2026-12-06T00:00:00.000Z"
     },
     "D028": {
       "owner": "DEV-A",
@@ -324,18 +345,23 @@
     },
     "D032": {
       "owner": "DEV-B",
-      "status": "OPEN",
-      "evidence": [],
-      "blocker": null
+      "status": "LOCAL_VERIFIED",
+      "evidence": [
+        "harness/evidence/DEV-B-LEDGER-20261206/README.md"
+      ],
+      "blocker": "격리 로컬 DB·합성 데이터 기준 CI(1c4e0a0, 실행 47374092346/47374102019) 통과로 현재 코드 재확인. DONE/VERIFIED 아님. 운영 배포 확인 대기.",
+      "last_checked_at": "2026-12-06T00:00:00.000Z"
     },
     "D033": {
       "owner": "DEV-B",
-      "status": "OPEN",
+      "status": "LOCAL_VERIFIED",
       "evidence": [
         "harness/evidence/D033/DIRECTORY_20261123.md",
-        "harness/evidence/DEV-A-SEQUENTIAL-20261123/verification.json"
+        "harness/evidence/DEV-A-SEQUENTIAL-20261123/verification.json",
+        "harness/evidence/DEV-B-LEDGER-20261206/README.md"
       ],
-      "blocker": "공개 서버 필터/페이지 SQL106+107, TS/API10 및 격리 DB5그룹 통과. USER 적용·D005·운영량 성능/실환경 회귀는 미완료."
+      "blocker": "격리 로컬 DB·합성 데이터 기준 CI(1c4e0a0, 실행 47374092346/47374102019) 통과로 현재 코드 재확인. DONE/VERIFIED 아님. 운영 데이터 회귀·운영 규모 성능 확인 대기.",
+      "last_checked_at": "2026-12-06T00:00:00.000Z"
     },
     "D034": {
       "owner": "DEV-A",
@@ -361,9 +387,12 @@
     },
     "D036": {
       "owner": "DEV-B",
-      "status": "OPEN",
-      "evidence": [],
-      "blocker": null
+      "status": "LOCAL_VERIFIED",
+      "evidence": [
+        "harness/evidence/DEV-B-LEDGER-20261206/README.md"
+      ],
+      "blocker": "격리 로컬 DB·합성 데이터 기준 CI(1c4e0a0, 실행 47374092346/47374102019) 통과로 현재 코드 재확인. DONE/VERIFIED 아님. 운영 DB 적용(U004) 대기.",
+      "last_checked_at": "2026-12-06T00:00:00.000Z"
     },
     "D037": {
       "owner": "DEV-A",
@@ -380,9 +409,12 @@
     },
     "D038": {
       "owner": "DEV-B",
-      "status": "OPEN",
-      "evidence": [],
-      "blocker": null
+      "status": "LOCAL_VERIFIED",
+      "evidence": [
+        "harness/evidence/DEV-B-LEDGER-20261206/README.md"
+      ],
+      "blocker": "격리 로컬 DB·합성 데이터 기준 CI(1c4e0a0, 실행 47374092346/47374102019) 통과로 현재 코드 재확인. DONE/VERIFIED 아님. 운영 배포 확인 대기.",
+      "last_checked_at": "2026-12-06T00:00:00.000Z"
     },
     "D039": {
       "owner": "DEV-A",
@@ -399,9 +431,12 @@
     },
     "D040": {
       "owner": "DEV-B",
-      "status": "OPEN",
-      "evidence": [],
-      "blocker": null
+      "status": "LOCAL_VERIFIED",
+      "evidence": [
+        "harness/evidence/DEV-B-LEDGER-20261206/README.md"
+      ],
+      "blocker": "격리 로컬 DB·합성 데이터 기준 CI(1c4e0a0, 실행 47374092346/47374102019) 통과로 현재 코드 재확인. DONE/VERIFIED 아님. 운영 DB 적용 대기. 팀 메모는 범위 밖(본인 메모만).",
+      "last_checked_at": "2026-12-06T00:00:00.000Z"
     },
     "D041": {
       "owner": "DEV-A",
@@ -439,12 +474,14 @@
     },
     "D044": {
       "owner": "DEV-B",
-      "status": "OPEN",
+      "status": "LOCAL_VERIFIED",
       "evidence": [
         "harness/evidence/D044/MATCHING_20261123.md",
-        "harness/evidence/DEV-A-SEQUENTIAL-20261123/verification.json"
+        "harness/evidence/DEV-A-SEQUENTIAL-20261123/verification.json",
+        "harness/evidence/DEV-B-LEDGER-20261206/README.md"
       ],
-      "blocker": "현재 폼/JS scorer1.2 연결과39개 합성 테스트 통과. 승인 실데이터·D041·SQL snapshot-v1/운영 수용은 미완료."
+      "blocker": "격리 로컬 DB·합성 데이터 기준 CI(1c4e0a0, 실행 47374092346/47374102019) 통과로 현재 코드 재확인. DONE/VERIFIED 아님. 실제 출처·동의 데이터 회귀 대기.",
+      "last_checked_at": "2026-12-06T00:00:00.000Z"
     },
     "D045": {
       "owner": "DEV-A",
@@ -462,9 +499,12 @@
     },
     "D046": {
       "owner": "DEV-B",
-      "status": "OPEN",
-      "evidence": [],
-      "blocker": null
+      "status": "LOCAL_VERIFIED",
+      "evidence": [
+        "harness/evidence/DEV-B-LEDGER-20261206/README.md"
+      ],
+      "blocker": "격리 로컬 DB·합성 데이터 기준 CI(1c4e0a0, 실행 47374092346/47374102019) 통과로 현재 코드 재확인. DONE/VERIFIED 아님. 운영 DB 적용·배포 대기.",
+      "last_checked_at": "2026-12-06T00:00:00.000Z"
     },
     "D047": {
       "owner": "DEV-A",
@@ -528,15 +568,21 @@
     },
     "D052": {
       "owner": "DEV-B",
-      "status": "OPEN",
-      "evidence": [],
-      "blocker": null
+      "status": "LOCAL_VERIFIED",
+      "evidence": [
+        "harness/evidence/DEV-B-LEDGER-20261206/README.md"
+      ],
+      "blocker": "격리 로컬 DB·합성 데이터 기준 CI(1c4e0a0, 실행 47374092346/47374102019) 통과로 현재 코드 재확인. DONE/VERIFIED 아님. 운영 두 역할 실시간 수신(U005/U019) 대기.",
+      "last_checked_at": "2026-12-06T00:00:00.000Z"
     },
     "D053": {
       "owner": "DEV-B",
-      "status": "OPEN",
-      "evidence": [],
-      "blocker": null
+      "status": "LOCAL_VERIFIED",
+      "evidence": [
+        "harness/evidence/DEV-B-LEDGER-20261206/README.md"
+      ],
+      "blocker": "격리 로컬 DB·합성 데이터 기준 CI(1c4e0a0, 실행 47374092346/47374102019) 통과로 현재 코드 재확인. DONE/VERIFIED 아님. 실제 메일 공급자(U007/U006) 대기.",
+      "last_checked_at": "2026-12-06T00:00:00.000Z"
     },
     "D054": {
       "owner": "DEV-A",
@@ -565,9 +611,12 @@
     },
     "D056": {
       "owner": "DEV-B",
-      "status": "OPEN",
-      "evidence": [],
-      "blocker": null
+      "status": "LOCAL_VERIFIED",
+      "evidence": [
+        "harness/evidence/DEV-B-LEDGER-20261206/README.md"
+      ],
+      "blocker": "격리 로컬 DB·합성 데이터 기준 CI(1c4e0a0, 실행 47374092346/47374102019) 통과로 현재 코드 재확인. DONE/VERIFIED 아님. 운영 배포 확인 대기.",
+      "last_checked_at": "2026-12-06T00:00:00.000Z"
     },
     "D057": {
       "owner": "DEV-A",
@@ -584,9 +633,12 @@
     },
     "D058": {
       "owner": "DEV-B",
-      "status": "OPEN",
-      "evidence": [],
-      "blocker": null
+      "status": "LOCAL_VERIFIED",
+      "evidence": [
+        "harness/evidence/DEV-B-LEDGER-20261206/README.md"
+      ],
+      "blocker": "격리 로컬 DB·합성 데이터 기준 CI(1c4e0a0, 실행 47374092346/47374102019) 통과로 현재 코드 재확인. DONE/VERIFIED 아님. 운영 DB 적용 대기. DEV-A 합의 대기는 2026-12-04 팀장 확인으로 해소(추천안 공존 유지).",
+      "last_checked_at": "2026-12-06T00:00:00.000Z"
     },
     "D059": {
       "owner": "DEV-A",
@@ -611,21 +663,30 @@
     },
     "D061": {
       "owner": "DEV-B",
-      "status": "OPEN",
-      "evidence": [],
-      "blocker": null
+      "status": "LOCAL_VERIFIED",
+      "evidence": [
+        "harness/evidence/DEV-B-LEDGER-20261206/README.md"
+      ],
+      "blocker": "격리 로컬 DB·합성 데이터 기준 CI(1c4e0a0, 실행 47374092346/47374102019) 통과로 현재 코드 재확인. DONE/VERIFIED 아님. 운영 DB 적용 대기.",
+      "last_checked_at": "2026-12-06T00:00:00.000Z"
     },
     "D062": {
       "owner": "DEV-B",
-      "status": "OPEN",
-      "evidence": [],
-      "blocker": null
+      "status": "LOCAL_VERIFIED",
+      "evidence": [
+        "harness/evidence/DEV-B-LEDGER-20261206/README.md"
+      ],
+      "blocker": "격리 로컬 DB·합성 데이터 기준 CI(1c4e0a0, 실행 47374092346/47374102019) 통과로 현재 코드 재확인. DONE/VERIFIED 아님. 운영 배포 확인 대기.",
+      "last_checked_at": "2026-12-06T00:00:00.000Z"
     },
     "D063": {
       "owner": "DEV-B",
-      "status": "OPEN",
-      "evidence": [],
-      "blocker": null
+      "status": "LOCAL_VERIFIED",
+      "evidence": [
+        "harness/evidence/DEV-B-LEDGER-20261206/README.md"
+      ],
+      "blocker": "격리 로컬 DB·합성 데이터 기준 CI(1c4e0a0, 실행 47374092346/47374102019) 통과로 현재 코드 재확인. DONE/VERIFIED 아님. 운영 DB 적용 대기.",
+      "last_checked_at": "2026-12-06T00:00:00.000Z"
     },
     "D064": {
       "owner": "DEV-A",
@@ -651,9 +712,12 @@
     },
     "D066": {
       "owner": "DEV-B",
-      "status": "OPEN",
-      "evidence": [],
-      "blocker": null
+      "status": "BLOCKED_EXTERNAL",
+      "evidence": [
+        "harness/evidence/DEV-B-LEDGER-20261206/README.md"
+      ],
+      "blocker": "로컬 Toss TEST 키 없음(U015/U019). 키 없는 경로만 검증. 2026-11-30 운영자 TEST 결제 1건 DONE 기록은 이 티켓의 로컬 완주 검증이 아님.",
+      "last_checked_at": "2026-12-06T00:00:00.000Z"
     },
     "D067": {
       "owner": "DEV-A",
@@ -668,21 +732,30 @@
     },
     "D068": {
       "owner": "DEV-B",
-      "status": "OPEN",
-      "evidence": [],
-      "blocker": null
+      "status": "BLOCKED_EXTERNAL",
+      "evidence": [
+        "harness/evidence/DEV-B-LEDGER-20261206/README.md"
+      ],
+      "blocker": "실제 Toss TEST 취소(U015/U006) 필요. 키 없는 취소·회수 경로만 로컬 검증.",
+      "last_checked_at": "2026-12-06T00:00:00.000Z"
     },
     "D069": {
       "owner": "DEV-B",
-      "status": "OPEN",
-      "evidence": [],
-      "blocker": null
+      "status": "LOCAL_VERIFIED",
+      "evidence": [
+        "harness/evidence/DEV-B-LEDGER-20261206/README.md"
+      ],
+      "blocker": "격리 로컬 DB·합성 데이터 기준 CI(1c4e0a0, 실행 47374092346/47374102019) 통과로 현재 코드 재확인. DONE/VERIFIED 아님. 실제 TEST 결제(D066)·DEV-A D067 대기.",
+      "last_checked_at": "2026-12-06T00:00:00.000Z"
     },
     "D070": {
       "owner": "DEV-B",
       "status": "OPEN",
-      "evidence": [],
-      "blocker": null
+      "evidence": [
+        "harness/evidence/DEV-B-LEDGER-20261206/README.md"
+      ],
+      "blocker": "HOT 부스트가 9e535ca에서 판매 종료되고 promotion 테스트·슬롯이 제거됨. 티켓 폐기 또는 범위 변경은 팀 결정 필요.",
+      "last_checked_at": "2026-12-06T00:00:00.000Z"
     },
     "D071": {
       "owner": "DEV-A",
@@ -697,9 +770,12 @@
     },
     "D072": {
       "owner": "DEV-B",
-      "status": "OPEN",
-      "evidence": [],
-      "blocker": null
+      "status": "LOCAL_VERIFIED",
+      "evidence": [
+        "harness/evidence/DEV-B-LEDGER-20261206/README.md"
+      ],
+      "blocker": "격리 로컬 DB·합성 데이터 기준 CI(1c4e0a0, 실행 47374092346/47374102019) 통과로 현재 코드 재확인. DONE/VERIFIED 아님. 운영 배포 확인 대기.",
+      "last_checked_at": "2026-12-06T00:00:00.000Z"
     },
     "D073": {
       "owner": "DEV-A",
@@ -762,21 +838,30 @@
     },
     "D077": {
       "owner": "DEV-B",
-      "status": "OPEN",
-      "evidence": [],
-      "blocker": null
+      "status": "LOCAL_VERIFIED",
+      "evidence": [
+        "harness/evidence/DEV-B-LEDGER-20261206/README.md"
+      ],
+      "blocker": "격리 로컬 DB·합성 데이터 기준 CI(1c4e0a0, 실행 47374092346/47374102019) 통과로 현재 코드 재확인. DONE/VERIFIED 아님. CSP 상태 Toss 결제창 실제 확인(U015/U006) 대기.",
+      "last_checked_at": "2026-12-06T00:00:00.000Z"
     },
     "D078": {
       "owner": "DEV-B",
-      "status": "OPEN",
-      "evidence": [],
-      "blocker": null
+      "status": "LOCAL_VERIFIED",
+      "evidence": [
+        "harness/evidence/DEV-B-LEDGER-20261206/README.md"
+      ],
+      "blocker": "격리 로컬 DB·합성 데이터 기준 CI(1c4e0a0, 실행 47374092346/47374102019) 통과로 현재 코드 재확인. DONE/VERIFIED 아님. 운영 키 교체·배포 로그 검사(U006) 대기.",
+      "last_checked_at": "2026-12-06T00:00:00.000Z"
     },
     "D079": {
       "owner": "DEV-B",
-      "status": "OPEN",
-      "evidence": [],
-      "blocker": null
+      "status": "LOCAL_VERIFIED",
+      "evidence": [
+        "harness/evidence/DEV-B-LEDGER-20261206/README.md"
+      ],
+      "blocker": "격리 로컬 DB·합성 데이터 기준 CI(1c4e0a0, 실행 47374092346/47374102019) 통과로 현재 코드 재확인. DONE/VERIFIED 아님. 운영 DB 적용·정기 실행(cron)·실제 백업 복구 대기.",
+      "last_checked_at": "2026-12-06T00:00:00.000Z"
     },
     "D080": {
       "owner": "DEV-A",
@@ -812,9 +897,12 @@
     },
     "D083": {
       "owner": "DEV-B",
-      "status": "OPEN",
-      "evidence": [],
-      "blocker": null
+      "status": "LOCAL_VERIFIED",
+      "evidence": [
+        "harness/evidence/DEV-B-LEDGER-20261206/README.md"
+      ],
+      "blocker": "격리 로컬 DB·합성 데이터 기준 CI(1c4e0a0, 실행 47374092346/47374102019) 통과로 현재 코드 재확인. DONE/VERIFIED 아님. 운영 URL robots·sitemap 확인(D088) 대기.",
+      "last_checked_at": "2026-12-06T00:00:00.000Z"
     },
     "D084": {
       "owner": "DEV-A",
@@ -861,9 +949,12 @@
     },
     "D086": {
       "owner": "DEV-B",
-      "status": "OPEN",
-      "evidence": [],
-      "blocker": null
+      "status": "LOCAL_VERIFIED",
+      "evidence": [
+        "harness/evidence/DEV-B-LEDGER-20261206/README.md"
+      ],
+      "blocker": "격리 로컬 DB·합성 데이터 기준 CI(1c4e0a0, 실행 47374092346/47374102019) 통과로 현재 코드 재확인. DONE/VERIFIED 아님. 외부 알림 연결(U018) 대기.",
+      "last_checked_at": "2026-12-06T00:00:00.000Z"
     },
     "D087": {
       "owner": "DEV-B",
@@ -875,9 +966,12 @@
     },
     "D088": {
       "owner": "DEV-B",
-      "status": "OPEN",
-      "evidence": [],
-      "blocker": null
+      "status": "PARTIAL_VERIFIED",
+      "evidence": [
+        "harness/evidence/DEV-B-LEDGER-20261206/README.md"
+      ],
+      "blocker": "2026-11-30 운영 스모크·운영자 TEST 결제 확인 기록 있음. 배포 커밋 독립 확인과 PR #4 배포 후 재검증 남음.",
+      "last_checked_at": "2026-12-06T00:00:00.000Z"
     }
   },
   "user_actions": {
