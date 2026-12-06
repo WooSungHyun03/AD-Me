@@ -4,7 +4,7 @@ import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { RecommendationBrief } from "@/components/recommendation-brief";
 import { YoutubeChannelCards } from "@/components/featured-youtube";
 import { CampaignCards } from "@/components/campaign-cards";
-import { configured, supabase } from "@/lib/supabase";
+import { configured, currentUser, supabase } from "@/lib/supabase";
 import { readYoutubeDirectory } from "@/lib/youtube-directory";
 import { verifiedFirst } from "@/lib/verified-channels";
 import {
@@ -58,9 +58,10 @@ const steps = [
 ] as const;
 
 export default async function Home() {
-  const [channels, campaigns] = await Promise.all([
+  const [channels, campaigns, user] = await Promise.all([
     featuredChannels(),
     openCampaigns(),
+    currentUser().catch(() => null),
   ]);
   return (
     <>
@@ -215,7 +216,7 @@ export default async function Home() {
       <section className="home-band">
         <div className="figma-width home-closing">
           <h2>다음 캠페인에, 좋은 케미를</h2>
-          <Link className="button primary" href="/signup">
+          <Link className="button primary" href={user ? "/dashboard" : "/signup"}>
             시작하기 <ArrowUpRight size={16} aria-hidden="true" />
           </Link>
         </div>

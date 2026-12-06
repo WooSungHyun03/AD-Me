@@ -8,7 +8,7 @@ import {
 import { sql } from "../support/local-qa.mjs";
 import { fillCampaignTerms } from "../support/campaign-terms-form";
 
-test("canonical campaign draft and historical TEST posting keep product ownership, private drafts and authoritative prices", async ({
+test("canonical campaign draft and historical TEST posting keep product ownership, private drafts and free publishing", async ({
   page,
   baseURL,
   browser,
@@ -57,29 +57,7 @@ test("canonical campaign draft and historical TEST posting keep product ownershi
         p_brief: brief,
       });
     expect(old.error).toBeNull();
-    // Use up the monthly free publication and drop the fixture pass.
-    sql(
-      `delete from public.entitlements where owner_id='${a.id}';delete from public.orders where owner_id='${a.id}';insert into adme_release.free_service_uses(owner_id,sku,action_key) values('${a.id}','job_post','earlier-campaign') on conflict do nothing;`,
-    );
-    await page.goto("/jobs/" + old.data);
-    await page.getByRole("button", { name: "캠페인 공개", exact: true }).click();
-    await expect(
-      page
-        .getByRole("status")
-        .filter({ hasText: "캠페인 등록권을 구매해주세요" }),
-    ).toBeVisible();
-    const [first, second] = await Promise.all(
-      [1, 2].map(() =>
-        page.request.post("/api/billing/orders", {
-          data: { sku: "job_post", amount: 1 },
-        }),
-      ),
-    );
-    expect(first.status()).toBe(200);
-    expect(second.status()).toBe(200);
-    const order = await first.json();
-    expect(order.amount).toBe(5000);
-    expect((await second.json()).id).toBe(order.id);
+    // Drafts stay private to visitors until published.
     const other = await browser.newContext({
       baseURL,
       ignoreHTTPSErrors: true,
@@ -98,6 +76,14 @@ test("canonical campaign draft and historical TEST posting keep product ownershi
     } finally {
       await other.close();
     }
+    // Campaign posting is free now: publishing needs no pass and no purchase.
+    sql(
+      `delete from public.entitlements where owner_id='${a.id}';delete from public.orders where owner_id='${a.id}';`,
+    );
+    await page.goto("/jobs/" + old.data);
+    await page.getByRole("button", { name: "캠페인 공개", exact: true }).click();
+    await expect(page).toHaveURL(new RegExp(`/jobs/${old.data}\\?completed=publish`));
+    expect(sql(`select count(*) from public.orders where owner_id='${a.id}'`)).toBe("0");
   } finally {
     sql(
       `delete from public.campaigns where owner_id='${a.id}';delete from public.brand_products where owner_id='${a.id}';delete from public.entitlements where owner_id='${a.id}';delete from public.orders where owner_id='${a.id}';`,

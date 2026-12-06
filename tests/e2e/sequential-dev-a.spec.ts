@@ -83,6 +83,9 @@ test("D033 filters before pages and resets cursor while preserving URL and priva
     await expect(cards).toHaveCount(20);
     const secondIds = await hrefs();
     expect(secondIds.some((id) => firstIds.includes(id))).toBe(false);
+    // Mobile keeps the filters in a collapsed disclosure.
+    if (info.project.name === "mobile")
+      await page.locator("summary", { hasText: "상세 필터" }).click();
     await page.getByLabel("음식", { exact: true }).check();
     await page.getByLabel("정렬").selectOption("name");
     await page.getByRole("button", { name: "필터 적용", exact: true }).click();

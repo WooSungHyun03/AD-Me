@@ -70,6 +70,13 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllEnvs());
 describe("email confirmation and recovery server actions", () => {
+  it("does not reveal the password rule on a malformed login", async () => {
+    const result = await authAction(
+      null,
+      form({ email: "x", password: "short", role: "creator", name: "", mode: "login" }),
+    );
+    expect(result.error).toBe("이메일 또는 비밀번호를 확인해주세요");
+  });
   it("rejects missing checks, stale policy and unapproved policy before signup provider calls", async () => {
     const d = {
       email: "person@example.com",

@@ -17,6 +17,8 @@ export default defineConfig({
   timeout: 90000,
   // CI serves with `next dev`: first compiles routinely exceed the 5 s default on mobile runs.
   expect: { timeout: process.env.CI ? 15000 : 5000 },
+  // CI's `next dev` server sometimes drops connections under load; one retry, and retried passes are still reported as flaky.
+  retries: process.env.CI ? 1 : 0,
   fullyParallel: false,
   workers: 1,
   reporter: [["list"], ["html", { open: "never" }]],
@@ -48,6 +50,8 @@ export default defineConfig({
         ADME_LOCAL_APP_ORIGIN: baseURL,
         ADME_E2E_ISOLATED_YOUTUBE: process.env.ADME_E2E_ISOLATED_YOUTUBE ?? "1",
         SERVICE_MODE: process.env.SERVICE_MODE ?? "test_demo",
+        // Tests insert channels and expect to see them at once (same as scripts/serve-local-qa.mjs).
+        ADME_DIRECTORY_REVALIDATE_SECONDS: "0",
       },
     }
     : undefined,

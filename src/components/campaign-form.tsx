@@ -64,10 +64,14 @@ export function CampaignForm({
     }
   }, [error]);
   const [structured, setStructured] = useState(!id || Boolean(initial?.terms));
+  // QA-002: state updates lag behind rapid clicks, so a ref blocks the second submit synchronously.
+  const busy = useRef(false);
   const currentDeadline = initial?.recruit_until ?? null;
   const deadlineInput = currentDeadline ? utcToKstInput(currentDeadline) : "";
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (busy.current) return;
+    busy.current = true;
     setPending(true);
     setError("");
     const form = new FormData(e.currentTarget);
@@ -123,7 +127,8 @@ export function CampaignForm({
             ? e.message
             : "네트워크 오류입니다",
       );
-    } finally {
+      // Stay locked after success: the page is navigating away and a re-click would save twice.
+      busy.current = false;
       setPending(false);
     }
   }

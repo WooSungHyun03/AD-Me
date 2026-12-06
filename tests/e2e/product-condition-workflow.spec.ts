@@ -181,9 +181,10 @@ test("owned product proposal requires explicit selection and confirmation before
       .getByRole("link", { name: "수동으로 유튜버 추천 조건 입력" })
       .click();
     await expect(page).toHaveURL(/\/recommendations$/);
+    // On mobile the form sits below the mode picker, so check it renders rather than its scroll position.
     await expect(
       page.getByRole("form", { name: "유튜버 추천 조건" }),
-    ).toBeInViewport();
+    ).toBeVisible();
     await expect(
       page.getByRole("button", {
         name: "조건에 맞는 유튜버 찾기",

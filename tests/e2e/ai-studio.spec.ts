@@ -7,7 +7,7 @@ test("legacy studio routes lead to the active creator and campaign flows", async
   await page.goto("/tools");
   await expect(page).toHaveURL(/\/creators$/);
   if (isMobile)
-    await page.locator("summary").getByText("탐색", { exact: true }).click();
+    await page.locator("summary", { hasText: "메뉴" }).click();
   const navigation = page.getByRole("navigation", {
     name: isMobile ? "모바일 전체 메뉴" : "메인 메뉴",
     exact: true,

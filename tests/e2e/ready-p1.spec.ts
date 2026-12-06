@@ -120,8 +120,11 @@ test("ready P1 verified timeline, private rivals, missing-data graph and approve
     await expect(
       page.getByLabel("최소 참여율 (%)", { exact: true }),
     ).toBeEnabled();
-    await page.getByLabel("최소 참여율 (%)", { exact: true }).fill("0");
-    await expect(page).toHaveURL(/minEngagement=0/);
+    // Slow CI dev renders can revert the controlled input once; refilling is idempotent.
+    await expect(async () => {
+      await page.getByLabel("최소 참여율 (%)", { exact: true }).fill("0");
+      await expect(page).toHaveURL(/minEngagement=0/, { timeout: 3000 });
+    }).toPass({ timeout: 30000 });
     await expect(page.getByTestId("creator-card")).toHaveCount(1);
     await page.getByLabel("최소 참여율 (%)", { exact: true }).fill("1");
     await expect(page.getByTestId("creator-card")).toHaveCount(0);

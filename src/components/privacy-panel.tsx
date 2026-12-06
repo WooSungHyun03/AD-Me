@@ -3,6 +3,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { REAUTH_MESSAGE } from "@/lib/auth-links";
+import { useHydrated } from "./use-hydrated";
 async function post(url: string, body?: unknown) {
   const res = await fetch(url, {
     method: "POST",
@@ -20,6 +21,8 @@ export function PrivacyExport() {
   const router = useRouter();
   const [state, setState] = useState<{ ok?: string; error?: string }>({});
   const [pending, setPending] = useState(false);
+  // Server HTML keeps the button disabled so a click before hydration is not silently lost.
+  const hydrated = useHydrated();
   const run = async () => {
     setPending(true);
     setState({});
@@ -55,7 +58,7 @@ export function PrivacyExport() {
         type="button"
         className="button outline"
         onClick={run}
-        disabled={pending}
+        disabled={pending || !hydrated}
       >
         {pending ? "준비 중…" : "내 데이터 내보내기 (JSON)"}
       </button>

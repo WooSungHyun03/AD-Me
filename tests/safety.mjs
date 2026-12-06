@@ -9,6 +9,7 @@ import { execFileSync } from "node:child_process";
 import assert from "node:assert/strict";
 import { elevateAdmin } from "./support/admin-mfa.mjs";
 import { publishCreator } from "./support/creator-publication.mjs";
+import { ensureAdvertiser, ensureVerifiedChannel } from "./support/local-qa.mjs";
 const env = Object.fromEntries(
   readFileSync(".env.local", "utf8")
     .trim()
@@ -60,6 +61,9 @@ const user = async (role) => {
   });
   assert.equal(r.error, null);
   const id = r.data.user.id;
+  // Campaigns need a registered advertiser; applications need a verified YouTube channel.
+  if (role === "creator") ensureVerifiedChannel(id);
+  else ensureAdvertiser(id);
   if (role === "creator") {
     const ins = await publishCreator(db, {
         name: "D062 크리에이터",

@@ -13,6 +13,7 @@ fi
 grep -Eq '^NEXT_PUBLIC_SUPABASE_URL=http://(127\.0\.0\.1|localhost):' .env.local || { echo "refusing: local Supabase only"; exit 1; }
 "${supabase[@]}" db reset --local
 python3 harness/migration_check.py
+bash tests/support/apply-pending-sql.sh
 node tests/support/prepare-ci-consent.mjs
 # The isolated source policy must exist before provisioning: provision.mjs gives the
 # creator QA account a verified channel, and channel rows need an enabled policy.

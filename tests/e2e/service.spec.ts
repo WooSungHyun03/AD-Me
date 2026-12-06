@@ -75,11 +75,11 @@ test("public discovery, filters, comparison, history, drafts and responsive layo
     page.getByRole("heading", { name: "AI 크리에이터 탐색권", exact: true }),
   ).toBeVisible();
   // This E2E runs in the isolated test_demo mode with its local TEST key.
-  // The five checkout actions should be available there; production without a
+  // The four checkout actions should be available there; production without a
   // provider key is covered separately and must not expose a dead checkout.
   await expect(
     page.getByRole("button", { name: "이용권 구매하기" }),
-  ).toHaveCount(5);
+  ).toHaveCount(4);
   await expect(
     page.getByText("실제 금액은 청구되지 않습니다"),
   ).toBeVisible();
@@ -215,18 +215,19 @@ test("two-role real DB golden path, permissions, persistence, delivery, billing 
       })
     ).status(),
   ).toBe(422);
+  // Campaign posting is free; a sold brand pass exercises the TEST order/confirm path.
   const order = await page.request.post("/api/billing/orders", {
-    data: { sku: "job_post", amount: 1 },
+    data: { sku: "brand_ai" },
   });
   expect(order.status()).toBe(200);
   const o = await order.json();
-  expect(o.amount).toBe(5000);
+  expect(o.amount).toBe(9900);
   const bad = await page.request.post("/api/billing/confirm", {
     data: { orderId: o.id, paymentKey: "fake", amount: 1 },
   });
   expect(bad.status()).toBe(409);
   const fake = await page.request.post("/api/billing/confirm", {
-    data: { orderId: o.id, paymentKey: "fake", amount: 5000 },
+    data: { orderId: o.id, paymentKey: "fake", amount: 9900 },
   });
   // Keyless local stack: 503 "secret missing"; with a TEST key, Toss refuses the fake key (400). No pass either way.
   expect([400, 503]).toContain(fake.status());
@@ -238,11 +239,11 @@ test("two-role real DB golden path, permissions, persistence, delivery, billing 
       `select count(*) from public.entitlements where order_id='${o.id}' and owner_id='${accounts.brand.id}';`,
     ),
   ).toBe("0");
-  const wrongRole = await cp.request.post("/api/billing/orders", {
-    data: { sku: "job_post" },
+  const otherMode = await cp.request.post("/api/billing/orders", {
+    data: { sku: "brand_ai" },
   });
-  // D004 error contract: a role/product mismatch is a permission failure (403), like proposals.
-  expect(wrongRole.status()).toBe(403);
+  // One account has both modes, so any account may buy any sold pass (pending-sql 0024_any_account_can_buy).
+  expect(otherMode.status()).toBe(200);
   // D051/D054: messages and versioned deliverables live on the collaboration pages.
   const pid = await deal.getAttribute("data-proposal-id");
   expect(pid).toMatch(/^[0-9a-f-]{36}$/);
